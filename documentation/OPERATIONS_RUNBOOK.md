@@ -20,6 +20,7 @@ Never put a password, key, token or full account number in a command line, a tic
 5. Legacy conversion (safeguard, rehearsal on a copy, rollback)
 6. Golden-master recovery (when the frozen-fixture pins fail)
 7. Monarch manual run (refresh transactions and balances by hand)
+8. Entry points (every launcher and operator command, in one table)
 
 ## 1. Annual maintenance
 
@@ -1138,3 +1139,25 @@ To check an import, read the plan file read-only and compare each Monarch id's c
 by design, so their rows are expected to be missing. The scheduled tasks are registered by
 `tools/launchers/register_monarch_autoimport_task.ps1`. Recent fixes are in the
 `documentation/reference/release_notes/2026-1*-monarch-*.md` notes.
+
+## 8. Entry points
+
+Every way to start a program or run an operator command. `tests/test_documentation_freshness_regression.py`
+fails when a launcher or a subcommand exists that this runbook or the root `README.md` does not name, so add a row
+here when you add one. On the server `$PY` is the runtime's Python (section 3).
+
+| Entry point | What it does |
+|---|---|
+| `launchers/START_APP.bat` or `python main.py` | Opens the planner (README "Running the app") |
+| `launchers/install_desktop_shortcut.bat` | Puts the planner and companion-app shortcuts on the desktop (runs `tools/INSTALL_DESKTOP_ICON.py`) |
+| `launchers/BUILD.bat` | Rebuilds the standalone exe and backs the project up (equivalent to `python build.py`) |
+| `admin_app/launchers/START_ADMIN_APP.bat` or `python -m admin_app` | Opens the Admin app |
+| `python financial_trends_reporter/main.py` | Opens the Financial Insight app |
+| `financial_trends_reporter/tools/launchers/start_trends_server.ps1` | Starts the always-on Financial Insight server hidden, or restarts it with `-Restart` (section 2) |
+| `financial_trends_reporter/tools/launchers/install_server_shortcuts.ps1` | Puts desktop shortcuts to restart and to stop the Financial Insight server on this PC |
+| `& $PY -m src.gateway.ops health --config gateway.json` | Prints the gateway's disk and health report |
+| `& $PY -m src.gateway.service debug --config gateway.json` | Runs the gateway in the console until Ctrl+C, for troubleshooting instead of the service (the service itself uses `run`, which only the Windows service manager calls) |
+
+The other operator commands (`src.gateway.ops` backup-key, key, backup, restore, migrate-all, funnel and power;
+`src.gateway.service` install, remove, start, stop and status; `src.gateway.cli` create-admin and break-glass;
+`python -m admin_app create-admin`) are shown where they are used in sections 2 and 3.
