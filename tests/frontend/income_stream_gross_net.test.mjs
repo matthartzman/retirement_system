@@ -1,4 +1,4 @@
-// Gross vs net income streams (FUNCTIONAL_SPEC §6): the payment field is the
+// Gross vs net income streams (DESIGN.md Part B §6): the payment field is the
 // gross monthly amount the engine taxes; net_monthly_payment is the optional
 // deposit after withholding. The Pensions and annuities panel labels both and
 // shows Gross · Withholding · Net, warning when net is above gross.

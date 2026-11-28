@@ -179,7 +179,7 @@ export function humanLabel(label, row) {
     norm(row.label) === "reinvest_dividends"
   )
     return accountDisplayLabel(row.subsection);
-  // Gross vs net (FUNCTIONAL_SPEC §6).
+  // Gross vs net (DESIGN.md Part B §6).
   if (row && row.section === "Income Streams" && norm(row.label) === "initial_guaranteed_income_payment")
     return "Monthly Payment (Gross)";
   if (row && row.section === "Income Streams" && norm(row.label) === "net_monthly_payment")

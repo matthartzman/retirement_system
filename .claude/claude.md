@@ -3,7 +3,7 @@
 - Do not attempt direct file edits until the `triage-evaluator` summary has been output and confirmed.
 
 ## Where the project rules live
-- Commands, the architecture map, test tiers, CI, golden masters, the architecture diagram, recurring CI failures, file naming and script hygiene are in `documentation/CONTRIBUTING.md`. Read its sections 2 to 4 before changing `src/server/`, plan-file storage, the build subprocess, the frontend nav, tests or golden pins. The maintained design is `documentation/reference/CURRENT_SYSTEM_DESIGN_SPEC.md`; owner procedures are in `documentation/OPERATIONS_RUNBOOK.md`.
+- Commands, the architecture map, test tiers, CI, golden masters, the architecture diagram, recurring CI failures, file naming and script hygiene are in `documentation/CONTRIBUTING.md`. Read its sections 2 to 4 before changing `src/server/`, plan-file storage, the build subprocess, the frontend nav, tests or golden pins. The maintained design is `documentation/DESIGN.md`; owner procedures are in `documentation/OPERATIONS_RUNBOOK.md`.
 - This file holds only rules about how an assistant works. Project rules belong in `CONTRIBUTING.md`, not here.
 
 ## Design Specs & Implementation Plans

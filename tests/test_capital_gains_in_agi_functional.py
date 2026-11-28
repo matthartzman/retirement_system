@@ -1,5 +1,5 @@
 """H1: the taxable gain of a home or rental sale is in AGI, NIIT MAGI and IRMAA MAGI
-(documentation/reference/CAPITAL_GAINS_IN_AGI.md)."""
+(documentation/FINANCIAL_METHODS.md)."""
 from __future__ import annotations
 
 import pytest

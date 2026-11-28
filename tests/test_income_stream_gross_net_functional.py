@@ -1,4 +1,4 @@
-"""Gross vs net income streams (FUNCTIONAL_SPEC §6).
+"""Gross vs net income streams (DESIGN.md Part B §6).
 
 initial_guaranteed_income_payment is the gross monthly payment the engine taxes;
 net_monthly_payment is an optional reference-only deposit after withholding.

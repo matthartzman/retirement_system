@@ -1,7 +1,7 @@
 """Rental property tax core (WP12.1): pure functions, no I/O, no engine imports.
 
 Rules, worked examples, assumptions and open questions:
-``documentation/reference/RENTAL_TAX_RULES.md``. Every threshold and rate comes from the
+``documentation/FINANCIAL_METHODS.md``. Every threshold and rate comes from the
 tax-law reference data (``reference_src/tax_law_v10.json``) through ``rental_tax_constants``,
 which reads a ``TaxLawDataset`` the caller passes in (``src.tax_law.default_tax_law_dataset()``).
 

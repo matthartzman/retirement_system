@@ -1,4 +1,4 @@
-"""FUNCTIONAL_SPEC.md staleness guard (finding DOC-201 / Wave 5 item W4-8).
+"""DESIGN.md staleness guard (finding DOC-201 / Wave 5 item W4-8).
 
 System review 2026-09-07 found the spec ("Generated: 2026-08-29... describes
 the system as the code currently behaves") omitted five features shipped
@@ -15,7 +15,7 @@ problem (test_freeze_frontend_source_grep.py, test_no_tracking_id_test_names_
 regression.py): the existing manifest is frozen and checked mechanically;
 extending it when a new user-facing feature ships is a process discipline
 (system review §6 Option B), not something this test can derive on its own.
-When you ship a new user-facing feature, document it in FUNCTIONAL_SPEC.md
+When you ship a new user-facing feature, document it in DESIGN.md
 and add its marker term(s) to FEATURE_MARKERS below in the same change.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC_PATH = ROOT / "documentation" / "reference" / "FUNCTIONAL_SPEC.md"
+SPEC_PATH = ROOT / "documentation" / "DESIGN.md"
 
 # (marker substring, human-readable feature name, case-sensitive?)
 FEATURE_MARKERS = [
@@ -49,9 +49,9 @@ def test_functional_spec_mentions_every_known_shipped_feature():
         if needle not in haystack:
             missing.append(feature_name)
     assert missing == [], (
-        f"FUNCTIONAL_SPEC.md is missing documentation for: {missing}. "
+        f"DESIGN.md is missing documentation for: {missing}. "
         "Add a description under the relevant '## 4. What the household can "
-        "do' subsection (see documentation/reference/FUNCTIONAL_SPEC.md's own "
+        "do' subsection (see documentation/DESIGN.md's own "
         "structure) -- this guard exists because the spec already went "
         "stale once (finding DOC-201, system review 2026-09-07)."
     )
@@ -66,17 +66,17 @@ def test_functional_spec_states_it_has_been_updated_past_its_original_date():
     header_text = "\n".join(header)
     assert "2026-08-29" in header_text
     assert "updated" in header_text.lower(), (
-        "FUNCTIONAL_SPEC.md's header still shows only its original "
+        "DESIGN.md's header still shows only its original "
         "generation date with no later 'updated' note -- update the header "
         "whenever the manifest in this test file grows."
     )
 
 
-DESIGN_SPEC_PATH = ROOT / "documentation" / "reference" / "CURRENT_SYSTEM_DESIGN_SPEC.md"
+DESIGN_SPEC_PATH = ROOT / "documentation" / "DESIGN.md"
 DESIGN_SPEC_MARKERS = ["Next Housing Move", "Plan Features", "Spending Adjustments", "Large Discretionary"]
 
 
 def test_design_spec_mentions_housing_and_spending_features():
     text = DESIGN_SPEC_PATH.read_text(encoding="utf-8")
     missing = [m for m in DESIGN_SPEC_MARKERS if m not in text]
-    assert missing == [], f"CURRENT_SYSTEM_DESIGN_SPEC.md is missing: {missing}"
+    assert missing == [], f"DESIGN.md is missing: {missing}"

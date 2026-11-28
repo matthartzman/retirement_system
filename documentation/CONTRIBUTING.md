@@ -2,7 +2,7 @@
 
 Last verified: 2026-11-28
 Audience: maintainers and AI assistants working on the code. Household users start with the root `README.md`;
-the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`; the design is `documentation/reference/CURRENT_SYSTEM_DESIGN_SPEC.md`.
+the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`; the design is `documentation/DESIGN.md`.
 
 This guide merges, without rewriting, the contributor guide, the architecture notes for assistant sessions, the
 testing and CI guide, the reference-data slice recipe and the happy-path end-to-end plan (system review 2026-11-28,
@@ -98,7 +98,8 @@ document *is*, not by when it was written:
 
 | Tier | Holds | Rule |
 |---|---|---|
-| `documentation/reference/` | Living documents that describe the system as it is today: runbooks, functional/design specs, API contracts, this file, changelogs. | Must be kept true. If code changes behavior a reference doc describes, update the doc in the same change. Nothing historical, no prompts, no one-off reports. |
+| `documentation/` (top level) | The six living documents (2026-11-28): root `README.md`, `OPERATIONS_RUNBOOK.md`, `CONTRIBUTING.md` (this file), `DESIGN.md`, `FINANCIAL_METHODS.md`, `SECURITY_MODEL.md`, plus `DOCUMENTATION_INDEX.md`. | Must be kept true. If code changes behavior a living document describes, update it in the same change. |
+| `documentation/reference/` | Generated files and records: the architecture diagram, the golden-master changelog, release notes, the backlog. | Must be kept true. If code changes behavior a reference doc describes, update the doc in the same change. Nothing historical, no prompts, no one-off reports. |
 | `documentation/future/` | Plans and specs for work that is not yet implemented (`future/superpowers/{plans,specs}`). | Move the file to `archive/` when the work ships, and record what shipped. |
 | `documentation/archive/` | Implemented, superseded or obsolete material, including dated system reviews (`archive/reports/`), shipped specs/plans (`archive/superpowers/`) and legacy notes (`archive/legacy/`). | Never cited as "current". Do not edit except to fix links. |
 
@@ -170,20 +171,20 @@ Test tiers, commands, markers, naming rules, isolation rules, the "search tests/
 
 ### Architecture (map)
 
-The maintained description is `documentation/reference/CURRENT_SYSTEM_DESIGN_SPEC.md`; this file keeps only what a session needs to find its way, and the working tips that are not in the spec. When the two disagree, the spec and the code win.
+The maintained description is `documentation/DESIGN.md`; this file keeps only what a session needs to find its way, and the working tips that are not in the spec. When the two disagree, the spec and the code win.
 
 | Topic | Where |
 |---|---|
-| Launch modes (desktop PyWebView with no HTTP, server mode on port 5050), request lifecycle | design spec section 3.1, 3.2 |
-| Local route registry (`src/server/`, five route files, `route_manifest.py`) and services | design spec sections 3.3, 3.4 |
-| Workspace, paths and the frozen exe (`BASE_DIR` is `_internal/`; user data resolves from the exe path or `sys._MEIPASS`, never `BASE_DIR`) | design spec section 3.5 |
-| Where plan data lives: `plan.rpx`, `local_state/app.db`, the legacy database, `input/` | design spec section 4.1 |
-| Row model, writers, CSV exchange, switch and tier rows | design spec section 4.6 |
-| Save As, Load Saved Plan, Start New Plan, backups and their naming | design spec section 4.3 |
-| Build pipeline and outputs | design spec sections 5 and 8 |
-| Frontend structure, render hooks, navigation | design spec section 7 |
-| Multi-user server (gateway, per-user workers, remote mode, ops) | design spec section 3.6; `documentation/future/multi-user-server-*.md` |
-| Three local apps (Planner, Financial Insights, Admin app) and the shared identity store | design spec section 3.7; `documentation/archive/multi-user/admin-app-plan.md` |
+| Launch modes (desktop PyWebView with no HTTP, server mode on port 5050), request lifecycle | `DESIGN.md` Part A section 3.1, 3.2 |
+| Local route registry (`src/server/`, five route files, `route_manifest.py`) and services | `DESIGN.md` Part A sections 3.3, 3.4 |
+| Workspace, paths and the frozen exe (`BASE_DIR` is `_internal/`; user data resolves from the exe path or `sys._MEIPASS`, never `BASE_DIR`) | `DESIGN.md` Part A section 3.5 |
+| Where plan data lives: `plan.rpx`, `local_state/app.db`, the legacy database, `input/` | `DESIGN.md` Part A section 4.1 |
+| Row model, writers, CSV exchange, switch and tier rows | `DESIGN.md` Part A section 4.6 |
+| Save As, Load Saved Plan, Start New Plan, backups and their naming | `DESIGN.md` Part A section 4.3 |
+| Build pipeline and outputs | `DESIGN.md` Part A sections 5 and 8 |
+| Frontend structure, render hooks, navigation | `DESIGN.md` Part A section 7 |
+| Multi-user server (gateway, per-user workers, remote mode, ops) | `DESIGN.md` Part A section 3.6; `documentation/archive/multi-user/multi-user-server-*.md` |
+| Three local apps (Planner, Financial Insights, Admin app) and the shared identity store | `DESIGN.md` Part A section 3.7; `documentation/archive/multi-user/admin-app-plan.md` |
 | One-time conversion of an old install | `OPERATIONS_RUNBOOK.md` |
 
 #### Rules that bite

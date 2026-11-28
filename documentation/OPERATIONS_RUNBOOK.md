@@ -69,7 +69,7 @@ The **Year-End Transition** page (Track & Reconcile) lists these steps in order,
    income, confirm `qbi_sstb` (Cashflow > Self-Employment) is set correctly: TRUE
    when the business is a specified service trade or business. The register
    (row A1) records the CPA's answer that it is one, but the field defaults to
-   FALSE and must be set in the plan itself (see `NOTICE_WORDING_2026-11_WAVE2.md`,
+   FALSE and must be set in the plan itself (see `FINANCIAL_METHODS.md` part 5,
    notice N8). Also review
    `qbi_ubia` and the QBI thresholds after the new Revenue Procedure.
 
@@ -99,12 +99,12 @@ place mislabels its value year and silently mis-indexes every later year.
    already has. The file itself is the list of families (open
    `reference_src/tax_law_v10.json` and add a row for each `family` it holds,
    including any added since this runbook was written), and section L of
-   `PLANNING_ASSUMPTIONS_AND_EXPERT_DECISIONS_REGISTER.md` records, per law, what
+   `FINANCIAL_METHODS.md` part 1 (the register) records, per law, what
    the system assumes, how it is sourced and whether it is indexed or fixed
    by statute. Keep one source: do not copy the family list back into this file.
    Families that are statutory and not indexed (the NIIT threshold, the
    student-loan statutory cap, the early-distribution rate, the rental rules in
-   `RENTAL_TAX_RULES.md`) still need their value re-confirmed each year.
+   `FINANCIAL_METHODS.md` part 2) still need their value re-confirmed each year.
    Leave the previous rows in place: the lookup uses them for earlier years.
 3. Update `reference_src/tax_update_dashboard.csv`: for each family you just
    refreshed, set `year` to the new value year and `last_reviewed` to today.
@@ -113,7 +113,7 @@ place mislabels its value year and silently mis-indexes every later year.
    values is worse than a visible banner.
 4. `tax_constants.csv` has been removed; the dated dataset
    (`reference_src/tax_law_v10.json`) is the single source.
-5. **Rental constants.** The rental constants (`residential_rental_recovery_years`, `passive_rental_*`, the 25% recapture cap), the Table A-6 depreciation percentages and the passive-loss thresholds were verified by the household's tax preparer on 2026-10-13 against tax year 2025 rules only. Re-check the 2026 values and Table A-6 with the preparer at this update, then update `documentation/reference/RENTAL_TAX_RULES.md` (rules in that file).
+5. **Rental constants.** The rental constants (`residential_rental_recovery_years`, `passive_rental_*`, the 25% recapture cap), the Table A-6 depreciation percentages and the passive-loss thresholds were verified by the household's tax preparer on 2026-10-13 against tax year 2025 rules only. Re-check the 2026 values and Table A-6 with the preparer at this update, then update `documentation/FINANCIAL_METHODS.md` (rules in that file).
 6. **Contribution limits are not reference data.** 401(k), HSA (self-only and
    family) and similar limits are per-household Plan Data fields -- for example
    `annual_401k_limit_base_year` (Cashflow > Retirement Contributions) and
@@ -131,7 +131,7 @@ place mislabels its value year and silently mis-indexes every later year.
    comparison state under consideration) -- state legislative sessions run on
    their own schedule, not a fixed month, so re-check this row whenever state
    tax law changes, not just annually.
-9. Update `documentation/reference/PLANNING_ASSUMPTIONS_AND_EXPERT_DECISIONS_REGISTER.md`: section L (laws, guidance and rates) gets
+9. Update `documentation/FINANCIAL_METHODS.md`: section L (laws, guidance and rates) gets
    the new values, last-reviewed dates and next expected update; scan sections A to D and R for rows still marked TBA.
 10. Measure before you regenerate anything: run
    `python tools/regen_golden_master.py measure`, confirm the movement in
@@ -693,7 +693,7 @@ neither `data`, `state` nor the running service.
 
 ## 4. Security owner checks
 
-Source: `documentation/reference/SECURITY_REVIEW_2026-11-23.md, sections 9 to 11` (archived; merged here 2026-11-28).
+Source: `documentation/archive/reports/SECURITY_REVIEW_2026-11-23.md, sections 9 to 11` (archived; merged here 2026-11-28).
 The finding ids (X-1 and so on) refer to that review; its living parts move to the security model.
 
 ### 9. Owner verification steps (items that could not be confirmed here)

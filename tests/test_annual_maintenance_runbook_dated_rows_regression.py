@@ -20,7 +20,7 @@ def test_runbook_points_at_the_dataset_and_register_instead_of_copying_the_famil
     # One source: the dataset itself is the list of value families, and the
     # register's section L records what each law assumes. The runbook must say so.
     assert "tax_law_v10.json" in RUNBOOK
-    assert "PLANNING_ASSUMPTIONS_AND_EXPERT_DECISIONS_REGISTER.md" in RUNBOOK
+    assert "FINANCIAL_METHODS.md` part 1 (the register)" in RUNBOOK
     assert "section L" in RUNBOOK
 
 

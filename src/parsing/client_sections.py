@@ -72,7 +72,7 @@ def load_stream(data, c, name, annuitant='wife'):
     s['div_rate'] = _n(_v(data,'Income Streams',name,'dividend_rate',str(c['ann_div'])), c['ann_div'])
     # add_pct = reinvested fraction (20% default); cash payout = 1 - add_pct
     s['add_pct']  = _n(_v(data,'Income Streams',name,'additional_income_pct',str(c['ann_add'])), c['ann_add'])
-    # Gross monthly payment: the engine taxes this itself (FUNCTIONAL_SPEC §6).
+    # Gross monthly payment: the engine taxes this itself (DESIGN.md Part B §6).
     s['init_pmt'] = _n(_v(data,'Income Streams',name,'initial_guaranteed_income_payment','0'), 0)
     # Optional net deposit after withholding -- reference only, never fed to the
     # engine. Blank = no withholding (net = gross).
