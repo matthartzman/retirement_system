@@ -69,8 +69,13 @@ def _load_federal_tax_law_tables(reference_year=None):
                     'tax_year': item.effective_year,
                     'source': item.source,
                 }
+        # The value year of the table as_engine_tables() picked for ``year`` (the same in-force
+        # filter as bracket_table), not the latest table on file: a later dated table (the next
+        # year's, loaded in December) must not relabel this year's values and skip a year of indexing.
         provenance['_ordinary_bracket_effective_year'] = {
-            'tax_year': max((b.effective_year for b in ds.brackets if b.bracket_type == 'ordinary'), default=year),
+            'tax_year': max((b.effective_year for b in ds.brackets if b.bracket_type == 'ordinary'
+                             and b.effective_year <= year and (b.expires_year is None or year <= b.expires_year)),
+                            default=year),
             'source': ds.generated_from,
         }
         return engine, provenance, ds.generated_from

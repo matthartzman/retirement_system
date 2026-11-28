@@ -25,6 +25,8 @@ from src.tax_law import default_tax_law_dataset
     # 2026 MFJ: exemption 140,200, phase-out starts 1,000,000 at 50%, break 244,500.
     (2026, 1_200_000, 0.26 * 244_500 + 0.28 * (1_200_000 - (140_200 - 0.5 * 200_000) - 244_500)),
     (2026, 2_000_000, 0.26 * 244_500 + 0.28 * (2_000_000 - 244_500)),
+    # 2027 MFJ (Rev. Proc. 2026-35 sec. 3.11): exemption 144,700, phase-out from 1,031,900 at 50%, break 252,500.
+    (2027, 1_200_000, 0.26 * 252_500 + 0.28 * (1_200_000 - (144_700 - 0.5 * 168_100) - 252_500)),
 ])
 def test_amt_mfj_closed_form(year, amti, expected):
     assert core.tentative_minimum_tax(amti, 0.0, "MFJ", year, 0.0) == pytest.approx(expected, abs=0.01)
@@ -51,7 +53,9 @@ def test_amt_2025_rate_break_is_the_2025_value():
 
 def test_amt_later_years_compound_the_latest_row():
     ds = default_tax_law_dataset()
-    assert ds.indexed_value("amt_exemption", 2028, 0.03, filing_status="MFJ") == pytest.approx(140_200 * 1.03 ** 2)
+    # The latest dated row is 2027 (Rev. Proc. 2026-35): 2028 compounds it one year.
+    assert ds.indexed_value("amt_exemption", 2027, 0.03, filing_status="MFJ") == 144_700
+    assert ds.indexed_value("amt_exemption", 2028, 0.03, filing_status="MFJ") == pytest.approx(144_700 * 1.03)
     # Phase-out rate is not indexed.
     assert ds.lookup_or_earliest("amt_phaseout_rate", 2030, filing_status="MFJ").value == 0.50
 
@@ -61,13 +65,15 @@ def test_amt_later_years_compound_the_latest_row():
 def test_qlac_limit_unchanged_for_2026_and_indexed_after():
     assert core.qlac_premium_limit(2025, 0.03) == 210_000
     assert core.qlac_premium_limit(2026, 0.03) == 210_000   # Notice 2025-67: not mechanically inflated
-    assert core.qlac_premium_limit(2027, 0.03) == pytest.approx(210_000 * 1.03)
+    assert core.qlac_premium_limit(2027, 0.03) == 220_000   # Notice 2026-66
+    assert core.qlac_premium_limit(2028, 0.03) == pytest.approx(220_000 * 1.03)
 
 
 def test_qcd_limit_2026():
     assert core.qcd_annual_limit(2025, 0.03) == 108_000
     assert core.qcd_annual_limit(2026, 0.03) == 111_000
-    assert core.qcd_annual_limit(2027, 0.03) == pytest.approx(111_000 * 1.03)
+    assert core.qcd_annual_limit(2027, 0.03) == 114_000   # Notice 2026-66
+    assert core.qcd_annual_limit(2028, 0.03) == pytest.approx(114_000 * 1.03)
 
 
 def test_student_loan_phaseout_rows_2026():
@@ -128,8 +134,9 @@ def test_part_d_and_wage_base_rows():
 
 
 def test_federal_estate_default_derived_from_household():
-    assert parse_estate_planning({}, household_size=1)["fed_exempt"] == 15_000_000
-    assert parse_estate_planning({}, household_size=2)["fed_exempt"] == 30_000_000
-    assert parse_estate_planning({})["fed_exempt"] == 30_000_000   # unknown size keeps the couple default
+    # The latest dated row: 15,480,000 per person for 2027 (Rev. Proc. 2026-35 sec. 3.44).
+    assert parse_estate_planning({}, household_size=1)["fed_exempt"] == 15_480_000
+    assert parse_estate_planning({}, household_size=2)["fed_exempt"] == 30_960_000
+    assert parse_estate_planning({})["fed_exempt"] == 30_960_000   # unknown size keeps the couple default
     explicit = {"Estate Planning": {"Federal": {"exemption_mfj": "30000000"}}}
     assert parse_estate_planning(explicit, household_size=1)["fed_exempt"] == 30_000_000

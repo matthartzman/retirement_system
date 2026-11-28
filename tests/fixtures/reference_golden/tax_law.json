@@ -3658,6 +3658,1501 @@
       "source": "IRC 170(p) added by OBBBA sec. 70424: cash gifts to public charities (not donor-advised funds) by a taxpayer taking the standard deduction; fixed, not indexed; no carryforward (secondary sources; confirm against the statute)",
       "status": "legislated"
      }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "standard_deduction",
+      "value": 33200,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "standard_deduction_over65",
+      "value": 1700,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(3)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "standard_deduction",
+      "value": 16600,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "standard_deduction_over65",
+      "value": 2100,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(3)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "standard_deduction",
+      "value": 24925,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "standard_deduction_over65",
+      "value": 2100,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(3)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "standard_deduction",
+      "value": 16600,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "standard_deduction_over65",
+      "value": 1700,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.15(3)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "ltcg_0pct_top",
+      "value": 102100,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "ltcg_15pct_top",
+      "value": 633600,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "ltcg_0pct_top",
+      "value": 51050,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "ltcg_15pct_top",
+      "value": 563200,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "ltcg_0pct_top",
+      "value": 68350,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "ltcg_15pct_top",
+      "value": 598400,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "ltcg_0pct_top",
+      "value": 51050,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "ltcg_15pct_top",
+      "value": 316800,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.03",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "amt_exemption",
+      "value": 144700,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "amt_phaseout_start",
+      "value": 1031900,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "amt_phaseout_rate",
+      "value": 0.5,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11 (statutory 50%; the complete-phaseout amounts equal the threshold plus twice the exemption)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "amt_exemption",
+      "value": 93000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "amt_phaseout_start",
+      "value": 515950,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "amt_phaseout_rate",
+      "value": 0.5,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11 (statutory 50%; the complete-phaseout amounts equal the threshold plus twice the exemption)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "amt_exemption",
+      "value": 72350,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "amt_phaseout_start",
+      "value": 515950,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "amt_phaseout_rate",
+      "value": 0.5,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11 (statutory 50%; the complete-phaseout amounts equal the threshold plus twice the exemption)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "amt_rate_break",
+      "value": 252500,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.11 (all other taxpayers; MFS 126,250, halved by the engine)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qbi_threshold",
+      "value": 416600,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qbi_phasein_width",
+      "value": 150000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(1) (phase-in range end less threshold; statutory width)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qbi_min_deduction",
+      "value": 415,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(2)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qbi_min_income",
+      "value": 1030,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(2)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "qbi_threshold",
+      "value": 208300,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(1)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "qbi_phasein_width",
+      "value": 75000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(1) (phase-in range end less threshold; statutory width)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "qbi_min_deduction",
+      "value": 415,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(2)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "qbi_min_income",
+      "value": 1030,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.28(2)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "student_loan_interest_phaseout_start",
+      "value": 180000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.31",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "student_loan_interest_phaseout_end",
+      "value": 210000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.31",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "student_loan_interest_phaseout_start",
+      "value": 90000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.31",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "student_loan_interest_phaseout_end",
+      "value": 105000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.31",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "federal_estate_basic_exclusion",
+      "value": 15480000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.44. Per person. Portability/credit-shelter arithmetic is NOT attorney-reviewed.",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qcd_annual_limit",
+      "value": 114000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Notice 2026-66 (2027 retirement plan and IRA amounts; read from the irs.gov PDF on 2026-11-28); section 408(d)(8)(A)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "qlac_premium_limit",
+      "value": 220000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Notice 2026-66 (2027 retirement plan and IRA amounts; read from the irs.gov PDF on 2026-11-28); 1.401(a)(9)-6(q)(2)(ii)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "ss_wage_base",
+      "value": 192300,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "SSA 2027 COLA Fact Sheet (https://www.ssa.gov/news/en/cola/factsheets/2027.html; read on 2026-11-28): maximum taxable earnings 192,300",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "part_b_base_premium_monthly",
+      "value": 209.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28): standard Part B premium",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "part_d_base_premium_monthly",
+      "value": 41.33,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS Annual Release of Part D National Average Monthly Bid Amount, CY 2027 (July 28, 2026; read from the cms.gov PDF on 2026-11-28). A national reference amount, not a selected plan premium.",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier1_threshold",
+      "value": 224000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier1_part_b_surcharge_monthly",
+      "value": 83.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier1_part_d_surcharge_monthly",
+      "value": 15.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier2_threshold",
+      "value": 282000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier2_part_b_surcharge_monthly",
+      "value": 209.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier2_part_d_surcharge_monthly",
+      "value": 39.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier3_threshold",
+      "value": 354000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier3_part_b_surcharge_monthly",
+      "value": 335.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier3_part_d_surcharge_monthly",
+      "value": 64.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier4_threshold",
+      "value": 424000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier4_part_b_surcharge_monthly",
+      "value": 460.6,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier4_part_d_surcharge_monthly",
+      "value": 88.3,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier5_threshold",
+      "value": 750000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier5_part_b_surcharge_monthly",
+      "value": 502.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "irmaa_tier5_part_d_surcharge_monthly",
+      "value": 96.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier1_threshold",
+      "value": 112000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier1_part_b_surcharge_monthly",
+      "value": 83.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier1_part_d_surcharge_monthly",
+      "value": 15.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier2_threshold",
+      "value": 141000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier2_part_b_surcharge_monthly",
+      "value": 209.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier2_part_d_surcharge_monthly",
+      "value": 39.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier3_threshold",
+      "value": 177000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier3_part_b_surcharge_monthly",
+      "value": 335.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier3_part_d_surcharge_monthly",
+      "value": 64.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier4_threshold",
+      "value": 212000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier4_part_b_surcharge_monthly",
+      "value": 460.6,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier4_part_d_surcharge_monthly",
+      "value": 88.3,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier5_threshold",
+      "value": 500000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier5_part_b_surcharge_monthly",
+      "value": 502.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "name": "irmaa_tier5_part_d_surcharge_monthly",
+      "value": 96.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier1_threshold",
+      "value": 112000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier1_part_b_surcharge_monthly",
+      "value": 83.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier1_part_d_surcharge_monthly",
+      "value": 15.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier2_threshold",
+      "value": 141000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier2_part_b_surcharge_monthly",
+      "value": 209.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier2_part_d_surcharge_monthly",
+      "value": 39.7,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier3_threshold",
+      "value": 177000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier3_part_b_surcharge_monthly",
+      "value": 335.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier3_part_d_surcharge_monthly",
+      "value": 64.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier4_threshold",
+      "value": 212000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier4_part_b_surcharge_monthly",
+      "value": 460.6,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier4_part_d_surcharge_monthly",
+      "value": 88.3,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier5_threshold",
+      "value": 500000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier5_part_b_surcharge_monthly",
+      "value": 502.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "name": "irmaa_tier5_part_d_surcharge_monthly",
+      "value": 96.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier1_threshold",
+      "value": 112000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier1_part_b_surcharge_monthly",
+      "value": 460.6,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier1_part_d_surcharge_monthly",
+      "value": 88.3,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier2_threshold",
+      "value": 388000,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier2_part_b_surcharge_monthly",
+      "value": 502.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "name": "irmaa_tier2_part_d_surcharge_monthly",
+      "value": 96.4,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "CMS 2027 Medicare Parts A & B Premiums and Deductibles fact sheet (published 2026-11-17; read on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band1_fpl_floor",
+      "value": 0.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band1_initial",
+      "value": 0.0215,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band1_final",
+      "value": 0.0215,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band2_fpl_floor",
+      "value": 1.33,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band2_initial",
+      "value": 0.0323,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band2_final",
+      "value": 0.043,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band3_fpl_floor",
+      "value": 1.5,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band3_initial",
+      "value": 0.043,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band3_final",
+      "value": 0.0678,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band4_fpl_floor",
+      "value": 2.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band4_initial",
+      "value": 0.0678,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band4_final",
+      "value": 0.0866,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band5_fpl_floor",
+      "value": 2.5,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band5_initial",
+      "value": 0.0866,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band5_final",
+      "value": 0.1022,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band6_fpl_floor",
+      "value": 3.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band6_initial",
+      "value": 0.1022,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_band6_final",
+      "value": 0.1022,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_max_fpl",
+      "value": 4.0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxLawValue",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "name": "aca_applicable_pct_original_credit_above_max",
+      "value": 0,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-26 sec. 3.01 (2027 applicable percentage table; read from the irs.gov PDF on 2026-11-28) (no credit above 400% FPL)",
+      "status": "verified"
+     }
     }
    ]
   },
@@ -4500,6 +5995,426 @@
       "effective_year": 2026,
       "expires_year": null,
       "source": "IRS Rev. Proc. 2025-32 (checked against the PDF on 2026-09-29)",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 0,
+      "upper": 25600,
+      "rate": 0.1,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 25600,
+      "upper": 104050,
+      "rate": 0.12,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 104050,
+      "upper": 218250,
+      "rate": 0.22,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 218250,
+      "upper": 416650,
+      "rate": 0.24,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 416650,
+      "upper": 529100,
+      "rate": 0.32,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 529100,
+      "upper": 793650,
+      "rate": 0.35,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFJ",
+      "bracket_type": "ordinary",
+      "lower": 793650,
+      "upper": null,
+      "rate": 0.37,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 0,
+      "upper": 12800,
+      "rate": 0.1,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 12800,
+      "upper": 52025,
+      "rate": 0.12,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 52025,
+      "upper": 109125,
+      "rate": 0.22,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 109125,
+      "upper": 208325,
+      "rate": 0.24,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 208325,
+      "upper": 264550,
+      "rate": 0.32,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 264550,
+      "upper": 661375,
+      "rate": 0.35,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "Single",
+      "bracket_type": "ordinary",
+      "lower": 661375,
+      "upper": null,
+      "rate": 0.37,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 0,
+      "upper": 18250,
+      "rate": 0.1,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 18250,
+      "upper": 69650,
+      "rate": 0.12,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 69650,
+      "upper": 109100,
+      "rate": 0.22,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 109100,
+      "upper": 208300,
+      "rate": 0.24,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 208300,
+      "upper": 264550,
+      "rate": 0.32,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 264550,
+      "upper": 661350,
+      "rate": 0.35,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "HOH",
+      "bracket_type": "ordinary",
+      "lower": 661350,
+      "upper": null,
+      "rate": 0.37,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 0,
+      "upper": 12800,
+      "rate": 0.1,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 12800,
+      "upper": 52025,
+      "rate": 0.12,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 52025,
+      "upper": 109125,
+      "rate": 0.22,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 109125,
+      "upper": 208325,
+      "rate": 0.24,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 208325,
+      "upper": 264550,
+      "rate": 0.32,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 264550,
+      "upper": 396825,
+      "rate": 0.35,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
+      "status": "verified"
+     }
+    },
+    {
+     "$dataclass": "src.tax_law.TaxBracket",
+     "fields": {
+      "jurisdiction": "US",
+      "filing_status": "MFS",
+      "bracket_type": "ordinary",
+      "lower": 396825,
+      "upper": null,
+      "rate": 0.37,
+      "effective_year": 2027,
+      "expires_year": null,
+      "source": "IRS Rev. Proc. 2026-35 (2027 inflation adjustments; read from the irs.gov PDF on 2026-11-28) sec. 3.01",
       "status": "verified"
      }
     }

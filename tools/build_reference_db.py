@@ -40,7 +40,7 @@ from src.stores.ref_access import shipped_reference_path  # noqa: E402
 from tools.reference_slices import SLICES  # noqa: E402
 
 # Bump when reference data is re-released (for example the annual tax update).
-REFERENCE_RELEASE = "2026.10"
+REFERENCE_RELEASE = "2026.11"
 SOURCE_DIR = ROOT / "reference_src"
 DEFAULT_OUT = shipped_reference_path()
 
