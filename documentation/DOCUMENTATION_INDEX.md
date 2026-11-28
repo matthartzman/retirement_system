@@ -11,13 +11,13 @@ plan in `future/` and in `archive/superpowers/` dated 2026-09-16 or later carrie
 
 | Document | Use it for |
 |---|---|
+| `../README.md` (repository root) | The household's guide, also shipped: the three apps, sign-in, two-factor, grants, where data lives, backups, CSV import and export (merged 2026-11-28 from the READMEs now in `archive/readme/`) |
 | `OPERATIONS_RUNBOOK.md` | Every owner and operator procedure: annual maintenance, Financial Insights remote access, multi-user server operations, security owner checks, legacy conversion, golden-master recovery, Monarch manual run (merged 2026-11-28 from the runbooks now in `archive/reference/` and `archive/multi-user/`) |
 
 ## reference/ (living)
 
 | Document | Use it for |
 |---|---|
-| `reference/readme/README.md` | End-user README shipped with the app |
 | `reference/CLAUDE.md` | Commands, testing discipline and architecture notes for AI-assisted sessions |
 | `reference/CONTRIBUTING.md` | Contributor setup, tests, documentation layout |
 | `reference/FUNCTIONAL_SPEC.md` | What the household can do (behavior today) |
@@ -39,7 +39,6 @@ plan in `future/` and in `archive/superpowers/` dated 2026-09-16 or later carrie
 | `reference/NOTICE_WORDING_2026-11_WAVE2.md`, `reference/PROFESSIONAL_REVIEW_ENGAGEMENT_NOTES_2026-11.md` | Limitation-notice wording and the CPA and attorney engagement notes from the 2026-11-10 system review |
 | `reference/PLANNING_ASSUMPTIONS_AND_EXPERT_DECISIONS_REGISTER.md` | Living register: expert decisions, laws and rates with update schedules, and other assumptions needing review (maintenance rules inside) |
 | `archive/reference/MC_PARITY_MEASUREMENT_WI009.md`, `archive/reference/MC_PARITY_MEASUREMENT_WI036.md`, `archive/reference/WP11_REACHABILITY.md` | Measurements cited from code comments and tools (Monte Carlo parity; WP11 reachability output) |
-| `reference/readme/CLEAN_PACKAGE_README.md` | Notes shipped with the clean package |
 
 ## future/
 

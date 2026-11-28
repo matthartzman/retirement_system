@@ -342,7 +342,7 @@ def bump(new_version: str) -> str | None:
     # Manifest" heading (finding DOC-202, system review 2026-09-07: this
     # file, like admin.html before item 3b, was never in this script's
     # replace-set, so it kept reading "v11" a full version bump after the
-    # rest of the app moved to v12). documentation/reference/readme/README.md's
+    # rest of the app moved to v12). the root README.md's
     # heading is deliberately NOT tracked here -- DOC-202 also removed the
     # version number from it entirely, since the running app already
     # reports its own version and a second hardcoded copy is just another

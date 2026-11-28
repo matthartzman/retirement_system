@@ -62,11 +62,14 @@ def main() -> int:
 
     for path in ROOT.glob('RELEASE_NOTES*.md'):
         errors.append(f'Release note must be under documentation/reference/release_notes/: {path.relative_to(ROOT)}')
-    for path in ROOT.glob('*README*.md'):
-        errors.append(f'README must be under documentation/reference/readme/: {path.relative_to(ROOT)}')
+    # One README, at the package root (system review 2026-11-28, W1-03). Older
+    # READMEs are kept only as history under documentation/archive/.
+    if not (ROOT / 'README.md').exists():
+        errors.append('README.md is missing from the package root.')
     for path in ROOT.rglob('*README*.md'):
-        if not path.is_relative_to(ROOT / 'documentation' / 'reference' / 'readme'):
-            errors.append(f'README must be under documentation/reference/readme/: {path.relative_to(ROOT)}')
+        if path == ROOT / 'README.md' or path.is_relative_to(ROOT / 'documentation' / 'archive'):
+            continue
+        errors.append(f'Only the root README.md is allowed (history goes under documentation/archive/): {path.relative_to(ROOT)}')
     for name in ROOT_LAUNCHER_NAMES:
         if (ROOT / name).exists():
             errors.append(f'Launcher/desktop helper must be under tools/: {name}')

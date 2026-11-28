@@ -14,7 +14,7 @@ def test_release_notes_are_under_documentation_release_notes():
 def _is_inside_nested_checkout(path: Path) -> bool:
     """True if `path` lives inside a git worktree nested under ROOT.
 
-    Parallel checkouts each carry their own documentation/reference/readme/ copy, which
+    Parallel checkouts each carry their own README copies, which
     is out of scope for THIS project's README-location policy. This used to be
     handled by excluding the literal path component 'worktrees', which only
     covered .claude/worktrees/ -- a worktree created anywhere else (e.g.
@@ -35,7 +35,7 @@ def _is_inside_nested_checkout(path: Path) -> bool:
     return False
 
 
-def test_readmes_are_under_documentation_readme():
+def test_the_only_readme_is_at_the_root():
     # node_modules/ is gitignored, vendored, third-party code (added when
     # tests/e2e/'s Playwright suite landed) -- its own packages' READMEs are
     # not this project's to relocate. .venv/ is the same kind of vendored
@@ -51,12 +51,13 @@ def test_readmes_are_under_documentation_readme():
         and 'dist' not in p.parts
         and 'node_modules' not in p.parts
         and '.venv' not in p.parts
-        and not p.is_relative_to(ROOT / 'documentation' / 'reference' / 'readme')
+        and p != ROOT / 'README.md'
+        and not p.is_relative_to(ROOT / 'documentation' / 'archive')
         and not _is_inside_nested_checkout(p)
     ]
+    # One README at the root (system review 2026-11-28, W1-03); history under documentation/archive/.
     assert outside == []
-    assert (ROOT / 'documentation' / 'reference' / 'readme' / 'README.md').exists()
-    assert (ROOT / 'documentation' / 'reference' / 'readme' / 'CLEAN_PACKAGE_README.md').exists()
+    assert (ROOT / 'README.md').exists()
 
 
 def test_launchers_and_desktop_installer_are_consolidated_under_tools():

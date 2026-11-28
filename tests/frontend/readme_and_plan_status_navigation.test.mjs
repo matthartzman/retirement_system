@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { loadDashboardSandbox } from "./load_dashboard.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const README = fs.readFileSync(path.join(HERE, "..", "..", "documentation", "reference", "readme", "README.md"), "utf8");
+const README = fs.readFileSync(path.join(HERE, "..", "..", "README.md"), "utf8");
 const dash = loadDashboardSandbox();
 const run = (code) => vm.runInContext(code, dash);
 const steps = JSON.parse(run("JSON.stringify(STEPS.map((s) => ({id: s.id, group: s.group, title: s.title})))"));

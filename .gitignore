@@ -47,11 +47,10 @@ financial_trends_reporter/data/*.sqlite3
 # mirror the app writes for tooling/offline use, not the source of truth, so
 # nothing is lost by leaving them untracked. input/demo/ is deliberately
 # fictional demo content and stays tracked, as does ytd_transactions_sample.csv
-# (a generic template with no real transactions) and the two README files.
+# (a generic template with no real transactions). The two input README files were merged into the
+# root README.md in 2026-11 (system review W1-03) and archived.
 /input/*
 !/input/demo/
-!/input/README_INPUT_PACKAGE.md
-!/input/README_YTD_INPUTS.md
 !/input/ytd_transactions_sample.csv
 
 # Monarch Extractor (ticket 305): only monarch_extract.py and run_monarch.ps1
