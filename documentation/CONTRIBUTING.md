@@ -101,7 +101,7 @@ document *is*, not by when it was written:
 | `documentation/` (top level) | The six living documents (2026-11-28): root `README.md`, `OPERATIONS_RUNBOOK.md`, `CONTRIBUTING.md` (this file), `DESIGN.md`, `FINANCIAL_METHODS.md`, `SECURITY_MODEL.md`, plus `DOCUMENTATION_INDEX.md`. | Must be kept true. If code changes behavior a living document describes, update it in the same change. |
 | `documentation/reference/` | Generated files and records: the architecture diagram, the golden-master changelog, release notes, the backlog. | Must be kept true. If code changes behavior a reference doc describes, update the doc in the same change. Nothing historical, no prompts, no one-off reports. |
 | `documentation/future/` | Plans and specs for work that is not yet implemented (`future/superpowers/{plans,specs}`). | Move the file to `archive/` when the work ships, and record what shipped. |
-| `documentation/archive/` | Implemented, superseded or obsolete material, including dated system reviews (`archive/reports/`), shipped specs/plans (`archive/superpowers/`) and legacy notes (`archive/legacy/`). | Never cited as "current". Do not edit except to fix links. |
+| `documentation/archive/` | Implemented, superseded or obsolete material, including dated system reviews (`archive/reports/`), shipped specs/plans (`archive/superpowers/`) and legacy notes (`archive/legacy/`). | Never cited as "current". Do not edit except to fix links. Default ripgrep searches skip it (root `.ignore`); search it by passing the path explicitly. |
 
 Do not create new files under a top-level `docs/` directory
 (`tests/test_documentation_status_and_layout_regression.py` fails if any tracked

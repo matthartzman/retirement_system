@@ -1,0 +1,5 @@
+# Search exclusion for ripgrep-based search (decision D4, system review 2026-11-28, W1-08).
+# documentation/archive/ is history: default searches skip it so stale text is not mistaken for current.
+# Searching it on purpose still works: pass the path explicitly, e.g. rg PATTERN documentation/archive
+# (or the Grep tool with path set to documentation/archive). git grep is unaffected.
+/documentation/archive/
