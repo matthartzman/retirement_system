@@ -1098,7 +1098,7 @@ edited a pin constant by hand — go back to Section 3 and use the tool.
 - `tests/test_golden_master_pin_provenance.py` — the test-enforced gate.
 - `documentation/reference/GOLDEN_MASTER_CHANGELOG.md` — the record of every pin move
   and why.
-- `documentation/reference/CLAUDE.md`, "Golden master maintenance" — links back here.
+- `documentation/CONTRIBUTING.md`, "Golden master maintenance" — links back here.
 - `documentation/archive/superpowers/plans/2026-08-10-golden-master-and-at-rest-plan-data-migration.md`,
   "Phase 1" — the postmortem this runbook is built to prevent repeating.
 

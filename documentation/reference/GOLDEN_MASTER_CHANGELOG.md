@@ -1816,7 +1816,7 @@ Absolute dollars for this household are now asserted in exactly one place,
 `test_frozen_sample_plan_golden_master_regression.py`, to the cent.
 
 Also corrected two stale docs that pointed maintainers at the live plan:
-`documentation/reference/CLAUDE.md`'s "Golden master maintenance" regen snippet read
+`documentation/archive/reference/CLAUDE.md`'s "Golden master maintenance" regen snippet read
 `input/client_data.csv` (gitignored real client data, absent on CI and in any
 fresh worktree) — running it reproduces the original defect, since it prints
 figures for whatever household the author last saved rather than the frozen

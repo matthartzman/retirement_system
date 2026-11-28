@@ -32,7 +32,7 @@ component.
   uses the admin console to manage system-wide assumptions (tax law, capital
   market assumptions, pricing) across engagements.
 - **Developer/maintainer** — extends projection logic, reporting sheets, and
-  test coverage (out of scope for this document; see `documentation/reference/CLAUDE.md`).
+  test coverage (out of scope for this document; see `documentation/CONTRIBUTING.md`).
 
 ## 3. Core domain concepts
 

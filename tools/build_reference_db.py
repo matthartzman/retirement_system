@@ -19,7 +19,7 @@ data_version, content hash) and every table's DDL with the committed file. It
 compares content, not raw bytes, because the SQLite file header records the
 library version that wrote it, which differs across CI platforms.
 
-Recipe for adding a slice: documentation/reference/REFERENCE_DB_SLICES.md.
+Recipe for adding a slice: documentation/CONTRIBUTING.md.
 """
 from __future__ import annotations
 

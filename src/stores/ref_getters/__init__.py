@@ -1,6 +1,6 @@
 """Typed getters over ``reference.db``, one module per slice (WP3).
 
-Convention (see documentation/reference/REFERENCE_DB_SLICES.md):
+Convention (see documentation/CONTRIBUTING.md):
 
 - ``src/stores/ref_getters/<slice>.py`` defines plain functions
   ``def <getter>(ref: RefData | None = None) -> <old loader's type>``. With no

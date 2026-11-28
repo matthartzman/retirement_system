@@ -2,7 +2,7 @@
 
 Last verified: 2026-11-28
 Audience: the household using the planner and its companion apps. The person who runs and maintains the install
-uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/reference/CONTRIBUTING.md`.
+uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/CONTRIBUTING.md`.
 
 A local-only retirement planning workspace. You enter your plan, the app saves
 it to a plan file on this computer, and it builds an Excel and HTML report package

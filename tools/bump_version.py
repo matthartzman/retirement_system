@@ -139,7 +139,7 @@ def _top_level_doc_md_files(doc_dir: Path | None = None) -> list[Path]:
     subdirs, which are separately excluded below), minus history-named
     files. Computed at call time, not a static list, so a doc added after
     this script was written is swept without needing this file edited too --
-    found 2026-09-04: a single hardcoded `documentation/reference/CLAUDE.md` entry let
+    found 2026-09-04: a single hardcoded `documentation/CONTRIBUTING.md` entry let
     documentation/archive/F0_F1_F2_COMPLETION_SUMMARY.md and
     documentation/reference/GOLDEN_MASTER_CHANGELOG.md's own "Version 12" text sit in
     neither the sweep nor the history exclusion -- a real gap, though both
