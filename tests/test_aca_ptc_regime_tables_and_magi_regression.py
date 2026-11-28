@@ -49,12 +49,14 @@ def test_aca_row_verification_status_matches_what_was_checked():
     rows = [r for r in json.loads((ROOT / 'reference_src/tax_law_v10.json').read_text(encoding='utf-8'))['values']
             if r['name'].startswith('aca_')]
     assert rows
-    # The 2026 original-36B table was checked against IRS Rev. Proc. 2025-25 (2026-09-29).
+    # The 2026 original-36B table was checked against IRS Rev. Proc. 2025-25 (2026-09-29); the
+    # 2027 table against Rev. Proc. 2026-26 (2026-11-28).
     orig = [r for r in rows if r['name'].startswith('aca_applicable_pct_original')]
     assert orig
     for r in orig:
         assert r['status'] == 'verified', r['name']
-        assert 'Rev. Proc. 2025-25' in r['source'], r['name']
+        doc = {2026: 'Rev. Proc. 2025-25', 2027: 'Rev. Proc. 2026-26'}[r['effective_year']]
+        assert doc in r['source'], r['name']
     # The enhanced-through-year default follows the statutory schedule (Inflation Reduction Act:
     # enhanced credit through 2025, expired 2026-01-01 unless extended; owner-confirmed 2026-09-29),
     # with the unverified "no later extension" caveat kept in its source text.
@@ -76,10 +78,20 @@ def test_aca_row_verification_status_matches_what_was_checked():
     (2.25, (0.0660 + 0.0844) / 2), (2.50, 0.0844), (3.00, 0.0996), (3.50, 0.0996), (4.00, 0.0996),
 ])
 def test_original_table_values_and_interpolation(fpl_mult, pct):
+    assert math.isclose(aca_applicable_percentage(fpl_mult, enhanced=False, year=2026), pct, abs_tol=1e-9)
+
+
+# Rev. Proc. 2026-26 sec. 3.01: the 2027 table, used for 2027 and later.
+@pytest.mark.parametrize('fpl_mult, pct', [
+    (1.00, 0.0215), (1.33, 0.0323), (1.50, 0.0430), (2.00, 0.0678),
+    (2.25, (0.0678 + 0.0866) / 2), (2.50, 0.0866), (3.00, 0.1022), (3.50, 0.1022), (4.00, 0.1022),
+])
+def test_original_table_2027_values_and_interpolation(fpl_mult, pct):
     assert math.isclose(aca_applicable_percentage(fpl_mult, enhanced=False, year=2027), pct, abs_tol=1e-9)
+    assert math.isclose(aca_applicable_percentage(fpl_mult, enhanced=False, year=2031), pct, abs_tol=1e-9)
 
 
-@pytest.mark.parametrize('fpl_mult, pct', [(250, 0.0844), (350, 0.0996)])
+@pytest.mark.parametrize('fpl_mult, pct', [(250, 0.0866), (350, 0.1022)])
 def test_ptc_2027_non_enhanced_matches_table(fpl_mult, pct):
     c = _cfg()
     magi = FPL * fpl_mult / 100.0

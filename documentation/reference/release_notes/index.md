@@ -20,6 +20,7 @@ Entries:
 - [`2026-10-trends-live-snapshot.md`](2026-10-trends-live-snapshot.md) -- Financial Trends Live Snapshot: live holdings valuation, returns net of new money, estimated tax and after-tax net worth.
 - [`2026-10-wp11-file-elimination.md`](2026-10-wp11-file-elimination.md) -- WP11 storage changes: where plan data, settings and secrets live now, and CSV as import/export only.
 - [`2026-11-monarch-pipeline-fixes.md`](2026-11-monarch-pipeline-fixes.md) -- Monarch category changes that go back to an earlier value are delivered again, and the nightly import no longer writes into a demo plan or saved case.
+- [`2026-12-2027-tax-refresh.md`](2026-12-2027-tax-refresh.md) -- 2027 annual tax refresh: published IRS, SSA and CMS figures for 2027 loaded as dated rows, when each takes effect, and what households still enter themselves.
 
 - [`2026-10-engine-tax-correctness.md`](2026-10-engine-tax-correctness.md) -- October tax-correctness engine changes: senior bonus for itemizers, qualified-dividend stacking, brokerage and home/rental sale gains in income tests, symmetric survivor step-up, the rental and housing changes (H2 to H6), and the September engine changes.
 
@@ -30,6 +31,7 @@ below, or is explicitly marked "no user-visible change".
 
 | Changelog entry | Note |
 |---|---|
+| 2026-11-28 W0-01 2027 tax refresh (demo phase baseline, reference goldens) | `2026-12-2027-tax-refresh.md` |
 | 2026-10-20 WI-023b Roth LTCG cap basis | `2026-10-engine-tax-correctness.md` |
 | 2026-10-20 pin regen (WI-024 phase 2: NIIT, ACA, Social Security) | `2026-10-engine-tax-correctness.md` |
 | 2026-10-20 WI-024 phase 1 (IRMAA MAGI) | `2026-10-engine-tax-correctness.md` |
