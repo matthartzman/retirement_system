@@ -1,6 +1,6 @@
 """The /insights mount in a remote worker: token, Host, Origin, prefix stripping, redirect, flag, scrub, errors.
 
-Design: documentation/future/multi-user-insights-design.md (4.3, 5, 8). The FI app is the real one in worker mode
+Design: documentation/archive/multi-user/multi-user-insights-design.md (4.3, 5, 8). The FI app is the real one in worker mode
 (conftest workspace); the planner and failure cases use small stubs that record what reached them.
 """
 from __future__ import annotations

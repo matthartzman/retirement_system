@@ -1,7 +1,7 @@
 """Contextual Help Panel Phase 4: the prose inventory is closed out.
 
 No class A row may remain in the centre panel (every row is moved:, deleted: or kept:), and every
-class D row's merged_into target must exist. Counts are in documentation/future/ui_prose_inventory_summary.md.
+class D row's merged_into target must exist. Counts are in documentation/archive/help-work/ui_prose_inventory_summary.md.
 """
 import sys
 from pathlib import Path

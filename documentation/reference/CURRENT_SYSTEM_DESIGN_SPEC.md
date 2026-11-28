@@ -140,7 +140,7 @@ plan (`src/reference/demo_seed.rpx`) and the read-only reference database
 ### 3.6 Multi-user server (remote mode, branch stack not yet merged)
 
 A second way to run the app, for about 10 mutually untrusting users on one always-on Windows server, reached
-through Tailscale Funnel. Desktop and local server modes are unchanged. Design: `documentation/future/multi-user-server-plan.md`
+through Tailscale Funnel. Desktop and local server modes are unchanged. Design: `documentation/archive/multi-user/multi-user-server-plan.md`
 and the phase documents listed at the end of this section. Nothing here has run with real users: the security
 review's verdict is NO-GO until its six conditions are met.
 
@@ -217,7 +217,7 @@ Phase documents (`documentation/future/`): `multi-user-server-plan.md`, `-phase0
 ### 3.7 Three local apps and the shared identity store
 
 The system is three separate loopback processes that share one account store. Design and phase history:
-`documentation/future/admin-app-plan.md`.
+`documentation/archive/multi-user/admin-app-plan.md`.
 
 | App | Entry | Port | Owns |
 |---|---|---|---|
@@ -853,7 +853,7 @@ sheeted — no logic executes for it at all.
 
 ## 9. Security and permissions posture
 
-Multi-user server mode (section 3.6) is the exception: there the gateway enforces authentication (password, mandatory TOTP, CSRF, sessions) and the worker allow-list and path confinement apply; the paragraphs below describe the local desktop and server modes. See `documentation/future/multi-user-server-security-review.md`.
+Multi-user server mode (section 3.6) is the exception: there the gateway enforces authentication (password, mandatory TOTP, CSRF, sessions) and the worker allow-list and path confinement apply; the paragraphs below describe the local desktop and server modes. See `documentation/archive/multi-user/multi-user-server-security-review.md`.
 
 The current package is explicitly single-user and local-only, with
 SaaS/multi-tenant scaffolding retained as unreachable code rather than

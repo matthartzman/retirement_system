@@ -13,7 +13,7 @@
 // /opt/pw-browsers/chromium when it exists, else Playwright's own browser
 // (never `playwright install` in the sandbox):
 //   node tools/capture_wp5_screens.mjs [outDir]
-// outDir defaults to documentation/reference/wp5_screens (see its ABOUT.md).
+// outDir defaults to documentation/archive/reference/wp5_screens (see its ABOUT.md).
 import { chromium } from "@playwright/test";
 import { spawn, spawnSync } from "node:child_process";
 import http from "node:http";
@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = path.resolve(ROOT, process.argv[2] || "documentation/reference/wp5_screens");
+const OUT = path.resolve(ROOT, process.argv[2] || "documentation/archive/reference/wp5_screens");
 const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 900 },
   { name: "mobile", width: 390, height: 844 },

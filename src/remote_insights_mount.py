@@ -8,7 +8,7 @@ The planner's worker-token and Host/Origin checks live inside the planner app, s
 them. The mount therefore applies them itself, before dispatching: worker token (``/api/ping`` included), loopback
 Host, the planner's Origin/Referer rule, then on the way out the path scrub and the generic error body.
 
-Design: ``documentation/future/multi-user-insights-design.md`` (4.3).
+Design: ``documentation/archive/multi-user/multi-user-insights-design.md`` (4.3).
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 """Shared normalized output of the broker activity (all-transactions history) parsers.
 
 Pure data and helpers; every broker parser returns a ``ParsedActivity`` of rows with ``ROW_FIELDS``. See
-``documentation/future/superpowers/plans/2026-10-30-broker-activity-bulk-import-design-and-plan.md`` section 3.1.
+``documentation/archive/superpowers/plans/2026-10-30-broker-activity-bulk-import-design-and-plan.md`` section 3.1.
 """
 from __future__ import annotations
 

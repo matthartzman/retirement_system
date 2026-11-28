@@ -4,7 +4,7 @@ from __future__ import annotations
 
 Off unless ``RETIREMENT_SYSTEM_MONARCH_CONNECTOR=1`` is in the worker's environment (the gateway sets it with
 ``--monarch-connector``). Design and probe results:
-``documentation/future/multi-user-server-monarch-secrets-design.md`` section 6.
+``documentation/archive/multi-user/multi-user-server-monarch-secrets-design.md`` section 6.
 
 Sign-in. Monarch's client registration accepts only a loopback redirect (``http://127.0.0.1/callback``), so the
 callback cannot reach the server. The flow is "paste back": :func:`start` registers a public client once,

@@ -5,7 +5,7 @@ Shows that ``/insights/`` is served by the signed-in user's own worker only: nob
 or history, an admin sees only their own, the page and its API refuse a signed-out caller, routes outside the FI
 allow-list stay refused, and an **Update** leaves the plan file untouched.
 
-Design: documentation/future/multi-user-insights-design.md (section 5 and 8). Slow (three worker starts): run it once.
+Design: documentation/archive/multi-user/multi-user-insights-design.md (section 5 and 8). Slow (three worker starts): run it once.
 """
 from __future__ import annotations
 

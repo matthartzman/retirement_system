@@ -15,7 +15,7 @@ POST /api/monarch/connector/complete    {"callback_url": "<the address the brows
 POST /api/monarch/connector/sync        {"dry_run": false, "full": false} -> counts per kind
 POST /api/monarch/connector/disconnect  -> status + revoked
 
-Design: ``documentation/future/multi-user-server-monarch-secrets-design.md`` sections 1 and 6.
+Design: ``documentation/archive/multi-user/multi-user-server-monarch-secrets-design.md`` sections 1 and 6.
 """
 from __future__ import annotations
 
