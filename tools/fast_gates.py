@@ -105,6 +105,9 @@ def main() -> int:
         ("Static regression checks", [py, "tools/run_regression.py"]),
     ]
     failed = []
+    # The docs-impact check compares the branch with origin/main; refresh that ref first. Offline is
+    # fine: the check then uses the last fetched ref (and skips if there is none).
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=ROOT, capture_output=True, timeout=60, check=False)
     before = tree_snapshot()
     for label, cmd in gates:
         if not run(label, cmd):
