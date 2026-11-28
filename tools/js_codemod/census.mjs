@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Census tool for the dashboard.js module-conversion plan (documentation/archive/superpowers/plans/
 // 2026-08-06-dashboard-js-ast-module-conversion.md). Read-only: never modifies source.
-// Usage: node tools/js_codemod/census.mjs
+// Usage: node tools/js_codemod/census.mjs [--out <path>]
 //
 // v2 (2026-08-06): the original design assumed top-level functions are only
 // ever CALLED externally (safe for a one-time Object.assign value copy) and
@@ -197,7 +197,7 @@ function main() {
   const allNames = [...functions, ...variables];
 
   const externalReferences = [];
-  for (const entry of fs.readdirSync(JS_DIR)) {
+  for (const entry of fs.readdirSync(JS_DIR).sort()) {
     const full = path.join(JS_DIR, entry);
     if (full === DASHBOARD_PATH || !entry.endsWith(".js")) continue;
     const source = fs.readFileSync(full, "utf8");
@@ -219,7 +219,7 @@ function main() {
   // and does assign to its own top-level variables this way (e.g.
   // ytdTxColsCollapsed), which is functionally an external (global-scope)
   // write once type="module" makes dashboard.js's own bindings private.
-  for (const entry of fs.readdirSync(JS_DIR)) {
+  for (const entry of fs.readdirSync(JS_DIR).sort()) {
     const full = path.join(JS_DIR, entry);
     if (!entry.endsWith(".js")) continue;
     const source = fs.readFileSync(full, "utf8");
@@ -263,7 +263,22 @@ function main() {
     externally_referenced_variables: externallyReferencedVariables,
   };
 
-  const outPath = path.join(__dirname, "census_report.json");
+  // Deterministic output: sort the reference list so the report is
+  // byte-identical across runs and platforms (W1-00; readdir order and AST
+  // traversal order were not stable, so gate runs rewrote the committed copy).
+  const refKey = (r) => [r.file, r.name, r.kind, r.scope].join("|");
+  externalReferences.sort((a, b) => {
+    const ka = refKey(a);
+    const kb = refKey(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+
+  // --out <path> writes the report elsewhere (tests write to a temp path so a
+  // gate run never touches the committed copy).
+  const outIdx = process.argv.indexOf("--out");
+  const outPath = outIdx > -1 && process.argv[outIdx + 1]
+    ? path.resolve(process.argv[outIdx + 1])
+    : path.join(__dirname, "census_report.json");
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n", "utf8");
   console.log(
     `Wrote ${outPath}: ${functions.length} functions (${reassignedFunctions.length} reassigned externally), ` +
