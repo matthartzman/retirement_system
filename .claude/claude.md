@@ -61,7 +61,7 @@ heading, then Read the section.
 
 Never enter a regenerate-run-regenerate loop: at scale a wrong rate is
 indistinguishable from a right one. Verify one representative delta by hand
-first. See `documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md`.
+first. See `documentation/OPERATIONS_RUNBOOK.md`.
 ## System Architecture Diagram — regenerate on every structural change
 After adding, moving, renaming or deleting any file under `src/` or `frontend/`, changing imports between modules, or editing `module_catalog.py` / `route_manifest.py`, run `python tools/generate_system_diagram.py` and commit `documentation/reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` in the same PR. CI (`tests/test_system_architecture_diagram_freshness_regression.py`) fails otherwise.
 

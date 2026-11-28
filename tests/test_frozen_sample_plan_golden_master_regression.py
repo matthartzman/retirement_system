@@ -27,7 +27,7 @@ Last regenerated against commit fa6652b.
 
 When this file's mandatory test fails (PINNED_TERMINAL_NW / PINNED_LIFETIME_TAX
 no longer match), do NOT hand-edit the two constants below -- see
-documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md for the full recovery process
+documentation/OPERATIONS_RUNBOOK.md for the full recovery process
 (decision tree, the two method traps that previously produced a confidently
 wrong bisect result, and tools/regen_golden_master.py). A hand-edited pin with
 no matching provenance update is caught by
@@ -187,7 +187,7 @@ FROZEN_TODAY = "2026-08-04"
 # entry. Do not hand-edit the constants below without updating this line and
 # the changelog -- use `py -3.14 tools/regen_golden_master.py regen --reason
 # <file>`, which updates all three together. See
-# documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md.
+# documentation/OPERATIONS_RUNBOOK.md.
 # 2026-11-11: PINNED_TERMINAL_NW=5232148.02 PINNED_LIFETIME_TAX=1231686.10
 PINNED_TERMINAL_NW = 5232148.02
 PINNED_LIFETIME_TAX = 1231686.10

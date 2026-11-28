@@ -1361,7 +1361,7 @@ binding, because entries about unrelated work routinely restate unchanged pins.)
 process tooling, not an engine or fixture change.
 
 Added `tools/regen_golden_master.py` (`measure` / `verify-endpoint <sha>` / `origin <value>` /
-`regen --reason <file>`) and `documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md`, mechanizing the two
+`regen --reason <file>`) and `documentation/OPERATIONS_RUNBOOK.md`, mechanizing the two
 method traps recorded in the 2026-08-10 postmortem
 (`documentation/archive/superpowers/plans/2026-08-10-golden-master-and-at-rest-plan-data-migration.md`, "Phase 1"):
 `git bisect` never re-verifies the "good" endpoint you hand it (`verify-endpoint` checks it first,

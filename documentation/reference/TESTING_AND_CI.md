@@ -20,7 +20,7 @@ npm ci
 | Iterating on one function or file | Targeted tier: `pytest tests/test_x.py -v` (or `::test_name`) | Fast tier |
 | Any other non-trivial change | Fast tier | none |
 | `workbook_builder.py`, `projection_pipeline.py`, anything under `src/reporting/`, or the build/report pipeline | Fast tier | Full suite |
-| A golden-master fixture or the frozen sample plan (`tests/fixtures/csv_exchange/sample_plan_frozen/`) | Fast tier | Full suite, after `python tools/regen_golden_master.py measure` (see `GOLDEN_MASTER_RECOVERY_RUNBOOK.md`) |
+| A golden-master fixture or the frozen sample plan (`tests/fixtures/csv_exchange/sample_plan_frozen/`) | Fast tier | Full suite, after `python tools/regen_golden_master.py measure` (see `OPERATIONS_RUNBOOK.md`) |
 | Module switches, `module_catalog.py`, or anything the module on/off sweep exercises | Fast tier | Full suite (`test_all_modules_off_build_functional.py` is what catches this) |
 | Any change to engine output (new tax, rate or rule) | Fast tier | `pytest tests/test_phase_golden_equality_regression.py -v` (it is `slow`, so PR CI only runs it when engine files changed) |
 | About to push | `python tools/fast_gates.py` | Full suite when code changed |

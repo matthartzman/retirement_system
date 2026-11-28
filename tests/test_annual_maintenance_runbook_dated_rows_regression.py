@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNBOOK = (ROOT / "documentation/reference/ANNUAL_MAINTENANCE_RUNBOOK.md").read_text(encoding="utf-8")
+RUNBOOK = (ROOT / "documentation/OPERATIONS_RUNBOOK.md").read_text(encoding="utf-8")
 DASH = ROOT / "reference_src/tax_update_dashboard.csv"
 
 

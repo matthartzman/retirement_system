@@ -408,7 +408,7 @@ came from; for export `csv_exchange.part_file_for_section()` gives a section's
 primary file. Conversion step C3 (`src/legacy_conversion/steps/c3_plan_rows.py`)
 does this import for an old workspace, then applies the `plan_data_migration`
 renames, drops retired labels and writes the marker
-`plan_meta['legacy_conversion.c3']` (see `LEGACY_CONVERSION.md`).
+`plan_meta['legacy_conversion.c3']` (see `OPERATIONS_RUNBOOK.md`).
 
 **Settings, switches and tier are ordinary rows.**
 

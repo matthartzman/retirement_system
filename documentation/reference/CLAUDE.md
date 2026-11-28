@@ -48,7 +48,7 @@ pip install -r requirements.txt
 
 ## Testing Discipline
 
-Test tiers, commands, markers, naming rules, isolation rules, the "search tests/ first" checklist and what CI runs are in `documentation/reference/TESTING_AND_CI.md`. Golden-master pins are changed only through `python tools/regen_golden_master.py` (run `measure` first); see `documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md`. Do not point a script at the live plan file (`<workspace>/plan.rpx`) to regenerate pins: it is real client data, gitignored, and the tests use the committed `tests/fixtures/csv_exchange/sample_plan_frozen/` fixture instead. Do not mark a task complete without running at least the fast tier.
+Test tiers, commands, markers, naming rules, isolation rules, the "search tests/ first" checklist and what CI runs are in `documentation/reference/TESTING_AND_CI.md`. Golden-master pins are changed only through `python tools/regen_golden_master.py` (run `measure` first); see `documentation/OPERATIONS_RUNBOOK.md`. Do not point a script at the live plan file (`<workspace>/plan.rpx`) to regenerate pins: it is real client data, gitignored, and the tests use the committed `tests/fixtures/csv_exchange/sample_plan_frozen/` fixture instead. Do not mark a task complete without running at least the fast tier.
 
 ## Architecture (map)
 
@@ -66,7 +66,7 @@ The maintained description is `documentation/reference/CURRENT_SYSTEM_DESIGN_SPE
 | Frontend structure, render hooks, navigation | design spec section 7 |
 | Multi-user server (gateway, per-user workers, remote mode, ops) | design spec section 3.6; `documentation/future/multi-user-server-*.md` |
 | Three local apps (Planner, Financial Insights, Admin app) and the shared identity store | design spec section 3.7; `documentation/archive/multi-user/admin-app-plan.md` |
-| One-time conversion of an old install | `LEGACY_CONVERSION.md` |
+| One-time conversion of an old install | `OPERATIONS_RUNBOOK.md` |
 
 ### Rules that bite
 
@@ -78,7 +78,7 @@ The maintained description is `documentation/reference/CURRENT_SYSTEM_DESIGN_SPE
 
 ### Multi-user server (remote mode)
 
-Code: `src/remote_worker.py`, `src/server/remote_allowlist.py`, `src/gateway/*`, `frontend/js/remote_mode.js`, `remote_files.js` (with the optional Monarch connector panel). Plan and phase docs: `documentation/archive/multi-user/multi-user-server-plan.md` and its siblings; the runbook is `multi-user-server-operations-runbook.md`; the verdict is in `multi-user-server-security-review.md` (NO-GO for real users until its conditions are met).
+Code: `src/remote_worker.py`, `src/server/remote_allowlist.py`, `src/gateway/*`, `frontend/js/remote_mode.js`, `remote_files.js` (with the optional Monarch connector panel). Plan and phase docs: `documentation/archive/multi-user/multi-user-server-plan.md` and its siblings; the runbook is `OPERATIONS_RUNBOOK.md`; the verdict is in `multi-user-server-security-review.md` (NO-GO for real users until its conditions are met).
 - Run: `python -m src.gateway.cli create-admin ...`, then `python -m src.gateway --db <gw>\gateway.db --funnel-port 5065 --public-origin <url> --data-root <data>`; operations: `python -m src.gateway.ops backup|restore|migrate-all|funnel|power|health`.
 - A new worker route needs a decision in `remote_allowlist.py` (`ALLOWED` or `REFUSED` with a reason); an unlisted route is a 404 in remote mode. Stored paths go through `confine_path`.
 - The gateway owns `/login`, `/gateway/*`, `/api/auth/*`. CSRF is the gateway's: requests carrying the worker token skip the worker's Origin check.

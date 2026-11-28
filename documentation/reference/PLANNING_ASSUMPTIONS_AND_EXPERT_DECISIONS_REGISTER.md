@@ -16,7 +16,7 @@ This file is only useful if it is maintained. The rules:
 
 1. **Owner of the file:** the plan owner. Claude or any maintainer may propose edits; the owner approves the "Approved by" and "Date" cells.
 2. **Update it in the same change** that adds, removes or re-decides any item above: a new reference-data row, a new default, a new limitation notice, a CPA or attorney answer, a changed shortcut in the engine. A decision that is not in this file is not recorded.
-3. **Annual pass:** each January, while doing the tax-year checklist in `ANNUAL_MAINTENANCE_RUNBOOK.md`, walk section L and update "Last reviewed", "Next expected update" and the value in "Used now". In the same sitting, scan sections A to D and R for rows marked TBA and either get the answer or re-date the question.
+3. **Annual pass:** each January, while doing the tax-year checklist in `OPERATIONS_RUNBOOK.md`, walk section L and update "Last reviewed", "Next expected update" and the value in "Used now". In the same sitting, scan sections A to D and R for rows marked TBA and either get the answer or re-date the question.
 4. **Event triggers:** a new IRS Revenue Procedure, a CMS or SSA announcement, a new state budget, or a new federal law means a review of the affected section L rows within 30 days.
 5. **Dates:** write ISO dates (YYYY-MM-DD). "Owner-reported" means the proof is outside the repository. Never invent an approval; use TBA.
 6. **Do not put account numbers, balances or other household facts here.** Defaults and rules only.
@@ -33,7 +33,7 @@ This file is only useful if it is maintained. The rules:
 
 ## Coverage and limits (read before relying on this)
 
-Sources searched: `reference_src/` (tax law, state tax, capital-market, mortality, dashboard), `reference_src/schema.csv` defaults, `src/limitation_notices.py`, `ANNUAL_MAINTENANCE_RUNBOOK.md`, `BACKLOG.md`, `RENTAL_TAX_RULES.md`, `CAPITAL_GAINS_IN_AGI.md`, the 2026-11-10 system review and its findings file, the Wave 0 decision record, the notice wording files, the engagement notes, and the "open questions" and "decisions" sections of the design specs under `documentation/future/` and `documentation/archive/superpowers/`. Code was searched for "assumption" and "simplification" comments in `src/projection_stages/`.
+Sources searched: `reference_src/` (tax law, state tax, capital-market, mortality, dashboard), `reference_src/schema.csv` defaults, `src/limitation_notices.py`, `OPERATIONS_RUNBOOK.md`, `BACKLOG.md`, `RENTAL_TAX_RULES.md`, `CAPITAL_GAINS_IN_AGI.md`, the 2026-11-10 system review and its findings file, the Wave 0 decision record, the notice wording files, the engagement notes, and the "open questions" and "decisions" sections of the design specs under `documentation/future/` and `documentation/archive/superpowers/`. Code was searched for "assumption" and "simplification" comments in `src/projection_stages/`.
 
 Not covered line by line: the 3,000-line golden-master changelog, the older archived system reviews, `src/module_catalog.py`, the frontend files and the roughly 190 "Other Assets" schema rows. The rows drawn from spec open questions (C14 to C18) come from older design documents; Claude did not check each one against the current code, so **status "unknown" means unchecked, not open**. Treat this as the first complete pass, not a certified inventory.
 
@@ -129,7 +129,7 @@ Dates: 2026-11-11 CPA answers were relayed by the owner in chat; the CPA has not
 | D12 | Sales ledger and broker data | Brokers Fidelity, E*Trade, Vanguard; ledger starts at the current tax year; carryforward entered; trade date = prior business day for Monarch rows; specific-lot only; state tax on gains by residence | Owner; CPA | Owner answers | 2026-10-28 | Once | Medium | Average-cost funds (dropped) | A12 | Fidelity 1099-B parser waits for a real sample about February 2027 |
 | D13 | Transfer kind in broker importers | Deferred until a real file shows an in-kind transfer | Owner | Owner | 2026-11-02 | Once | Low | Manual transfers | | |
 | D14 | Year-end close rules | Close warns (does not block) if broker files are old; a year with no plan figure can close | Owner | Open questions 1 and 2, "Claude's call" defaults | TBA (owner answer not recorded) | Annual | Low | Block the close | | Confirm these two defaults |
-| D15 | Annual maintenance cadence | January household checklist; mid-January tax-year update; September/October SSA and CMS update | Owner | `ANNUAL_MAINTENANCE_RUNBOOK.md` | Standing | Annual | High | Calendar reminders | A16, A20 | Nothing enforces it; the app only flags stale rows |
+| D15 | Annual maintenance cadence | January household checklist; mid-January tax-year update; September/October SSA and CMS update | Owner | `OPERATIONS_RUNBOOK.md` | Standing | Annual | High | Calendar reminders | A16, A20 | Nothing enforces it; the app only flags stale rows |
 
 ## L. Laws, guidance and rates the system depends on (Part 2)
 
