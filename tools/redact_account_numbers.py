@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-time, idempotent redaction of account numbers already stored in the plan file.
 
-Design: documentation/future/superpowers/plans/2026-10-31-account-number-protection-design-and-plan.md (4.3).
+Design: documentation/archive/superpowers/plans/2026-10-31-account-number-protection-design-and-plan.md (4.3).
 
 Re-applies ``src/account_numbers`` masking to ``broker_imports.file_name``, ``broker_activity.action`` /
 ``description`` and the cue-word cases in the ``ytd_transactions`` text columns. ``broker_activity.row_key`` is left

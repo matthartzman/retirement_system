@@ -12,7 +12,6 @@ plan in `future/` and in `archive/superpowers/` dated 2026-09-16 or later carrie
 | Document | Use it for |
 |---|---|
 | `reference/readme/README.md` | End-user README shipped with the app |
-| `reference/Retirement_Planner_Concepts_Guide.docx` | Superseded (W3-10): the in-app `frontend/concepts.html` replaces it; this Word file is out of date and is not shipped (also pointed to from the README and the app's Data & Maintenance page) |
 | `reference/CLAUDE.md` | Commands, testing discipline and architecture notes for AI-assisted sessions |
 | `reference/CONTRIBUTING.md` | Contributor setup, tests, documentation layout |
 | `reference/FUNCTIONAL_SPEC.md` | What the household can do (behavior today) |
@@ -38,26 +37,25 @@ plan in `future/` and in `archive/superpowers/` dated 2026-09-16 or later carrie
 | `reference/PLANNING_ASSUMPTIONS_AND_EXPERT_DECISIONS_REGISTER.md` | Living register: expert decisions, laws and rates with update schedules, and other assumptions needing review (maintenance rules inside) |
 | `archive/reference/MC_PARITY_MEASUREMENT_WI009.md`, `archive/reference/MC_PARITY_MEASUREMENT_WI036.md`, `archive/reference/WP11_REACHABILITY.md` | Measurements cited from code comments and tools (Monte Carlo parity; WP11 reachability output) |
 | `reference/readme/CLEAN_PACKAGE_README.md` | Notes shipped with the clean package |
-| `reference/wp5_screens/`, `reference/wp12_screens/` | Owner-checkpoint screenshots and the rental-properties mockup (historical) |
 
 ## future/
 
-`future/superpowers/plans/` and `future/` hold designs and plans not yet implemented
-(or not yet verified as implemented; read each file's `Status:` line first). The
-specs and plans that used to sit in `docs/superpowers/` were all checked against the
-code and commit history in WI-016 and none was found unshipped, so they are in
-`archive/superpowers/`.
+`future/` holds exactly three live plans (owner decision D6, 2026-11-28):
+`superpowers/plans/2026-11-04-left-nav-redesign-followups.md`,
+`superpowers/plans/2026-08-17-roth-conversion-gap-design.md` and
+`Add 4 Missing Planning Strategies Implementation plan.md`. Read each file's `Status:` line first.
 
-Shipped on 2026-11-11 (W3-08): the Financial Trends designs for time scope, Live Snapshot, remote
-access, annuity plan values, financial-insight readability and recent projections moved from
-`future/superpowers/plans/` to `archive/superpowers/plans/`, each with a merge reference in its
-`Status:` line. The Trends drill-down design and plan moved too (parts d, a to c and e merged as PRs #286, #288, #289).
+Archived 2026-11-28 (W1-01): every other `future/` document described shipped work and moved to
+`archive/multi-user/` (multi-user server, gateway, Insights, shared view, admin app, identity store),
+`archive/superpowers/plans/` or `archive/help-work/` (page-help drafts, UI prose inventory, glossary
+drafts, mockups), each with an archive note on its `Status:` line. The macOS port plan is
+`archive/macos-port-plan.md`; it and the multiple-plans design have `BACKLOG.md` rows.
 
 ## archive/
 
 `archive/reports/` dated system reviews and wave plans; `archive/superpowers/`
 shipped specs and plans; `archive/legacy/` older phase notes; the rest is
-superseded planning material and inventories. `archive/PLAN_METADATA_SCHEMA.md` is the
+superseded planning material and inventories. `archive/reference/` also holds the superseded Concepts Guide `.docx` and the `wp5_screens/` and `wp12_screens/` owner-checkpoint screenshots. `archive/PLAN_METADATA_SCHEMA.md` is the
 schema for a `plan_metadata.json` file that no code reads or writes (archived in WI-016
 after a search of `src/`, `tools/`, `frontend/`, `scripts/` and `tests/` found no use; two
 tests only check the file if it happens to exist). `archive/superpowers/plans/perf-baseline-2026-09-17.json`

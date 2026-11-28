@@ -1168,7 +1168,7 @@ details.page-accordion[open]>summary::before,.page-recommendations[open]>summary
 .pf-suggest{margin-top:12px}
 .pf-suggest-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px}
 
-/* Rental Properties page (WP12.6; approved mockup documentation/reference/wp12_screens/) */
+/* Rental Properties page (WP12.6; approved mockup documentation/archive/reference/wp12_screens/) */
 .rp-page{padding-top:8px}
 .rp-head-actions{margin:4px 0 12px}
 .rp-estimate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0}

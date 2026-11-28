@@ -3,7 +3,7 @@
 
 Reads the page-level sources (STEPS desc/intro/help and the STEP_HELP pageHelp arguments in
 frontend/js/dashboard.js, plus the WI-033 summary and glossary in frontend/js/help_registry.js),
-reads the drafts file documentation/future/page_help_drafts.json, and checks that every number,
+reads the drafts file documentation/archive/help-work/page_help_drafts.json, and checks that every number,
 percent, age, proper noun and glossary term found in a page's sources still appears in its merged
 record. A fact that does not is reported as a flag; flags are never resolved silently.
 
@@ -34,9 +34,9 @@ import extract_ui_prose as eup  # noqa: E402
 
 DASHBOARD = ROOT / "frontend" / "js" / "dashboard.js"
 REGISTRY = ROOT / "frontend" / "js" / "help_registry.js"
-DRAFTS = ROOT / "documentation" / "future" / "page_help_drafts.json"
-REVIEW = ROOT / "documentation" / "future" / "page_help_review.md"
-SOURCES = ROOT / "documentation" / "future" / "page_help_sources.json"
+DRAFTS = ROOT / "documentation" / "archive" / "help-work" / "page_help_drafts.json"
+REVIEW = ROOT / "documentation" / "archive" / "help-work" / "page_help_review.md"
+SOURCES = ROOT / "documentation" / "archive" / "help-work" / "page_help_sources.json"
 
 SLOTS = ["whatFor", "connections", "options", "impact"]
 RECORD_FIELDS = ["summary"] + SLOTS
@@ -114,7 +114,7 @@ def load_sources(root: Path = ROOT):
     `<code><n>` (`<key>.<code><n>` when the sentence comes from a legacy sub-page help key).
     """
     glossary, reg_pages, pre_build = _parse_registry(root)
-    frozen = root / "documentation" / "future" / "page_help_sources.json"
+    frozen = root / "documentation" / "archive" / "help-work" / "page_help_sources.json"
     if frozen.exists() and "const STEP_HELP" not in (root / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8"):
         data = json.loads(frozen.read_text(encoding="utf-8"))
         return data["pages"], glossary, pre_build
@@ -457,7 +457,7 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--drafts", type=Path, default=DRAFTS)
     ap.add_argument("--out", type=Path, default=REVIEW)
-    ap.add_argument("--csv", type=Path, default=ROOT / "documentation" / "future" / "ui_prose_inventory.csv")
+    ap.add_argument("--csv", type=Path, default=ROOT / "documentation" / "archive" / "help-work" / "ui_prose_inventory.csv")
     ap.add_argument("--strict", action="store_true", help="exit 1 when any flag or problem exists")
     a = ap.parse_args(argv)
     pages, glossary, pre_build = load_sources(a.root)

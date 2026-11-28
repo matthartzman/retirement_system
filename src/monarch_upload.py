@@ -4,7 +4,7 @@ from __future__ import annotations
 
 A remote user cannot run the Monarch Extractor (it drives a visible browser on the server), so they download
 Monarch's exports themselves and upload them: Transactions > Download CSV, and the account balance history.
-Design: ``documentation/future/multi-user-server-monarch-secrets-design.md`` section 1.
+Design: ``documentation/archive/multi-user/multi-user-server-monarch-secrets-design.md`` section 1.
 
 The two normalisers here re-implement, on text, the extractor's ``monarch_extract.normalize_transaction`` /
 ``clean_key`` and ``monarch_balances.normalize_balances_csv``. They are not imported: the extractor folder is not

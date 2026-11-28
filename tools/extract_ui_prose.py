@@ -3,7 +3,7 @@
 
 Scans frontend/js/*.js and frontend/index.html for prose carried by prose-style CSS
 classes, title= tooltips, STEPS desc/intro/help and pageHelp(...) arguments, then writes
-documentation/future/ui_prose_inventory.csv with a class guess (A/B/C/D), level, step id,
+documentation/archive/help-work/ui_prose_inventory.csv with a class guess (A/B/C/D), level, step id,
 destination and duplicate-merge columns (plan section 3.1).
 
 Usage: python tools/extract_ui_prose.py [--out PATH] [--root PATH]
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUT = ROOT / "documentation" / "future" / "ui_prose_inventory.csv"
+DEFAULT_OUT = ROOT / "documentation" / "archive" / "help-work" / "ui_prose_inventory.csv"
 COLUMNS = ["file", "line", "class", "text", "level", "step_id", "destination",
            "merged_into", "unique_info_kept", "source_kind", "slot"]
 

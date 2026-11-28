@@ -3,7 +3,7 @@
 Why machine scope: user-scope DPAPI keys (and so Windows Credential Manager) hang off the account's password, and a
 password rotation through ``NetUserChangePassword`` with no logon session open does not reliably re-key them; the
 elevated tests measured the stored credential vanishing in about half the rotations
-(``documentation/future/multi-user-server-monarch-secrets-design.md``, "What the elevated runs measured"). A
+(``documentation/archive/multi-user/multi-user-server-monarch-secrets-design.md``, "What the elevated runs measured"). A
 machine-scope key does not depend on any account's password, so a rotation cannot orphan it.
 
 What it does NOT give you: any local account on this machine can call the same API and decrypt a blob it can read.

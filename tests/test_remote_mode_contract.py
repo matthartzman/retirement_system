@@ -1,5 +1,5 @@
 """Remote mode (``RETIREMENT_SYSTEM_REMOTE_MODE=1``): the worker contract the multi-user gateway
-relies on (documentation/future/multi-user-server-plan.md, "Remote mode (Phase 1 contract)").
+relies on (documentation/archive/multi-user/multi-user-server-plan.md, "Remote mode (Phase 1 contract)").
 
 Every check runs in-process against the session workspace with the flag switched on through the
 environment (the flag is read per call). A companion off-by-default test pins that desktop mode

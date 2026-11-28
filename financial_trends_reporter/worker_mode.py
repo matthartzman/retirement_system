@@ -4,7 +4,7 @@ The worker's workspace is pinned by environment and its active plan comes from t
 nothing here takes a user or plan id from a request. Per-plan data (history log, balances, preferences,
 decisions) lives in ``<output>/plans/<plan_id>/insights/``; nothing is written outside the workspace.
 
-Design: ``documentation/future/multi-user-insights-design.md``.
+Design: ``documentation/archive/multi-user/multi-user-insights-design.md``.
 """
 from __future__ import annotations
 

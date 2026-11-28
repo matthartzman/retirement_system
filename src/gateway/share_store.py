@@ -1,6 +1,6 @@
 """Shares (Phase 9): rows in ``gateway.db`` and record bodies under ``<data_root>/shares/``.
 
-See ``documentation/future/multi-user-shared-view-design.md`` sections 5.2 (data model), 5.5 (storage), 5.6 and 5.8
+See ``documentation/archive/multi-user/multi-user-shared-view-design.md`` sections 5.2 (data model), 5.5 (storage), 5.6 and 5.8
 (selection) and 7 (lifecycle). Every query that serves a person is scoped by the session's own user id: an owner query
 includes ``owner_user_id = <owner>`` and a viewer query includes ``grantee_user_id = <viewer>``. A share id is a random
 128-bit value that only picks within that set; it is never a capability.
