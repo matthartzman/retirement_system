@@ -44,7 +44,7 @@ export function dispatchAction(event) {
 }
 
 // toggle does not bubble, so every listener is on the capture phase.
-if (typeof document !== "undefined" && !document.__rpActionsWired) {
+if (typeof document !== "undefined" && typeof document.addEventListener === "function" && !document.__rpActionsWired) {
   document.__rpActionsWired = true;
   for (const type of EVENTS) document.addEventListener(type, dispatchAction, true);
 }

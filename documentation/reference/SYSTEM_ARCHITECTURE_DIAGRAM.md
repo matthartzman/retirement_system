@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 396 Python files under `src/`, 93 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 396 Python files under `src/`, 94 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -12,7 +12,7 @@ Every box is a real directory in the repo. Every arrow is a real `import` found 
 flowchart TB
     User(["Desktop user"]) --> FE
     subgraph FE["Frontend SPA (frontend/)"]
-        FEcount["93 JS files, browser-loaded via index.html script tags"]
+        FEcount["94 JS files, browser-loaded via index.html script tags"]
     end
     FE -->|fetch /api/*| L_HTTP_Routes
     subgraph L_HTTP_Routes["HTTP Routes (15 modules)"]
@@ -339,7 +339,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 4. `js/remote_mode.js?v=1`
 5. `js/remote_files.js?v=1`
 6. `js/text_size.js?v=1`
-7. `js/help_registry.js?v=3`
+7. `js/help_registry.js?v=4`
 8. `js/api_client.js?v=2`
 9. `js/app_store.js?v=2`
 10. `js/navigation.js?v=4`
@@ -423,10 +423,11 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 88. `js/dashboard_decomp_holdings.js?v=1`
 89. `js/spending_dashboard.js?v=12`
 
-All `.js` files found under `frontend/` (93):
+All `.js` files found under `frontend/` (94):
 
 - `frontend/js/action_dispatch.js`
 - `frontend/js/api_client.js`
+- `frontend/js/app_shell.js`
 - `frontend/js/app_store.js`
 - `frontend/js/dashboard.js`
 - `frontend/js/dashboard_batch_assumption_edit.js`
@@ -519,7 +520,7 @@ All `.js` files found under `frontend/` (93):
 - `frontend/js/spending_dashboard.js`
 - `frontend/js/text_size.js`
 
-Files present under `frontend/js/` but not referenced by `index.html`'s script tags (`action_dispatch.js`, `plan_assumptions.js`, `runtime_history.js`, `settings_renderer.js`): loaded by a different page (e.g. an admin/standalone HTML entry point), or dead code -- check before assuming either.
+Files present under `frontend/js/` but not referenced by `index.html`'s script tags (`action_dispatch.js`, `app_shell.js`, `plan_assumptions.js`, `runtime_history.js`, `settings_renderer.js`): loaded by a different page (e.g. an admin/standalone HTML entry point), or dead code -- check before assuming either.
 
 ## 6. Appendix: Full Module Dependency Table
 
