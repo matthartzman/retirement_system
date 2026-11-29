@@ -456,7 +456,7 @@ def build_html_dashboard(xlsx_path, html_path, rows, c):
                 series[label].append(_safe_number(ws.cell(row=r, column=first_series_col + i).value))
         return yrs, labels, series
 
-    # Hidden helper layout from build_sheet8: NW A:I, income K:AA, expenses AC:AM.
+    # Hidden helper layout from build_sheet_charts_dashboard: NW A:I, income K:AA, expenses AC:AM.
     if chart_data_ws is None:
         # charts_dashboard module is off — no helper sheet exists. Leave the
         # series empty so the projection-rows fallback below supplies them.
@@ -476,7 +476,7 @@ def build_html_dashboard(xlsx_path, html_path, rows, c):
         exp_total_col = _header_col('Σ Spend+Tax', 44)
         years, nw_labels, nw_ser = _extract_chart_block(chart_data_ws, year_col=1, first_series_col=2, total_col=9)
         inc_years, inc_labels, inc_ser = _extract_chart_block(chart_data_ws, year_col=11, first_series_col=12, total_col=inc_total_col)
-        # total_col must equal sheets_projection_charts.py::build_sheet8's
+        # total_col must equal sheets_projection_charts.py::build_sheet_charts_dashboard's
         # EXP_TOTAL_COL (the "Σ Spend+Tax" column) -- it was previously left at
         # 39 while EXP_SER grew to 13 series ending at column 42/EXP_TOTAL_COL
         # 43, silently dropping IRMAA/Home Sale Tax/Surplus/HELOC P&I (and, once
@@ -541,7 +541,7 @@ def build_html_dashboard(xlsx_path, html_path, rows, c):
                    '#C55A11','#E07540','#5A3E85','#9B2335','#7B3F9E','#1B7A9E',
                    '#156041','#B85C00','#8B5E3C',
                    '#16A34A']  # Rental Cash (sheets_projection_charts, feature on)
-    # Matches sheets_projection_charts.py::build_sheet8's EXP_SER colors 1:1 so
+    # Matches sheets_projection_charts.py::build_sheet_charts_dashboard's EXP_SER colors 1:1 so
     # the HTML dashboard and the Excel chart agree visually. Previously only 9
     # colors were listed (matching the same stale 9-series truncation the
     # total_col fix above addresses) -- series beyond index 8 (Other Cash

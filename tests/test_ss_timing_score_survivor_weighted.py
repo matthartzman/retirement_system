@@ -13,7 +13,7 @@ from openpyxl import Workbook
 
 from src.data_io import load_csv, parse_client
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet10
+from src.reporting.sheets_strategy import build_sheet_social_security
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,7 +34,7 @@ def _run(config_overrides=None):
         c[k] = v
     rows = project(c)
     ws = Workbook().active
-    return build_sheet10(ws, c, rows)
+    return build_sheet_social_security(ws, c, rows)
 
 
 # @pytest.mark.nightly: engine-internals-only equivalence/sweep-breadth

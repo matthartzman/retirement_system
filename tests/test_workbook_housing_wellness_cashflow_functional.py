@@ -1,6 +1,6 @@
 from openpyxl import Workbook
 
-from src.reporting.sheets_projection_facade import build_sheet6
+from src.reporting.sheets_projection_facade import build_sheet_cash_flow_projection
 
 
 def _base_config(rent=0, ltc=0):
@@ -80,7 +80,7 @@ def _row(rent=0, ltc=0):
 def _headers(config, row):
     wb = Workbook()
     ws = wb.active
-    build_sheet6(ws, config, [row])
+    build_sheet_cash_flow_projection(ws, config, [row])
     return [ws.cell(2, col).value for col in range(1, ws.max_column + 1)]
 
 

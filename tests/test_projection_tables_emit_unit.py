@@ -1,5 +1,5 @@
 """projection_tables.json (Recent Projections in Financial Insight): the build's Net Worth and Cash Flow
-tables as JSON, read back from the worksheets build_sheet5/6 just wrote so the two can't drift."""
+tables as JSON, read back from the worksheets build_sheet_net_worth_projection/6 just wrote so the two can't drift."""
 from __future__ import annotations
 
 import json
@@ -9,15 +9,15 @@ import pytest
 from openpyxl import Workbook
 
 from src.reporting.projection_tables import projection_tables_doc, table_from_sheet, write_projection_tables
-from src.reporting.sheets_projection_cashflow import build_sheet6
-from src.reporting.sheets_projection_net_worth import build_sheet5
+from src.reporting.sheets_projection_cashflow import build_sheet_cash_flow_projection
+from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
 from tests.rental_sheet_helpers import ALL_CASES, case
 
 
 def _sheets(name: str):
     c, rows = case(name)
     ws5, ws6 = Workbook().active, Workbook().active
-    return c, {"nw": (ws5, build_sheet5(ws5, c, rows)), "cf": (ws6, build_sheet6(ws6, c, rows))}
+    return c, {"nw": (ws5, build_sheet_net_worth_projection(ws5, c, rows)), "cf": (ws6, build_sheet_cash_flow_projection(ws6, c, rows))}
 
 
 @pytest.fixture(scope="module")
@@ -143,7 +143,7 @@ def _liab_sheet():
         r["additional_liabilities"] = bal
         r["total_nw"] = r["total_nw"] - bal
     ws = Workbook().active
-    return c, rows, ws, build_sheet5(ws, c, rows)
+    return c, rows, ws, build_sheet_net_worth_projection(ws, c, rows)
 
 
 def test_sheet_shows_liabilities_column_that_foots_to_total():

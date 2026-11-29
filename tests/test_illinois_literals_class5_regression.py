@@ -20,7 +20,7 @@ doesn't re-flag it without re-deriving the same investigation.
    for the golden master: this function only feeds the Asset Allocation
    sheet's taxable-sale recommendation helper, not the projection engine.
 
-2. src/reporting/sheets_strategy.py's build_sheet9: two prose spots
+2. src/reporting/sheets_strategy.py's build_sheet_retirement_strategy: two prose spots
    ('Illinois Residency' key-risk row, 'Illinois Corp Surcharge' S-corp
    comparison row + its note sentence) stated Illinois unconditionally
    regardless of the household's actual resident state. The residency row
@@ -63,7 +63,7 @@ from openpyxl import Workbook
 
 from src.core import state_estate_tax
 from src.reporting.sheets_allocation_helpers import _trade_tax_rates
-from src.reporting.sheets_strategy import build_sheet9
+from src.reporting.sheets_strategy import build_sheet_retirement_strategy
 
 
 def _minimal_sheet9_config(state, il_exempt=4_000_000.0):
@@ -81,7 +81,7 @@ def _minimal_sheet9_config(state, il_exempt=4_000_000.0):
 def _sheet9_text(c):
     wb = Workbook()
     ws = wb.active
-    build_sheet9(ws, c, [{"year": 2026}])
+    build_sheet_retirement_strategy(ws, c, [{"year": 2026}])
     return [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
 
 
@@ -108,7 +108,7 @@ def test_trade_tax_rates_handles_missing_state_without_crashing():
     assert rates["state"] == 0.0
 
 
-# --- build_sheet9: Illinois Residency row -----------------------------------
+# --- build_sheet_retirement_strategy: Illinois Residency row -----------------------------------
 
 
 def test_sheet9_residency_row_names_the_households_actual_state():
@@ -144,7 +144,7 @@ def test_sheet9_residency_row_still_correct_for_illinois():
     assert "$4.0M Illinois exemption" in combined
 
 
-# --- build_sheet9: S-corp surcharge prose -----------------------------------
+# --- build_sheet_retirement_strategy: S-corp surcharge prose -----------------------------------
 
 
 def test_sheet9_scorp_surcharge_row_names_the_households_actual_state():

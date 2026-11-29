@@ -8,8 +8,8 @@ def compute_cashflow_breakdown(row: dict[str, Any]) -> tuple[dict[str, Any], flo
 
     Purely additive, read-only snapshot of the income / portfolio-draw /
     spending / tax itemization that every downstream cash-flow consumer
-    (sheets_projection_cashflow build_sheet6, sheets_projection_charts
-    build_sheet8, results_model _cashflow_page + _chart_page) reads
+    (sheets_projection_cashflow build_sheet_cash_flow_projection, sheets_projection_charts
+    build_sheet_charts_dashboard, results_model _cashflow_page + _chart_page) reads
     verbatim, so they can never re-derive divergent numbers again. Every
     value here already exists on `row` (set by earlier stages this same
     year) by the time this runs -- this function computes nothing new and
@@ -28,7 +28,7 @@ def compute_cashflow_breakdown(row: dict[str, Any]) -> tuple[dict[str, Any], flo
 
     Reconciliation guarantees, all verified exact ($0 residual) for the
     live household in tests/test_cashflow_breakdown_single_source_of_truth.py:
-      sum(income)                          == Σ Income (build_sheet6)
+      sum(income)                          == Σ Income (build_sheet_cash_flow_projection)
       sum(expense excl. other_cash_need)   == row['total_spend']  (engine spend need)
       sum(tax)                             == row['total_tax']    (exact, by construction)
       sum(income)+sum(draws) - (sum(expense)+sum(tax)) == surplus - unfunded_gap
@@ -82,7 +82,7 @@ def compute_cashflow_breakdown(row: dict[str, Any]) -> tuple[dict[str, Any], flo
         },
         # Housing is exposed only at component grain (mortgage / rent /
         # housing_operating); their sum == row['housing_total_yr'], which is
-        # what build_sheet6 and build_sheet8 display as a single "Housing"
+        # what build_sheet_cash_flow_projection and build_sheet_charts_dashboard display as a single "Housing"
         # figure while _chart_page keeps its 3-way split. No rolled-up
         # 'housing' key is stored, so sum(expense.values()) never
         # double-counts. Every key except 'other_cash_need' sums to

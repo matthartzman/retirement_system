@@ -84,13 +84,13 @@ def test_infeasible_target_reports_best_achievable_not_a_false_answer():
 
 def test_sheet15_renders_sustainable_spending_section():
     from openpyxl import Workbook
-    from src.reporting.sheets_stress import build_sheet15
+    from src.reporting.sheets_stress import build_sheet_market_luck_stress
 
     c, rows = sample_config_and_rows(mc_sims=150, mc_sensitivity_sims=2)
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
         mc = monte_carlo(c, base_rows=rows)
         wb = Workbook()
         ws = wb.active
-        build_sheet15(ws, c, rows, mc)
+        build_sheet_market_luck_stress(ws, c, rows, mc)
     text = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("Sustainable Spending" in t for t in text)

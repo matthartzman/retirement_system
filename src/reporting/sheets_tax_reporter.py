@@ -1,7 +1,7 @@
 """Tax reporting and balance sheet generation.
 
 This module provides tax and portfolio-tracking workbook functionality:
-- build_sheet3: Balance Sheet (Today) — asset/liability summary with valuation
+- build_sheet_balance_sheet: Balance Sheet (Today) — asset/liability summary with valuation
 
 This sheet presents a comprehensive snapshot of the household's current financial
 position, reconciling to the projection engine's starting balances.
@@ -27,7 +27,7 @@ from .workbook_common import (
     write_hdr,
 )
 
-def build_sheet3(ws, c, rows):
+def build_sheet_balance_sheet(ws, c, rows):
     """Balance Sheet (Today)"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, f'BALANCE SHEET — As of {datetime.date.today()}', 6)
@@ -199,4 +199,4 @@ def build_sheet3(ws, c, rows):
        f"Grand total invested: ${grand_total:,.0f}")
 
 
-__all__ = ['build_sheet3']
+__all__ = ['build_sheet_balance_sheet']

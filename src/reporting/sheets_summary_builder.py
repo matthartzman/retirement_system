@@ -1,8 +1,8 @@
 """Excel summary sheet builder — executive summary and assumptions.
 
 This module provides the high-level Excel sheet builders for summary reports:
-- build_sheet1: Executive Summary (headline numbers, recommendations, build assumptions)
-- build_sheet2: Assumptions & Tax Law (configurable input tables)
+- build_sheet_executive_summary: Executive Summary (headline numbers, recommendations, build assumptions)
+- build_sheet_assumptions: Assumptions & Tax Law (configurable input tables)
 
 System review 2026-08-04, architect finding `reporting-facade-theater`
 (Wave 4.10): this was a facade re-importing from sheets_summary.py; it is now
@@ -102,7 +102,7 @@ def _tlh_recommendation_row(c, rows, rec_no):
             f"~${scan['totals']['transaction_cost']:,.0f} transaction cost",
             f"~${net:,.0f} net lifetime value; set tlh_policy=apply to automate", 'Sheet 2I')
 
-def build_sheet1(ws, c, rows, mc_data, ss_sweep=None):
+def build_sheet_executive_summary(ws, c, rows, mc_data, ss_sweep=None):
     """Executive Summary"""
     ws.sheet_view.showGridLines = False
     ws.column_dimensions['A'].width = 32
@@ -348,7 +348,7 @@ def build_sheet1(ws, c, rows, mc_data, ss_sweep=None):
     # paths at the same time: the auto-depreciation CSV pointer
     # ("Other Assets > Autos > depreciation_years") is genuinely useful to a
     # maintainer, so it moved to the QC sheet's Modeling Adjustments table
-    # (sheets_qc_reference.build_sheet21) rather than being deleted. No other
+    # (sheets_qc_reference.build_sheet_quality_control) rather than being deleted. No other
     # bullet here names a file, CSV field, table, or code path.
     r+=1
     write_cell(ws, r, 1, 'Assumptions Used in This Build', bold=True, bg=LGRAY)
@@ -368,7 +368,7 @@ def build_sheet1(ws, c, rows, mc_data, ss_sweep=None):
 
     qc('1. Executive Summary','Headline numbers present', True, f"LCV: ${lcv:,.0f}")
 
-def build_sheet2(ws, c, rows):
+def build_sheet_assumptions(ws, c, rows):
     """Assumptions & Tax Law"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'ASSUMPTIONS & TAX LAW — Editable Input Tables', 8)
@@ -607,4 +607,4 @@ def build_sheet2(ws, c, rows):
     qc('2. Assumptions', 'All major parameters in editable cells', True, '')
 
 
-__all__ = ['build_sheet1', 'build_sheet2']
+__all__ = ['build_sheet_executive_summary', 'build_sheet_assumptions']

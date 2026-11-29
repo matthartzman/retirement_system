@@ -6,7 +6,7 @@ deterministic_engine._next_housing_for_year). The engine itself and the UI's
 _chart_page (results_model.py) already itemized this correctly -- the bug
 was in the two workbook-side consumers:
 
-  * sheets_projection_charts.py::build_sheet8 (Excel "Charts Dashboard")
+  * sheets_projection_charts.py::build_sheet_charts_dashboard (Excel "Charts Dashboard")
     never added other_cash_need into its expense total (exp_raw) or its
     EXP_SER series list at all, so a home-purchase year's "Cash Flow --
     Spending & Taxes" bar (and its Sigma Spend+Tax total) fell short of the
@@ -42,7 +42,7 @@ from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
 from src.reporting.dashboard import build_html_dashboard
-from src.reporting.sheets_projection_charts import build_sheet8
+from src.reporting.sheets_projection_charts import build_sheet_charts_dashboard
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +68,7 @@ def _built_chart_dashboard_data(c, rows):
     ws8 = wb.active
     ws8.title = "8. Charts Dashboard"
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
-        build_sheet8(ws8, c, rows)
+        build_sheet_charts_dashboard(ws8, c, rows)
     return wb, wb["_Chart Dashboard Data"]
 
 
@@ -101,7 +101,7 @@ def test_excel_expense_and_income_bars_reconcile_in_the_purchase_year():
     """Before the fix, omitting other_cash_need from exp_raw left the expense
     bar short by the full down payment (~$800K on the original real
     household this was written against). A small residual is still expected
-    -- build_sheet8's fixed column layout doesn't itemize portfolio LTCG
+    -- build_sheet_charts_dashboard's fixed column layout doesn't itemize portfolio LTCG
     beyond the home-sale portion (documented, pre-existing, unrelated to
     this bug). On the frozen fixture's $108,000 down payment, funding it
     draws ~$180K from the taxable Trust, realizing enough LTCG (~$1,666 tax
@@ -124,7 +124,7 @@ def test_excel_expense_and_income_bars_reconcile_in_the_purchase_year():
 
 def test_dashboard_expense_extraction_total_col_matches_actual_sheet_layout():
     """Guards the exact bug class dashboard.py's total_col=39 was: a magic
-    number that must track build_sheet8's real Sigma Spend+Tax column
+    number that must track build_sheet_charts_dashboard's real Sigma Spend+Tax column
     (EXP_TOTAL_COL) but can silently drift out of sync as EXP_SER grows.
     Computed dynamically from the built sheet, not hardcoded, so this fails
     again the next time a series is added to EXP_SER without updating

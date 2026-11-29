@@ -1,6 +1,6 @@
 from openpyxl import Workbook
 
-from src.reporting.sheets_projection_facade import build_sheet5
+from src.reporting.sheets_projection_facade import build_sheet_net_worth_projection
 
 
 def _row():
@@ -63,7 +63,7 @@ def test_net_worth_account_labels_follow_account_ids_not_sorted_bucket_order():
     wb = Workbook()
     ws = wb.active
 
-    build_sheet5(ws, cfg, [_row()])
+    build_sheet_net_worth_projection(ws, cfg, [_row()])
 
     assert ws.cell(2, 10).value == "Husband IRA"
     assert ws.cell(3, 10).value == 100

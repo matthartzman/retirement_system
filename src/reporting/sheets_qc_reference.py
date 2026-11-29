@@ -28,7 +28,7 @@ def validate_all(rows, c):
     return failures
 
 
-def build_sheet21(ws, checks, rows=None, c=None):
+def build_sheet_quality_control(ws, checks, rows=None, c=None):
     # Run validation framework if rows/c provided
     validation_failures = []
     if rows and c:
@@ -141,7 +141,7 @@ def build_sheet21(ws, checks, rows=None, c=None):
     ws.column_dimensions['B'].width = 80
 
 
-def build_sheet22(ws):
+def build_sheet_glossary(ws):
     """Glossary"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'GLOSSARY OF TERMS', 4)
@@ -171,7 +171,7 @@ def build_sheet22(ws):
     qc('22. Glossary', 'All key terms defined', True, f'{len(terms)} terms')
 
 
-def build_sheet23(ws, c):
+def build_sheet_methodology(ws, c):
     """Methodology & Re-Run"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'METHODOLOGY & RE-RUN PROCESS', 6)
@@ -310,7 +310,7 @@ def build_sheet23(ws, c):
     qc('23. Methodology', 'Re-run steps and methodology documented', True, '')
 
 
-def build_sheet24(ws, c, rows):
+def build_sheet_asset_location(ws, c, rows):
     """Asset-Location Optimizer — quantifies tax savings from holding the right
     asset class in the right account (equities in Roth, bonds in IRA, etc.)."""
     ws.sheet_view.showGridLines = False
@@ -514,7 +514,7 @@ def account_reconciliation_rows(c, rows):
     return recs, max_abs_delta
 
 
-def build_sheet25(ws, c, rows):
+def build_sheet_account_reconciliation(ws, c, rows):
     """Account Reconciliation — foots every account from year to year."""
     ws.sheet_view.showGridLines = False
     ws.freeze_panes = 'A5'
@@ -575,4 +575,4 @@ def build_sheet25(ws, c, rows):
 # 10.  MAIN
 # ─────────────────────────────────────────────────────────────────────────────
 
-__all__ = ['validate_all', 'build_sheet21', 'build_sheet22', 'build_sheet23', 'build_sheet24', 'account_reconciliation_rows', 'build_sheet25']
+__all__ = ['validate_all', 'build_sheet_quality_control', 'build_sheet_glossary', 'build_sheet_methodology', 'build_sheet_asset_location', 'account_reconciliation_rows', 'build_sheet_account_reconciliation']

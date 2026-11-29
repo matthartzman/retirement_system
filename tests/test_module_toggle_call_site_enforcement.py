@@ -150,16 +150,16 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
     ),
 
     # ── Soft dependencies: another module's output is shaped by this toggle ──
-    ("src/reporting/sheets_summary_builder.py", "build_sheet1", "market_luck_stress_test"): (
+    ("src/reporting/sheets_summary_builder.py", "build_sheet_executive_summary", "market_luck_stress_test"): (
         SOFT, "executive_summary", (),
         "Suppresses the worst-case-ending-wealth and model-risk headline rows "
         "rather than showing a misleading 0%.",
     ),
-    ("src/reporting/sheets_summary_builder.py", "build_sheet1", "social_security_timing"): (
+    ("src/reporting/sheets_summary_builder.py", "build_sheet_executive_summary", "social_security_timing"): (
         SOFT, "executive_summary", (),
         "Suppresses the optimal claim-age headline.",
     ),
-    ("src/reporting/sheets_strategy.py", "build_sheet11", "hsa_drawdown"): (
+    ("src/reporting/sheets_strategy.py", "build_sheet_roth_conversion", "hsa_drawdown"): (
         SOFT, "roth_conversion_plan", (),
         "W8b: Sheet 11's one-line pointer at the HSA drawdown schedule's own "
         "tab. The pointer is already mode-gated on hsa_withdrawal_mode == "
@@ -167,12 +167,12 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "became optional in W8b and the mode can say 'optimize' on a workbook "
         "that no longer contains that sheet.",
     ),
-    ("src/reporting/sheets_projection_charts.py", "build_sheet8",
+    ("src/reporting/sheets_projection_charts.py", "_add_net_worth_percentile_chart",
      "market_luck_stress_test"): (
         SOFT, "charts_dashboard", (),
         "Embeds the percentile-band chart only when Monte Carlo ran.",
     ),
-    ("src/reporting/workbook_builder.py", "build_sheet27_planning_levers",
+    ("src/reporting/workbook_builder.py", "build_sheet_planning_levers",
      "market_luck_stress_test"): (
         SOFT, "planning_levers_echo", (),
         "The model-anchor block shows 'Not run (module off)' in the Monte Carlo "
@@ -193,7 +193,7 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
     # '<key>')`, so the sweep already has the module key and `keys` is empty
     # -- the same as every other site whose literal already names what it
     # reads.
-    ("src/reporting/sheets_stress.py", "build_sheet19", "hybrid_ltc_policy"): (
+    ("src/reporting/sheets_stress.py", "build_sheet_life_insurance", "hybrid_ltc_policy"): (
         SOFT, "life_insurance_need", (),
         "Section D's Hybrid Life/LTC verdict cell and the closing paragraph "
         "name this plan's actual configured policy (face/premium/start year) "

@@ -7,7 +7,7 @@ independently maintained and had already drifted (divergent IRMAA wording).
 from openpyxl import Workbook
 
 from src.glossary import build_glossary, GLOSSARY
-from src.reporting.sheets_qc_reference import build_sheet22
+from src.reporting.sheets_qc_reference import build_sheet_glossary
 from src.server import app
 
 HEADERS = {"X-User-Role": "admin"}
@@ -24,7 +24,7 @@ def test_build_glossary_computes_a_fresh_salt_cap_definition():
 
 def test_workbook_glossary_sheet_renders_from_the_canonical_source():
     ws = Workbook().active
-    build_sheet22(ws)
+    build_sheet_glossary(ws)
     rows = {
         ws.cell(row=r, column=1).value: ws.cell(row=r, column=2).value
         for r in range(3, ws.max_row + 1)

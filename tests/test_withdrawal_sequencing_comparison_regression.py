@@ -132,12 +132,12 @@ def test_no_bucket_left_with_room_while_reporting_a_shortfall():
 
 def test_sheet9_renders_the_comparison_section():
     from openpyxl import Workbook
-    from src.reporting.sheets_strategy import build_sheet9
+    from src.reporting.sheets_strategy import build_sheet_retirement_strategy
 
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet9(ws, c, rows)
+    build_sheet_retirement_strategy(ws, c, rows)
     text = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("Withdrawal-Sequencing" in t for t in text)
     assert any("Current Plan" in t for t in text)

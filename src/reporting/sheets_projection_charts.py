@@ -41,67 +41,8 @@ from .workbook_common import (
 from .. import allocation_policy as _ap
 
 
-def build_sheet8(ws, c, rows, mc_data=None):
-    """Charts Dashboard — visual charts on a clean dashboard sheet.
-
-    The chart source ranges are still required for Excel chart generation, but
-    they are written to a hidden helper sheet so the visible workbook page and
-    the UI result explorer are optimized for reviewing charts instead of helper
-    tables.
-    """
-    chart_ws = ws
-    chart_ws.sheet_view.showGridLines = False
-    wb = chart_ws.parent
-    data_title = '_Chart Dashboard Data'
-    if data_title in wb.sheetnames:
-        del wb[data_title]
-    data_ws = wb.create_sheet(data_title)
-    data_ws.sheet_state = 'hidden'
-    data_ws.sheet_view.showGridLines = False
-
-    title = f'CHARTS DASHBOARD — {c.get("h_nick") or c["h_name"]} & {c.get("w_nick") or c.get("w_name","")}  ·  {c["plan_start"]}–{c["plan_end"]}'
-    chart_ws.cell(row=1, column=1, value=title)
-    chart_ws['A1'].fill = fill(NAVY)
-    chart_ws['A1'].font = Font(name='Arial', bold=True, color=WHITE, size=14)
-    chart_ws['A1'].alignment = Alignment(horizontal='left', vertical='center')
-    chart_ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=14)
-    chart_ws.row_dimensions[1].height = 24
-    _rental_note = (' Rental net cash flow is a series in the Income chart (or the Spending chart when it is a net cost); '
-                    'the Rental Properties chart at the bottom adds Schedule E and equity.') if any('rental_net_cash_flow' in _r for _r in rows) else ''
-    chart_ws.cell(row=2, column=1, value='Chart source data is stored on a hidden helper sheet. Use this page and the app explorer for visuals; use detailed result sheets for tabular audits.' + _rental_note)
-    chart_ws['A2'].font = Font(name='Arial', italic=True, color='666666', size=10)
-    chart_ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=14)
-    for col in range(1, 15):
-        chart_ws.column_dimensions[get_column_letter(col)].width = 14
-
-    ws = data_ws
-
-    # ── helpers ──────────────────────────────────────────────────────────────
-    def wh(r, c, text, bg=NAVY, fg=WHITE, bold=True, size=10, span=1):
-        cell = ws.cell(row=r, column=c, value=text)
-        cell.fill = fill(bg); cell.font = Font(name='Arial',bold=bold,color=fg,size=size)
-        cell.alignment = Alignment(horizontal='center',vertical='center',wrap_text=True)
-        cell.border = thin_border()
-        if span > 1:
-            ws.merge_cells(start_row=r, start_column=c, end_row=r, end_column=c+span-1)
-
-    def wd(r, c, val, fmt=None, bg=None, bold=False):
-        cell = ws.cell(row=r, column=c, value=val)
-        cell.font = Font(name='Arial', size=10, bold=bold)
-        cell.alignment = Alignment(
-            horizontal='right' if isinstance(val,(int,float)) else 'center', vertical='center')
-        cell.border = thin_border()
-        if bg:  cell.fill = fill(bg)
-        if fmt: cell.number_format = fmt
-
-    def sec(r, text, bg=NAVY, span=40):
-        cell = ws.cell(row=r, column=1, value=text)
-        cell.fill = fill(bg); cell.font = Font(name='Arial',bold=True,color=WHITE,size=12)
-        cell.alignment = Alignment(horizontal='left',vertical='center')
-        ws.row_dimensions[r].height = 22
-        if span > 1:
-            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=span)
-
+def _dashboard_per_year_values(c, rows):
+    """Pre-compute the per-year net worth, income and expense values the tables chart."""
     # ── pre-compute per-year values ───────────────────────────────────────────
     # Income = income streams + positive portfolio draws only
     # Expense = spending + taxes + Surplus (Reinvested) -- defined as
@@ -120,7 +61,7 @@ def build_sheet8(ws, c, rows, mc_data=None):
     for row in rows:
         # Every cash-flow figure is sourced from the engine's canonical
         # row['cashflow_breakdown'] (single source of truth shared with
-        # build_sheet6 and the UI's _cashflow_page/_chart_page) so the two
+        # build_sheet_cash_flow_projection and the UI's _cashflow_page/_chart_page) so the two
         # dashboards can never itemize the same year differently. The fallback
         # mirrors the engine itemization for any row not produced by the full
         # deterministic engine.
@@ -254,20 +195,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
     CF_YMAX = math.ceil(max(max(p['inc_total'] for p in per_year),
                              max(p['exp_total'] for p in per_year)) / 100000) * 100000
     CF_UNIT = 100_000
+    return CF_UNIT, CF_YMAX, n, per_year, rental_on
 
-    # ════════════════════════════════════════════════════════════════════════
-    # DATA TABLES (3 side-by-side blocks)
-    # NW:  cols  1-8   (A-H)    Year + 6 NW series + Total
-    # INC: cols 10-26  (J-Z)    Year + 15 income series + Σ
-    # EXP: cols 28-37  (AB-AK)  Year + 8 expense series + Σ
-    # Gap cols: 9 (I) and 27 (AA)
-    # ════════════════════════════════════════════════════════════════════════
-    TABLE_ROW  = 4
-    DATA_FIRST = TABLE_ROW + 1
-    DATA_LAST  = TABLE_ROW + n
 
-    sec(1, f'CHARTS DASHBOARD — {c.get("h_nick") or c["h_name"]} & {c.get("w_nick") or c.get("w_name","")}  ·  {c["plan_start"]}–{c["plan_end"]}', span=50)
-
+def _write_net_worth_table(DATA_FIRST, TABLE_ROW, c, per_year, wd, wh, ws):
+    """Data table: net worth by component (columns A-H)."""
     # ── NW Table ──────────────────────────────────────────────────────────────
     NW_YEAR = 1
     NW_SER  = [
@@ -301,7 +233,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
     ws.column_dimensions[get_column_letter(1)].width = 7
     for _col in range(2, 10): ws.column_dimensions[get_column_letter(_col)].width = 14
     ws.column_dimensions[get_column_letter(10)].width = 2  # gap
+    return NW_SER, NW_YEAR
 
+
+def _write_income_table(DATA_FIRST, TABLE_ROW, c, per_year, rental_on, wd, wh, ws):
+    """Data table: income and portfolio draws."""
     # ── Income Table ──────────────────────────────────────────────────────────
     INC_YEAR = 11
     INC_SER  = [
@@ -345,7 +281,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
     for _col in range(11, INC_TOTAL + 1): ws.column_dimensions[get_column_letter(_col)].width = 13
     ws.column_dimensions[get_column_letter(11)].width = 7
     ws.column_dimensions[get_column_letter(INC_TOTAL + 1)].width = 2  # gap
+    return INC_SER, INC_TOTAL, INC_YEAR
 
+
+def _write_expense_table(DATA_FIRST, INC_TOTAL, TABLE_ROW, c, per_year, rental_on, wd, wh, ws):
+    """Data table: spending and taxes."""
     # ── Expense Table ─────────────────────────────────────────────────────────
     EXP_YEAR = INC_TOTAL + 2
     _exp_defs = [
@@ -389,64 +329,12 @@ def build_sheet8(ws, c, rows, mc_data=None):
     for _col in range(EXP_YEAR, EXP_TOTAL_COL + 1): ws.column_dimensions[get_column_letter(_col)].width = 14
     ws.column_dimensions[get_column_letter(EXP_YEAR)].width = 7
     ws.column_dimensions[get_column_letter(EXP_TOTAL_COL + 1)].width = 2  # gap
+    return EXP_SER, EXP_TOTAL_COL, EXP_YEAR
 
-    # ════════════════════════════════════════════════════════════════════════
-    # CHARTS
-    # - Legend RIGHT (position='r', overlay=False) — x-axis labels always visible
-    # - gapWidth=20, overlap=100 — wide solid stacked bars
-    # - 30cm x 18cm each; anchored at rows 38, 83, 128 (45-row gaps)
-    # - Title font 24pt bold applied via post-save XML patch in main()
-    # ════════════════════════════════════════════════════════════════════════
-    def make_chart(title_str, year_col, series_list, data_first, data_last,
-                   ymax=None, yunit=None, yfmt='$#,##0,,"M"'):
-        chart = BarChart()
-        chart.type = 'col'; chart.grouping = 'stacked'
-        chart.gapWidth = 20; chart.overlap = 100
-        chart.width = 30; chart.height = 18
-        chart.title = title_str
-        chart.y_axis.numFmt = yfmt
-        chart.y_axis.delete = False
-        chart.y_axis.tickLblPos = 'nextTo'
-        if ymax:
-            chart.y_axis.scaling.max = ymax
-            chart.y_axis.scaling.min = 0
-        if yunit:
-            chart.y_axis.majorUnit = yunit
-        chart.x_axis.delete = False
-        chart.x_axis.numFmt = '0'
-        chart.x_axis.tickLblPos = 'low'
-        chart.legend.position = 'r'  # RIGHT — never overlaps x-axis labels
-        chart.legend.overlay  = False
-        cats = Reference(ws, min_col=year_col, max_col=year_col,
-                         min_row=data_first, max_row=data_last)
-        for idx, (dcol, lbl, color) in enumerate(series_list):
-            chart.add_data(Reference(ws, min_col=dcol, max_col=dcol,
-                                      min_row=data_first, max_row=data_last))
-            s = chart.series[idx]
-            s.title = SeriesLabel(v=lbl)
-            gp = GraphicalProperties(); gp.solidFill = color; s.spPr = gp
-        chart.set_categories(cats)
-        chart.visible_cells_only = False
-        return chart
 
-    nw_series  = [(col, lbl, clr) for col, lbl, clr, _ in NW_SER]
-    inc_series = [(col, lbl, clr) for col, key, lbl, clr in INC_SER]
-    exp_series = [(col, lbl, clr) for col, key, lbl, clr in EXP_SER]
-
-    chart_nw  = make_chart(f'Net Worth by Component  ·  {c["plan_start"]}–{c["plan_end"]}',
-                             NW_YEAR, nw_series, DATA_FIRST, DATA_LAST)
-    chart_inc = make_chart(f'Cash Flow — Income (gross) & Portfolio Draws  ·  {c["plan_start"]}–{c["plan_end"]}',
-                             INC_YEAR, inc_series, DATA_FIRST, DATA_LAST,
-                             ymax=CF_YMAX, yunit=CF_UNIT, yfmt='$#,##0,"K"')
-    chart_exp = make_chart(f'Cash Flow — Spending & Taxes  ·  {c["plan_start"]}–{c["plan_end"]}',
-                             EXP_YEAR, exp_series, DATA_FIRST, DATA_LAST,
-                             ymax=CF_YMAX, yunit=CF_UNIT, yfmt='$#,##0,"K"')
-
-    # Anchor charts: row 38, 83, 128 (45-row gaps for breathing room)
-    chart_ws.add_chart(chart_nw,  'A4')
-    chart_ws.add_chart(chart_inc, 'A42')
-    chart_ws.add_chart(chart_exp, 'A80')
-
+def _add_net_worth_percentile_chart(
+        DATA_FIRST, DATA_LAST, EXP_TOTAL_COL, TABLE_ROW, c, chart_ws, mc_data, per_year, wd, wh, ws):
+    """Chart 4: Monte Carlo net worth percentile bands."""
     # ── Chart 4: Net Worth Percentile Bands (Monte Carlo) ────────────────────
     # Write data table for the MC percentile bands (cols AO onward = col 41+)
     MC_YEAR_COL = EXP_TOTAL_COL + 1  # first column after the Expense table's total
@@ -513,7 +401,12 @@ def build_sheet8(ws, c, rows, mc_data=None):
     # shown anywhere when the chart is not embedded.)
     if module_enabled(c, 'market_luck_stress_test'):
         chart_ws.add_chart(chart_mc, 'A118')
+    return MC_PCTS, MC_YEAR_COL
 
+
+def _add_rental_properties_chart(
+        DATA_FIRST, DATA_LAST, MC_PCTS, MC_YEAR_COL, TABLE_ROW, c, chart_ws, rows, wd, wh, ws):
+    """Rental properties series chart, present only while the feature ran."""
     # ── Rental Properties series (WP12.7) ─────────────────────────────────
     # Present only while the feature ran (its row fields exist), so a plan without it keeps
     # the exact chart set and helper-sheet layout. Net cash flow and the Schedule E amount
@@ -573,7 +466,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
         chart_rent.visible_cells_only = False
         chart_ws.add_chart(chart_rent, 'A300')
         _rental_chart_added = True
+    return _rental_chart_added
 
+
+def _add_allocation_pie_charts(DATA_LAST, c, chart_ws, ws):
+    """Allocation pie charts, current and target."""
     # ── Allocation Pie Charts (Before & After) ────────────────────────────
     chart_data = c.get('_alloc_chart_data', {})
     _pie_buckets = chart_data.get('buckets', [])
@@ -683,7 +580,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
         # in one pie do not appear in that pie at all.
         _make_alloc_pie('Current Portfolio Allocation', before_rows, 1, 'A156')
         _make_alloc_pie('Target Portfolio Allocation', after_rows, 4, 'P156')
+    return _pie_before, _pie_buckets
 
+
+def _add_efficient_frontier_chart(DATA_LAST, _pie_before, _pie_buckets, c, chart_ws, ws):
+    """Efficient frontier scatter chart with the recommended portfolio marked."""
     # ── Efficient Frontier Scatter Chart ──────────────────────────────────
     # Native Excel scatter of the long-only mean-variance efficient frontier
     # (volatility vs expected return) with the recommended portfolio marked.
@@ -807,7 +708,11 @@ def build_sheet8(ws, c, rows, mc_data=None):
 
         chart_ws.add_chart(_sc, 'A216')
         _ef_chart_added = True
+    return _ef_chart_added
 
+
+def _add_holding_period_chart(c, chart_ws, data_ws, rows, wb):
+    """Holding-period real-loss-probability chart and its bucket table."""
     # ── Holding-Period Real-Loss-Probability Chart ─────────────────────────
     # Reproduces the "Probability of a Real Loss by Holding Period" reference
     # chart (Cash/T-bills, short-intermediate real bonds, a 60/40 blend, and
@@ -931,7 +836,162 @@ def build_sheet8(ws, c, rows, mc_data=None):
             write_cell(hp_ws, _bucket_row + 1 + _bi, 1, _blabel)
             write_cell(hp_ws, _bucket_row + 1 + _bi, 2, float(_binfo.get('dollars', 0.0) or 0.0), fmt=FMT_DOLLAR)
             write_cell(hp_ws, _bucket_row + 1 + _bi, 3, float(_binfo.get('share', 0.0) or 0.0), fmt=FMT_PCT)
+    return _hp_chart_added
 
+
+def build_sheet_charts_dashboard(ws, c, rows, mc_data=None):
+    """Charts Dashboard — visual charts on a clean dashboard sheet.
+
+    The chart source ranges are still required for Excel chart generation, but
+    they are written to a hidden helper sheet so the visible workbook page and
+    the UI result explorer are optimized for reviewing charts instead of helper
+    tables.
+    """
+    chart_ws = ws
+    chart_ws.sheet_view.showGridLines = False
+    wb = chart_ws.parent
+    data_title = '_Chart Dashboard Data'
+    if data_title in wb.sheetnames:
+        del wb[data_title]
+    data_ws = wb.create_sheet(data_title)
+    data_ws.sheet_state = 'hidden'
+    data_ws.sheet_view.showGridLines = False
+
+    title = f'CHARTS DASHBOARD — {c.get("h_nick") or c["h_name"]} & {c.get("w_nick") or c.get("w_name","")}  ·  {c["plan_start"]}–{c["plan_end"]}'
+    chart_ws.cell(row=1, column=1, value=title)
+    chart_ws['A1'].fill = fill(NAVY)
+    chart_ws['A1'].font = Font(name='Arial', bold=True, color=WHITE, size=14)
+    chart_ws['A1'].alignment = Alignment(horizontal='left', vertical='center')
+    chart_ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=14)
+    chart_ws.row_dimensions[1].height = 24
+    _rental_note = (' Rental net cash flow is a series in the Income chart (or the Spending chart when it is a net cost); '
+                    'the Rental Properties chart at the bottom adds Schedule E and equity.') if any('rental_net_cash_flow' in _r for _r in rows) else ''
+    chart_ws.cell(row=2, column=1, value='Chart source data is stored on a hidden helper sheet. Use this page and the app explorer for visuals; use detailed result sheets for tabular audits.' + _rental_note)
+    chart_ws['A2'].font = Font(name='Arial', italic=True, color='666666', size=10)
+    chart_ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=14)
+    for col in range(1, 15):
+        chart_ws.column_dimensions[get_column_letter(col)].width = 14
+
+    ws = data_ws
+
+    # ── helpers ──────────────────────────────────────────────────────────────
+    def wh(r, c, text, bg=NAVY, fg=WHITE, bold=True, size=10, span=1):
+        cell = ws.cell(row=r, column=c, value=text)
+        cell.fill = fill(bg); cell.font = Font(name='Arial',bold=bold,color=fg,size=size)
+        cell.alignment = Alignment(horizontal='center',vertical='center',wrap_text=True)
+        cell.border = thin_border()
+        if span > 1:
+            ws.merge_cells(start_row=r, start_column=c, end_row=r, end_column=c+span-1)
+
+    def wd(r, c, val, fmt=None, bg=None, bold=False):
+        cell = ws.cell(row=r, column=c, value=val)
+        cell.font = Font(name='Arial', size=10, bold=bold)
+        cell.alignment = Alignment(
+            horizontal='right' if isinstance(val,(int,float)) else 'center', vertical='center')
+        cell.border = thin_border()
+        if bg:  cell.fill = fill(bg)
+        if fmt: cell.number_format = fmt
+
+    def sec(r, text, bg=NAVY, span=40):
+        cell = ws.cell(row=r, column=1, value=text)
+        cell.fill = fill(bg); cell.font = Font(name='Arial',bold=True,color=WHITE,size=12)
+        cell.alignment = Alignment(horizontal='left',vertical='center')
+        ws.row_dimensions[r].height = 22
+        if span > 1:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=span)
+
+    CF_UNIT, CF_YMAX, n, per_year, rental_on = _dashboard_per_year_values(c, rows)
+
+    # ════════════════════════════════════════════════════════════════════════
+    # DATA TABLES (3 side-by-side blocks)
+    # NW:  cols  1-8   (A-H)    Year + 6 NW series + Total
+    # INC: cols 10-26  (J-Z)    Year + 15 income series + Σ
+    # EXP: cols 28-37  (AB-AK)  Year + 8 expense series + Σ
+    # Gap cols: 9 (I) and 27 (AA)
+    # ════════════════════════════════════════════════════════════════════════
+    TABLE_ROW  = 4
+    DATA_FIRST = TABLE_ROW + 1
+    DATA_LAST  = TABLE_ROW + n
+
+    sec(1, f'CHARTS DASHBOARD — {c.get("h_nick") or c["h_name"]} & {c.get("w_nick") or c.get("w_name","")}  ·  {c["plan_start"]}–{c["plan_end"]}', span=50)
+
+    NW_SER, NW_YEAR = _write_net_worth_table(
+        DATA_FIRST=DATA_FIRST, TABLE_ROW=TABLE_ROW, c=c, per_year=per_year, wd=wd, wh=wh, ws=ws)
+    INC_SER, INC_TOTAL, INC_YEAR = _write_income_table(
+        DATA_FIRST=DATA_FIRST, TABLE_ROW=TABLE_ROW, c=c, per_year=per_year, rental_on=rental_on, wd=wd,
+        wh=wh, ws=ws)
+    EXP_SER, EXP_TOTAL_COL, EXP_YEAR = _write_expense_table(
+        DATA_FIRST=DATA_FIRST, INC_TOTAL=INC_TOTAL, TABLE_ROW=TABLE_ROW, c=c, per_year=per_year,
+        rental_on=rental_on, wd=wd, wh=wh, ws=ws)
+    # ════════════════════════════════════════════════════════════════════════
+    # CHARTS
+    # - Legend RIGHT (position='r', overlay=False) — x-axis labels always visible
+    # - gapWidth=20, overlap=100 — wide solid stacked bars
+    # - 30cm x 18cm each; anchored at rows 38, 83, 128 (45-row gaps)
+    # - Title font 24pt bold applied via post-save XML patch in main()
+    # ════════════════════════════════════════════════════════════════════════
+    def make_chart(title_str, year_col, series_list, data_first, data_last,
+                   ymax=None, yunit=None, yfmt='$#,##0,,"M"'):
+        chart = BarChart()
+        chart.type = 'col'; chart.grouping = 'stacked'
+        chart.gapWidth = 20; chart.overlap = 100
+        chart.width = 30; chart.height = 18
+        chart.title = title_str
+        chart.y_axis.numFmt = yfmt
+        chart.y_axis.delete = False
+        chart.y_axis.tickLblPos = 'nextTo'
+        if ymax:
+            chart.y_axis.scaling.max = ymax
+            chart.y_axis.scaling.min = 0
+        if yunit:
+            chart.y_axis.majorUnit = yunit
+        chart.x_axis.delete = False
+        chart.x_axis.numFmt = '0'
+        chart.x_axis.tickLblPos = 'low'
+        chart.legend.position = 'r'  # RIGHT — never overlaps x-axis labels
+        chart.legend.overlay  = False
+        cats = Reference(ws, min_col=year_col, max_col=year_col,
+                         min_row=data_first, max_row=data_last)
+        for idx, (dcol, lbl, color) in enumerate(series_list):
+            chart.add_data(Reference(ws, min_col=dcol, max_col=dcol,
+                                      min_row=data_first, max_row=data_last))
+            s = chart.series[idx]
+            s.title = SeriesLabel(v=lbl)
+            gp = GraphicalProperties(); gp.solidFill = color; s.spPr = gp
+        chart.set_categories(cats)
+        chart.visible_cells_only = False
+        return chart
+
+    nw_series  = [(col, lbl, clr) for col, lbl, clr, _ in NW_SER]
+    inc_series = [(col, lbl, clr) for col, key, lbl, clr in INC_SER]
+    exp_series = [(col, lbl, clr) for col, key, lbl, clr in EXP_SER]
+
+    chart_nw  = make_chart(f'Net Worth by Component  ·  {c["plan_start"]}–{c["plan_end"]}',
+                             NW_YEAR, nw_series, DATA_FIRST, DATA_LAST)
+    chart_inc = make_chart(f'Cash Flow — Income (gross) & Portfolio Draws  ·  {c["plan_start"]}–{c["plan_end"]}',
+                             INC_YEAR, inc_series, DATA_FIRST, DATA_LAST,
+                             ymax=CF_YMAX, yunit=CF_UNIT, yfmt='$#,##0,"K"')
+    chart_exp = make_chart(f'Cash Flow — Spending & Taxes  ·  {c["plan_start"]}–{c["plan_end"]}',
+                             EXP_YEAR, exp_series, DATA_FIRST, DATA_LAST,
+                             ymax=CF_YMAX, yunit=CF_UNIT, yfmt='$#,##0,"K"')
+
+    # Anchor charts: row 38, 83, 128 (45-row gaps for breathing room)
+    chart_ws.add_chart(chart_nw,  'A4')
+    chart_ws.add_chart(chart_inc, 'A42')
+    chart_ws.add_chart(chart_exp, 'A80')
+
+    MC_PCTS, MC_YEAR_COL = _add_net_worth_percentile_chart(
+        DATA_FIRST=DATA_FIRST, DATA_LAST=DATA_LAST, EXP_TOTAL_COL=EXP_TOTAL_COL, TABLE_ROW=TABLE_ROW, c=c,
+        chart_ws=chart_ws, mc_data=mc_data, per_year=per_year, wd=wd, wh=wh, ws=ws)
+
+    _rental_chart_added = _add_rental_properties_chart(
+        DATA_FIRST=DATA_FIRST, DATA_LAST=DATA_LAST, MC_PCTS=MC_PCTS, MC_YEAR_COL=MC_YEAR_COL,
+        TABLE_ROW=TABLE_ROW, c=c, chart_ws=chart_ws, rows=rows, wd=wd, wh=wh, ws=ws)
+    _pie_before, _pie_buckets = _add_allocation_pie_charts(DATA_LAST, c, chart_ws, ws)
+    _ef_chart_added = _add_efficient_frontier_chart(
+        DATA_LAST=DATA_LAST, _pie_before=_pie_before, _pie_buckets=_pie_buckets, c=c, chart_ws=chart_ws,
+        ws=ws)
+    _hp_chart_added = _add_holding_period_chart(c=c, chart_ws=chart_ws, data_ws=data_ws, rows=rows, wb=wb)
     _chart_count = 7 if _ef_chart_added else 6
     _chart_count += 1 if _hp_chart_added else 0
     _chart_count += 1 if _rental_chart_added else 0

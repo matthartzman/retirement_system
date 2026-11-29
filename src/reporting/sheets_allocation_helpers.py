@@ -4,7 +4,7 @@ This module provides allocation-focused workbook functionality:
 - Asset class bucket definitions and ETF candidates
 - Tax-aware rebalance trade optimization
 - Allocation-drift analysis and recommendation scoring
-- build_sheet4: Asset Allocation & Rebalance Recommendation
+- build_sheet_asset_allocation: Asset Allocation & Rebalance Recommendation
 
 Includes tax-loss harvesting analysis, account-location fit scoring, and
 trade-execution guidance with wash-sale flagging and symbol substitution.
@@ -47,8 +47,8 @@ from .. import platform_runtime as _platform_runtime
 from ..person_labels import display_account
 
 # ── Asset Allocation (Sheet 4) shared constants and helpers ──────────────────
-# Hoisted out of build_sheet4 (previously ~1,400 lines in one function): pure
-# lookup tables and small helpers with no dependency on build_sheet4's local
+# Hoisted out of build_sheet_asset_allocation (previously ~1,400 lines in one function): pure
+# lookup tables and small helpers with no dependency on build_sheet_asset_allocation's local
 # state, used only by that sheet's build. Behavior is unchanged from the
 # nested versions this replaces — see documentation/archive/legacy/SYSTEM_REVIEW_AND_REFACTOR_PLAN.md
 # Phase 2a.
@@ -934,153 +934,10 @@ def _build_global_tax_aware_rebalance_trades(c, invest_positions, bucket_map, et
         diagnostics.append(('Global optimizer result', 'No trades above minimum', 'The linear optimum did not produce trades that exceeded the configured minimum-trade threshold.'))
     return raw_trades, deferred, diagnostics
 
-def build_sheet4(ws, c, rows=None):
-    """Asset Allocation"""
-    ws.sheet_view.showGridLines = False
-    # Per-account detail (holdings, before/after) is row-grouped and collapsed
-    # by default -- the account/summary row sits above its own detail here,
-    # so the +/- expand control belongs above the group, not below it.
-    ws.sheet_properties.outlinePr.summaryBelow = False
-    ws.sheet_view.showOutlineSymbols = True
-    section_title(ws, 1, 'ASSET ALLOCATION & LOCATION', 8)
-    _selected_mode = _ap.normalize_allocation_mode(c.get('allocation_selection_mode', 'user_target'))
-    _allocation_recommendation_source = (
-        'Optimizer-defined allocation'
-        if _selected_mode == _ap.ALLOCATION_MODE_OPTIMIZER
-        else 'User-defined allocation'
-    )
-    _allocation_recommendation_source_note = (
-        'Selected in the UI and stored in Plan Data CSV as '
-        f'allocation_selection_mode={_selected_mode}; this source drives the selected target %, '
-        'liquid target-vs-actual table, and rebalance recommendations.'
-    )
-    write_hdr(ws, 2, 1, 'Asset Allocation Recommendation Source', BLUE, WHITE, span=8)
-    write_cell(ws, 3, 1, _allocation_recommendation_source, bold=True, bg='E2F0D9' if _selected_mode == _ap.ALLOCATION_MODE_OPTIMIZER else 'EAF2FF')
-    write_cell(ws, 3, 2, _allocation_recommendation_source_note)
-    ws.merge_cells(start_row=3, start_column=2, end_row=3, end_column=8)
-    _pricing_label, _pricing_note = _workbook_pricing_source_label()
-    write_hdr(ws, 4, 1, 'Workbook Pricing Source', BLUE, WHITE, span=8)
-    write_cell(ws, 5, 1, _pricing_label, bold=True, bg='EAF2FF')
-    write_cell(ws, 5, 2, _pricing_note or 'Actual quote source used for this workbook build.')
-    ws.merge_cells(start_row=5, start_column=2, end_row=5, end_column=8)
-
-    # Exclude checking/savings accounts from allocation analysis
-    _skip_accts = {a['id'] for a in c.get('account_registry', []) if a.get('tax') == 'cash'}
-    _invest_positions = {acct: h for acct, h in c['positions'].items() if acct not in _skip_accts}
-
-    # ── Allocation Coverage Policy: Non-Liquid Assets as Asset Classes ───────
-    # User-controlled switches determine whether guaranteed income, notes, and
-    # home equity reduce the amount of liquid fixed income/REIT exposure that
-    # the optimizer recommends. Existing holdings remain visible even when a
-    # class is disabled from recommendations.
-
-    _coverage = _ao.compute_allocation_coverage(c)
-    pv_fixed_income = _coverage.get('fixed_income_coverage_pv', 0.0)
-    home_equity = _coverage.get('home_equity_allocation_value', 0.0)
-    home_equity_for_reit = _coverage.get('home_equity_reit_coverage_value', 0.0)
-
-    # Total liquid portfolio value
-    liquid_total = sum(
-        sum(shares * fetch_price(sym, '')
-            for sym, shares in holdings.items())
-        for holdings in _invest_positions.values()
-    )
-
-    # Total portfolio including enabled non-liquid coverage assets
-    total_portfolio = liquid_total + pv_fixed_income + home_equity
-
-    # Non-liquid asset labels
-    nonliquid_assets = []
-    if pv_fixed_income > 0:
-        srcs = ', '.join(_coverage.get('fixed_income_included_sources', [])) or 'enabled sources'
-        nonliquid_assets.append((f'Fixed Income Coverage ({srcs})', pv_fixed_income, 'Non-liquid'))
-    if home_equity > 0:
-        if home_equity_for_reit > 0:
-            nonliquid_assets.append(('Real Estate Coverage (Home Equity)', home_equity, 'Non-liquid'))
-        else:
-            nonliquid_assets.append(('Home Equity (shown, not counted toward REIT target)', home_equity, 'Non-liquid'))
-
-    # Bucket definitions — map symbols to asset class buckets. Hoisted to
-    # module level as ASSET_ALLOCATION_BUCKET_MAP (see top of file).
-    BUCKET_MAP = ASSET_ALLOCATION_BUCKET_MAP
-
-    ETF_CANDIDATES = _ap.ETF_CANDIDATES
-
-    # ── Compute Allocation Recommendations ─────────────────────────────
-    # _opt is the selected recommendation based on the UI toggle.  The
-    # optimizer recommendation is always computed too so it remains visible as
-    # a second-opinion recommendation even when the user-specified target mix
-    # is selected.
-    _opt = _ao.compute_optimal_allocation(c, projection_rows=rows)
-    _optimizer_view = _ao.compute_optimal_allocation(c, force_mode=_ap.ALLOCATION_MODE_OPTIMIZER, projection_rows=rows)
-    _user_view = _ao.compute_optimal_allocation(c, force_mode=_ap.ALLOCATION_MODE_USER, projection_rows=rows)
-    _opt_equity_pct = _opt['equity_pct']
-    _opt_risk_score = _opt['risk_score']
-    _opt_human_capital = _opt['human_capital']
-    _opt_bond_pv = _opt['bond_pv']
-    _opt_diagnostics = _opt['diagnostics']
-
-    # Total portfolio targets (from optimizer)
-    TOTAL_TARGETS = _opt['total_targets']
-
-    # How much of fixed income & real estate targets are already covered by non-liquid
-    _fi_target_amt = TOTAL_TARGETS.get('Bonds/Fixed Income', 0.15) * total_portfolio if total_portfolio > 0 else 0
-    _re_target_amt = TOTAL_TARGETS.get('REITs/Real Estate', 0.05) * total_portfolio if total_portfolio > 0 else 0
-    _fi_covered = min(pv_fixed_income, _fi_target_amt)
-    _re_covered = min(home_equity_for_reit, _re_target_amt)
-    _fi_remaining = max(0, _fi_target_amt - _fi_covered)  # bonds still needed in liquid
-    _re_remaining = max(0, _re_target_amt - _re_covered)  # REITs still needed in liquid
-
-    # Build actual bucket set from liquid holdings (excluding Cash)
-    _held_buckets = set()
-    for acct, holdings in _invest_positions.items():
-        for sym in holdings:
-            if sym != 'CASH':
-                _held_buckets.add(BUCKET_MAP.get(sym, 'Uncategorized'))
-
-    # Liquid portfolio targets from optimizer (growth/diversifier sleeve + residual FI/RE)
-    _opt_liquid = _opt.get('liquid_targets', {})
-    DEFAULT_LIQUID = dict(_opt_liquid)
-
-    # Show target buckets even when the account does not currently hold them,
-    # so newly modeled or enabled sleeves such as Emerging Markets,
-    # Managed Futures, TIPS, and Short-Term Bonds can surface as actionable
-    # recommendations. If an enabled class receives a 0.0% optimized target,
-    # keep it visible so the user understands it was considered. Users can
-    # force a minimum via minimum_target_pct in Asset Allocation Policy.
-    _enabled_display_classes = [
-        cls for cls in _ao.ASSET_CLASSES
-        if _ao.allocation_class_enabled(c, cls)
-    ]
-    BUCKET_TARGETS = {b: w for b, w in DEFAULT_LIQUID.items() if w > 0.0025 or b in _held_buckets or b in _enabled_display_classes}
-    for b in _held_buckets:
-        BUCKET_TARGETS.setdefault(b, 0.0)
-    for b in _enabled_display_classes:
-        BUCKET_TARGETS.setdefault(b, 0.0)
-    if 'Uncategorized' in _held_buckets:
-        BUCKET_TARGETS['Uncategorized'] = 0.0
-    # Normalize liquid targets to sum to 1.0
-    _bt_sum = sum(BUCKET_TARGETS.values()) or 1.0
-    BUCKET_TARGETS = {b: w / _bt_sum for b, w in BUCKET_TARGETS.items()}
-
-    # Compute actual
-    actual_buckets = defaultdict(float)
-    url_template = ''
-    total_port = 0.0
-    for acct, holdings in _invest_positions.items():
-        for sym, shares in holdings.items():
-            price = fetch_price(sym, url_template)
-            val = shares * price
-            bucket = BUCKET_MAP.get(sym, 'Other')
-            actual_buckets[bucket] += val
-            total_port += val
-
-    r = 7
-    # ══════════════════════════════════════════════════════════════════════
-    # PART 1: TARGETS — what the household should own (Section A)
-    # ══════════════════════════════════════════════════════════════════════
-    section_title(ws, r, 'PART 1 · TARGETS — recommended allocation and why', 10); r += 2
-
+def _write_total_portfolio_mix(
+        BUCKET_TARGETS, TOTAL_TARGETS, _coverage, _invest_positions, actual_buckets, home_equity_for_reit,
+        nonliquid_assets, pv_fixed_income, r, total_portfolio, ws):
+    """Section A: total portfolio mix (liquid plus enabled non-liquid coverage) against targets."""
     # ── Total Portfolio Mix (liquid + non-liquid) ─────────────────────────
     # This top-level table starts with the current portfolio and is backfilled
     # later with projected after-trade columns once recommended trades are
@@ -1220,7 +1077,14 @@ def build_sheet4(ws, c, rows=None):
                f'(target {re_tgt:.0%}). {_re_status_text}')
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=9)
     r += 2
+    return (FIXED_INCOME_BUCKETS, REAL_ESTATE_BUCKETS, _total_mix_current_values, _total_mix_rows,
+            _total_mix_targets, _total_mix_total_row, _total_mix_types, fi_covered_full, r, re_covered_full)
 
+
+def _write_allocation_selection_diagnostics(
+        _opt, _opt_bond_pv, _opt_diagnostics, _opt_equity_pct, _opt_human_capital, _opt_risk_score,
+        _optimizer_view, _selected_mode, _user_view, c, r, ws):
+    """Section A: allocation selection and optimizer diagnostics."""
     # ── Allocation Selection and Optimizer Diagnostics ───────────────────
     # Recommendation Source / Pricing Source are not repeated here -- they're
     # already the two banners at the very top of the sheet (rows 2-5). System
@@ -1328,7 +1192,14 @@ def build_sheet4(ws, c, rows=None):
         r += 1
 
     r += 1
+    return r
 
+
+def _write_liquid_sleeve_detail(
+        BUCKET_TARGETS, ETF_CANDIDATES, FIXED_INCOME_BUCKETS, REAL_ESTATE_BUCKETS,
+        _allocation_recommendation_source, _invest_positions, actual_buckets, fi_covered_full, r,
+        re_covered_full, total_port, url_template, ws):
+    """Section A: liquid sleeve detail, ETF ideas and the weighted expense ratio."""
     # ── Liquid sleeve detail (feeds ETF Ideas below) ──────────────────────
     # System review 2026-08-04 follow-up: this used to be its own "Liquid
     # Portfolio: Target vs Actual" table -- Target %/Actual $/Actual %/Action
@@ -1396,7 +1267,11 @@ def build_sheet4(ws, c, rows=None):
     write_cell(ws, r, 1, 'Weighted Portfolio Expense Ratio', bold=True)
     write_cell(ws, r, 2, wtd_exp, fmt=FMT_PCT, bold=True)
     write_cell(ws, r, 3, f'Annual fee drag: ${total_val*wtd_exp:,.0f}')
+    return r, underrepresented_buckets
 
+
+def _write_holdings_detail_section(BUCKET_MAP, _invest_positions, c, r, total_port, url_template, ws):
+    """Part 2 header and Section B: holdings detail by account."""
     # ══════════════════════════════════════════════════════════════════════
     # PART 2: TRADES — what to actually execute (Sections B + C)
     # ══════════════════════════════════════════════════════════════════════
@@ -1464,17 +1339,13 @@ def build_sheet4(ws, c, rows=None):
     write_cell(ws, r, 1, 'TOTAL', bold=True)
     write_cell(ws, r, 5, total_port, fmt=FMT_DOLLAR, align='right', bold=True)
     write_cell(ws, r, 6, 1.0, fmt=FMT_PCT, align='right', bold=True)
+    return r
 
 
-    # ══════════════════════════════════════════════════════════════════════
-    # SECTION C: Rebalancing Trades (Location-Aware, Within-Account)
-    # ══════════════════════════════════════════════════════════════════════
-    r += 3
-    section_title(ws, r, 'REBALANCING TRADES', 10); r += 1
-    write_cell(ws, r, 1, 'Trades use a configurable household-level tax-location optimizer with account-level tax optimization when enabled. Security-buy subtotals exclude CASH target/hold rows so the Ending Cash After Trades line reconciles to the Cash row in Total Portfolio Mix. The global mode minimizes selected-target drift, estimated tax cost, turnover, and account-location inefficiency across all accounts while respecting account cash constraints, tax-lot sales including short-term vs long-term gains, minimum trades, turnover caps, concentration caps, taxable-gain budget, and wash-sale review settings. The heuristic mode remains available as a fallback.')
-    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
-    r += 2
-
+def _plan_rebalancing_trades(
+        BUCKET_MAP, BUCKET_TARGETS, ETF_CANDIDATES, _invest_positions, actual_buckets, c, total_port,
+        underrepresented_buckets, url_template):
+    """Section C: size the location-aware rebalancing trades (no sheet writes)."""
     # Location preference: which symbols should each account type ideally hold?
     # These lists are generated from the candidate ETF map (via the module-level
     # _candidate_symbols helper) so unrepresented but recommended sleeves flow
@@ -1796,7 +1667,12 @@ def build_sheet4(ws, c, rows=None):
     # Add informational cash rows after wash-sale review so existing cash that
     # funds buys, or proceeds retained as cash, is explicit in the trade table.
     all_trades = _append_cash_movement_rows(all_trades, _invest_positions, _acct_tax, _rebalance_settings(c)['min_trade_amount'])
+    return TAX_LABELS, _acct_tax, all_trades, deferred_taxable_trades, global_optimizer_diagnostics
 
+
+def _write_rebalancing_trade_table(
+        BUCKET_MAP, TAX_LABELS, _acct_tax, _invest_positions, all_trades, c, r, url_template, ws):
+    """Section C: the rebalancing trade table."""
     # Write trades table grouped by account subsections so each account's sells,
     # buys, tax treatment, subtotal, and net cash effect are reviewed together.
     trade_hdrs = ['Account', 'Tax Treatment', 'Symbol', 'Action', 'Amount', 'Shares', 'Bucket', 'Est. Tax Cost', 'Tax Logic', 'Note']
@@ -1964,7 +1840,11 @@ def build_sheet4(ws, c, rows=None):
     else:
         write_cell(ws, r, 1, 'Portfolio is within tolerance — no trades needed.')
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
+    return all_trades, r
 
+
+def _write_tax_optimization_diagnostics(c, deferred_taxable_trades, global_optimizer_diagnostics, r, ws):
+    """Section C: tax optimization diagnostics and deferred taxable sales."""
     r += 2
     write_hdr(ws, r, 1, 'Tax optimization diagnostics', ORANGE if deferred_taxable_trades else BLUE, WHITE, span=10)
     r += 1
@@ -2002,27 +1882,13 @@ def build_sheet4(ws, c, rows=None):
         write_cell(ws, r, 1, 'Tax-aware deferred taxable sales: none. Recommended taxable sells, if any, passed the lot-level after-tax cost screen; tax-advantaged trades remain preferred for future rebalancing.')
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
         r += 1
+    return r
 
 
-    # ══════════════════════════════════════════════════════════════════════
-    # PART 3: DETAIL & VERIFICATION — did it work, how good is it (Sections D + F)
-    # ══════════════════════════════════════════════════════════════════════
-    # Normalized bucket targets for the before/after comparison
-    _nct = {k: v for k, v in BUCKET_TARGETS.items() if k not in ('Cash', 'Uncategorized')}
-    _nct_sum = sum(_nct.values()) or 1.0
-    NORM_TARGETS = {k: v / _nct_sum for k, v in _nct.items()}
-    r += 3
-    section_title(ws, r, 'PART 3 · DETAIL & VERIFICATION — before/after and risk analytics', 10); r += 2
-
-    # ══════════════════════════════════════════════════════════════════════
-    # SECTION D: Before & After Allocation (per account + portfolio-wide)
-    # ══════════════════════════════════════════════════════════════════════
-    section_title(ws, r, 'BEFORE & AFTER REBALANCING', 10); r += 1
-    write_cell(ws, r, 1, 'Shows current allocation, projected allocation after executing recommended trades, '
-               'and remaining gap vs target. Positive delta = still over-allocated; negative = still under-allocated.')
-    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
-    r += 2
-
+def _compute_before_after_holdings(
+        BUCKET_MAP, BUCKET_TARGETS, _held_buckets, _invest_positions, actual_buckets, all_trades,
+        url_template):
+    """Section D: per-account bucket values before and after the trades."""
     # Compute after-trade holdings per account per bucket
     # Start from current, apply trades
     after_by_acct_bucket = {}  # {acct: {bucket: value}}
@@ -2056,7 +1922,14 @@ def build_sheet4(ws, c, rows=None):
     all_buckets_ordered = sorted(set(BUCKET_TARGETS.keys()) | {'Cash'}, key=lambda b: (-actual_buckets.get(b, 0), str(b)))
     if 'Uncategorized' in _held_buckets and 'Uncategorized' not in all_buckets_ordered:
         all_buckets_ordered.append('Uncategorized')
+    return acct_totals, after_by_acct_bucket, all_buckets_ordered, before_by_acct_bucket
 
+
+def _write_per_account_before_after(
+        FIXED_INCOME_BUCKETS, NORM_TARGETS, REAL_ESTATE_BUCKETS, _invest_positions, acct_totals,
+        after_by_acct_bucket, all_buckets_ordered, before_by_acct_bucket, c, fi_covered_full, r,
+        re_covered_full, ws):
+    """Section D: per-account before and after tables (row-grouped, collapsed)."""
     # Rows with no actual before/after dollars add noise in the Before & After
     # Rebalancing section (module-level _hide_zero_before_after_row, see top of
     # file), especially when a target exists but non-liquid coverage already
@@ -2134,7 +2007,15 @@ def build_sheet4(ws, c, rows=None):
             ws.row_dimensions[r].outlineLevel = 1
             ws.row_dimensions[r].hidden = True
             r += 1
+    return r
 
+
+def _write_portfolio_before_after(
+        BUCKET_TARGETS, FIXED_INCOME_BUCKETS, REAL_ESTATE_BUCKETS, _invest_positions,
+        _total_mix_current_values, _total_mix_rows, _total_mix_targets, _total_mix_total_row,
+        _total_mix_types, actual_buckets, after_by_acct_bucket, all_trades, before_by_acct_bucket, c,
+        fi_covered_full, home_equity, pv_fixed_income, r, re_covered_full, total_portfolio, ws):
+    """Section D: portfolio-wide before and after totals, chart data and the rebalancing sequence note."""
     # ── Portfolio-wide after-trade totals ─────────────────────────────────
     # System review 2026-08-04 follow-up: this used to also render its own
     # "PORTFOLIO TOTAL" 10-column table -- liquid-only, same bucket universe
@@ -2228,7 +2109,11 @@ def build_sheet4(ws, c, rows=None):
                'reinvest dividends → tax-loss harvest → sell taxable as last resort → go gradual): see Sheet 23 Methodology.')
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
     r += 2
+    return r
 
+
+def _write_efficient_frontier_section(c, r, ws):
+    """Section F: efficient frontier and Sharpe ratio table."""
     # ══════════════════════════════════════════════════════════════════════
     # SECTION F: Efficient Frontier & Sharpe Ratio
     # ══════════════════════════════════════════════════════════════════════
@@ -2382,9 +2267,249 @@ def build_sheet4(ws, c, rows=None):
         if _ef_recommended else 'unavailable'))
 
 
+def build_sheet_asset_allocation(ws, c, rows=None):
+    """Asset Allocation"""
+    ws.sheet_view.showGridLines = False
+    # Per-account detail (holdings, before/after) is row-grouped and collapsed
+    # by default -- the account/summary row sits above its own detail here,
+    # so the +/- expand control belongs above the group, not below it.
+    ws.sheet_properties.outlinePr.summaryBelow = False
+    ws.sheet_view.showOutlineSymbols = True
+    section_title(ws, 1, 'ASSET ALLOCATION & LOCATION', 8)
+    _selected_mode = _ap.normalize_allocation_mode(c.get('allocation_selection_mode', 'user_target'))
+    _allocation_recommendation_source = (
+        'Optimizer-defined allocation'
+        if _selected_mode == _ap.ALLOCATION_MODE_OPTIMIZER
+        else 'User-defined allocation'
+    )
+    _allocation_recommendation_source_note = (
+        'Selected in the UI and stored in Plan Data CSV as '
+        f'allocation_selection_mode={_selected_mode}; this source drives the selected target %, '
+        'liquid target-vs-actual table, and rebalance recommendations.'
+    )
+    write_hdr(ws, 2, 1, 'Asset Allocation Recommendation Source', BLUE, WHITE, span=8)
+    write_cell(ws, 3, 1, _allocation_recommendation_source, bold=True, bg='E2F0D9' if _selected_mode == _ap.ALLOCATION_MODE_OPTIMIZER else 'EAF2FF')
+    write_cell(ws, 3, 2, _allocation_recommendation_source_note)
+    ws.merge_cells(start_row=3, start_column=2, end_row=3, end_column=8)
+    _pricing_label, _pricing_note = _workbook_pricing_source_label()
+    write_hdr(ws, 4, 1, 'Workbook Pricing Source', BLUE, WHITE, span=8)
+    write_cell(ws, 5, 1, _pricing_label, bold=True, bg='EAF2FF')
+    write_cell(ws, 5, 2, _pricing_note or 'Actual quote source used for this workbook build.')
+    ws.merge_cells(start_row=5, start_column=2, end_row=5, end_column=8)
+
+    # Exclude checking/savings accounts from allocation analysis
+    _skip_accts = {a['id'] for a in c.get('account_registry', []) if a.get('tax') == 'cash'}
+    _invest_positions = {acct: h for acct, h in c['positions'].items() if acct not in _skip_accts}
+
+    # ── Allocation Coverage Policy: Non-Liquid Assets as Asset Classes ───────
+    # User-controlled switches determine whether guaranteed income, notes, and
+    # home equity reduce the amount of liquid fixed income/REIT exposure that
+    # the optimizer recommends. Existing holdings remain visible even when a
+    # class is disabled from recommendations.
+
+    _coverage = _ao.compute_allocation_coverage(c)
+    pv_fixed_income = _coverage.get('fixed_income_coverage_pv', 0.0)
+    home_equity = _coverage.get('home_equity_allocation_value', 0.0)
+    home_equity_for_reit = _coverage.get('home_equity_reit_coverage_value', 0.0)
+
+    # Total liquid portfolio value
+    liquid_total = sum(
+        sum(shares * fetch_price(sym, '')
+            for sym, shares in holdings.items())
+        for holdings in _invest_positions.values()
+    )
+
+    # Total portfolio including enabled non-liquid coverage assets
+    total_portfolio = liquid_total + pv_fixed_income + home_equity
+
+    # Non-liquid asset labels
+    nonliquid_assets = []
+    if pv_fixed_income > 0:
+        srcs = ', '.join(_coverage.get('fixed_income_included_sources', [])) or 'enabled sources'
+        nonliquid_assets.append((f'Fixed Income Coverage ({srcs})', pv_fixed_income, 'Non-liquid'))
+    if home_equity > 0:
+        if home_equity_for_reit > 0:
+            nonliquid_assets.append(('Real Estate Coverage (Home Equity)', home_equity, 'Non-liquid'))
+        else:
+            nonliquid_assets.append(('Home Equity (shown, not counted toward REIT target)', home_equity, 'Non-liquid'))
+
+    # Bucket definitions — map symbols to asset class buckets. Hoisted to
+    # module level as ASSET_ALLOCATION_BUCKET_MAP (see top of file).
+    BUCKET_MAP = ASSET_ALLOCATION_BUCKET_MAP
+
+    ETF_CANDIDATES = _ap.ETF_CANDIDATES
+
+    # ── Compute Allocation Recommendations ─────────────────────────────
+    # _opt is the selected recommendation based on the UI toggle.  The
+    # optimizer recommendation is always computed too so it remains visible as
+    # a second-opinion recommendation even when the user-specified target mix
+    # is selected.
+    _opt = _ao.compute_optimal_allocation(c, projection_rows=rows)
+    _optimizer_view = _ao.compute_optimal_allocation(c, force_mode=_ap.ALLOCATION_MODE_OPTIMIZER, projection_rows=rows)
+    _user_view = _ao.compute_optimal_allocation(c, force_mode=_ap.ALLOCATION_MODE_USER, projection_rows=rows)
+    _opt_equity_pct = _opt['equity_pct']
+    _opt_risk_score = _opt['risk_score']
+    _opt_human_capital = _opt['human_capital']
+    _opt_bond_pv = _opt['bond_pv']
+    _opt_diagnostics = _opt['diagnostics']
+
+    # Total portfolio targets (from optimizer)
+    TOTAL_TARGETS = _opt['total_targets']
+
+    # How much of fixed income & real estate targets are already covered by non-liquid
+    _fi_target_amt = TOTAL_TARGETS.get('Bonds/Fixed Income', 0.15) * total_portfolio if total_portfolio > 0 else 0
+    _re_target_amt = TOTAL_TARGETS.get('REITs/Real Estate', 0.05) * total_portfolio if total_portfolio > 0 else 0
+    _fi_covered = min(pv_fixed_income, _fi_target_amt)
+    _re_covered = min(home_equity_for_reit, _re_target_amt)
+    _fi_remaining = max(0, _fi_target_amt - _fi_covered)  # bonds still needed in liquid
+    _re_remaining = max(0, _re_target_amt - _re_covered)  # REITs still needed in liquid
+
+    # Build actual bucket set from liquid holdings (excluding Cash)
+    _held_buckets = set()
+    for acct, holdings in _invest_positions.items():
+        for sym in holdings:
+            if sym != 'CASH':
+                _held_buckets.add(BUCKET_MAP.get(sym, 'Uncategorized'))
+
+    # Liquid portfolio targets from optimizer (growth/diversifier sleeve + residual FI/RE)
+    _opt_liquid = _opt.get('liquid_targets', {})
+    DEFAULT_LIQUID = dict(_opt_liquid)
+
+    # Show target buckets even when the account does not currently hold them,
+    # so newly modeled or enabled sleeves such as Emerging Markets,
+    # Managed Futures, TIPS, and Short-Term Bonds can surface as actionable
+    # recommendations. If an enabled class receives a 0.0% optimized target,
+    # keep it visible so the user understands it was considered. Users can
+    # force a minimum via minimum_target_pct in Asset Allocation Policy.
+    _enabled_display_classes = [
+        cls for cls in _ao.ASSET_CLASSES
+        if _ao.allocation_class_enabled(c, cls)
+    ]
+    BUCKET_TARGETS = {b: w for b, w in DEFAULT_LIQUID.items() if w > 0.0025 or b in _held_buckets or b in _enabled_display_classes}
+    for b in _held_buckets:
+        BUCKET_TARGETS.setdefault(b, 0.0)
+    for b in _enabled_display_classes:
+        BUCKET_TARGETS.setdefault(b, 0.0)
+    if 'Uncategorized' in _held_buckets:
+        BUCKET_TARGETS['Uncategorized'] = 0.0
+    # Normalize liquid targets to sum to 1.0
+    _bt_sum = sum(BUCKET_TARGETS.values()) or 1.0
+    BUCKET_TARGETS = {b: w / _bt_sum for b, w in BUCKET_TARGETS.items()}
+
+    # Compute actual
+    actual_buckets = defaultdict(float)
+    url_template = ''
+    total_port = 0.0
+    for acct, holdings in _invest_positions.items():
+        for sym, shares in holdings.items():
+            price = fetch_price(sym, url_template)
+            val = shares * price
+            bucket = BUCKET_MAP.get(sym, 'Other')
+            actual_buckets[bucket] += val
+            total_port += val
+
+    r = 7
+    # ══════════════════════════════════════════════════════════════════════
+    # PART 1: TARGETS — what the household should own (Section A)
+    # ══════════════════════════════════════════════════════════════════════
+    section_title(ws, r, 'PART 1 · TARGETS — recommended allocation and why', 10); r += 2
+
+    (FIXED_INCOME_BUCKETS, REAL_ESTATE_BUCKETS, _total_mix_current_values, _total_mix_rows,
+     _total_mix_targets, _total_mix_total_row, _total_mix_types, fi_covered_full, r,
+     re_covered_full) = _write_total_portfolio_mix(
+        BUCKET_TARGETS=BUCKET_TARGETS, TOTAL_TARGETS=TOTAL_TARGETS, _coverage=_coverage,
+        _invest_positions=_invest_positions, actual_buckets=actual_buckets,
+        home_equity_for_reit=home_equity_for_reit, nonliquid_assets=nonliquid_assets,
+        pv_fixed_income=pv_fixed_income, r=r, total_portfolio=total_portfolio, ws=ws)
+
+    r = _write_allocation_selection_diagnostics(
+        _opt=_opt, _opt_bond_pv=_opt_bond_pv, _opt_diagnostics=_opt_diagnostics,
+        _opt_equity_pct=_opt_equity_pct, _opt_human_capital=_opt_human_capital,
+        _opt_risk_score=_opt_risk_score, _optimizer_view=_optimizer_view, _selected_mode=_selected_mode,
+        _user_view=_user_view, c=c, r=r, ws=ws)
+
+    r, underrepresented_buckets = _write_liquid_sleeve_detail(
+        BUCKET_TARGETS=BUCKET_TARGETS, ETF_CANDIDATES=ETF_CANDIDATES,
+        FIXED_INCOME_BUCKETS=FIXED_INCOME_BUCKETS, REAL_ESTATE_BUCKETS=REAL_ESTATE_BUCKETS,
+        _allocation_recommendation_source=_allocation_recommendation_source,
+        _invest_positions=_invest_positions, actual_buckets=actual_buckets, fi_covered_full=fi_covered_full,
+        r=r, re_covered_full=re_covered_full, total_port=total_port, url_template=url_template, ws=ws)
+
+    r = _write_holdings_detail_section(
+        BUCKET_MAP=BUCKET_MAP, _invest_positions=_invest_positions, c=c, r=r, total_port=total_port,
+        url_template=url_template, ws=ws)
+
+
+    # ══════════════════════════════════════════════════════════════════════
+    # SECTION C: Rebalancing Trades (Location-Aware, Within-Account)
+    # ══════════════════════════════════════════════════════════════════════
+    r += 3
+    section_title(ws, r, 'REBALANCING TRADES', 10); r += 1
+    write_cell(ws, r, 1, 'Trades use a configurable household-level tax-location optimizer with account-level tax optimization when enabled. Security-buy subtotals exclude CASH target/hold rows so the Ending Cash After Trades line reconciles to the Cash row in Total Portfolio Mix. The global mode minimizes selected-target drift, estimated tax cost, turnover, and account-location inefficiency across all accounts while respecting account cash constraints, tax-lot sales including short-term vs long-term gains, minimum trades, turnover caps, concentration caps, taxable-gain budget, and wash-sale review settings. The heuristic mode remains available as a fallback.')
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
+    r += 2
+    TAX_LABELS, _acct_tax, all_trades, deferred_taxable_trades, global_optimizer_diagnostics = _plan_rebalancing_trades(
+        BUCKET_MAP=BUCKET_MAP, BUCKET_TARGETS=BUCKET_TARGETS, ETF_CANDIDATES=ETF_CANDIDATES,
+        _invest_positions=_invest_positions, actual_buckets=actual_buckets, c=c, total_port=total_port,
+        underrepresented_buckets=underrepresented_buckets, url_template=url_template)
+
+    all_trades, r = _write_rebalancing_trade_table(
+        BUCKET_MAP=BUCKET_MAP, TAX_LABELS=TAX_LABELS, _acct_tax=_acct_tax,
+        _invest_positions=_invest_positions, all_trades=all_trades, c=c, r=r, url_template=url_template,
+        ws=ws)
+
+    r = _write_tax_optimization_diagnostics(
+        c=c, deferred_taxable_trades=deferred_taxable_trades,
+        global_optimizer_diagnostics=global_optimizer_diagnostics, r=r, ws=ws)
+
+
+    # ══════════════════════════════════════════════════════════════════════
+    # PART 3: DETAIL & VERIFICATION — did it work, how good is it (Sections D + F)
+    # ══════════════════════════════════════════════════════════════════════
+    # Normalized bucket targets for the before/after comparison
+    _nct = {k: v for k, v in BUCKET_TARGETS.items() if k not in ('Cash', 'Uncategorized')}
+    _nct_sum = sum(_nct.values()) or 1.0
+    NORM_TARGETS = {k: v / _nct_sum for k, v in _nct.items()}
+    r += 3
+    section_title(ws, r, 'PART 3 · DETAIL & VERIFICATION — before/after and risk analytics', 10); r += 2
+
+    # ══════════════════════════════════════════════════════════════════════
+    # SECTION D: Before & After Allocation (per account + portfolio-wide)
+    # ══════════════════════════════════════════════════════════════════════
+    section_title(ws, r, 'BEFORE & AFTER REBALANCING', 10); r += 1
+    write_cell(ws, r, 1, 'Shows current allocation, projected allocation after executing recommended trades, '
+               'and remaining gap vs target. Positive delta = still over-allocated; negative = still under-allocated.')
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)
+    r += 2
+    acct_totals, after_by_acct_bucket, all_buckets_ordered, before_by_acct_bucket = _compute_before_after_holdings(
+        BUCKET_MAP=BUCKET_MAP, BUCKET_TARGETS=BUCKET_TARGETS, _held_buckets=_held_buckets,
+        _invest_positions=_invest_positions, actual_buckets=actual_buckets, all_trades=all_trades,
+        url_template=url_template)
+
+    r = _write_per_account_before_after(
+        FIXED_INCOME_BUCKETS=FIXED_INCOME_BUCKETS, NORM_TARGETS=NORM_TARGETS,
+        REAL_ESTATE_BUCKETS=REAL_ESTATE_BUCKETS, _invest_positions=_invest_positions,
+        acct_totals=acct_totals, after_by_acct_bucket=after_by_acct_bucket,
+        all_buckets_ordered=all_buckets_ordered, before_by_acct_bucket=before_by_acct_bucket, c=c,
+        fi_covered_full=fi_covered_full, r=r, re_covered_full=re_covered_full, ws=ws)
+
+    r = _write_portfolio_before_after(
+        BUCKET_TARGETS=BUCKET_TARGETS, FIXED_INCOME_BUCKETS=FIXED_INCOME_BUCKETS,
+        REAL_ESTATE_BUCKETS=REAL_ESTATE_BUCKETS, _invest_positions=_invest_positions,
+        _total_mix_current_values=_total_mix_current_values, _total_mix_rows=_total_mix_rows,
+        _total_mix_targets=_total_mix_targets, _total_mix_total_row=_total_mix_total_row,
+        _total_mix_types=_total_mix_types, actual_buckets=actual_buckets,
+        after_by_acct_bucket=after_by_acct_bucket, all_trades=all_trades,
+        before_by_acct_bucket=before_by_acct_bucket, c=c, fi_covered_full=fi_covered_full,
+        home_equity=home_equity, pv_fixed_income=pv_fixed_income, r=r, re_covered_full=re_covered_full,
+        total_portfolio=total_portfolio, ws=ws)
+
+    _write_efficient_frontier_section(c, r, ws)
+
+
 __all__ = [
     'ASSET_ALLOCATION_BUCKET_MAP',
-    'build_sheet4',
+    'build_sheet_asset_allocation',
     '_candidate_symbols',
     '_hide_zero_before_after_row',
     '_status_for_bucket',

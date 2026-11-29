@@ -28,7 +28,7 @@ from src.reporting.sheets_stress import (
     LTC_STATE_COST_INDEX,
     _ltc_modeled_funding_source,
     _ltc_state_cost_index,
-    build_sheet17,
+    build_sheet_ltc_stress,
 )
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
@@ -99,7 +99,7 @@ def test_sheet17_renders_five_scenarios_including_surviving_spouse():
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet17(ws, c, rows)
+    build_sheet_ltc_stress(ws, c, rows)
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("Moderate Home Care" in t for t in texts)
     assert any("Severe Home Care" in t for t in texts)
@@ -116,7 +116,7 @@ def test_survivor_scenario_picks_the_plans_own_longer_lived_spouse():
 
     wb = Workbook()
     ws = wb.active
-    build_sheet17(ws, c, rows)
+    build_sheet_ltc_stress(ws, c, rows)
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     survivor_row = next(t for t in texts if "Surviving-Spouse" in t)
     expected_survivor = (c.get("h_nick") or c.get("h_name") or "Member 1") \

@@ -74,5 +74,5 @@ def test_planning_levers_ui_and_workbook_source_present():
     # derived table instead of grepping source.
     from src.reporting.workbook_common import V5_LAYOUT
     assert any(name == '27. Planning Levers' for name, _code in V5_LAYOUT)
-    assert 'build_sheet27_planning_levers' in wb
+    assert 'build_sheet_planning_levers' in wb
     assert 'RANK.EQ' in wb

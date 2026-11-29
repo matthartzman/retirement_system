@@ -90,11 +90,11 @@ def test_engine_values_match_the_user_example(runs):
 
 def test_net_worth_sheet_shows_the_art_column_and_foots(runs):
     from openpyxl import Workbook
-    from src.reporting.sheets_projection_net_worth import build_sheet5
+    from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
 
     c, art, _other = runs
     ws = Workbook().active
-    cols = build_sheet5(ws, c, list(art.values()))
+    cols = build_sheet_net_worth_projection(ws, c, list(art.values()))
     assert "Art & Collectibles" in cols
     first = 3
     for i, (year, row) in enumerate(art.items()):
@@ -111,11 +111,11 @@ def test_net_worth_sheet_shows_the_art_column_and_foots(runs):
 def test_no_art_no_new_column():
     from openpyxl import Workbook
     from src.planning_engines import project
-    from src.reporting.sheets_projection_net_worth import build_sheet5
+    from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
     from tests import synthetic_plans as sp
     from tests.test_synthetic_golden_master import empty_workspace
 
     with empty_workspace():
         c = sp.SCENARIOS["baseline_balanced_couple"].build(optimize=False)
         rows = project(c)
-    assert "Art & Collectibles" not in build_sheet5(Workbook().active, c, rows)
+    assert "Art & Collectibles" not in build_sheet_net_worth_projection(Workbook().active, c, rows)

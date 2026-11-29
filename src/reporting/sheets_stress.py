@@ -31,7 +31,7 @@ from ..planning_engines import essential_discretionary_floor_check, project
 from ..planning_engines import run_scenario as _run_scenario
 from ..person_labels import display_accounts_in_text as _display_accounts_in_text
 from . import summary_figures
-def build_sheet15(ws, c, rows, mc_data):
+def build_sheet_market_luck_stress(ws, c, rows, mc_data):
     """Market-Luck Stress Test — 8 sections:
     A. Methodology  B. Headline Results  B3. Required Spending Cut on Failing
     Paths  C. Ending NW Distribution  D. Year-by-Year Percentile Bands
@@ -523,7 +523,7 @@ def build_sheet15(ws, c, rows, mc_data):
        True, f'Funding success={suc:.1%}, P50 liquid end=${pct[end_yr][50]:,.0f}')
 
 
-def build_sheet16(ws, c, rows):
+def build_sheet_scenario_analysis(ws, c, rows):
     """Scenario Analysis"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'WHAT-IF SCENARIO ANALYSIS', 8)
@@ -904,7 +904,7 @@ def _ltc_modeled_funding_source(c, rows_base, rows2, shock_years):
     return ', '.join(f'{name} ({amount / total:.0%})' for name, amount in parts if amount / total >= 0.03)
 
 
-def build_sheet17(ws, c, rows):
+def build_sheet_ltc_stress(ws, c, rows):
     """LTC Stress Test — 5 actual projection re-runs with the LTC cost stream
     added to spending (same wellness_shock_by_year hook the MC engine uses).
     """
@@ -1099,7 +1099,7 @@ def _survivor_early_death_scenarios(c, rows):
     return {'base_nw': base_nw, 'base_tax': base_tax, 'n1': n1, 'n2': n2, 'scenarios': results}
 
 
-def build_sheet18(ws, c, rows):
+def build_sheet_survivor_stress(ws, c, rows):
     """Survivor / Early-Death Stress Test — 5 actual projection re-runs."""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'SURVIVOR / EARLY-DEATH STRESS TEST', 9)
@@ -1178,7 +1178,7 @@ def build_sheet18(ws, c, rows):
        f'worst case: {worst_label} at ${min(worst_delta, 0):+,.0f}')
 
 
-def build_sheet19(ws, c, rows):
+def build_sheet_life_insurance(ws, c, rows):
     """Life Insurance Need Analysis"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'LIFE INSURANCE NEED ANALYSIS', 8)
@@ -1391,7 +1391,7 @@ def build_sheet19(ws, c, rows):
     qc('19. Life Insurance', 'Annuity DB table; gap analysis; options documented', True, '')
 
 
-def build_sheet20(ws, c, rows):
+def build_sheet_rmd_audit(ws, c, rows):
     """RMD Audit — matches Cash Flow RMD data, notes RMD vs elective IRA draws,
     flags post-death anomalies, and reconciles to Sheet 6 per year."""
     ws.sheet_view.showGridLines = False
@@ -1555,7 +1555,7 @@ def build_sheet20(ws, c, rows):
        f'RMD start age {rmd_start_age}; H dies {c["h_death_yr"]}; W dies {c["w_death_yr"]}')
 
 
-def build_sheet39(ws, c, rows):
+def build_sheet_divorce_qdro_stress(ws, c, rows):
     """Divorce / QDRO Stress Test.
 
     #329 §1.2/§3.3 (W9): `divorce_qdro` was a UI-only stress test with no
@@ -1634,5 +1634,5 @@ def build_sheet39(ws, c, rows):
        f'${split_amount:,.0f} removed')
 
 
-__all__ = ['build_sheet15', 'build_sheet16', 'build_sheet17', 'build_sheet18', 'build_sheet19',
-           'build_sheet20', 'build_sheet39']
+__all__ = ['build_sheet_market_luck_stress', 'build_sheet_scenario_analysis', 'build_sheet_ltc_stress', 'build_sheet_survivor_stress', 'build_sheet_life_insurance',
+           'build_sheet_rmd_audit', 'build_sheet_divorce_qdro_stress']

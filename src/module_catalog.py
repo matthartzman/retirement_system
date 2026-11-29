@@ -905,7 +905,7 @@ _OUTPUTS: List[OutputModule] = [
         # NOT declared on `long_term_care_stress` (Sheet 17, "LTC Stress
         # Test"): that sheet's own Hybrid LTC recommendation line is static
         # text, unconditional on the plan flag, verified by reading
-        # build_sheet17 directly rather than assumed from the sheet's name.
+        # build_sheet_ltc_stress directly rather than assumed from the sheet's name.
         degrades_without=(_soft("hybrid_ltc_policy",
                               "the configured Hybrid LTC policy's own figures in the "
                               "coverage-comparison verdict and closing summary"),),
@@ -982,7 +982,7 @@ _OUTPUTS: List[OutputModule] = [
         # test with no workbook counterpart... the mirror image of the
         # workbook-only optimizers." The sheet reuses the exact re-projection
         # Sheet 16 (Scenario Analysis)'s own "Divorce/QDRO Asset Split" row
-        # already computes; see build_sheet39 (sheets_stress.py).
+        # already computes; see build_sheet_divorce_qdro_stress (sheets_stress.py).
         "divorce_qdro", "Divorce / QDRO", STRESS_TEST, NICHE,
         "Plan under an imposed asset split (exogenous life event).",
         domain=FAMILY_BUSINESS, tier=EXPERT,
@@ -1027,7 +1027,7 @@ _OUTPUTS: List[OutputModule] = [
     # ── Reference / Documentation ─────────────────────────────────────────────
     OutputModule(
         # W11 (2026-09-22) found this catalogued as REFERENCE/"echo" while
-        # `build_sheet27_planning_levers()` itself is, by its own docstring,
+        # `build_sheet_planning_levers()` itself is, by its own docstring,
         # "an interactive planning levers / sensitivity dashboard... a
         # screening worksheet, not a replacement for rebuilding the model":
         # hardcoded, client-independent lever rows with an editable test-

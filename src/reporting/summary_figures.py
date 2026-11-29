@@ -137,7 +137,7 @@ def social_security_timing_payload(ss_sweep, c=None):
     #329 P6 / §4.5 path 1 (W10c): Social Security is the design's *scalar
     adoption* case -- the whole recommendation is one claim age per person,
     written into one row each. The apply path needs those two ages on the
-    client, so this projects them out of the sweep ``build_sheet10()`` already
+    client, so this projects them out of the sweep ``build_sheet_social_security()`` already
     returns rather than re-running an 81-pair projection sweep.
 
     ``h_`` is Member 1 and ``w_`` is Member 2 throughout the engine

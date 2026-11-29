@@ -28,7 +28,7 @@ from openpyxl import Workbook
 from conftest import TEST_INPUT_DIR
 from src.data_io import load_csv, parse_client
 from src.planning_engines import project
-from src.reporting.sheets_stress import build_sheet16
+from src.reporting.sheets_stress import build_sheet_scenario_analysis
 from src import core as _ar
 
 
@@ -171,7 +171,7 @@ def test_sheet16_builds_without_crashing_and_includes_both_new_scenarios():
     c = _base_config()
     rows = project(c)
     ws = Workbook().active
-    build_sheet16(ws, c, rows)
+    build_sheet_scenario_analysis(ws, c, rows)
     cell_values = {
         str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None
     }

@@ -23,7 +23,7 @@ from openpyxl import Workbook
 
 from src.data_io import load_csv, parse_client
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet10
+from src.reporting.sheets_strategy import build_sheet_social_security
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,7 @@ def _run():
     c["mc_sensitivity_sims"] = 1
     rows = project(c)
     ws = Workbook().active
-    return build_sheet10(ws, c, rows)
+    return build_sheet_social_security(ws, c, rows)
 
 
 # @pytest.mark.nightly: engine-internals-only equivalence/sweep-breadth
@@ -129,4 +129,4 @@ def test_stays_within_a_reasonable_build_time_budget():
     start = time.monotonic()
     _run()
     elapsed = time.monotonic() - start
-    assert elapsed < 60, f"build_sheet10 took {elapsed:.1f}s -- longevity refinement must stay cheap"
+    assert elapsed < 60, f"build_sheet_social_security took {elapsed:.1f}s -- longevity refinement must stay cheap"

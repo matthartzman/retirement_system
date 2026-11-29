@@ -5,7 +5,7 @@ import unittest
 
 from openpyxl import Workbook
 
-from src.reporting.sheets_strategy import build_sheet13
+from src.reporting.sheets_strategy import build_sheet_state_residency
 
 CONFIG = {
     'plan_start': 2026, 'plan_end': 2027,
@@ -55,7 +55,7 @@ class StateResidencyBaselineAnchorTests(unittest.TestCase):
         # whichever state iterated first instead of the client's own state.
         c = dict(CONFIG, state='Texas')
         ws = Workbook().active
-        build_sheet13(ws, c, ROWS)
+        build_sheet_state_residency(ws, c, ROWS)
         section_b = _section_b_rows(ws)
 
         current = next(row for row in section_b if 'Texas' in row['state'])
@@ -71,7 +71,7 @@ class StateResidencyBaselineAnchorTests(unittest.TestCase):
         # unchanged happy path.
         c = dict(CONFIG, state='Illinois')
         ws = Workbook().active
-        build_sheet13(ws, c, ROWS)
+        build_sheet_state_residency(ws, c, ROWS)
         section_b = _section_b_rows(ws)
 
         current = next(row for row in section_b if 'Illinois' in row['state'])

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from src.reporting.sheets_strategy import build_sheet13
+from src.reporting.sheets_strategy import build_sheet_state_residency
 from src.reporting.workbook_common import STATE_TAX_RULES
 from src.taxes import STATE_COL_FACTORS
 from tests._decomp_dashboard import dashboard_function_source, dashboard_js_text
@@ -89,7 +89,7 @@ def test_illinois_is_the_fixed_basis_for_every_states_expense_factors():
 
 def test_tax_and_expense_tables_are_merged_into_one():
     ws = Workbook().active
-    build_sheet13(ws, CONFIG, ROWS)
+    build_sheet_state_residency(ws, CONFIG, ROWS)
     rows = _table_rows(ws)
     assert len(rows) == len(STATE_TAX_RULES)  # every STATE_TAX_RULES entry, one merged row each
 
@@ -120,7 +120,7 @@ def test_tax_and_expense_tables_are_merged_into_one():
 
 def test_no_separate_geographic_cost_of_living_table_remains():
     ws = Workbook().active
-    build_sheet13(ws, CONFIG, ROWS)
+    build_sheet_state_residency(ws, CONFIG, ROWS)
     values = [ws.cell(row=r, column=c).value for r in range(1, ws.max_row + 1) for c in range(1, 6)]
     assert not any(v and 'Geographic Cost-of-Living Delta' in str(v) for v in values)
 

@@ -1,4 +1,4 @@
-"""Unit tests for the module-level helpers hoisted out of build_sheet4, now in
+"""Unit tests for the module-level helpers hoisted out of build_sheet_asset_allocation, now in
 src/reporting/sheets_allocation_helpers.py (see documentation/SYSTEM_REVIEW_
 AND_REFACTOR_PLAN.md Phase 2a; physically moved there from sheets_summary.py
 in Wave 4.10, system review 2026-08-04). Before the original hoist these were

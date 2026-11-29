@@ -114,108 +114,10 @@ class SpendingAndRMDResult(NamedTuple):
     converted_home_costs: "dict[str, float] | None" = None
 
 
-def apply_spending_and_rmd(
-    c: dict[str, Any],
-    *,
-    year: int,
-    h_age: float,
-    w_age: float,
-    h_alive: bool,
-    w_alive: bool,
-    n_alive: int,
-    filing: str,
-    bal: dict[str, float],
-    row: dict[str, Any],
-    net_earned_taxable: float,
-    half_se_ded: float,
-    sehi_ded: float,
-    pension: float,
-    wife_single_ann: float,
-    wife_joint_ann: float,
-    h_single_ann: float,
-    h_joint_ann: float,
-    note_int_yr: float,
-    h_ss: float,
-    w_ss: float,
-    business_expenses_yr: float,
-    lifetime_exemption_used: float,
-    spend_guardrail_state: dict,
-    recent_gift_totals: list,
-    spending_factor: Callable[[int], float],
-    survivor_factor: Callable[[int], float],
-    infl_factor: Callable[[int], float],
-    infl_ratio: Callable[[int, int], float],
-    path_factor: Callable[[str, float, int], float],
-    next_housing_for_year: Callable[[int], dict],
-    medicare_month_fraction: Callable[[int, Any, int], float],
-    taxable_portfolio_income_for_year: Callable[[], tuple],
-    emit: Callable[[Any], None],
-    converted_home_share: float = 0.0,
-) -> SpendingAndRMDResult:
-    """Compute this year's total spending need (including RMD *sizing*) and
-    then withdraw the sized RMD from the household's accounts (RMD
-    *application*) -- the design doc's Stage 6 and Stage 7, combined.
-
-    In the legacy engine these were split by ~270 lines of intervening
-    code: QCD sizing (itself dependent on the RMD sizing output --
-    ``rmd_h``/``rmd_w``), the gifting schedule, portfolio dividend/interest
-    income, ACA/wellness/Medicare premium math, and HELOC P&I, all on the
-    way to computing ``total_spend_need``, before RMD application finally
-    ran. That intervening code is not unrelated filler that can be
-    reordered away: the gifting schedule mutates ``bal`` on a
-    user-configured ``funding_account`` that is not restricted to
-    non-RMD-eligible accounts, so it touches the same balances RMD
-    application does, and the QCD calculation directly consumes the RMD
-    sizing output. Reordering RMD application to run immediately after
-    sizing (before gifting) would risk changing computed cash available to
-    a gift in a plan where the funding account happens to be RMD-eligible
-    -- a real behavior change, not just a textual move. So this function
-    preserves the legacy statement order exactly (sizing, then the same
-    intervening spending computation, then application at the end).
-
-    What *is* solved by this extraction: the "270 lines apart" problem was
-    fundamentally that sizing and application were separated by dozens of
-    *other* stages' worth of code inside one 3,283-line function, not that
-    the spending computation itself was unrelated. Bringing the whole
-    Stage-6/Stage-7 range together into this single, dedicated module
-    means sizing and application are now adjacent in the codebase --
-    nothing sits between them but the spending computation that
-    conceptually always belonged with Stage 6 anyway. A reader (or future
-    editor) of RMD logic now finds both halves in the same ~350-line file
-    instead of ~270 lines and several unrelated headers apart in the
-    monolith.
-
-    ``bal`` and ``row`` are mutated in place, as elsewhere in this stage
-    decomposition. Everything else this stage produces that outside code
-    still needs comes back via :class:`SpendingAndRMDResult` -- see its
-    docstring for the full inventory and why a named tuple.
-
-    The seven ``*_factor``/``*_for_year`` callables (``spending_factor``
-    through ``taxable_portfolio_income_for_year``) are the same closures
-    the legacy engine defines once in setup, capturing ``c`` (and, for
-    ``taxable_portfolio_income_for_year``, ``bal``) -- passed in here by
-    reference rather than re-implemented, so there is exactly one
-    definition of each and no risk of the two copies drifting apart.
-    """
-    # ── Spending ─────────────────────────────────────────────────────────
-    # Base spending (inflated until freeze year)
-    if year <= c['spending_freeze_yr']:
-        spend = c['spend_base'] * spending_factor(year)
-    else:
-        spend = c['spend_base'] * spending_factor(c['spending_freeze_yr'])
-    # #335 Spending Adjustments: the core base's compounded step factor for
-    # this year (inflation continues on the stepped base). Absent = 1.0.
-    _adj_by_year = c.get('spend_base_adjustment_by_year') or {}
-    if _adj_by_year:
-        spend *= float(_adj_by_year.get(year, _adj_by_year.get(str(year), 1.0)))
-    spend = c.get('ytd_blend_spend_override', {}).get(year, spend)
-    # Survivor scaling is applied last, after the YTD blend override, so a
-    # blended current-year figure is scaled too if that year ever became a
-    # survivor year.
-    survivor_factor_yr = survivor_factor(n_alive)
-    row['survivor_spend_factor_yr'] = survivor_factor_yr
-    spend *= survivor_factor_yr
-
+def _apply_age_phased_spending_and_guardrails(
+        bal, c, h_age, h_alive, infl_factor, infl_ratio, row, spend, spend_guardrail_state,
+        survivor_factor_yr, w_age, w_alive, year):
+    """Age-phased real spending curve, then the adoptable spending guardrail policy."""
     # ── Item 3.5 (F6): age-phased real spending curve (Option 2, always
     # independently available) then the adoptable spending guardrail
     # policy (fixed_real/guyton_klinger/floor_ceiling_band). Both are
@@ -290,7 +192,11 @@ def apply_spending_and_rmd(
     rec_extra *= survivor_factor_yr
     row['rec_extra'] = rec_extra
     row['home_improvement_extra'] = home_improvement_extra
+    return home_improvement_extra, rec_extra, spend, spend_guardrail_state
 
+
+def _lump_and_daf_events(c, infl_ratio, row, year):
+    """Lump events for the year, including cash and in-kind DAF contributions and grants."""
     # Lump events (including a cash DAF contribution as a deductible lump)
     lump_yr = c['lump'].get(year, 0)
     # WI-310 / FIN-011: Large Discretionary amounts are entered in plan-start
@@ -328,7 +234,12 @@ def apply_spending_and_rmd(
             c.get('daf_use_start', 9999) <= year <= c.get('daf_use_end', 9999)):
         daf_grant_yr = c.get('daf_use_amount', 0)
     row['daf_grant_yr'] = daf_grant_yr
+    return daf_contrib_yr, daf_gift_requested, daf_grant_yr, daf_is_inkind, lump_yr
 
+
+def _housing_costs_for_year(
+        c, converted_home_share, home_improvement_extra, infl_ratio, next_housing_for_year, row, year):
+    """Mortgage, real-estate tax, home improvement, rent and the Housing Budget Detail lines."""
     # Mortgage, real-estate taxes, home improvement, and Housing Budget Detail.
     # Current-year Housing budgets seed projection rows when the dedicated
     # model inputs are blank. Dedicated inputs still win when configured.
@@ -421,19 +332,13 @@ def apply_spending_and_rmd(
     row['housing_operating_yr'] = housing_operating_yr
     row['housing_total_yr'] = (mort_yr + re_tax_yr + row['home_improvement_yr'] + rent_yr + housing_operating_yr)
     row['other_cash_need_yr'] = other_cash_need_yr
-    # Hybrid LTC premium (if enabled)
-    ltc_prem_yr = 0.0
-    if (c.get('ltc_enabled', False) and c.get('ltc_annual_prem', 0) > 0
-            and year >= c.get('ltc_start_year', 9999)):
-        ltc_prem_yr = c.get('ltc_annual_prem', 0)
-    row['ltc_prem_yr'] = ltc_prem_yr
+    return converted_home_costs, housing_operating_yr, mort_yr, re_tax_yr, rent_yr
 
-    wellness_shock_yr = 0.0
-    _health_path = c.get('wellness_shock_by_year')
-    if isinstance(_health_path, dict):
-        wellness_shock_yr = float(_health_path.get(year, 0.0) or 0.0)
-    row['wellness_shock_yr'] = wellness_shock_yr
 
+def _rmds_and_portfolio_income(
+        bal, c, h_age, h_alive, lifetime_exemption_used, recent_gift_totals, row,
+        taxable_portfolio_income_for_year, w_age, w_alive, year):
+    """RMD sizing, QCDs, lifetime gifting and the taxable portfolio income lines."""
     # Compute RMDs and taxable portfolio income before wellness and Roth
     # conversion planning, because ACA PTC, SS provisional income, NIIT, and
     # conversion headroom all depend on these income lines.
@@ -548,6 +453,190 @@ def apply_spending_and_rmd(
     row['portfolio_qualified_dividends'] = portfolio_qualified
     row['portfolio_tax_exempt_interest'] = portfolio_tax_exempt
     row['portfolio_income_total'] = portfolio_income_total
+    return (_pair_floor, lifetime_exemption_used, portfolio_ordinary, portfolio_qualified,
+            portfolio_tax_exempt, qcd_total_yr, rmd_h, rmd_result, rmd_taxable_total, rmd_total, rmd_w)
+
+
+def _heloc_payments_for_year(bal, c, year):
+    """HELOC interest, repayment principal and draw for the year."""
+    # ── HELOC P&I: pre-computed here so it shows in spending, not withdrawals ─
+    # Interest accrues on the opening-of-year balance; repayment principal is
+    # amortized over the remaining repayment term. Both are spending obligations
+    # funded by the withdrawal cascade, exactly like mortgage P&I. The draw
+    # phase (new borrowing that offsets the gap) is handled further below.
+    heloc_draw_yr = 0.0
+    heloc_interest_yr = 0.0
+    heloc_payoff_yr = 0.0
+    heloc_repayment_principal_yr = 0.0
+    _heloc_rate_yr = 0.0
+    if c.get('heloc_enabled', False) and c.get('heloc_credit_limit', 0) > 0:
+        _heloc_bal_pre = float(bal.get('_heloc_balance', 0.0) or 0.0)
+        _heloc_years_elapsed = max(0, year - c.get('plan_start', year))
+        _heloc_rate_yr = (float(c.get('heloc_initial_rate_pct', 0.085) or 0.085)
+                          + _heloc_years_elapsed * float(c.get('heloc_rate_drift_bps_yr', 25) or 25) / 10000.0)
+        heloc_interest_yr = _heloc_bal_pre * _heloc_rate_yr
+        if year > c.get('heloc_draw_end_year', 0) and _heloc_bal_pre > 1.0:
+            _repay_total_yrs = max(1, int(c.get('heloc_repayment_years', 10) or 10))
+            _repay_end_yr = int(c.get('heloc_draw_end_year', 0)) + _repay_total_yrs
+            _repay_yrs_left = max(1, _repay_end_yr - year + 1)
+            _monthly_rate = _heloc_rate_yr / 12.0
+            _n_pmts = _repay_yrs_left * 12
+            if _monthly_rate > 1e-9:
+                _monthly_pmt = _heloc_bal_pre * _monthly_rate / (1 - (1 + _monthly_rate) ** (-_n_pmts))
+            else:
+                _monthly_pmt = _heloc_bal_pre / max(1, _n_pmts)
+            heloc_repayment_principal_yr = min(_heloc_bal_pre, max(0.0, _monthly_pmt * 12 - heloc_interest_yr))
+    return heloc_draw_yr, heloc_interest_yr, heloc_repayment_principal_yr
+
+
+def _apply_rmd_draws(_pair_floor, bal, emit, rmd_h, rmd_result, rmd_total, rmd_w, row, year):
+    """Take the sized RMDs from the accounts and record the per-account draws."""
+    # ── RMDs ─────────────────────────────────────────────────────────────
+    _rmd_draws = _legacy_pe.apply_rmds(bal, rmd_result)
+    row['_rmd_by_account'] = dict(_rmd_draws)
+    for _aid, _amt in _pair_floor.items():
+        _add_account_flow(row['_account_withdrawals'], _aid, _amt)
+    for _aid, _amt in _rmd_draws.items():
+        emit(EvRMD(year, _aid, 0, 0, _amt))
+        _add_account_flow(row['_account_withdrawals'], _aid, _amt)
+
+    row['rmd_h'] = rmd_h
+    row['rmd_w'] = rmd_w
+    row['rmd_total'] = rmd_total
+
+
+def apply_spending_and_rmd(
+    c: dict[str, Any],
+    *,
+    year: int,
+    h_age: float,
+    w_age: float,
+    h_alive: bool,
+    w_alive: bool,
+    n_alive: int,
+    filing: str,
+    bal: dict[str, float],
+    row: dict[str, Any],
+    net_earned_taxable: float,
+    half_se_ded: float,
+    sehi_ded: float,
+    pension: float,
+    wife_single_ann: float,
+    wife_joint_ann: float,
+    h_single_ann: float,
+    h_joint_ann: float,
+    note_int_yr: float,
+    h_ss: float,
+    w_ss: float,
+    business_expenses_yr: float,
+    lifetime_exemption_used: float,
+    spend_guardrail_state: dict,
+    recent_gift_totals: list,
+    spending_factor: Callable[[int], float],
+    survivor_factor: Callable[[int], float],
+    infl_factor: Callable[[int], float],
+    infl_ratio: Callable[[int, int], float],
+    path_factor: Callable[[str, float, int], float],
+    next_housing_for_year: Callable[[int], dict],
+    medicare_month_fraction: Callable[[int, Any, int], float],
+    taxable_portfolio_income_for_year: Callable[[], tuple],
+    emit: Callable[[Any], None],
+    converted_home_share: float = 0.0,
+) -> SpendingAndRMDResult:
+    """Compute this year's total spending need (including RMD *sizing*) and
+    then withdraw the sized RMD from the household's accounts (RMD
+    *application*) -- the design doc's Stage 6 and Stage 7, combined.
+
+    In the legacy engine these were split by ~270 lines of intervening
+    code: QCD sizing (itself dependent on the RMD sizing output --
+    ``rmd_h``/``rmd_w``), the gifting schedule, portfolio dividend/interest
+    income, ACA/wellness/Medicare premium math, and HELOC P&I, all on the
+    way to computing ``total_spend_need``, before RMD application finally
+    ran. That intervening code is not unrelated filler that can be
+    reordered away: the gifting schedule mutates ``bal`` on a
+    user-configured ``funding_account`` that is not restricted to
+    non-RMD-eligible accounts, so it touches the same balances RMD
+    application does, and the QCD calculation directly consumes the RMD
+    sizing output. Reordering RMD application to run immediately after
+    sizing (before gifting) would risk changing computed cash available to
+    a gift in a plan where the funding account happens to be RMD-eligible
+    -- a real behavior change, not just a textual move. So this function
+    preserves the legacy statement order exactly (sizing, then the same
+    intervening spending computation, then application at the end).
+
+    What *is* solved by this extraction: the "270 lines apart" problem was
+    fundamentally that sizing and application were separated by dozens of
+    *other* stages' worth of code inside one 3,283-line function, not that
+    the spending computation itself was unrelated. Bringing the whole
+    Stage-6/Stage-7 range together into this single, dedicated module
+    means sizing and application are now adjacent in the codebase --
+    nothing sits between them but the spending computation that
+    conceptually always belonged with Stage 6 anyway. A reader (or future
+    editor) of RMD logic now finds both halves in the same ~350-line file
+    instead of ~270 lines and several unrelated headers apart in the
+    monolith.
+
+    ``bal`` and ``row`` are mutated in place, as elsewhere in this stage
+    decomposition. Everything else this stage produces that outside code
+    still needs comes back via :class:`SpendingAndRMDResult` -- see its
+    docstring for the full inventory and why a named tuple.
+
+    The seven ``*_factor``/``*_for_year`` callables (``spending_factor``
+    through ``taxable_portfolio_income_for_year``) are the same closures
+    the legacy engine defines once in setup, capturing ``c`` (and, for
+    ``taxable_portfolio_income_for_year``, ``bal``) -- passed in here by
+    reference rather than re-implemented, so there is exactly one
+    definition of each and no risk of the two copies drifting apart.
+    """
+    # ── Spending ─────────────────────────────────────────────────────────
+    # Base spending (inflated until freeze year)
+    if year <= c['spending_freeze_yr']:
+        spend = c['spend_base'] * spending_factor(year)
+    else:
+        spend = c['spend_base'] * spending_factor(c['spending_freeze_yr'])
+    # #335 Spending Adjustments: the core base's compounded step factor for
+    # this year (inflation continues on the stepped base). Absent = 1.0.
+    _adj_by_year = c.get('spend_base_adjustment_by_year') or {}
+    if _adj_by_year:
+        spend *= float(_adj_by_year.get(year, _adj_by_year.get(str(year), 1.0)))
+    spend = c.get('ytd_blend_spend_override', {}).get(year, spend)
+    # Survivor scaling is applied last, after the YTD blend override, so a
+    # blended current-year figure is scaled too if that year ever became a
+    # survivor year.
+    survivor_factor_yr = survivor_factor(n_alive)
+    row['survivor_spend_factor_yr'] = survivor_factor_yr
+    spend *= survivor_factor_yr
+
+    home_improvement_extra, rec_extra, spend, spend_guardrail_state = _apply_age_phased_spending_and_guardrails(
+        bal=bal, c=c, h_age=h_age, h_alive=h_alive, infl_factor=infl_factor, infl_ratio=infl_ratio, row=row,
+        spend=spend, spend_guardrail_state=spend_guardrail_state, survivor_factor_yr=survivor_factor_yr,
+        w_age=w_age, w_alive=w_alive, year=year)
+
+    (daf_contrib_yr, daf_gift_requested, daf_grant_yr, daf_is_inkind, lump_yr) = _lump_and_daf_events(
+        c, infl_ratio, row, year)
+
+    (converted_home_costs, housing_operating_yr, mort_yr, re_tax_yr, rent_yr) = _housing_costs_for_year(
+        c=c, converted_home_share=converted_home_share, home_improvement_extra=home_improvement_extra,
+        infl_ratio=infl_ratio, next_housing_for_year=next_housing_for_year, row=row, year=year)
+    # Hybrid LTC premium (if enabled)
+    ltc_prem_yr = 0.0
+    if (c.get('ltc_enabled', False) and c.get('ltc_annual_prem', 0) > 0
+            and year >= c.get('ltc_start_year', 9999)):
+        ltc_prem_yr = c.get('ltc_annual_prem', 0)
+    row['ltc_prem_yr'] = ltc_prem_yr
+
+    wellness_shock_yr = 0.0
+    _health_path = c.get('wellness_shock_by_year')
+    if isinstance(_health_path, dict):
+        wellness_shock_yr = float(_health_path.get(year, 0.0) or 0.0)
+    row['wellness_shock_yr'] = wellness_shock_yr
+
+    (_pair_floor, lifetime_exemption_used, portfolio_ordinary, portfolio_qualified, portfolio_tax_exempt,
+     qcd_total_yr, rmd_h, rmd_result, rmd_taxable_total, rmd_total, rmd_w) = _rmds_and_portfolio_income(
+        bal=bal, c=c, h_age=h_age, h_alive=h_alive, lifetime_exemption_used=lifetime_exemption_used,
+        recent_gift_totals=recent_gift_totals, row=row,
+        taxable_portfolio_income_for_year=taxable_portfolio_income_for_year, w_age=w_age, w_alive=w_alive,
+        year=year)
 
     # Deterministic wellness spending that earlier builds collected but
     # did not spend: pre-65 bridge, Medicare B/D/G base premiums, and OOP.
@@ -640,33 +729,7 @@ def apply_spending_and_rmd(
     row['wellness_oop_estimate'] = wellness_detail_budget_yr
     row['wellness_base_yr'] = wellness_base_yr
 
-    # ── HELOC P&I: pre-computed here so it shows in spending, not withdrawals ─
-    # Interest accrues on the opening-of-year balance; repayment principal is
-    # amortized over the remaining repayment term. Both are spending obligations
-    # funded by the withdrawal cascade, exactly like mortgage P&I. The draw
-    # phase (new borrowing that offsets the gap) is handled further below.
-    heloc_draw_yr = 0.0
-    heloc_interest_yr = 0.0
-    heloc_payoff_yr = 0.0
-    heloc_repayment_principal_yr = 0.0
-    _heloc_rate_yr = 0.0
-    if c.get('heloc_enabled', False) and c.get('heloc_credit_limit', 0) > 0:
-        _heloc_bal_pre = float(bal.get('_heloc_balance', 0.0) or 0.0)
-        _heloc_years_elapsed = max(0, year - c.get('plan_start', year))
-        _heloc_rate_yr = (float(c.get('heloc_initial_rate_pct', 0.085) or 0.085)
-                          + _heloc_years_elapsed * float(c.get('heloc_rate_drift_bps_yr', 25) or 25) / 10000.0)
-        heloc_interest_yr = _heloc_bal_pre * _heloc_rate_yr
-        if year > c.get('heloc_draw_end_year', 0) and _heloc_bal_pre > 1.0:
-            _repay_total_yrs = max(1, int(c.get('heloc_repayment_years', 10) or 10))
-            _repay_end_yr = int(c.get('heloc_draw_end_year', 0)) + _repay_total_yrs
-            _repay_yrs_left = max(1, _repay_end_yr - year + 1)
-            _monthly_rate = _heloc_rate_yr / 12.0
-            _n_pmts = _repay_yrs_left * 12
-            if _monthly_rate > 1e-9:
-                _monthly_pmt = _heloc_bal_pre * _monthly_rate / (1 - (1 + _monthly_rate) ** (-_n_pmts))
-            else:
-                _monthly_pmt = _heloc_bal_pre / max(1, _n_pmts)
-            heloc_repayment_principal_yr = min(_heloc_bal_pre, max(0.0, _monthly_pmt * 12 - heloc_interest_yr))
+    heloc_draw_yr, heloc_interest_yr, heloc_repayment_principal_yr = _heloc_payments_for_year(bal, c, year)
 
     # Total pre-tax spending need (including deterministic wellness, LTC
     # premium, post-sale rent, stochastic MC wellness/LTC shocks, and
@@ -716,19 +779,9 @@ def apply_spending_and_rmd(
                         + business_expenses_yr)
     row['total_spend'] = total_spend_need
 
-    # ── RMDs ─────────────────────────────────────────────────────────────
-    _rmd_draws = _legacy_pe.apply_rmds(bal, rmd_result)
-    row['_rmd_by_account'] = dict(_rmd_draws)
-    for _aid, _amt in _pair_floor.items():
-        _add_account_flow(row['_account_withdrawals'], _aid, _amt)
-    for _aid, _amt in _rmd_draws.items():
-        emit(EvRMD(year, _aid, 0, 0, _amt))
-        _add_account_flow(row['_account_withdrawals'], _aid, _amt)
-
-    row['rmd_h'] = rmd_h
-    row['rmd_w'] = rmd_w
-    row['rmd_total'] = rmd_total
-
+    _apply_rmd_draws(
+        _pair_floor=_pair_floor, bal=bal, emit=emit, rmd_h=rmd_h, rmd_result=rmd_result, rmd_total=rmd_total,
+        rmd_w=rmd_w, row=row, year=year)
     return SpendingAndRMDResult(
         lifetime_exemption_used=lifetime_exemption_used,
         spend_guardrail_state=spend_guardrail_state,

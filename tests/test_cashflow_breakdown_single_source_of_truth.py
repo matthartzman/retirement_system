@@ -4,8 +4,8 @@
 projection row, and all four cash-flow consumers read it verbatim instead of
 each re-deriving their own itemization:
 
-  * src/reporting/sheets_projection_cashflow.py::build_sheet6  (Excel "1C. Cash Flow")
-  * src/reporting/sheets_projection_charts.py::build_sheet8    (Excel "Charts Dashboard")
+  * src/reporting/sheets_projection_cashflow.py::build_sheet_cash_flow_projection  (Excel "1C. Cash Flow")
+  * src/reporting/sheets_projection_charts.py::build_sheet_charts_dashboard    (Excel "Charts Dashboard")
   * src/results_model.py::_cashflow_page                       (UI "1C. Cash Flow")
   * src/results_model.py::_chart_page                          (UI cash-flow charts)
 
@@ -30,8 +30,8 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_projection_cashflow import build_sheet6
-from src.reporting.sheets_projection_charts import build_sheet8
+from src.reporting.sheets_projection_cashflow import build_sheet_cash_flow_projection
+from src.reporting.sheets_projection_charts import build_sheet_charts_dashboard
 from src.results_model import _cashflow_page, _chart_page, _row_cashflow_breakdown
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
@@ -135,7 +135,7 @@ def test_excel_sheets_agree_with_ui_on_income_and_surplus():
     c, rows = _real_rows()
 
     wb6 = Workbook()
-    build_sheet6(wb6.active, c, rows)
+    build_sheet_cash_flow_projection(wb6.active, c, rows)
     ws6 = wb6.active
     c6_inc = _col_by_header(ws6, 2, 'Σ Income')
     c6_gap = _col_by_header(ws6, 2, 'Reinvested Surplus (forced income > need)')
@@ -144,7 +144,7 @@ def test_excel_sheets_agree_with_ui_on_income_and_surplus():
     wb8 = Workbook()
     ws8_visible = wb8.active
     ws8_visible.title = '1E. Charts'
-    build_sheet8(ws8_visible, c, rows)
+    build_sheet_charts_dashboard(ws8_visible, c, rows)
     data8 = wb8['_Chart Dashboard Data']
     c8_inc = _col_by_header(data8, 4, 'Σ Income')
     c8_surplus = _col_by_header(data8, 4, 'Surplus (Reinvested)')
@@ -156,8 +156,8 @@ def test_excel_sheets_agree_with_ui_on_income_and_surplus():
         engine_surplus = round(bd['surplus'])
         engine_tcn = round(sum(bd['expense'].values()) + sum(bd['tax'].values()))
 
-        # build_sheet6 "Σ Income" is income streams only (draws are a separate
-        # section); build_sheet8 "Σ Income" is the Income & Portfolio Draws bar
+        # build_sheet_cash_flow_projection "Σ Income" is income streams only (draws are a separate
+        # section); build_sheet_charts_dashboard "Σ Income" is the Income & Portfolio Draws bar
         # total (streams + positive draws). Each matches the engine's own
         # corresponding total.
         s6_inc = ws6.cell(row=3 + i, column=c6_inc).value
@@ -167,16 +167,16 @@ def test_excel_sheets_agree_with_ui_on_income_and_surplus():
         s8_surplus = data8.cell(row=5 + i, column=c8_surplus).value
 
         assert abs(s6_inc - engine_streams) <= 1, f"year {r['year']}: sheet6 Σ Income"
-        # build_sheet8's bar total sums 15 independently-rounded display
+        # build_sheet_charts_dashboard's bar total sums 15 independently-rounded display
         # components (10 income streams + 5 draw types), unlike sheet6's single
         # raw-sum-then-format cell -- worst-case cumulative rounding drift is
         # 15 * 0.5 = 7.5, not the ~$1-2 seen on other years' data.
         assert abs(s8_inc - engine_income_and_draws) <= 8, f"year {r['year']}: sheet8 Σ Income"
-        # Surplus agrees: build_sheet8's series and build_sheet6's (negated)
+        # Surplus agrees: build_sheet_charts_dashboard's series and build_sheet_cash_flow_projection's (negated)
         # cash-bridge gap both equal the engine's authoritative value.
         assert abs(s8_surplus - engine_surplus) <= 1, f"year {r['year']}: sheet8 surplus"
         assert abs((-s6_gap) - engine_surplus) <= 1, f"year {r['year']}: sheet6 cash-bridge gap vs surplus"
-        # Total cash need agrees between build_sheet6 and the engine breakdown.
+        # Total cash need agrees between build_sheet_cash_flow_projection and the engine breakdown.
         assert abs(s6_tcn - engine_tcn) <= 1, f"year {r['year']}: sheet6 total cash need"
 
 
@@ -208,7 +208,7 @@ def test_consumers_prefer_breakdown_over_stale_legacy_fields():
 def test_fallback_reconstructs_breakdown_for_engineless_row():
     """A hand-built row lacking 'cashflow_breakdown' must not crash the UI:
     _row_cashflow_breakdown reconstructs an equivalent dict from legacy fields.
-    Guards the defensive fallback that build_sheet6 / build_sheet8 / the UI all
+    Guards the defensive fallback that build_sheet_cash_flow_projection / build_sheet_charts_dashboard / the UI all
     rely on for rows not produced by the full deterministic engine."""
     synthetic = {
         'year': 2030, 'earned': 100_000.0, 'h_ss': 0.0, 'w_ss': 0.0, 'pension': 0.0,

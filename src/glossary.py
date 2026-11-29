@@ -3,7 +3,7 @@
 Single source of truth for plain-language term definitions consumed by both
 the front end (via GET /api/glossary, fetched once on load and merged over
 frontend/js/dashboard.js's local ACRONYM_DEFINITIONS fallback) and the
-workbook's Glossary sheet (src/reporting/sheets_qc_reference.py:build_sheet22).
+workbook's Glossary sheet (src/reporting/sheets_qc_reference.py:build_sheet_glossary).
 Before this module, the two carried independently-maintained lists that had
 already drifted (divergent IRMAA wording); reconciled here using the fuller
 of the two wordings.

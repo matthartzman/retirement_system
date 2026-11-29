@@ -6,7 +6,7 @@ master-plan.md` §4, W9 (#329 P4 + #330). Notes:
 
 `divorce_qdro` was `sheet=None` -- a UI-only stress test with no workbook
 counterpart, "the mirror image of the workbook-only optimizers" (#329 §1.2).
-`build_sheet39` gives it one, reusing the exact re-projection Sheet 16
+`build_sheet_divorce_qdro_stress` gives it one, reusing the exact re-projection Sheet 16
 (Scenario Analysis)'s own "Divorce/QDRO Asset Split" comparison row already
 computes (`divorce_split_yr`/`divorce_split_pct` overrides on `run_scenario`).
 

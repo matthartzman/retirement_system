@@ -73,7 +73,7 @@ def _pool_size_cap():
     except ValueError:
         return default
     return max(1, min(cap, default)) if cap > 0 else default
-def build_sheet9(ws, c, rows):
+def build_sheet_retirement_strategy(ws, c, rows):
     """Retirement Strategy"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'RETIREMENT STRATEGY & INVESTMENT POLICY STATEMENT', 8)
@@ -293,7 +293,7 @@ def ss_breakeven_age(monthly_early, age_early, monthly_late, age_late):
 
 
 def ss_breakeven_row(person_label, benefit_table, age_early, age_late):
-    """One breakeven comparison row for build_sheet10's breakeven table, or
+    """One breakeven comparison row for build_sheet_social_security's breakeven table, or
     None if either age is missing from ``benefit_table`` (SSA-quoted
     monthly benefit at that age was never entered).
     """
@@ -308,7 +308,7 @@ def ss_breakeven_row(person_label, benefit_table, age_early, age_late):
     )
 
 
-def build_sheet10(ws, c, rows):
+def build_sheet_social_security(ws, c, rows):
     """Social Security Timing — full spouse-pair projection sweep."""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'SOCIAL SECURITY CLAIMING STRATEGY', 10)
@@ -1014,7 +1014,7 @@ def _over_target_bracket(row, top_target, tolerance=1000.0):
     return taxable - qualified > top + tolerance
 
 
-def build_sheet11(ws, c, rows):
+def build_sheet_roth_conversion(ws, c, rows):
     """Roth Conversion Plan — canonical strategy contract and diagnostics."""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'ROTH CONVERSION PLAN — Canonical Strategy Result', 14)
@@ -1269,7 +1269,7 @@ def build_sheet11(ws, c, rows):
     qc('11. Roth Conversion', 'Canonical result contract, candidate scores, rejection reasons, and binding constraints rendered', True, f'Total: ${total_conv:,.0f}  Forced: ${total_forced:,.0f}  Voluntary: ${total_volun:,.0f}')
 
 
-def build_sheet12(ws, c, rows):
+def build_sheet_charitable_giving(ws, c, rows):
     """Charitable Giving"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'CHARITABLE GIVING — Cash vs DAF vs QCD', 8)
@@ -1714,7 +1714,7 @@ def build_sheet_gain_harvest(ws, c, rows):
        f'policy={policy}; opportunities={len(opps)}; years_with_activity={shown_years}')
 
 
-def build_sheet13(ws, c, rows):
+def build_sheet_state_residency(ws, c, rows):
     """State Residency Analysis — retirement-income-aware comparison."""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'STATE RESIDENCY ANALYSIS', 10)
@@ -2002,7 +2002,7 @@ def build_sheet13(ws, c, rows):
        f'retirement={ret_pct:.0f}% of AGI')
 
 
-def build_sheet14(ws, c, rows):
+def build_sheet_estate_plan(ws, c, rows):
     """Estate & Legacy Plan"""
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'ESTATE & LEGACY PLAN', 8)
@@ -2595,10 +2595,10 @@ def build_sheet_housing_comparison(ws, c, rows):
     qc('38. Housing Comparison', 'Three-axis coordinate-descent housing sweep scored', True,
        f'{sweep["deterministic_calls"]} deterministic + {sweep["mc_calls"]} Monte Carlo trajectories, '
        f'winning ordering {order_label}')
-    # Returned for the same reason build_sheet10 returns its own sweep result:
+    # Returned for the same reason build_sheet_social_security returns its own sweep result:
     # tests read the scored candidates directly rather than parsing cells.
     return sweep
 
 
-__all__ = ['build_sheet9', 'build_sheet10', 'build_sheet11', 'build_sheet12', 'build_sheet13', 'build_sheet14',
+__all__ = ['build_sheet_retirement_strategy', 'build_sheet_social_security', 'build_sheet_roth_conversion', 'build_sheet_charitable_giving', 'build_sheet_state_residency', 'build_sheet_estate_plan',
            'build_sheet_housing_comparison']

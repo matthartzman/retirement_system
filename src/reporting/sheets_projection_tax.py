@@ -25,7 +25,7 @@ from .workbook_common import (
 )
 
 
-def build_sheet7(ws, c, rows):
+def build_sheet_lifetime_tax(ws, c, rows):
     """Lifetime Tax Projection"""
     ws.sheet_view.showGridLines = False
     # WP12.7: with Rental Properties on, two columns follow the historic 16: the Schedule E amount

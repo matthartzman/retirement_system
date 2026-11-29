@@ -1,7 +1,7 @@
 """Regression test for a live production bug (item 191): building the
 workbook with allocation_selection_mode set to a mode that doesn't use
 risk-tolerance/glide-path inputs (tangency, and now real_loss_aware) crashed
-with KeyError: 'years_to_retirement' inside build_sheet4's "Allocation
+with KeyError: 'years_to_retirement' inside build_sheet_asset_allocation's "Allocation
 Policy Inputs" section (src/reporting/sheets_summary.py), which assumed
 every mode's diagnostics dict carries the full risk-tolerance-mode key set
 (years_to_retirement, stability_factor, glide_path_mode).
@@ -28,7 +28,7 @@ import src.allocation_policy as ap
 import src.optimization as opt
 from src.data_io import load_csv, parse_client
 from src.planning_engines import project
-from src.reporting.sheets_allocation_helpers import build_sheet4
+from src.reporting.sheets_allocation_helpers import build_sheet_asset_allocation
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,4 +69,4 @@ def test_build_sheet4_does_not_raise_for_every_allocation_mode(mode):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "4. Asset Allocation"
-    build_sheet4(ws, c, rows)  # must not raise KeyError
+    build_sheet_asset_allocation(ws, c, rows)  # must not raise KeyError

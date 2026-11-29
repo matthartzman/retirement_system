@@ -22,7 +22,7 @@ implements the design's coordinate descent instead:
    hundreds.
 
 Scoring is §4.4's, mechanically identical to the block
-``sheets_strategy.build_sheet10`` establishes for its own Social Security
+``sheets_strategy.build_sheet_social_security`` establishes for its own Social Security
 sweep (``lcv_score = consumption_pv + after_tax_terminal_nw_pv``, PV'd at
 ``_roth_discount_rate``, gated on ``LCV_FEASIBILITY_GATE_THRESHOLD``), minus
 SS's survivor-income term -- nothing housing-specific plays that role. Every
@@ -73,7 +73,7 @@ AXIS_ORDERINGS = (
 )
 AXES = ('sale_year', 'step1', 'step2')
 
-# Refine-pass Monte Carlo settings, same convention build_sheet10 uses for the
+# Refine-pass Monte Carlo settings, same convention build_sheet_social_security uses for the
 # SS sweep: a reduced path count and one fixed seed reused across every
 # candidate, so score differences are attributable to the trajectory rather
 # than to simulation noise. `housing_sweep_mc_sims` overrides the count (tests
@@ -422,7 +422,7 @@ def sweep_housing_trajectories(
         sort_key=lambda d: d['objective_value'],
     )
     ranked = refine_sweep.candidates
-    # Same 0-100 normalization convention build_sheet10 applies to its own
+    # Same 0-100 normalization convention build_sheet_social_security applies to its own
     # ranked table, computed on the full (pre-gate) set.
     objectives = [x['objective_value'] for x in ranked]
     score_lo = min(objectives) if objectives else 0.0

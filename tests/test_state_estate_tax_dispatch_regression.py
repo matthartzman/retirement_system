@@ -30,7 +30,7 @@ from src.core import state_estate_tax, illinois_estate_tax, STATE_TAX_RULES
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet14
+from src.reporting.sheets_strategy import build_sheet_estate_plan
 
 from conftest import TEST_INPUT_DIR
 
@@ -129,7 +129,7 @@ def _sheet14_text(c):
     rows = project(c)
     wb = Workbook()
     ws = wb.active
-    build_sheet14(ws, c, rows)
+    build_sheet_estate_plan(ws, c, rows)
     return "\n".join(
         str(cell) for row in ws.iter_rows(values_only=True) for cell in row if cell is not None
     )
