@@ -20,7 +20,7 @@ export function fieldGuidance(row) {
     };
   // No curated entry: the field's own schema description, never generic text (system review
   // 2026-11-28, W2-02). The category branches below still add impact and advice where they apply.
-  let purpose = row.schema?.description || row.notes || "";
+  let purpose = row.schema?.description || row.notes || `${humanLabel(row.label, row)}: no help text yet.`;
   let impact = "";
   let consider = "";
   if (l.includes("dob")) {

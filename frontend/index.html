@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Retirement Planner</title>
 <link rel="stylesheet" href="shared/tokens.css?v=1" />
-<link rel="stylesheet" href="css/dashboard.css?v=33" />
+<link rel="stylesheet" href="css/dashboard.css?v=35" />
 <!--
 Retirement Planner UI component manifest. The executable implementation lives in js/dashboard.js;
 these stable component markers keep packaging/regression checks independent of whether behavior is inline or static.
@@ -70,14 +70,14 @@ allocation-override-table
 </head>
 <body>
 <a href="#mainPane" class="skip-link">Skip to main content</a>
-<header><div class="head"><button id="navToggleBtn" class="btn nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="steps" onclick="toggleNavDrawer()">&#9776;</button><div class="brand"><div class="brand-row"><h1>Retirement Planner</h1><div id="appStatus" class="status">Starting...</div><button id="navBackBtn" class="btn tiny nav-history-btn" type="button" title="Back to the previous page" aria-label="Back" onclick="navigateHistoryBack()" disabled>&#8592;</button><button id="navForwardBtn" class="btn tiny nav-history-btn" type="button" title="Forward to the next page" aria-label="Forward" onclick="navigateHistoryForward()" disabled>&#8594;</button></div><p>Estimate, plan, and stress-test your retirement</p></div><div class="mobile-progress" id="mobileProgress"><div class="bar"><span id="mobileProgressBar"></span></div></div><div class="head-actions"><button id="headerHelpBtn" class="btn help-btn" type="button" data-action="toggleHelp" aria-controls="helpPane" aria-expanded="false">Help</button><button id="headMenuBtn" class="btn head-menu-btn" type="button" data-action="toggleHeaderMenu" aria-controls="headMore" aria-expanded="false">Menu</button><div id="saveModeBadge" class="status save-mode hidden" title=""></div><div id="unsavedStatus" class="status unsaved hidden">Unsaved changes</div><div id="actionMessage" class="message hidden"></div><div id="headMore" class="head-more"><div id="planSwitcher" class="plan-switcher-host" aria-live="polite"></div><label class="text-size-ctl small">Text size <select id="textSizeSelect" aria-label="Text size" class="btn tiny"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="saveChangesBtn" class="btn primary" data-requires-app="1" onclick="saveAll(true)">Save Changes</button><button class="btn good" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn danger" onclick="exitApp()">Exit</button></div></div></div></header><div id="conversionNotice" aria-live="polite"></div>
-<div id="planStateBanner" class="plan-state-banner" aria-live="polite"></div>
+<header><div class="head"><button id="navToggleBtn" class="btn nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="steps" onclick="toggleNavDrawer()">&#9776;</button><div class="brand"><div class="brand-row"><h1>Retirement Planner</h1><div id="appStatus" class="status">Starting...</div><button id="navBackBtn" class="btn tiny nav-history-btn" type="button" title="Back to the previous page" aria-label="Back" onclick="navigateHistoryBack()" disabled>&#8592;</button><button id="navForwardBtn" class="btn tiny nav-history-btn" type="button" title="Forward to the next page" aria-label="Forward" onclick="navigateHistoryForward()" disabled>&#8594;</button></div><p>Estimate, plan, and stress-test your retirement</p></div><div class="mobile-progress" id="mobileProgress"><div class="bar"><span id="mobileProgressBar"></span></div></div><div class="head-actions"><button id="headerHelpBtn" class="btn help-btn" type="button" data-action="toggleHelp" aria-controls="helpPane" aria-expanded="false">Help</button><button id="headMenuBtn" class="btn head-menu-btn" type="button" data-action="toggleHeaderMenu" aria-controls="headMore" aria-expanded="false">Menu</button><div id="saveModeBadge" class="status save-mode hidden" title=""></div><div id="unsavedStatus" class="status unsaved hidden">Unsaved changes</div><div id="actionMessage" class="message hidden"></div><div id="headMore" class="head-more"><div id="planSwitcher" class="plan-switcher-host" aria-live="polite"></div><label class="text-size-ctl small">Text size <select id="textSizeSelect" aria-label="Text size" class="btn tiny"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="saveChangesBtn" class="btn primary" data-requires-app="1" onclick="saveAll(true)">Save Changes</button><button class="btn good" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn danger" onclick="exitApp()">Exit</button></div></div></div></header><div id="statusRegion" class="status-region"><div id="conversionNotice" aria-live="polite"></div>
+<div id="planStateBanner" class="plan-state-banner" aria-live="polite"></div></div>
 <div id="navAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="rpLive" class="sr-only" aria-live="polite" aria-atomic="true"></div><div id="rpAlert" class="sr-only" role="alert" aria-atomic="true"></div>
 <div id="navBackdrop" class="nav-backdrop" onclick="closeNavDrawer()"></div>
 <div id="saveErrorSummary" class="error-summary" tabindex="-1" role="group" hidden></div>
 <main>
-<aside class="card side" id="sideNav" aria-label="Guided steps navigation"><button id="navCloseBtn" class="btn nav-close" type="button" aria-label="Close navigation" onclick="closeNavDrawer()">&#10005;</button><div class="progress-wrap"><div class="bar"><span id="progressBar"></span></div><div class="progress-text"><span id="progressLabel">Start a plan</span><span id="requiredLabel"></span></div></div><div class="runtime-grid"><div class="pill"><b>Database</b><span id="planSource">Not loaded</span></div><div class="pill"><b>Version</b><span>12</span></div></div><div class="search-scope"><button type="button" class="btn primary" data-search-scope="nav" aria-pressed="true" onclick="setSearchScope('nav')">Navigation</button><button type="button" class="btn" data-search-scope="page" aria-pressed="false" onclick="setSearchScope('page')">Page</button></div><input id="combinedSearch" class="search" placeholder="Search navigation..." aria-label="Search navigation" oninput="setCombinedSearch(this.value)"><h2>Guided steps</h2><div class="nav-mode" role="group" aria-label="Menu mode"><button type="button" class="btn" data-nav-mode="setup" aria-pressed="true">Set up</button><button type="button" class="btn" data-nav-mode="maintain" aria-pressed="false">Maintain</button></div><div class="steps" id="steps"></div></aside>
+<aside class="card side" id="sideNav" aria-label="Guided steps navigation"><button id="navCloseBtn" class="btn nav-close" type="button" aria-label="Close navigation" onclick="closeNavDrawer()">&#10005;</button><div class="progress-wrap"><div class="bar"><span id="progressBar"></span></div><div class="progress-text"><span id="progressLabel">Start a plan</span><span id="requiredLabel"></span></div></div><div class="runtime-grid"><div class="pill"><b>Plan</b><span id="planSource">Not loaded</span></div><div class="pill"><b>App version</b><span>12</span></div></div><div class="search-scope"><button type="button" class="btn primary" data-search-scope="nav" aria-pressed="true" onclick="setSearchScope('nav')">Navigation</button><button type="button" class="btn" data-search-scope="page" aria-pressed="false" onclick="setSearchScope('page')">Page</button></div><input id="combinedSearch" class="search" placeholder="Search navigation..." aria-label="Search navigation" oninput="setCombinedSearch(this.value)"><h2>Guided steps</h2><div class="nav-mode" role="group" aria-label="Menu mode"><button type="button" class="btn" data-nav-mode="setup" aria-pressed="true">Set up</button><button type="button" class="btn" data-nav-mode="maintain" aria-pressed="false">Maintain</button></div><div class="steps" id="steps"></div></aside>
 <section class="card content" id="mainPane" tabindex="-1" aria-label="Main content"></section>
 <aside class="card help" id="helpPane" aria-label="Context help"><button class="help-toggle" type="button" aria-expanded="false" aria-controls="helpPanel" onclick="toggleHelpSheet()"><h2>Context Help</h2><span class="help-toggle-icon" aria-hidden="true">&#9650;</span></button><div id="helpPanel" role="region" aria-label="Help for the current page, section or field"></div></aside>
 </main>
@@ -98,7 +98,7 @@ allocation-override-table
 <script type="module" src="js/remote_mode.js?v=1"></script>
 <script type="module" src="js/remote_files.js?v=1"></script>
 <script type="module" src="js/text_size.js?v=1"></script>
-<script type="module" src="js/help_registry.js?v=4"></script>
+<script type="module" src="js/help_registry.js?v=5"></script>
 <script type="module" src="js/api_client.js?v=2"></script>
 <script type="module" src="js/app_store.js?v=2"></script>
 <script type="module" src="js/navigation.js?v=4"></script>
@@ -119,7 +119,7 @@ allocation-override-table
 <script type="module" src="js/dashboard_decomp_save_errors.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_row_routing.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_field_render.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_field_guidance.js?v=2"></script>
+<script type="module" src="js/dashboard_decomp_field_guidance.js?v=3"></script>
 <script type="module" src="js/dashboard_decomp_allocation_policy.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_nav_context.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_detailed_results.js?v=1"></script>
@@ -139,16 +139,16 @@ allocation-override-table
 <script type="module" src="js/dashboard_decomp_large_discretionary.js?v=2"></script>
 <script type="module" src="js/dashboard_decomp_death_benefits.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_mc_stress_options.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_checklist_closeout.js?v=2"></script>
+<script type="module" src="js/dashboard_decomp_checklist_closeout.js?v=4"></script>
 <script type="module" src="js/dashboard_decomp_plan_switcher.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_conversion.js?v=1"></script>
+<script type="module" src="js/dashboard_decomp_conversion.js?v=2"></script>
 <script type="module" src="js/dashboard_decomp_allocation_optimizer.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_strategy_workspace.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_ytd_and_plan_folder_io.js?v=1"></script>
 <script type="module" src="js/dashboard_plan_folder_io.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_focus_restore.js?v=1"></script>
 <script type="module" src="js/dashboard_decomp_field_choice_help.js?v=1"></script>
-<script type="module" src="js/dashboard.js?v=64"></script>
+<script type="module" src="js/dashboard.js?v=66"></script>
 <script type="module" src="js/dashboard_decomp_workbook_formatting.js?v=2"></script>
 <script type="module" src="js/dashboard_decomp_plan_features.js?v=2"></script>
 <script type="module" src="js/dashboard_decomp_plan_tiers.js?v=1"></script>

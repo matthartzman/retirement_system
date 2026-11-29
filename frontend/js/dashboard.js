@@ -1299,7 +1299,7 @@ function pageSaveMode(stepId) {
   };
 }
 function pageSaveModeHtml(stepId) {
-  const m = pageSaveMode(stepId);
+  const m = pageSaveMode(stepId); if (m.kind !== "scenario") return ""; // save state lives in the header (UX-07)
   return `<div class="save-mode-chip ${esc(m.kind)}" title="${esc(m.detail)}"><b>${esc(m.label)}</b><span>${esc(m.detail)}</span></div>`;
 }
 function detailedProgressHtml(compact = false) {
@@ -2874,7 +2874,7 @@ function renderSpendingWorkflowBanner(stepId) {
   if (activeIdx < 0) return "";
   const parts = [];
   SPENDING_WORKFLOW_STEPS.forEach((s, i) => {
-    if (i > 0) parts.push(`<span class="spending-step-arrow">›</span>`);
+    if (i > 0) parts.push(`<span class="spending-step-arrow" aria-hidden="true">›</span>`);
     const isDone = i < activeIdx;
     const isActive = i === activeIdx;
     const cls = `spending-step${isActive ? " active" : isDone ? " done" : ""}`;
