@@ -7,7 +7,9 @@
 # The projection engine, workbook/report pipeline, and local runtime need only these.
 numpy>=1.26,<3
 scipy>=1.10,<2
-lxml>=4.9,<7
+# lxml 6.2.1 shipped as an sdist only (no Windows cp314 wheel), which CI cannot build; drop the
+# exclusion once a later release ships wheels.
+lxml>=4.9,<7,!=6.2.1
 openpyxl>=3.1,<4
 
 # --- Desktop-only (PyWebView native window shell) ---
