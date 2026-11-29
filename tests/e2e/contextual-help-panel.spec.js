@@ -8,7 +8,7 @@ import { openCurrentPlan, navigateToStep } from './helpers.js';
 const panel = (page) => page.locator('#helpPanel');
 const helpOpen = (page) => page.evaluate(() => document.body.classList.contains('help-open'));
 
-test('the panel opens by default on a pre-build page and stays closed on a post-build page', async ({ page }) => {
+test('the panel opens by default on every page until the header Help button closes it', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await openCurrentPlan(page);
   await navigateToStep(page, 'household_people', 'Household & People');
@@ -18,8 +18,15 @@ test('the panel opens by default on a pre-build page and stays closed on a post-
   // The page summary comes from the registry record, not from prose in the center panel.
   await expect(page.locator('#mainPane .question, #mainPane .pane-head p')).toHaveCount(0);
 
+  // System review 2026-11-28 (W2-01): every page opens it at this width, and the choice is remembered.
   await navigateToStep(page, 'reports_and_review', 'Build & Results');
+  await expect(page.locator('body')).toHaveClass(/help-open/);
+  await page.locator('#headerHelpBtn').click();
   await expect(page.locator('body')).not.toHaveClass(/help-open/);
+  await navigateToStep(page, 'household_people', 'Household & People');
+  await expect(page.locator('body')).not.toHaveClass(/help-open/);
+  await page.locator('#headerHelpBtn').click();
+  await expect(page.locator('body')).toHaveClass(/help-open/);
 });
 
 test('the panel follows field focus and never takes focus from the field', async ({ page }) => {

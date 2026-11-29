@@ -43,6 +43,22 @@ def test_charts_js_is_served_with_a_js_capable_content_type(tmp_path):
     assert "export function barChartSvg" in resp.get_data(as_text=True)
 
 
+def test_shared_design_tokens_are_served_and_linked(tmp_path):
+    # System review 2026-11-28 (W2-04): the one token file of all four apps.
+    client = create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl").test_client()
+    resp = client.get("/tokens.css")
+    assert resp.status_code == 200 and resp.content_type.startswith("text/css")
+    assert '<link rel="stylesheet" href="/tokens.css">' in client.get("/").get_data(as_text=True)
+
+
+def test_plain_language_help_panel_is_served_and_loaded(tmp_path):
+    # System review 2026-11-28 (W2-07): the shared help panel module, as a JS module.
+    client = create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl").test_client()
+    resp = client.get("/shared/app_help.js")
+    assert resp.status_code == 200 and resp.content_type.startswith("text/javascript")
+    assert '<script type="module" src="/shared/app_help.js"></script>' in client.get("/").get_data(as_text=True)
+
+
 def test_shared_runtime_history_js_is_served_with_a_js_capable_content_type(tmp_path):
     # The planner's run-time helpers are served to the trends page from the planner's own file.
     app = create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl")

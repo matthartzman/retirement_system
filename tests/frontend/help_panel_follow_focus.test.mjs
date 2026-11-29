@@ -54,10 +54,10 @@ function el(tagName, ancestors = {}, attrs = {}) {
 }
 const mainPane = { id: "mainPane" };
 
-test("open policy: remembered choice wins, pre-build pages open by default, never on narrow screens", () => {
+test("open policy: remembered choice wins, every page opens by default, never on narrow screens", () => {
   assert.equal(reg.PRE_BUILD_PAGES.length, 11);
   assert.equal(reg.helpOpenOnArrival("household_people", null, false), true);
-  assert.equal(reg.helpOpenOnArrival("strategy_optimize", null, false), false);
+  assert.equal(reg.helpOpenOnArrival("strategy_optimize", null, false), true);
   assert.equal(reg.helpOpenOnArrival("household_people", "0", false), false);
   assert.equal(reg.helpOpenOnArrival("strategy_optimize", "1", false), true);
   assert.equal(reg.helpOpenOnArrival("household_people", "1", true), false);
@@ -73,12 +73,12 @@ test("arrival opens the panel on a pre-build page, re-renders keep pinned field 
   assert.equal(reg.helpPanelState().kind, "page");
 });
 
-test("arrival closes the panel on other pages and after the user closed it", () => {
+test("arrival opens the panel on any page until the user closed it", () => {
   assert.equal(reg.arriveAtPage("strategy_optimize"), true);
-  assert.equal(classes.has("help-open"), false);
+  assert.equal(classes.has("help-open"), true);
   store.retirementHelpOpen = "0";
   reg.arriveAtPage("income_work");
-  assert.equal(classes.has("help-open"), false, "remembered close beats the pre-build default");
+  assert.equal(classes.has("help-open"), false, "remembered close beats the open default");
   delete store.retirementHelpOpen;
   narrow = true;
   reg.arriveAtPage("holdings");
@@ -154,7 +154,9 @@ test("explicit openers (i, ?, section ?) open the panel; the sheet toggle is lef
 test("the registry wires follow-focus listeners and field lookups drop the person number", () => {
   for (const t of ["focusin", "toggle", "click", "keydown"]) assert.equal(typeof listeners[t], "function", t);
   assert.ok(window.RPHelp && typeof window.RPHelp.arrive === "function");
-  assert.equal(reg.fieldHelpEntry("member_2_mortality_age"), reg.HELP_FIELDS.member_mortality_age);
+  const entry = { purpose: "How long the plan runs for this person." };
+  window.FIELD_HELP = { member_mortality_age: entry };
+  assert.equal(reg.fieldHelpEntry("member_2_mortality_age"), entry);
   assert.equal(reg.fieldHelpEntry("residence_state"), null);
 });
 

@@ -48,6 +48,8 @@ Tables = dict[str, tuple[list[str], list[tuple]]]
 
 
 _IGNORED = {".DS_Store", "Thumbs.db", "desktop.ini", ".gitkeep"}
+# reference_src files that are served as they are and never go into reference.db, with the reason.
+NOT_IN_DB = {"field_help.json": "curated field help text, served with the plan rows by src/field_help.py"}
 
 
 class ReferenceBuildError(RuntimeError):
@@ -75,7 +77,7 @@ def collect_tables(src_dir: Path = SOURCE_DIR, slices: tuple[str, ...] = SLICES)
                 raise ReferenceBuildError(f"table {table} produced by two slices (second: {name})")
             tables[table] = (list(cols), list(rows))
     present = {p.relative_to(src_dir).as_posix() for p in src_dir.rglob("*") if p.is_file() and p.name not in _IGNORED}
-    unowned = sorted(present - set(owner))
+    unowned = sorted(present - set(owner) - set(NOT_IN_DB))
     if unowned:
         raise ReferenceBuildError(f"reference_src files not owned by any slice: {unowned}")
     return tables

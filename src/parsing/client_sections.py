@@ -120,7 +120,7 @@ def load_qlac(data, c, name, annuitant='wife'):
     s['add_pct'] = 0.0
     # CSV labels prefixed qlac_ where they'd otherwise collide with an
     # existing generic field-help entry keyed by label alone (frontend
-    # FIELD_GUIDANCE_OVERRIDES has no section/subsection disambiguation)
+    # reference_src/field_help.json has no section/subsection disambiguation)
     # -- "enabled" already means the ACA subsidy toggle and
     # "source_account" already means a Roth conversion's source account;
     # showing that text on a QLAC row would be actively misleading.

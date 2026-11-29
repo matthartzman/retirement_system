@@ -557,6 +557,15 @@ W2-04, W2-01 or W2-05 changes anything. Constraints the pass states up front: a 
 re-records the `wi015-navigation-baseline` e2e and regenerates `FEATURE_CATALOG.md`, and the `frontend/js`
 line ceiling is not raised to fit a new layout.
 
+Outcome (W2-00, 2026-11-29): the owner said not to wait for their approval, so the pass chose and recorded
+its reasons in the Design System artifact (private to the owner;
+https://claude.ai/artifact/Mtht7HYH59NC8oyph7NJMZ). Palette: cool blue-biased neutrals, one deep blue accent
+(`#1d4f91` light, `#86b4ef` dark), the navy header and its gold rule kept, green, amber and red only for
+states; every text pair AA in both themes. Type: system font stack, 12 px floor, sentence-case labels.
+Navigation: a compact grouped sidebar (one line per step, groups collapse, current group open), same step
+ids and order, so no baseline re-record. Layouts: form and help for input pages, summary cards then detail
+for results, list and detail for collections, one centered card for sign-in.
+
 ### 8.5 Frontend action dispatch
 
 Templates emit `data-action="saveAll"` and `data-args` instead of any inline `on*=` attribute; one
@@ -623,7 +632,7 @@ normal suite and each was shown failing on a deliberate one-line break (reverted
 
 | Item | Work | Model / effort | Usage | Context drivers |
 |---|---|---|---|---|
-| W2-00 ∥ | Claude design pass: one Design System artifact (palette light and dark, type scale, components) for all four UIs to the brief in 8.4, plus compared navigation structures and screen layouts with a recommendation and mock-ups (owner addition, 2026-11-28); owner approval gate (decision D2) | Opus / medium, design tools | Moderate to heavy (the navigation and layout comparison adds mock-ups). Scope it: three options for each, key screens only | Current CSS token lists, `STEPS` and screenshots only, not whole stylesheets or `dashboard.js` |
+| W2-00 ∥ | Claude design pass: one Design System artifact (palette light and dark, type scale, components) for all four UIs to the brief in 8.4, plus compared navigation structures and screen layouts with a recommendation and mock-ups (owner addition, 2026-11-28); owner approval gate (decision D2; waived by the owner on 2026-11-28, see the 8.4 outcome) | Opus / medium, design tools | Moderate to heavy (the navigation and layout comparison adds mock-ups). Scope it: three options for each, key screens only | Current CSS token lists, `STEPS` and screenshots only, not whole stylesheets or `dashboard.js` |
 | W2-01a ∥ | Minimal action dispatcher (`data-action`, one delegated listener) used by all new Wave 2 UI | Opus / medium | Light to moderate | `dashboard_shared_helpers.js`, `render_hooks.js` |
 | W2-02 ∥ | Field help: move the curated entries (477 + 4, about 479 distinct keys) into `reference_src/field_help.json` served by the API; migrate the tests that read them from JS; write entries for the uncovered fields; remove the generic text; lower the W1-07 ratchet; owner (and CPA where gated) review of rule-stating entries | Opus / high for the copy, Sonnet for the plumbing | **Heavy**: about 300 new entries plus review. Scope it: move first (one PR), then copy batched by section (Annuity Death Benefits and Insurance first), one PR per two or three sections, reuse the glossary | Field list from the catalog, not from reading `module_catalog.py`; `dashboard.js:3102-5576` read in chunks once |
 | W2-04 | After W2-00 is approved: `tokens.css` delivered to all four UIs (routes or copy step, PyInstaller spec); replace hex literals in CSS and JS and inline styles behind falling ceilings; dark mode; fix the 2.29:1 label and sub-11 px text | Sonnet / medium | Moderate to heavy. Scope it: mechanical replacement script with `newline=''`, then visual check at three widths | `dashboard.css` is 131 KB on few lines: edit by script, not by Read |

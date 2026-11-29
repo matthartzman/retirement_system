@@ -6,8 +6,12 @@ import fs from "node:fs";
 
 const css = fs.readFileSync(new URL("../../frontend/css/dashboard.css", import.meta.url), "utf8");
 
+const tokens = fs.readFileSync(new URL("../../frontend/shared/tokens.css", import.meta.url), "utf8");
+
 test("--label-min is declared on :root and is at least 11px", () => {
-  const m = css.match(/:root\{[^}]*--label-min:(\d+(?:\.\d+)?)px/);
+  // The shared tokens (W2-04) define it as the label size of the type scale.
+  assert.match(tokens, /--label-min: var\(--text-label\);/);
+  const m = tokens.match(/--text-label: (\d+(?:\.\d+)?)px;/);
   assert.ok(m, "--label-min token missing");
   assert.ok(Number(m[1]) >= 11 && Number(m[1]) <= 12, `token is ${m[1]}px`);
 });

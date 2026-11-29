@@ -4,7 +4,8 @@ export function fieldGuidance(row) {
   const l = norm(row.label),
     s = norm(row.section),
     sub = norm(row.subsection);
-  if (FIELD_GUIDANCE_OVERRIDES[l]) return FIELD_GUIDANCE_OVERRIDES[l];
+  const curated = window.RPHelp?.fieldEntry(row.label) || (window.FIELD_HELP || {})[l];
+  if (curated) return curated;
   if (l === "net_monthly_payment")
     return {
       purpose: "The monthly amount that actually lands in your bank account from this pension or annuity, after the payer withholds income tax. Withholding = gross payment minus this amount.",
@@ -17,11 +18,11 @@ export function fieldGuidance(row) {
       impact: "A lower rate gives your guaranteed income a higher value today, raising net worth (and the estate-tax estimate the Roth conversion planner uses). It does not change the payments or your cash flow.",
       consider: "Guaranteed income is usually valued like a high-quality bond, so 4-5% is common. Your portfolio return is higher and values the same payments lower.",
     };
-  let purpose = fieldDefaultMeaning(row);
-  let impact =
-    "This can affect user-facing results such as annual cash flow, terminal net worth, lifetime taxes, post-terminal estate taxes, Medicare premiums, probability of success, downside risk, or workbook recommendations.";
-  let consider =
-    "Ask: is this a documented fact, a best estimate, or a scenario lever? If better information supports a higher value, raise it; if the current value is overstated, outdated, or intentionally being stress-tested lower, reduce it.";
+  // No curated entry: the field's own schema description, never generic text (system review
+  // 2026-11-28, W2-02). The category branches below still add impact and advice where they apply.
+  let purpose = row.schema?.description || row.notes || `${humanLabel(row.label, row)}: no help text yet.`;
+  let impact = "";
+  let consider = "";
   if (l.includes("dob")) {
     purpose = "Sets a person's age for the plan.";
     impact =
@@ -78,7 +79,7 @@ export function fieldGuidance(row) {
   ) {
     // #219/#220: per-member QCD (Qualified Charitable Distribution) amount/
     // start/end fields all share the same underlying concept -- one shared
-    // explanation instead of six near-duplicate FIELD_GUIDANCE_OVERRIDES entries.
+    // explanation instead of six near-duplicate field_help.json entries.
     if (l.includes("start_year")) {
       purpose =
         "QCDs (Qualified Charitable Distributions) let an IRA owner age 70½+ send money straight from their IRA to charity, tax-free. This optional override sets the first plan year this member's QCD giving begins.";

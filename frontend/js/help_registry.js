@@ -1,3 +1,5 @@
+// The header Help button, the "?" shortcut and the phone header menu (no script tag of their own).
+import "./app_shell.js";
 // Contextual help registry (Contextual Help Panel plan, Phases 1-2; was help_glossary.js, WI-033):
 // one source for page, section and field help, the glossary, and the right panel's follow-focus
 // behaviour. HELP_PAGES holds one reviewed record per page; the nav one-liner and the panel both
@@ -913,33 +915,8 @@ export const HELP_SECTIONS = {
   },
 };
 
-// HELP_FIELDS[key]: purpose/impact/consider merged over fieldGuidance() by showFieldHelp. The key
-// is the row label with the person number dropped (member_1_nickname -> member_nickname).
-export const HELP_FIELDS = {
-  member_nickname: {
-    purpose: "The short name the plan uses for this person everywhere it names them: reports, charts and workbook labels.",
-    impact: "Changes labels only, not any calculation.",
-    consider: "Use the name the household goes by. Leave it blank to use the first name.",
-  },
-  member_mortality_age: {
-    purpose: "How long the plan runs for this person: the plan horizon is the birth year plus this age. It is a planning horizon, not a prediction.",
-    impact: "A higher age adds years the savings must pay for, with more late-life taxes and required distributions, which can lower terminal net worth and the probability of success.",
-    consider: "Use an age the person is unlikely to outlive, so the plan does not end too early. Test a higher age as a stress case.",
-  },
-  survivor_filing_status: {
-    purpose: "The filing status used after the first death: Single, or HOH (head of household) when its rules truly apply.",
-    impact: "Sets the tax brackets for the survivor's years. Single brackets are narrower than married filing jointly, so the same income is usually taxed more.",
-    consider: "Use Single unless the survivor will keep a qualifying dependent at home.",
-  },
-  survivor_has_dependent: {
-    purpose: "Whether the survivor will have a dependent child at home after the first death.",
-    impact: "When yes, the plan uses Qualifying Surviving Spouse brackets for two years after the first death when they apply.",
-    consider: "Answer yes only if a dependent child will live with the survivor.",
-  },
-};
-
-// The 11 pre-build input pages, Household through Estate & Legacy in nav order: the help panel
-// opens on arrival here unless the user closed it (retirementHelpOpen = "0").
+// The 11 pre-build input pages, Household through Estate & Legacy in nav order (the page-help
+// ledger groups them; the open-on-arrival rule now covers every page).
 export const PRE_BUILD_PAGES = ["household_people", "income_work", "income_retirement", "spending_core", "holdings", "assets_home_cash", "assets_special", "heloc_strategy", "rental_properties", "annuity_death_benefits", "estate"];
 export const NARROW_QUERY = "(max-width:1180px)";
 
@@ -981,7 +958,16 @@ export function pageHelpHtml(stepId) {
   const acronyms = typeof win.acronymDefinitionsHtml === "function" ? win.acronymDefinitionsHtml(parts.map((x) => x[1])) : "";
   return `<div class="help-title">${escHtml(p.title)}</div><div class="help-body"><p class="help-plain"><b>In plain English:</b> ${escHtml(p.summary)}</p>${parts
     .map((x) => `<h3>${x[0]}</h3><p>${prose(x[1])}</p>`)
-    .join("")}${termsHtml(p.terms)}${acronyms}</div>`;
+    .join("")}${termsHtml(p.terms)}${acronyms}${helpFootHtml()}</div>`;
+}
+
+// Under every page's help: the Concepts Guide and the switch for the "?" shortcut (app_shell.js).
+function helpFootHtml() {
+  let on = true;
+  try {
+    on = !win.localStorage || win.localStorage.getItem("retirementHelpShortcut") !== "0";
+  } catch (_e) {}
+  return `<div class="help-foot"><p class="small" data-kind="state"><a href="/frontend/concepts.html" target="_blank" rel="noopener">Open the Concepts Guide</a>: every page explained in plain English, with a glossary.</p><label class="small"><input type="checkbox" data-action="toggleHelpShortcut"${on ? " checked" : ""}> Press ? to open help</label></div>`;
 }
 
 export function sectionHelpHtml(key) {
@@ -991,9 +977,11 @@ export function sectionHelpHtml(key) {
   return `<div class="help-title">${escHtml(s.title)}</div><div class="help-body"><p class="small">Section of ${escHtml(page.title || s.pageId)} <button type="button" class="btn tiny" onclick="openStepHelp('${s.pageId}')">Page help</button></p><p>${prose(s.body)}</p>${termsHtml(page.terms)}</div>`;
 }
 
+// Curated field help (reference_src/field_help.json), served with the rows as cfg.field_help and kept
+// on window.FIELD_HELP; the key is the label in lower case with the person number dropped.
 export function fieldHelpEntry(label) {
   const key = String(label || "").trim().toLowerCase().replace(/^member_\d+_/, "member_");
-  return HELP_FIELDS[key] || null;
+  return (win.FIELD_HELP || {})[key] || null;
 }
 
 // Small "?" beside a page title / section heading; aria-controls marks it as a panel opener.
@@ -1009,11 +997,11 @@ export function sectionHelpButtonHtml(key) {
 
 // Open state on arriving at a page: the remembered choice wins; otherwise open on pre-build pages.
 // Never auto-open below 1180px, where the panel is a slide-over sheet covering the page.
+// System review 2026-11-28 (8.2, W2-01): at 1181 px and wider the pane opens on every page until the
+// user closes it; the choice is remembered. Narrow screens open it only from Help.
 export function helpOpenOnArrival(stepId, pref, narrow) {
   if (narrow) return false;
-  if (pref === "1") return true;
-  if (pref === "0") return false;
-  return PRE_BUILD_PAGES.includes(stepId);
+  return pref !== "0";
 }
 
 // What the panel currently shows, so a re-render of the same page keeps pinned field/section help.

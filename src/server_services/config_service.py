@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from ..roth_ui_build_guard import normalize_roth_csv_value
 from .. import allocation_policy as allocation_policy_mod
+from ..field_help import field_help_entries
 from ..schema_registry import validate_rows as _schema_validate_rows_full
 from .plan_tier_service import entered_rows, tier_presets_payload
 
@@ -145,6 +146,8 @@ class ConfigService:
             "rental_property_count": self._rental_property_count(),
             # WP5.3: "Turn on X?" for features that are off while the plan holds data for them.
             "feature_suggestions": self._feature_suggestions(),
+            # Curated field help (reference_src/field_help.json), keyed by field_help_key(label).
+            "field_help": field_help_entries(),
             **payload,
         }, 200
 

@@ -417,7 +417,7 @@ def destination(r):
     if lvl == "section":
         return f"HELP_SECTIONS (page {r['step_id'] or '?'})"
     if lvl == "field":
-        return "HELP_FIELDS (field help)"
+        return "reference_src/field_help.json (field help)"
     return f"HELP_SECTIONS (page {r['step_id'] or '?'})"
 
 

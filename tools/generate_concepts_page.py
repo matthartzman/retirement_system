@@ -57,9 +57,9 @@ def render(reg: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Concepts Guide</title>
+<link rel="stylesheet" href="shared/tokens.css?v=1">
 <style>
-:root {{ --bg:#fff; --fg:#1b2430; --muted:#57606a; --line:#d0d7de; --accent:#0b5cad; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg:#14181d; --fg:#e6edf3; --muted:#9aa4af; --line:#30363d; --accent:#6cb0ff; }} }}
+:root {{ --fg: var(--ink); }}  /* colors from the shared tokens (shared/tokens.css) */
 body {{ background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; margin:0; }}
 main {{ max-width:820px; margin:0 auto; padding:16px; }}
 a {{ color:var(--accent); }} h1 {{ font-size:1.6rem; }} h2 {{ margin-top:2.2rem; border-top:1px solid var(--line); padding-top:1rem; }}

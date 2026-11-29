@@ -11,11 +11,10 @@ def test_user_field_helper_no_longer_uses_label_equals_value_boilerplate():
         "is the ${friendlyGroup(row).toLowerCase()} value",
         "is the ",
     ]
-    assert "fieldDefaultMeaning" in js
-    assert "Records the actual birth date used to calculate age-based rules" in js
-    assert "Describes a cash inflow the household expects to receive" in js
-    assert "Describes a cash outflow the plan must fund" in js
-    assert "Quantifies or classifies an asset, account, holding, or basis item" in js
+    # System review 2026-11-28 (W2-02): the generic per-category definitions are gone; a field without
+    # curated help (reference_src/field_help.json) shows its own schema description.
+    assert "fieldDefaultMeaning" not in js
+    assert "Describes a cash inflow the household expects to receive" not in js
     for phrase in forbidden[:2]:
         assert phrase not in js
 

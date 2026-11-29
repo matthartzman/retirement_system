@@ -689,6 +689,24 @@ render), and a right contextual-help pane. `frontend/admin.html` is a
 structurally parallel, separately-rooted shell for the admin console, driven
 by `frontend/js/admin.js` rather than the dashboard scripts.
 
+Since the 2026-11-28 system review (Wave 2):
+
+- **Visual system.** `frontend/shared/tokens.css` holds every color (light and dark), the type scale,
+  spacing and radius for all four apps. The Planner links it; the Admin app (`/tokens.css`), Financial
+  Insights (`/tokens.css`) and the gateway (`/gateway/static/tokens.css`) serve the same file. Dark mode
+  follows the operating system; `data-theme` on `<html>` overrides it. App stylesheets use the variables;
+  `tests/test_design_tokens_ceiling_regression.py` counts hex literals and inline `style=` attributes
+  outside the token file, and those counts only fall. The design (palette, type, navigation and screen
+  layouts) is the W2-00 Design System artifact recorded in the system review, section 8.4.
+- **Header.** A Help button at every width opens or closes the help pane; at 600 px and below the
+  secondary controls fold into a Menu (`frontend/js/app_shell.js`). The `?` key opens help outside text
+  fields and can be switched off from the help pane.
+- **Help pane.** At 1181 px and wider it opens on every page until the user closes it (remembered in
+  `retirementHelpOpen`). Field help comes from `reference_src/field_help.json`, served with the rows
+  (`GET /api/config/rows` -> `field_help`).
+- **Actions.** New UI uses `data-action` / `data-args` / `data-on` and `registerAction`
+  (`frontend/js/action_dispatch.js`), one delegated listener per event type, instead of inline `on*=`.
+
 #### 7.2 Monolith-being-decomposed pattern
 
 This is not a bundler-based SPA. Dozens of `dashboard_decomp_*.js` files plus

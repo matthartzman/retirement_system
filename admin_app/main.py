@@ -45,7 +45,9 @@ PAGES = {"/": (FRONTEND / "index.html", "text/html"), "/users.js": (FRONTEND / "
          "/processes.js": (FRONTEND / "processes.js", "text/javascript"), "/admin.css": (FRONTEND / "admin.css", "text/css"),
          # the settings renderer is shared with the planner's Plan assumptions page: one file, served from the repo
          "/settings_renderer.js": (_REPO_ROOT / "frontend" / "js" / "settings_renderer.js", "text/javascript"),
-         "/settings_renderer.css": (_REPO_ROOT / "frontend" / "css" / "settings_renderer.css", "text/css")}
+         "/settings_renderer.css": (_REPO_ROOT / "frontend" / "css" / "settings_renderer.css", "text/css"),
+         # the shared design tokens (colors light and dark, type, spacing) of all four apps
+         "/tokens.css": (_REPO_ROOT / "frontend" / "shared" / "tokens.css", "text/css")}
 
 
 def identity_db_path(retirement_system_dir: Path) -> Path:

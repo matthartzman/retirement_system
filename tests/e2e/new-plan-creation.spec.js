@@ -39,7 +39,13 @@ test('Start New Plan calls the blank-plan endpoint and lands on the first step o
   await page.evaluate(() => window.setStep('start'));
   await expect(page.getByRole('heading', { name: 'Retirement planning workspace' })).toBeVisible({ timeout: 10_000 });
 
-  await page.getByRole('button', { name: 'Start New Plan' }).click();
+  // System review 2026-11-28 (W2-03): Start New Plan sits under "More plan actions", styled as a
+  // destructive action, and asks for confirmation first.
+  // The welcome pane re-renders while the plan loads (the open fold is kept by renderMain), so the click
+  // is dispatched rather than waiting for a still frame.
+  await page.getByText('More plan actions').click();
+  await page.locator('.more-plan-actions button', { hasText: 'Start New Plan' }).dispatchEvent('click');
+  await page.getByRole('dialog').getByRole('button', { name: 'Start New Plan' }).click();
 
   // No unsaved-changes discard modal is expected: openCurrentPlan() never
   // ran, so hasUnsavedPlanChanges() has nothing to gate on. This frozen

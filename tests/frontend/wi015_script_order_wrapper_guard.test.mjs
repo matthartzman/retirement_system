@@ -203,6 +203,6 @@ test("hook registrations use explicit, unique orders (script order carries no me
     }
   }
   assert.deepEqual(Object.keys(seen).sort(), [
-    "renderMain:10", "renderMain:20", "renderMain:30", "renderMain:40", "showStepHelp:30",
+    "renderMain:10", "renderMain:20", "renderMain:30", "renderMain:40", "renderMain:950", "showStepHelp:30",
   ]);
 });

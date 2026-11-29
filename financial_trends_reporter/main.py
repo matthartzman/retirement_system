@@ -213,6 +213,18 @@ def create_app(retirement_system_dir: Path, log_path: Path | None = None, access
             content_type="text/javascript; charset=utf-8",
         )
 
+    @app.route("/shared/app_help.js", methods=["GET"])
+    def app_help_js():
+        # The plain-language help panel shared with the other apps (system review 2026-11-28, W2-07).
+        return Response((_REPO_ROOT / "frontend" / "shared" / "app_help.js").read_text(encoding="utf-8"),
+                        content_type="text/javascript; charset=utf-8")
+
+    @app.route("/tokens.css", methods=["GET"])
+    def tokens_css():
+        # The shared design tokens (colors light and dark, type, spacing) of all four apps.
+        return Response((_REPO_ROOT / "frontend" / "shared" / "tokens.css").read_text(encoding="utf-8"),
+                        content_type="text/css; charset=utf-8")
+
     @app.route("/api/history", methods=["GET"])
     def history():
         return Response(json.dumps(read_history(_log_path())), content_type="application/json")
