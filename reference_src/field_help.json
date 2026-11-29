@@ -9,6 +9,11 @@
     "impact": "The receiving account name identifies where the transferred funds land, affecting which spouse controls those assets and how they're taxed going forward.",
     "consider": "Make sure this receiving account is already opened before the transfer year, or coordinate with your divorce attorney and the plan administrator on timing."
   },
+  "active_participation": {
+    "purpose": "Do you help run the rental? For example, do you pick tenants or say yes to repairs?",
+    "impact": "If yes, up to $25,000 a year of rental losses can cut the tax on your other pay. This shrinks as your income gets high.",
+    "consider": "Most owners who make the big choices count. Ask your tax preparer if unsure."
+  },
   "additional_income_pct": {
     "purpose": "The share of each year's annuity dividend that is reinvested to permanently raise the guaranteed payment, rather than paid out as cash.",
     "impact": "This share compounds the guaranteed payment every future year. The remaining share (1 minus this) pays out as cash income each year until Recovery Age, then stops. Applies starting the year of the first payment; before that year the full dividend is reinvested regardless of this setting.",
@@ -23,6 +28,11 @@
     "purpose": "The income level above which additional Medicare tax kicks in for married couples filing jointly. Income above this point triggers the extra tax.",
     "impact": "Income exceeding this threshold is subject to the additional Medicare tax rate, raising your total tax bill.",
     "consider": "Different filing statuses have different thresholds; this one applies specifically to married couples filing jointly."
+  },
+  "adjusted_basis_at_conversion": {
+    "purpose": "For a home you turned into a rental: what you paid plus major work, on the day it became a rental.",
+    "impact": "It helps set the yearly write-off and the tax on a later sale.",
+    "consider": "Ask your tax preparer if unsure."
   },
   "allocation_selection_mode": {
     "purpose": "Asset allocation means how you split your investments between stocks, bonds, and other asset types - it's one of the biggest drivers of how much risk and return your portfolio experiences. This setting chooses WHO decides that split: you, or one of four different automatic methods.",
@@ -164,6 +174,11 @@
     "impact": "When ACA subsidies are enabled, the plan uses this cap to calculate how much subsidy you receive. A lower cap means larger subsidies; a higher cap means smaller subsidies.",
     "consider": "This is a federal threshold set by law; you typically do not need to change it. Check the current IRS or healthcare.gov guidance if subsidy rules change."
   },
+  "appreciation": {
+    "purpose": "How much the property's value grows each year.",
+    "impact": "Higher growth raises net worth and the gain when you sell.",
+    "consider": "Use a modest number, near the inflation rate."
+  },
   "appreciation_rate": {
     "purpose": "The expected annual percentage increase in home value. This is how much you expect the home's worth to grow each year.",
     "impact": "Higher appreciation grows home equity faster, increasing net worth and boosting the amount available from a future home sale.",
@@ -259,6 +274,11 @@
     "impact": "A short horizon (1-5 years) assumes lower returns because markets are harder to predict in the near term; a long horizon (20-30 years) assumes higher returns because you can wait out market downturns.",
     "consider": "Use a shorter horizon if you need the money soon; use a longer one if you have decades before needing significant withdrawals."
   },
+  "capital_market_assumption_mode": {
+    "purpose": "Where the expected returns and swings come from: the built-in tables, or your own file.",
+    "impact": "Your own file replaces the built-in numbers for the investment mix planner.",
+    "consider": "Use the built-in tables unless an adviser gave you a file."
+  },
   "capital_market_assumption_preset": {
     "purpose": "Chooses whether the plan uses conservative, baseline, or aggressive return and volatility assumptions for different investment types. This shifts all the underlying forecasts at once.",
     "impact": "Conservative assumptions show lower expected returns and are more pessimistic; aggressive assumptions show higher returns but more volatility. Baseline splits the difference.",
@@ -334,6 +354,11 @@
     "impact": "Claiming later gives a bigger monthly check for life. Claiming earlier gives smaller checks for more years.",
     "consider": "Test a few dates. Waiting often pays off if you expect a long life or have a younger spouse who may outlive you."
   },
+  "closing_costs": {
+    "purpose": "Fees you paid when you bought the property, such as title and legal fees.",
+    "impact": "They are added to your cost, which lowers the taxable gain when you sell.",
+    "consider": "Use the total from your closing papers."
+  },
   "cobra_end_year": {
     "purpose": "COBRA is a federal law that lets you keep your employer health insurance for a limited time after leaving a job (usually up to 18 months), though you pay the full premium yourself. This sets the year COBRA coverage ends.",
     "impact": "COBRA coverage usually costs more than employer-sponsored insurance but less than buying individual insurance - setting when it ends tells the plan when to switch to a different health insurance cost or arrangement.",
@@ -399,6 +424,16 @@
     "impact": "Earlier contribution means an earlier tax deduction and more years for the money to grow before you start making grants. Later contribution delays both the tax benefit and the compounding time.",
     "consider": "Contribute in high-income years (bonuses, business sale proceeds, large investment gains) to maximize the tax-deduction value."
   },
+  "conversion_month": {
+    "purpose": "For a home you turned into a rental: the month it became a rental, 1 to 12. Leave it blank for July.",
+    "impact": "It splits the year between home and rental.",
+    "consider": "A rough month is fine."
+  },
+  "conversion_year": {
+    "purpose": "For a home you turned into a rental: the year it became a rental.",
+    "impact": "Rental income and write-offs start in this year.",
+    "consider": "Use the year the first tenant moved in."
+  },
   "core_spending_growth_mode": {
     "purpose": "This setting controls how your everyday spending is assumed to grow each year — either by the general inflation rate, or by a custom rate you specify.",
     "impact": "If set to inflation, spending grows with the overall cost-of-living index. If set to manual, it grows by the custom rate you enter instead, letting you model spending growth that's higher or lower than general inflation.",
@@ -408,6 +443,21 @@
     "purpose": "When you've chosen manual growth mode, this is the annual percentage rate at which your everyday spending increases each year.",
     "impact": "Raising this rate means your annual spending grows faster, requiring more cash in later years. Lowering it slows the growth, reducing long-term cash needs.",
     "consider": "Think about whether your actual costs are rising faster or slower than inflation — groceries might outpace general inflation while utilities might not, so a 1-2% difference is common."
+  },
+  "correlation": {
+    "purpose": "How closely these two kinds of investment move together, from 0% (not at all) to 100% (in step).",
+    "impact": "A high number means holding both gives little extra safety.",
+    "consider": "Only used when you choose your own correlation rows. Leave it otherwise."
+  },
+  "correlation_assumption_mode": {
+    "purpose": "How closely do your funds move up and down together? This picks where that comes from: set levels, your own rows, or your own file.",
+    "impact": "If your funds move up and down together, they give less safety when markets fall.",
+    "consider": "Use the built-in levels unless you have better figures."
+  },
+  "correlation_preset": {
+    "purpose": "How much the plan thinks your funds move up and down together. Pick low, mid, high, or stress.",
+    "impact": "A higher level means less gain from spreading money out. Then the plan is more careful.",
+    "consider": "Moderate suits most plans. Try stress to test a bad market."
   },
   "cost_inflation_rate": {
     "purpose": "This is the rate at which education costs are expected to rise each year — how much tuition and fees increase annually. The plan uses this to project what education will cost in the future.",
@@ -448,6 +498,21 @@
     "purpose": "Your current auto insurance annual premium in your current state — the amount you actually pay today.",
     "impact": "Becomes the baseline for the State Comparison sheet. The plan compares this against estimated target-state premiums to show potential insurance savings from moving.",
     "consider": "Check your most recent auto insurance bill for the actual annual premium you pay, including any discounts like multi-policy bundling."
+  },
+  "current_value": {
+    "purpose": "What the property would sell for today.",
+    "impact": "It sets the property's share of your net worth and the start point for growth.",
+    "consider": "A recent estimate or a fair guess is fine. Update it each year."
+  },
+  "custom_capital_market_file": {
+    "purpose": "The name of your own file of expected returns and swings.",
+    "impact": "Only used when the setting above says to read your own file.",
+    "consider": "Leave the default name unless you saved the file under another name."
+  },
+  "custom_correlations_file": {
+    "purpose": "The name of your own file of how investments move together.",
+    "impact": "Only used when the setting above says to read your own file.",
+    "consider": "Leave the default name unless you saved the file under another name."
   },
   "daf_annual_contribution": {
     "purpose": "DAF stands for Donor-Advised Fund — money (or appreciated securities) contributed to a DAF gets an immediate charitable tax deduction in the year contributed, even though the actual grants to specific charities can be decided and paid out over many future years. It's a way to \"bunch\" several years of giving into one high-income year for a bigger deduction, while still spreading the actual gifts out over time.",
@@ -624,10 +689,20 @@
     "impact": "When enabled, the plan includes any existing life insurance benefits in calculations for survivor scenarios, which may reduce the need to liquidate investments or the amount of additional life insurance the plan would recommend.",
     "consider": "Turn this on if you have life insurance through an employer, a private policy, or mortgage protection insurance."
   },
+  "expected_return": {
+    "purpose": "What this kind of investment is expected to earn each year over the long run. Only the investment mix planner uses it.",
+    "impact": "A higher number makes the plan suggest more of it. Your main forecast does not use it. It uses the return in Economic Assumptions.",
+    "consider": "Use long-run figures, not last year's result."
+  },
   "expected_use_year": {
     "purpose": "This is when you plan to start taking money out of the 529 plan to pay for education. The plan can estimate how much the account needs to grow to meet education costs based on this timeline.",
     "impact": "Changing this date affects how long the money has to grow and changes the investment strategy. A later use year gives more time for growth; an earlier year means you'll be withdrawing soon.",
     "consider": "Think carefully about when education expenses will actually start — high school, college, grad school, or trade school. The plan needs to have enough ready by that year."
+  },
+  "expense_growth": {
+    "purpose": "How much the running costs go up each year.",
+    "impact": "Higher growth lowers future profit.",
+    "consider": "Near the inflation rate is a fair guess."
   },
   "extra_1_amount": {
     "purpose": "This is the dollar amount of a large discretionary expense — like a vacation, wedding, home project, or car. If it repeats every year, put the annual amount. If it's one-time, put the total cost.",
@@ -934,6 +1009,11 @@
     "impact": "Restricted stock units are taxed when they vest; incentive stock options get preferential tax treatment if you hold long enough; non-qualified options are taxed on gains immediately when exercised. The type determines when and how much tax you owe.",
     "consider": "Understand which type you have. If you have incentive stock options, learn the holding-period rules to qualify for long-term capital gains treatment. If you have restricted stock units, plan for the tax bill when they vest."
   },
+  "gross_rent": {
+    "purpose": "The total rent for this one year. It replaces the plan's own estimate.",
+    "impact": "Only this year changes. Other years still follow the growth rate.",
+    "consider": "Use it for a year you already know."
+  },
   "growth_rate": {
     "purpose": "The expected average yearly return on the trust's investments — how fast the money inside is expected to grow.",
     "impact": "A higher expected return means the trust grows faster without needing as much contribution. A lower return means the household needs to contribute more or the trust will fall short.",
@@ -1008,6 +1088,11 @@
     "purpose": "The first year the higher-rates tax test applies. Leave it blank to start in the first plan year.",
     "impact": "A later start year means fewer years at the higher rates, so less extra tax.",
     "consider": "Pick the year you think rates might rise. Only used when the tax scenario is set to higher rates."
+  },
+  "hoa": {
+    "purpose": "The yearly fees paid to the homeowners group, if any.",
+    "impact": "They lower the rental's profit.",
+    "consider": "Use 12 times the monthly fee."
   },
   "hoa_annual": {
     "purpose": "The annual Homeowners Association fee (if your home has one), which is a fixed annual cost added on top of mortgage, taxes, and insurance as a housing expense.",
@@ -1149,6 +1234,11 @@
     "impact": "When YES, home equity shows up as part of your total wealth and allocated to real estate, making your portfolio look more conservative and diversified. When NO, only your investments and other liquid assets are shown, which may look more growth-oriented.",
     "consider": "Include home equity if you want to see your full wealth picture and think of the home as part of your long-term allocation. Exclude it if you plan to live in the home forever and want to focus on investment portfolio allocation only."
   },
+  "include_in_optimizer": {
+    "purpose": "Can the plan suggest that you buy this kind of fund?",
+    "impact": "No keeps it out of new suggestions. Your current holdings of it still show.",
+    "consider": "Say no only for things you never want to buy more of."
+  },
   "include_low_return": {
     "purpose": "Investment returns vary widely depending on market conditions - a stress test with low returns shows what happens if your portfolio grows slower than expected. This toggle adds that scenario to a combined test.",
     "impact": "When enabled, the plan runs a scenario where investment growth is below your base assumption, revealing how much savings you'd need if markets underperform.",
@@ -1234,6 +1324,11 @@
     "impact": "Raising this amount increases your guaranteed monthly income and improves plan safety. Lowering it reduces guaranteed income. Higher payments accelerate your transition out of portfolio withdrawals and reduce spending power later.",
     "consider": "Look at your pension statement or annuity contract for the guaranteed gross monthly benefit, not the smaller amount deposited after withholding. If you haven't claimed your pension yet, this is the monthly amount you'll receive when you do."
   },
+  "insurance": {
+    "purpose": "The yearly insurance cost for the property.",
+    "impact": "It lowers the rental's profit.",
+    "consider": "Use your latest bill."
+  },
   "insurance_annual": {
     "purpose": "This is the annual homeowners or renters insurance premium you expect to pay for the next home you plan to buy or rent. Most mortgage lenders require homeowners insurance.",
     "impact": "Increasing this amount raises your projected annual housing costs for that home. It's a fixed expense that affects how much income you'll need in retirement.",
@@ -1279,6 +1374,16 @@
     "impact": "Raising the coverage amount increases the insurance protection and the annual cost to the business. Lowering it reduces cost but leaves the business more vulnerable if the owner passes suddenly.",
     "consider": "Estimate how many months it would take to replace the owner and train a successor, plus any business debt tied to the owner's creditworthiness — that dollar amount is roughly what to insure."
   },
+  "kind": {
+    "purpose": "Whether this is a home bought to rent, or your own home turned into a rental.",
+    "impact": "For a home you lived in first, the plan uses its value and cost on the day it became a rental. That changes the tax when you sell.",
+    "consider": "Pick turned-over home only if you lived in it first."
+  },
+  "land_share": {
+    "purpose": "The part of the cost that is for the land.",
+    "impact": "Land does not wear out, so it gets no yearly write-off. A bigger land share means a smaller write-off.",
+    "consider": "Your tax bill often splits land and building. 20% is a common guess."
+  },
   "last_payment": {
     "purpose": "The date when the entire note (loan) is fully paid off. This marks the end of cash flow from this note.",
     "impact": "After this date, you no longer receive payments from the loan. It's mainly informational but helps ensure the plan doesn't expect phantom payments.",
@@ -1293,6 +1398,11 @@
     "purpose": "This is the year when the plan stops assuming you have mortgage payments — the year the loan is completely repaid.",
     "impact": "After this year, no more monthly mortgage payments are included in your budget, freeing up that cash for other spending or savings.",
     "consider": "This should match the maturity date from your loan documents; if you're refinancing or paying extra principal, adjust it to when you expect to be debt-free."
+  },
+  "late_life_growth_rate": {
+    "purpose": "How fast the annuity's value grows each year in late life, once the falling years end.",
+    "impact": "A higher number makes the annuity count for more at very old ages.",
+    "consider": "Leave the default unless an expert has given you a better value."
   },
   "legacy_floor": {
     "purpose": "The smallest amount you want to leave to heirs after taxes. Use 0 for no target.",
@@ -1324,6 +1434,31 @@
     "impact": "A higher REIT target means more real-estate exposure through the stock market without buying physical property. A lower target reduces that exposure and puts more weight on stocks and bonds.",
     "consider": "REITs are a convenient way to get real-estate diversification without owning rental property. A default of 5 percent is a common starting point; if you already own rental properties, you might lower this target to avoid overconcentration in real estate."
   },
+  "loan_balance": {
+    "purpose": "What you still owe on the property's loan in the year shown below.",
+    "impact": "It is a debt, so it lowers your net worth until it is paid off.",
+    "consider": "Copy it from your loan statement."
+  },
+  "loan_balance_year": {
+    "purpose": "The year of the loan balance above.",
+    "impact": "The loan is paid down from this year.",
+    "consider": "Use the year of your statement."
+  },
+  "loan_monthly_payment": {
+    "purpose": "The monthly loan payment. You can leave it blank if you give the rate and term.",
+    "impact": "It sets how fast the loan is paid down and how much cash the rental uses.",
+    "consider": "Use the principal and interest part of the bill."
+  },
+  "loan_rate": {
+    "purpose": "The interest rate on the property's loan.",
+    "impact": "A higher rate means more interest and slower pay down.",
+    "consider": "Copy it from your loan papers."
+  },
+  "loan_term_years": {
+    "purpose": "How many years the loan runs.",
+    "impact": "With the rate, it sets the monthly payment if you left that blank.",
+    "consider": "Copy it from your loan papers, such as 30."
+  },
   "long_term_care_stress": {
     "purpose": "A long-term care stress test models what happens to your finances if you need extended nursing home, assisted living, or in-home care during retirement — often a major cost. This setting runs that scenario.",
     "impact": "When enabled, the plan shows a scenario where you need years of paid long-term care and whether your assets are enough to cover it, helping you understand your vulnerability and whether long-term-care insurance might help.",
@@ -1348,6 +1483,16 @@
     "purpose": "This is the annual cost to maintain and repair the next home you plan to buy. New homes may have lower maintenance costs initially, while older homes typically cost more to maintain.",
     "impact": "Higher maintenance costs increase your yearly housing budget. Underestimating can leave you short of cash if major repairs come up unexpectedly.",
     "consider": "If you know the specific home you're buying, research typical maintenance costs for that age and construction type, or use 1% of the purchase price as a rough estimate."
+  },
+  "maintenance_pct": {
+    "purpose": "Upkeep costs as a share of rent.",
+    "impact": "A higher number lowers the rental's profit.",
+    "consider": "Many owners plan on 5% to 10%."
+  },
+  "management_pct": {
+    "purpose": "The property manager's fee as a share of rent.",
+    "impact": "A higher number lowers the rental's profit.",
+    "consider": "Use 0 if you manage it yourself."
   },
   "manages_annuity_after_first_death": {
     "purpose": "This specifies who will manage an annuity or other assets in the trust after the first spouse dies — important if the plan includes annuity-based income.",
@@ -1529,6 +1674,11 @@
     "impact": "When on, the estate left to heirs is lower in states with an estate tax. It does not change spending during life.",
     "consider": "Leave it on. Your state may tax estates well below the federal limit."
   },
+  "month": {
+    "purpose": "The month this improvement was ready to use, 1 to 12. Leave it blank for July.",
+    "impact": "It sets how much write-off the improvement gets in its first year.",
+    "consider": "A rough month is fine."
+  },
   "monthly_401k_contribution": {
     "purpose": "This is the amount you contribute to your 401(k) plan each month while you're working, deducted from your paycheck before income tax.",
     "impact": "A higher contribution reduces your taxable income and grows more for retirement; a lower contribution leaves more money in your paycheck but means less retirement savings.",
@@ -1568,6 +1718,11 @@
     "purpose": "If you plan to sell your home, this is what you expect to pay each month in rent afterward — like moving to an apartment or a rental house after downsizing.",
     "impact": "Setting this amount means your plan includes rent expense starting the year you sell the home, replacing your mortgage payment as your main housing cost.",
     "consider": "Research typical rent in your planned retirement location; the plan will increase this amount each year with inflation, so enter a realistic starting amount."
+  },
+  "mortality_credit_boost": {
+    "purpose": "The step up in the annuity's value when it starts to gain from people in the pool who have died. This gain is called a mortality credit.",
+    "impact": "A bigger step makes the annuity worth more in later years.",
+    "consider": "This is a model setting. Leave the default unless an expert has given you a better value."
   },
   "mortgage_rate_pct": {
     "purpose": "This is the interest rate (shown as a percentage) you expect to pay on your next mortgage. It directly affects how much of each monthly payment goes toward interest versus principal.",
@@ -1624,10 +1779,20 @@
     "impact": "None on the plan. Plan Chat cannot work without a stored key.",
     "consider": "Leave the default name. The key itself is never kept in plan files."
   },
+  "operating_expenses": {
+    "purpose": "The total running costs for this one year. It replaces the plan's own estimate.",
+    "impact": "Only this year changes. Other years still follow the growth rate.",
+    "consider": "Use it for a year you already know."
+  },
   "optimizer_override_pct": {
     "purpose": "A custom percentage you can enter to override what the optimizer recommends for this investment type. Leave it blank to use the optimizer's suggestion.",
     "impact": "Entering a percentage locks in your choice instead of using the optimizer's recommendation, which is helpful if you have a strong conviction about this investment.",
     "consider": "Only override the optimizer if you have a specific reason, like coordinating with tax losses in another account. Otherwise, trust the recommendation."
+  },
+  "other_expenses": {
+    "purpose": "Any other yearly costs, such as yard care or legal fees.",
+    "impact": "They lower the rental's profit.",
+    "consider": "Use a yearly total."
   },
   "owned_by_ilit": {
     "purpose": "An ILIT (Irrevocable Life Insurance Trust) is a legal trust that owns and controls the life insurance policy instead of the person being insured. This setting marks whether the policy is owned that way.",
@@ -1674,6 +1839,16 @@
     "impact": "Raises or lowers your annual healthcare spending projection. The plan adds this to medical, dental, and vision to estimate total healthcare expense.",
     "consider": "Check your pharmacy receipts from the past year. If you take several regular medications, add them up. Adjust if prescriptions are changing."
   },
+  "placed_in_service_month": {
+    "purpose": "The month the property was ready to rent, 1 to 12. Leave it blank for July.",
+    "impact": "It sets how much write-off you get in the first year.",
+    "consider": "A rough month is fine."
+  },
+  "placed_in_service_year": {
+    "purpose": "The first year the property was ready to rent.",
+    "impact": "The yearly write-off starts in this year.",
+    "consider": "Ask your tax preparer if unsure."
+  },
   "planned_exercise_year": {
     "purpose": "For stock options, this is the year you plan to convert the option into shares by paying the exercise price. Restricted stock units don't require exercise — they automatically become shares when they vest.",
     "impact": "Exercising earlier locks in a price now but uses cash today; exercising later hopes the stock goes higher but delays building your position. The year you exercise affects cash flow and tax planning.",
@@ -1713,6 +1888,16 @@
     "purpose": "Override the plan's investment return assumptions with a lower rate. This tests how your plan performs if markets deliver less growth than expected.",
     "impact": "Lower returns slow wealth accumulation and portfolio growth. Your assets may run out sooner, or require higher savings or later retirement to stay solvent.",
     "consider": "Model a conservative scenario (like 4-5% annual returns) alongside your base plan to see the range of outcomes and whether you're comfortable with the downside risk."
+  },
+  "post_credit_decay_period": {
+    "purpose": "How many years the value keeps falling after the step up, before it starts to grow again in late life.",
+    "impact": "A longer period delays the late-life growth.",
+    "consider": "Leave the default unless your contract shows a different schedule."
+  },
+  "post_credit_decay_rate": {
+    "purpose": "How fast the annuity's value falls each year after the step up.",
+    "impact": "A lower number makes the value fall faster in middle age.",
+    "consider": "Leave the default unless your contract shows a different schedule."
   },
   "pre_tax_bequest_penalty_pct": {
     "purpose": "This is a percentage reduction applied to the value of pre-tax retirement money you leave behind, to account for the income taxes your heirs will owe on it. It's a way to score that money lower when deciding how much wealth you're actually leaving.",
@@ -1754,6 +1939,11 @@
     "impact": "Before this age, each annuity/pension stream pays its compounding guaranteed payment PLUS a cash dividend (the un-reinvested share of that year's dividend, set by 1 minus Additional Income %). From this age onward the cash dividend stops and only the guaranteed payment continues. This directly changes annual cash flow, taxable income, and the annuity's present value in the Net Worth sheet every year until the switch takes effect.",
     "consider": "Ask: at what age does the contract or illustration show principal fully paid back? Use the carrier illustration when available; the default (86) applies to every annuity/pension stream unless overridden per-stream."
   },
+  "prior_suspended_loss": {
+    "purpose": "Rental losses from past years that you could not take yet and carried forward.",
+    "impact": "They can lower tax in later years or when you sell.",
+    "consider": "Copy the amount from last year's tax return."
+  },
   "property_casualty_umbrella": {
     "purpose": "Property and casualty insurance covers damage to your home and car; umbrella liability insurance covers large lawsuits beyond your home and auto policy limits. This setting lets you model insurance coverage and gaps.",
     "impact": "When enabled, the plan includes sheets for property, casualty, and umbrella coverage, and calculates whether your insurance limits are adequate or if a larger umbrella policy would help.",
@@ -1763,6 +1953,16 @@
     "purpose": "This describes which state's property laws apply to how you and your spouse own assets — common law states (each person owns what's in their name) versus community property states (spouses jointly own most assets acquired during marriage).",
     "impact": "The property regime affects whether your assets automatically get a full basis step-up (tax-free increase in value to current market price) when you die, which has big tax consequences for your heirs.",
     "consider": "If you moved to a different state or own property in multiple states, this can get complicated — an estate attorney can clarify which regime applies to which assets."
+  },
+  "property_tax": {
+    "purpose": "The yearly property tax.",
+    "impact": "It lowers the rental's profit.",
+    "consider": "Use your latest tax bill."
+  },
+  "property_tax_growth": {
+    "purpose": "How much the property tax goes up each year.",
+    "impact": "Higher growth lowers future profit.",
+    "consider": "Check your town's recent increases."
   },
   "property_type": {
     "purpose": "The kind of property the next home is — single-family, townhome, condo, or duplex. This shapes the Estimate button's typical purchase price or rent, and (for condo/townhome) also sets a minimum HOA assumption and discounts the estimated maintenance cost, since an HOA typically covers exterior upkeep for those property types.",
@@ -1788,6 +1988,11 @@
     "purpose": "The date you bought this asset.",
     "impact": "If you held it more than a year when it is sold, the gain is taxed at the lower long-term rate. One year or less is taxed like ordinary income.",
     "consider": "Use the date on your purchase record. A rough date is fine for very old items."
+  },
+  "purchase_month": {
+    "purpose": "The month you bought the property, 1 to 12. Leave it blank for July.",
+    "impact": "It sets the first year's share of costs.",
+    "consider": "A rough month is fine."
   },
   "purchase_price": {
     "purpose": "This is the purchase price of the home you plan to buy next. It's the full amount before your down payment, closing costs, or mortgage.",
@@ -1889,6 +2094,21 @@
     "impact": "Reinvestment causes growth to compound faster and can significantly increase portfolio value over decades. Paying dividends as cash gives you cash flow now but forgoes compounding growth.",
     "consider": "For retirement planning, reinvestment is usually best if you don't need the cash to live on. Switch to cash dividends only if you're using this portfolio to fund spending."
   },
+  "rent_growth": {
+    "purpose": "How much the rent goes up each year.",
+    "impact": "Higher growth raises future income.",
+    "consider": "Near the inflation rate is a fair guess."
+  },
+  "rental_end_year": {
+    "purpose": "The last year the property is rented.",
+    "impact": "Rent and costs stop after this year.",
+    "consider": "Leave it blank if you plan to keep renting."
+  },
+  "rental_start_year": {
+    "purpose": "The first year the property is rented.",
+    "impact": "Rent and costs start in this year.",
+    "consider": "Use the year the first tenant moves in."
+  },
   "requires_hdhp": {
     "purpose": "This setting controls whether the plan models regular HSA contributions each year. An HSA (Health Savings Account) is a tax-advantaged savings account that only people with a high-deductible health plan can contribute to. When you turn this on, the plan assumes annual contributions continue until you or your spouse reaches Medicare age and no longer qualifies.",
     "impact": "Turning this on increases annual tax-free savings available for medical costs and adds to your invested assets over time. Turning it off stops modeling contributions entirely. Since HSA savings never expire and can grow tax-free, enabling this when you qualify can meaningfully boost long-term wealth.",
@@ -1898,6 +2118,16 @@
     "purpose": "The account bucket the plan preserves for this cash reserve rule.",
     "impact": "The withdrawal engine holds this bucket's balance above the reserve while funding annual needs, and draws the other buckets first. An IRA reserve also caps Roth conversions, since converting empties the bucket just as spending it would.",
     "consider": "Choose Taxable/Trust for brokerage reserves, or a retirement/HSA bucket only if that is the intentional reserve source. Cash accounts are never spent by the withdrawal cascade, so a Cash reserve is already preserved and the setting changes nothing."
+  },
+  "reserve_decay_period": {
+    "purpose": "How many years the early fall in value lasts.",
+    "impact": "A longer period keeps the value falling for more years before it steps up.",
+    "consider": "Leave the default unless your contract shows a different schedule."
+  },
+  "reserve_decay_rate": {
+    "purpose": "How fast the value of an annuity falls each year in the first few years after you buy it.",
+    "impact": "A lower number makes the annuity worth less in the first years. That lowers your net worth and what heirs get.",
+    "consider": "Keep the default unless your insurer shows a different table."
   },
   "reserve_factor": {
     "purpose": "The fraction of the account-value base used to anchor the annuity's starting actuarial reserve (starting reserve = base times Reserve Factor).",
@@ -2084,6 +2314,11 @@
     "impact": "Lower salary during extension years reduces income, savings, and retirement contributions. However, it reflects lower work stress and cost of working, which some people value highly.",
     "consider": "If you're phasing out, estimate your realistic part-time or reduced-hour pay honestly. Even part-time income helps close the retirement funding gap and may be worth the continued work."
   },
+  "sale_month": {
+    "purpose": "The month you plan to sell, 1 to 12. Leave it blank for July.",
+    "impact": "It sets how much of the last year's rent and costs count.",
+    "consider": "A rough month is fine."
+  },
   "sale_price": {
     "purpose": "The amount you expect to receive when this asset is sold. This is your projected gross proceeds before taxes or fees.",
     "impact": "Higher sale price increases the capital gain (and potential tax) and boosts the cash available for spending or reinvestment.",
@@ -2108,6 +2343,106 @@
     "purpose": "The amount of profit from a primary home sale that is completely tax-free for married couples filing jointly. The IRS lets you exclude this gain entirely.",
     "impact": "Reduces or eliminates capital gains tax on the home sale, letting you keep more money after selling.",
     "consider": "You generally qualify if you owned and lived in the home at least two of the past five years; consult a tax pro for your specific situation."
+  },
+  "seg1_age_end": {
+    "purpose": "The age where band 1 of the payout curve ends and the next band starts.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg1_age_start": {
+    "purpose": "The first age of band 1 on the payout curve. The curve sets how much a new annuity pays each year for each dollar you put in.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg1_base_rate": {
+    "purpose": "The yearly payout, as a share of what you pay in, for someone who buys at the first age of band 1.",
+    "impact": "A higher rate means more income for the same cost. That makes an annuity look better in the plan.",
+    "consider": "Use a real quote for your age if you have one. Rates change with interest rates."
+  },
+  "seg1_slope": {
+    "purpose": "How much the payout rate goes up for each year of age inside band 1.",
+    "impact": "A bigger step gives older buyers more income for the same cost.",
+    "consider": "Older buyers get more each year because they are paid for fewer years. Leave the default unless you are matching quotes."
+  },
+  "seg2_age_end": {
+    "purpose": "The age where band 2 of the payout curve ends and the next band starts.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg2_age_start": {
+    "purpose": "The first age of band 2 on the payout curve. The curve sets how much a new annuity pays each year for each dollar you put in.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg2_base_rate": {
+    "purpose": "The yearly payout, as a share of what you pay in, for someone who buys at the first age of band 2.",
+    "impact": "A higher rate means more income for the same cost. That makes an annuity look better in the plan.",
+    "consider": "Use a real quote for your age if you have one. Rates change with interest rates."
+  },
+  "seg2_slope": {
+    "purpose": "How much the payout rate goes up for each year of age inside band 2.",
+    "impact": "A bigger step gives older buyers more income for the same cost.",
+    "consider": "Older buyers get more each year because they are paid for fewer years. Leave the default unless you are matching quotes."
+  },
+  "seg3_age_end": {
+    "purpose": "The age where band 3 of the payout curve ends and the next band starts.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg3_age_start": {
+    "purpose": "The first age of band 3 on the payout curve. The curve sets how much a new annuity pays each year for each dollar you put in.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg3_base_rate": {
+    "purpose": "The yearly payout, as a share of what you pay in, for someone who buys at the first age of band 3.",
+    "impact": "A higher rate means more income for the same cost. That makes an annuity look better in the plan.",
+    "consider": "Use a real quote for your age if you have one. Rates change with interest rates."
+  },
+  "seg3_slope": {
+    "purpose": "How much the payout rate goes up for each year of age inside band 3.",
+    "impact": "A bigger step gives older buyers more income for the same cost.",
+    "consider": "Older buyers get more each year because they are paid for fewer years. Leave the default unless you are matching quotes."
+  },
+  "seg4_age_end": {
+    "purpose": "The age where band 4 of the payout curve ends and the next band starts.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg4_age_start": {
+    "purpose": "The first age of band 4 on the payout curve. The curve sets how much a new annuity pays each year for each dollar you put in.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg4_base_rate": {
+    "purpose": "The yearly payout, as a share of what you pay in, for someone who buys at the first age of band 4.",
+    "impact": "A higher rate means more income for the same cost. That makes an annuity look better in the plan.",
+    "consider": "Use a real quote for your age if you have one. Rates change with interest rates."
+  },
+  "seg4_slope": {
+    "purpose": "How much the payout rate goes up for each year of age inside band 4.",
+    "impact": "A bigger step gives older buyers more income for the same cost.",
+    "consider": "Older buyers get more each year because they are paid for fewer years. Leave the default unless you are matching quotes."
+  },
+  "seg5_age_end": {
+    "purpose": "The age where band 5 of the payout curve ends and the next band starts. 999 means the band has no end.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg5_age_start": {
+    "purpose": "The first age of band 5 on the payout curve. The curve sets how much a new annuity pays each year for each dollar you put in.",
+    "impact": "Moving the band edges changes which payout rate applies at a given buying age.",
+    "consider": "Leave the default unless you are matching a real insurer's quotes."
+  },
+  "seg5_base_rate": {
+    "purpose": "The yearly payout, as a share of what you pay in, for someone who buys at the first age of band 5.",
+    "impact": "A higher rate means more income for the same cost. That makes an annuity look better in the plan.",
+    "consider": "Use a real quote for your age if you have one. Rates change with interest rates."
+  },
+  "seg5_slope": {
+    "purpose": "How much the payout rate goes up for each year of age inside band 5.",
+    "impact": "A bigger step gives older buyers more income for the same cost.",
+    "consider": "Older buyers get more each year because they are paid for fewer years. Leave the default unless you are matching quotes."
   },
   "sehi_added_to_w2": {
     "purpose": "SEHI stands for Self-Employed Health Insurance — a deduction for premiums you pay for health, dental, and vision coverage for yourself and your family as a business owner. This setting adds that deduction to your W-2 wages.",
@@ -2519,15 +2854,35 @@
     "impact": "With this on, diversification is captured in the random scenarios (different assets move together realistically); off, they're treated independently. This mostly matters during downturns.",
     "consider": "Turn this on — it makes the plan's risk profile more accurate."
   },
+  "use_custom_capital_market_file": {
+    "purpose": "Whether to read expected returns and swings from your own file.",
+    "impact": "When yes, the file replaces the built-in numbers.",
+    "consider": "Leave it at no unless you have a file you trust."
+  },
+  "use_custom_correlations_file": {
+    "purpose": "Whether to read how investments move together from your own file.",
+    "impact": "When yes, the file replaces the built-in levels.",
+    "consider": "Leave it at no unless you have a file you trust."
+  },
   "use_realized_sales": {
     "purpose": "Uses the gains and losses in the Sales Ledger for the first plan year. Losses left over from past years count too.",
     "impact": "The first year's tax then matches what you actually sold. Losses carried forward can lower tax in later years too.",
     "consider": "Leave it on if your Sales Ledger is up to date. Turn it off if the ledger is empty or out of date."
   },
+  "utilities": {
+    "purpose": "Yearly bills you pay as the owner, such as water or trash.",
+    "impact": "They lower the rental's profit.",
+    "consider": "Leave out bills the tenant pays."
+  },
   "utilities_annual": {
     "purpose": "This is what you expect to pay annually for electricity, gas, water, and internet. These are fixed costs that happen every year.",
     "impact": "Higher amounts increase your yearly housing expenses. Lower estimates might leave you short of cash in years when utility bills spike (especially in very hot or cold climates).",
     "consider": "Add up your actual bills for the past 12 months, including seasonal highs and lows, then use that total."
+  },
+  "vacancy_rate": {
+    "purpose": "The part of the year the property sits empty.",
+    "impact": "A higher number means less rent coming in.",
+    "consider": "5% to 10% is common for most rentals."
   },
   "valuation_growth_default": {
     "purpose": "This is a fallback growth rate applied to any business that doesn't have its own specific rate set. It's a system-wide default so you don't repeat the same number for every business.",
@@ -2554,6 +2909,16 @@
     "impact": "A higher starting value grows larger over time via appreciation; it also determines your net worth at the plan's beginning.",
     "consider": "Use a recent appraisal, a Zillow/Redfin estimate, or a conservative local real-estate assessment—don't guess or use purchase price if the home has appreciated."
   },
+  "value_as_of_year": {
+    "purpose": "The year the current value above was set.",
+    "impact": "Growth is counted from this year.",
+    "consider": "Use the year of your estimate."
+  },
+  "value_at_conversion": {
+    "purpose": "For a home you turned into a rental: what it was worth on the day it became a rental.",
+    "impact": "It helps set the tax on a later sale.",
+    "consider": "Use an estimate from that time."
+  },
   "vest_schedule": {
     "purpose": "This describes when your equity becomes yours — for example, 25 percent per year for four years (a common tech-industry schedule) or 50 percent after two years, then 50 percent after four years (a cliff-and-schedule). Understanding the schedule tells you when you can sell or use the shares.",
     "impact": "A faster vesting schedule means you own the shares sooner and can diversify or sell earlier. A slower vesting schedule means you're locked in longer and face more risk.",
@@ -2563,6 +2928,11 @@
     "purpose": "How much you typically spend out of pocket on vision care each year — eye exams, glasses, contact lenses, and other vision expenses not covered by insurance.",
     "impact": "Raises or lowers your annual healthcare spending projection. The plan adds this to medical, dental, and pharmacy to calculate total healthcare costs.",
     "consider": "Include routine eye exams and the cost of glasses or contacts if you need them yearly. Factor in any specialty options like progressive lenses."
+  },
+  "volatility": {
+    "purpose": "How much this kind of investment tends to rise and fall from year to year.",
+    "impact": "A higher number makes it look riskier, so the planner suggests less of it.",
+    "consider": "Use long-run figures. Stocks swing more than bonds."
   },
   "w_qcd_end_year": {
     "purpose": "The last year the second person gives to charity straight from an IRA. Leave it blank to keep giving until the plan ends.",
