@@ -136,6 +136,10 @@ def run_startup_bootstrap(*, run_migration: bool = True) -> dict:
     if not run_migration or _BOOTSTRAPPED:
         return {"migrated": [], "total_changed": 0, "already_ran": _BOOTSTRAPPED}
     _BOOTSTRAPPED = True
+    # R1128-ARC-03: move the legacy local database's rows into app.db once (backup first;
+    # never stops the app, never touches the legacy file beyond reading it into the backup).
+    from src.legacy_store_migration import run_startup_legacy_store_migration  # noqa: PLC0415
+    run_startup_legacy_store_migration()
     from src.plan_data_migration import run_startup_plan_data_migration  # noqa: PLC0415
     logger = logging.getLogger(LOG_LOGGER_NAME + ".bootstrap")
     try:

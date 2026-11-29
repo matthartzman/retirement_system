@@ -42,7 +42,6 @@ def test_build_preflight_reports_current_artifacts(monkeypatch, tmp_path):
         return _meta(p, mtime=120)
 
     patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
-    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
     patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
     patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
@@ -65,7 +64,6 @@ def test_build_preflight_warns_for_missing_outputs(monkeypatch, tmp_path):
     monkeypatch.setenv(PLAN_DB_ENV, str(tmp_path / "no_plan.rpx"))
 
     patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
-    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     patch_route_modules(monkeypatch, "_file_meta", lambda path: _meta(Path(path), exists=False, mtime=100))
     patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
     patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
@@ -101,7 +99,6 @@ def test_build_preflight_blocks_missing_required_and_schema_errors(monkeypatch, 
         return _meta(p, mtime=120)
 
     patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
-    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
     patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": rows})
     patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: ["bad row"])
@@ -131,7 +128,6 @@ def test_build_preflight_surfaces_format_override_warning(monkeypatch, tmp_path)
     })
 
     patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
-    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     def fake_file_meta(path):
         p = Path(path)
         if p == db:
@@ -156,7 +152,6 @@ def test_build_preflight_omits_format_override_warning_when_absent(monkeypatch, 
     _plan_with_build(tmp_path, monkeypatch, summary={"qc_result": "QC: pass", "format_override_warning": None})
 
     patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
-    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     def fake_file_meta(path):
         p = Path(path)
         if p == db:

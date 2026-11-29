@@ -120,7 +120,6 @@ class ConfigService:
             "success": True,
             "active_backend": meta.get("backend", "SQLITE"),
             "plan_path": str(meta.get("plan_db", "")),
-            "sqlite_db": str(getattr(cfg, "sqlite_db", "")),
             "row_count": len(payload["rows"]),
             "schema_count": payload["schema_count"],
             "config_backend_setting": getattr(cfg, "config_backend", None),

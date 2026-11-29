@@ -3,13 +3,14 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from src.legacy_store_migration import migrate_legacy_store
 from src.portfolio_analytics import load_latest_snapshots, snapshot_prices
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_snapshot_prices_imports_legacy_table_without_workspace_id(tmp_path):
-    """A pre-workspace_id legacy price table is imported into app.db (WI-038), rows defaulting to 'local'."""
+    """A pre-workspace_id legacy price table moves into app.db at startup (R1128-ARC-03), rows defaulting to 'local'."""
     with sqlite3.connect(tmp_path / "retirement_system_v10.db") as con:
         con.execute("""CREATE TABLE price_snapshots(
             snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,6 +22,7 @@ def test_snapshot_prices_imports_legacy_table_without_workspace_id(tmp_path):
         )""")
         con.execute("INSERT INTO price_snapshots(symbol, price, source, status) VALUES(?,?,?,?)", ("OLD", 1.23, "legacy", "OK"))
     db = tmp_path / "app.db"
+    assert migrate_legacy_store(db)["status"] == "migrated"
 
     assert snapshot_prices({"VTI": 321.09}, {"VTI": "yahoo_live"}, workspace_id="local", db_path=db) == 1
 

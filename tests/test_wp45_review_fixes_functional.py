@@ -75,8 +75,6 @@ def test_a_missing_or_empty_seed_raises_and_the_next_launch_retries(monkeypatch,
 
 def _blank_service(tmp_path, blank_rows, files=None, write=None):
     from src.server_services.blank_plan_service import BlankPlanService, BlankPlanServiceContext
-    db = tmp_path / "legacy.db"
-    db.write_bytes(b"x")
     plan = tmp_path / "plan.rpx"
     plan.write_bytes(b"x")
     disk = {"client_holdings.csv": "real holdings\n"}
@@ -87,7 +85,7 @@ def _blank_service(tmp_path, blank_rows, files=None, write=None):
         return tmp_path / name
 
     service = BlankPlanService(BlankPlanServiceContext(
-        sqlite_db=lambda: db, plan_db=lambda: plan,
+        plan_db=lambda: plan,
         read_plan_data_file=lambda n: disk.get(n),
         write_plan_data_file=write or write_file,
         make_blank_plan_files=files or (lambda: {"client_holdings.csv": "blank\n"}),
@@ -229,7 +227,8 @@ def test_spending_reads_the_plan_of_base_dir_and_matches_labels_loosely(tmp_path
 
 def test_outputs_are_stale_against_the_plan_file_only(ws, monkeypatch):
     from src.server import workbook_routes
-    legacy = Path(workbook_routes._sqlite_db())
+    from src.app_state import app_store_path
+    legacy = app_store_path().parent / "retirement_system_v10.db"
     legacy.parent.mkdir(parents=True, exist_ok=True)
     legacy.write_bytes(b"x")
     os.utime(ws.plan_db, (1_000_000, 1_000_000))

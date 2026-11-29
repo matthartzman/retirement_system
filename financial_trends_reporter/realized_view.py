@@ -39,7 +39,7 @@ def _people(base_dir: Path) -> dict[str, str]:
     try:
         from .trends_metrics import _plan_rows
 
-        return household_nicknames(_plan_rows(base_dir, base_dir / "local_state" / "retirement_system_v10.db", ""))
+        return household_nicknames(_plan_rows(base_dir))
     except Exception:  # noqa: BLE001 - the page then shows ids tidied by display_account without a nickname
         return {}
 

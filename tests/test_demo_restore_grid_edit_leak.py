@@ -29,7 +29,7 @@ def _make_config_service() -> ConfigService:
         csv_rows_payload=lambda: {"rows": [], "schema_count": 0},
         read_schema_map=lambda: {},
         load_active_config=lambda: ({}, {"backend": "SQLITE"}),
-        runtime_config=lambda: type("Cfg", (), {"sqlite_db": "", "config_backend": "SQLITE"})(),
+        runtime_config=lambda: type("Cfg", (), {"config_backend": "SQLITE"})(),
         normalize_date_for_csv=lambda v: v,
     ))
 

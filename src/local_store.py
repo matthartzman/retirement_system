@@ -3,9 +3,8 @@ from __future__ import annotations
 """Local-only persistence of settings, result and KPI snapshots and build events.
 
 These tables live in ``app.db`` (``stores/app_store.py``, schema v3; WI-038). The legacy
-``retirement_system_v10.db`` is no longer written: its rows are imported once on first use
-(``init_local_store``) and the legacy conversion still reads it directly
-(``src/legacy_conversion/sources.py``). The plan rows live in the plan file
+``retirement_system_v10.db`` is neither read nor written here: its rows move into ``app.db``
+once at startup (``src/legacy_store_migration.py``, R1128-ARC-03). The plan rows live in the plan file
 (``src/active_plan.py``). It intentionally contains no tenant, workspace, user, role, token, or
 hosted identity concepts. ``db_path`` on every function names an ``app.db`` (default: the install's).
 """
@@ -24,19 +23,6 @@ from .sqlite_util import connect as closing_connect
 # PROJECT_ROOT is the code root; the SQLite store is writable data and hangs off
 # the workspace root (== package root on desktop, app-private storage on mobile).
 PROJECT_ROOT = platform_runtime.package_root()
-
-LEGACY_DB_NAME = "retirement_system_v10.db"
-LEGACY_IMPORT_KEY = "legacy_snapshots_imported"
-# Tables the one-time import copies out of the legacy database, with the columns carried over
-# (autoincrement ids are not copied so rows append after any already in app.db).
-_LEGACY_TABLES = {
-    "local_settings": None,
-    "result_snapshots": None,
-    "kpi_snapshots": None,
-    "build_events": ("created_at", "build_id", "stage", "event_type", "detail_json"),
-    "price_snapshots": ("workspace_id", "symbol", "price", "source", "status", "as_of"),
-    "pricing_snapshot_freezes": None,
-}
 
 # Result snapshots are append-only debug/audit payloads (~400 KB each) that no
 # read path consumes.  Without a cap they dominate the database file, and every
@@ -86,52 +72,19 @@ def _resolve(db_path: str | Path | None = None) -> Path:
     return p if p.is_absolute() else platform_runtime.workspace_root() / p
 
 
-def _import_legacy(con: sqlite3.Connection, legacy: Path) -> None:
-    """Copy the snapshot and history tables of the legacy database into ``con`` (one-time, idempotent rows)."""
-    con.execute("ATTACH DATABASE ? AS legacy", (str(legacy),))
-    try:
-        for table, cols in _LEGACY_TABLES.items():
-            if not con.execute("SELECT 1 FROM legacy.sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
-                continue
-            have = {r[1] for r in con.execute(f"PRAGMA legacy.table_info({table})")}
-            want = [r[1] for r in con.execute(f"PRAGMA main.table_info({table})")]
-            use = [c for c in (cols or want) if c in have and c in want]
-            if not use:
-                continue
-            names = ", ".join(use)
-            con.execute(f"INSERT OR IGNORE INTO main.{table}({names}) SELECT {names} FROM legacy.{table}")
-        con.commit()
-    finally:
-        con.execute("DETACH DATABASE legacy")
-
-
 def init_local_store(db_path: str | Path | None = None) -> Path:
-    """Create or migrate ``app.db`` (schema in ``stores/app_store.py``) and return its path.
-
-    The first call against an ``app.db`` that sits next to a legacy ``retirement_system_v10.db``
-    imports that database's snapshots, price history, freezes and build events, then records the
-    fact in the ``settings`` table; the legacy file is never written again (the one-time
-    conversion still reads its ``client_files``).
-    """
+    """Create or migrate ``app.db`` (schema in ``stores/app_store.py``) and return its path."""
     p = _resolve(db_path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    with open_app_store(p) as store:
-        done = store.get_setting(LEGACY_IMPORT_KEY, False)
-    if not done:
-        legacy = p.parent / LEGACY_DB_NAME
-        if legacy.is_file() and legacy.resolve() != p.resolve():
-            with closing_connect(p) as con:
-                _import_legacy(con, legacy)
-        with open_app_store(p) as store:
-            store.set_setting(LEGACY_IMPORT_KEY, True)
+    with open_app_store(p):
+        pass
     return p
 
 
 def _existing(db_path: str | Path | None = None) -> Path | None:
-    """The ``app.db`` for a read, migrated to the current schema; ``None`` when there is neither
-    one nor a legacy database beside it to import."""
+    """The ``app.db`` for a read, migrated to the current schema; ``None`` when there is none."""
     p = _resolve(db_path)
-    return init_local_store(p) if p.exists() or (p.parent / LEGACY_DB_NAME).is_file() else None
+    return init_local_store(p) if p.exists() else None
 
 
 def _json_key(key: Any) -> str:

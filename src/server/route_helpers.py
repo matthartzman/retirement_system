@@ -13,7 +13,6 @@ from .app_core import (
     _pre_tax_account_options_from_holdings,
     _read_active_plan,
     _runtime_config,
-    _sqlite_db,
     _workspace_output,
     app,
     BASE_DIR,
@@ -163,7 +162,6 @@ def _after_plan_switch(plan_path):
 def _plan_file_feature_service() -> plan_file_service.PlanFileService:
     return plan_file_service.PlanFileService(
         plan_file_service.PlanFileServiceContext(
-            sqlite_db=_sqlite_db,
             plan_db=active_plan_path,
             audit=_audit,
             retention_count=10,

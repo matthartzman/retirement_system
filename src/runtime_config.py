@@ -64,7 +64,6 @@ class RuntimeConfig:
     dashboard_host: str = "127.0.0.1"
     dashboard_port: int = 5050
     config_backend: str = "SQLITE"
-    sqlite_db: str = "local_state/retirement_system_v10.db"
     output_dir: str = ""
     secrets_store: str = "local_state/secrets.db"
     server_api_token: str = ""
@@ -154,7 +153,6 @@ def load_runtime_config(path: str | Path | None = None) -> RuntimeConfig:
         dashboard_host=_env_text("RETIREMENT_SYSTEM_DASHBOARD_HOST", system_setting(data, "Dashboard", "host", "127.0.0.1") or "127.0.0.1"),
         dashboard_port=dashboard_port,
         config_backend=(system_setting(data, "Runtime", "config_backend", "SQLITE") or "SQLITE").upper(),
-        sqlite_db=_env_text("RETIREMENT_SYSTEM_SQLITE_DB", system_setting(data, "Runtime", "sqlite_db", "local_state/retirement_system_v10.db") or "local_state/retirement_system_v10.db"),
         output_dir=_env_text("RETIREMENT_SYSTEM_OUTPUT_DIR", system_setting(data, "Runtime", "output_dir", "") or ""),
         secrets_store=system_setting(data, "Security", "secrets_store", "local_state/secrets.db") or "local_state/secrets.db",
         server_api_token=_env_text("RETIREMENT_SYSTEM_SERVER_API_TOKEN", system_setting(data, "Security", "server_api_token", "") or ""),

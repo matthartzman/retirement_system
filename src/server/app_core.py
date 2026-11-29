@@ -77,8 +77,6 @@ try:
     from ..active_plan import active_plan_path, active_plan_store, edit_active_plan, peek_plan_data
     from .. import plan_datasets as _plan_datasets
     from ..config_backend import (
-        DEFAULT_DB,
-        init_sqlite,
         load_active_config,
         lookup_api_token,
     )
@@ -100,8 +98,6 @@ except ImportError:  # direct execution fallback
     from src.active_plan import active_plan_path, active_plan_store, edit_active_plan, peek_plan_data
     from src import plan_datasets as _plan_datasets
     from src.config_backend import (
-        DEFAULT_DB,
-        init_sqlite,
         load_active_config,
         lookup_api_token,
     )
@@ -190,19 +186,6 @@ def _runtime_config():
         return load_runtime_config()
     except Exception:
         return RUNTIME_CONFIG
-
-
-def _sqlite_db() -> Path:
-    # Deliberately calls platform_runtime.workspace_root() fresh on every call rather than the
-    # module-level WORKSPACE_ROOT constant (frozen at this module's own import time): a caller
-    # that redirects the workspace AFTER app_core has already been imported (e.g.
-    # tests/conftest.py's RETIREMENT_SYSTEM_WORKSPACE_ROOT isolation) would otherwise resolve
-    # against the stale, pre-redirect workspace while config_backend.resolve_path() (also a
-    # fresh call) resolves against the current one.
-    cfg = _runtime_config()
-    # Remote mode item 3: a stored Runtime/sqlite_db setting cannot point outside the workspace.
-    return remote_mode.confine_path(cfg.sqlite_db or DEFAULT_DB, what="database path")
-
 
 
 # Local auth-identity helpers and audit-log helpers live in security_audit.py,

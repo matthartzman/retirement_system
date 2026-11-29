@@ -305,12 +305,15 @@ The system is three separate loopback processes that share one account store. De
    install and the one that is active), `audit_events`, `admin_change_log`,
    `run_history`, `last_build`, `backup_manifest` and `price_cache`. Secret
    values are not stored here (§9).
-2. **`local_state/retirement_system_v10.db`** — the legacy local database. It
-   holds no plan data. Its live writers are `src/local_store.py` (KPI
-   snapshots written by each build, result snapshots, `local_settings`) and
-   `src/portfolio_analytics.py` (`price_snapshots` and
-   `pricing_snapshot_freezes`). Its `client_files` table (the old flat-dataset
-   text) is read only by the one-time converter (`src/legacy_conversion`, WP10).
+2. **`local_state/retirement_system_v10.db`** — the legacy local database. The
+   app neither reads nor writes it (R1128-ARC-03). At startup,
+   `src/legacy_store_migration.py` moves its rows into `app.db` once: KPI and
+   result snapshots, build events, price history, pricing freezes and
+   `local_settings`. It backs the file up first, checks that every row arrived, and
+   records the move in the `app.db` setting `legacy_store_migration`. Its
+   `client_files` table (the old flat-dataset text) is read only by the
+   one-time converter (`src/legacy_conversion`, WP10). The owner removes the
+   file by hand (`OPERATIONS_RUNBOOK.md` section 5, Part 3).
 3. **`input/`** — not a data store. The sectioned CSV set (`client_data.csv`
    and its part files), the flat-dataset CSV files and `system_config.csv` are
    no longer read or written at runtime. CSV enters and leaves only through
@@ -353,7 +356,8 @@ loaded rows. Plans are listed and switched through the plan registry in
 
 Backups written by these paths (old copies are pruned to the last N):
 
-- `plan.rpx.version_<timestamp>` (beside the plan file) and `retirement_system_v10.db.version_<timestamp>` (in `local_state/`) — on Save & Exit, last 10 kept.
+- `plan.rpx.version_<timestamp>` (beside the plan file) and `app.db.version_<timestamp>` (in `local_state/`) — on Save & Exit, last 10 kept.
+- `retirement_system_v10.db.before_legacy_migration_<timestamp>` — once, before the startup migration of the legacy database; never pruned.
 - `plan.rpx.before_load_<timestamp>` — before a `mode: restore` load.
 - `plan.rpx.before_snapshot_restore_<timestamp>` — before a build-snapshot restore.
 - `plan.rpx.before_blank_<timestamp>` (and the legacy database's `before_blank` copy) — before Start New Plan clears the household facts.
@@ -1826,7 +1830,7 @@ Response:
 - `schema`: `local_backup_scheduler_v1`.
 - `policy`: enabled/cadence/retention settings.
 - `backup_count`, `latest_backup`, `due`, and `due_reason`.
-- `backup_dir` and `source_db`.
+- `backup_dir` and `source_db` (the active plan file, the file every backup copies).
 
 Related routes:
 - `POST /api/plan/backups/config`: update policy settings.
@@ -1872,13 +1876,13 @@ Method:
 
 Response:
 - `success`: boolean.
-- `snapshot`: created legacy-database file name when that database exists.
+- `app_snapshot`: created `app.db` copy name when `app.db` exists.
 - `plan_snapshot`: created plan-file name when the plan file exists.
 - `message`: informational message when no database exists.
 
 Side effects:
 - Runs SQLite WAL checkpoint when possible.
-- Copies `local_state/retirement_system_v10.db` to `retirement_system_v10.db.version_<YYYYMMDD_HHMMSS>` and the plan file to `plan.rpx.version_<YYYYMMDD_HHMMSS>` (`plan_snapshot` in the response).
+- Copies `local_state/app.db` to `app.db.version_<YYYYMMDD_HHMMSS>` and the plan file to `plan.rpx.version_<YYYYMMDD_HHMMSS>` (`plan_snapshot` in the response). The legacy database is not copied.
 - Keeps the latest 10 of each.
 
 ### `/api/plan/snapshot/compare`

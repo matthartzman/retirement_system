@@ -21,14 +21,13 @@ def test_net_worth_reads_plan_file_when_csvs_absent(tmp_path):
 
 def test_legacy_client_files_liabilities_are_ignored_when_plan_has_none(tmp_path):
     """ARC-004: a paid-off household must not see old converted client_liabilities.csv balances."""
-    from src import config_backend
-
     ws = make_plan(tmp_path)
     write_dataset_rows_for_input_dir(ws.input_dir, "liabilities", [])
-    legacy = tmp_path / "legacy.db"
-    config_backend.init_sqlite(legacy)
+    legacy = ws.root / "local_state" / "retirement_system_v10.db"
+    legacy.parent.mkdir(parents=True, exist_ok=True)
     from src.sqlite_util import connect as sqlite_connect
     with sqlite_connect(legacy) as con:
+        con.execute("CREATE TABLE client_files(file_name TEXT PRIMARY KEY, content TEXT NOT NULL)")
         con.execute("INSERT INTO client_files(file_name, content) VALUES(?,?)",
                     ("client_liabilities.csv", "balance\n999999\n"))
     nw = compute_snapshot(ws.root, today=date(2026, 9, 30))["net_worth"]

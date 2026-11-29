@@ -8,7 +8,6 @@ from .app_core import (
     _audit,
     _require,
     _runtime_config,
-    _sqlite_db,
     _workspace_id,
     _workspace_output,
     BASE_DIR,
@@ -42,7 +41,6 @@ def set_secret_route():
     payload, status = secret_service.set_secret_payload(
         _json_obj(),
         workspace_id=_workspace_id(),
-        db_path=_sqlite_db(),
         set_secret_fn=_set_secret_value,
     )
     if status == 200:

@@ -21,7 +21,6 @@ AuditFn = Callable[[str, dict[str, Any] | None], None]
 
 @dataclass(frozen=True)
 class BlankPlanServiceContext:
-    sqlite_db: Callable[[], Path]
     plan_db: Callable[[], Path]
     read_plan_data_file: Callable[[str], str | None]
     write_plan_data_file: Callable[[str, str], Path]
@@ -60,17 +59,14 @@ class BlankPlanService:
         return str(snap)
 
     def _backup_current_database(self) -> str | None:
-        """Back up the plan file (the rows a blank plan clears) and the legacy database (the
-        flat datasets it blanks) before anything is cleared. Returns the legacy backup path."""
-        plan_backup = self._backup_file(Path(self.context.plan_db()), "before_blank")
-        if plan_backup:
-            self._audit("blank_plan_plan_file_backup", {"backup": plan_backup})
-        return self._backup_file(Path(self.context.sqlite_db()), "before_blank")
+        """Back up the plan file (its rows and the flat dataset tables a blank plan clears) before
+        anything is cleared. Returns the backup path."""
+        return self._backup_file(Path(self.context.plan_db()), "before_blank")
 
     def start_blank_payload(self, *, ytd_blend_enabled: bool | None = None) -> tuple[JsonDict, int]:
         """Start a blank plan, all or nothing.
 
-        Order: back up the plan file and the legacy database, prepare the blank flat datasets, write
+        Order: back up the plan file, prepare the blank flat datasets, write
         them (remembering what each held), and only then clear the plan rows in their one
         transaction. A failure in any step returns an error payload and leaves the plan as it was:
         before the row change nothing of the plan has been touched, and a failed row change puts the

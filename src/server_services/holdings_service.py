@@ -36,11 +36,11 @@ def _save(dataset: str, content: str) -> dict[str, Any]:
     return {"success": True, "path": "", "bytes": len(content), "rows": rows}
 
 
-def read_holdings(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path) -> dict[str, Any]:
+def read_holdings(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path | None = None) -> dict[str, Any]:
     return _read("holdings", EMPTY_HOLDINGS_CSV)
 
 
-def save_holdings(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path,
+def save_holdings(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path | None = None,
                   import_mode: str | None = None, today: date | None = None) -> dict[str, Any]:
     """Save the holdings CSV. A replace-style ``import_mode`` also queues the lots the new file no longer
     holds as unmatched sale candidates (never confirmed here); a plain save infers nothing."""
@@ -77,17 +77,17 @@ def _queue_candidates(candidates: list[dict[str, Any]], sale_date: str) -> int:
         store.close()
 
 
-def read_liabilities(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path) -> dict[str, Any]:
+def read_liabilities(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path | None = None) -> dict[str, Any]:
     return _read("liabilities", EMPTY_LIABILITIES_CSV)
 
 
-def save_liabilities(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path) -> dict[str, Any]:
+def save_liabilities(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path | None = None) -> dict[str, Any]:
     return _save("liabilities", content)
 
 
-def read_hsa_schedule(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path) -> dict[str, Any]:
+def read_hsa_schedule(*, base_dir: Path, workspace_id: str, client_id: str, db_path: Path | None = None) -> dict[str, Any]:
     return _read("hsa_schedule", EMPTY_HSA_SCHEDULE_CSV)
 
 
-def save_hsa_schedule(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path) -> dict[str, Any]:
+def save_hsa_schedule(*, content: str, base_dir: Path, workspace_id: str, client_id: str, user_id: str, db_path: Path | None = None) -> dict[str, Any]:
     return _save("hsa_schedule", content)

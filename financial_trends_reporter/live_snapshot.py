@@ -1189,7 +1189,7 @@ def _load_inputs_uncached(base_dir: Path, log_path: Path, balances_db: Path) -> 
 
     history = read_history(log_path)
     latest = history[-1] if history else {}
-    plan = _plan_rows(base_dir, base_dir / "local_state" / "retirement_system_v10.db", "")
+    plan = _plan_rows(base_dir)
     sales, unconfirmed, adjustments = ledger_sales(base_dir)
     return {
         "sales": sales, "unconfirmed": unconfirmed, "adjustments": adjustments,

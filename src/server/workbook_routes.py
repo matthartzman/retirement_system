@@ -41,7 +41,6 @@ from .app_core import (
     _require,
     _runtime_config,
     _spending_budget_save_result,
-    _sqlite_db,
     _workspace_id,
     _workspace_output,
     _write_last_build_metadata,
@@ -159,7 +158,6 @@ def _extract_build_failure_message(returncode: int, stdout: str = "", stderr: st
 def _blank_plan_feature_service() -> blank_plan_service.BlankPlanService:
     return blank_plan_service.BlankPlanService(
         blank_plan_service.BlankPlanServiceContext(
-            sqlite_db=_sqlite_db,
             plan_db=active_plan_path,
             read_plan_data_file=_read_plan_data_file,
             write_plan_data_file=_write_plan_data_file,

@@ -17,7 +17,7 @@ def set_secret_payload(
     body: dict[str, Any],
     *,
     workspace_id: str,
-    db_path: Path,
+    db_path: Path | None = None,
     set_secret_fn: Callable[..., Any],
 ) -> tuple[dict[str, Any], int]:
     name = str((body or {}).get("name") or "").strip()

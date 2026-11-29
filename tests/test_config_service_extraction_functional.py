@@ -30,7 +30,7 @@ def test_config_service_updates_plan_data_rows(tmp_path, monkeypatch):
         csv_rows_payload=lambda: {"rows": [], "schema_count": 0},
         read_schema_map=lambda: {},
         load_active_config=lambda: ({}, {"backend": "SQLITE", "plan_db": str(active_plan.active_plan_path())}),
-        runtime_config=lambda: type("Cfg", (), {"sqlite_db": str(tmp_path / "retirement_system_v10.db"), "config_backend": "SQLITE"})(),
+        runtime_config=lambda: type("Cfg", (), {"config_backend": "SQLITE"})(),
         normalize_date_for_csv=lambda value: value,
     ))
     with active_plan.active_plan_store() as store:

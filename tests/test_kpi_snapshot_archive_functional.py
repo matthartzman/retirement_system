@@ -183,7 +183,7 @@ def test_compare_kpi_snapshots_diffs_the_two_builds(two_kpi_builds):
 def test_kpi_snapshot_route_helpers_see_the_same_series(two_kpi_builds):
     """The /api/kpi-snapshots* routes (src/server/workbook_routes.py) are
     thin wrappers around list_kpi_snapshots()/compare_kpi_snapshots() with a
-    db_path resolved by _sqlite_db() -- exercise those same entry points
+    db_path (app.db) -- exercise those same entry points
     directly against this fixture's db to keep the route wiring honest
     without standing up a full Flask test client for a Wave-1-scoped view."""
     db_path = two_kpi_builds["db_path"]
