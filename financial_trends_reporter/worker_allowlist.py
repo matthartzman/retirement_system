@@ -27,6 +27,7 @@ ALLOWED: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/insights_client.js"),
     ("GET", "/shared/runtime_history.js"),
     ("GET", "/tokens.css"),
+    ("GET", "/shared/app_help.js"),
     ("GET", "/api/history"),
     ("GET", "/api/accounts"),
     ("GET", "/api/balances"),

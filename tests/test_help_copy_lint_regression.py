@@ -8,7 +8,8 @@ measured on 2026-11-28 that can only fall (lower it in the change that improves 
 * abbreviations that are neither in the glossary nor spelled out next to them;
 * entries above a reading grade of 8 (Flesch-Kincaid, entries of eight words or more).
 
-The Admin app and the Financial Insight app have no help registry yet; they join when Wave 2 adds one.
+The Admin app and Financial Insights are checked by tests/frontend/app_help_copy.test.mjs (W2-07): grade 8
+and no internal names, with no exceptions.
 """
 from __future__ import annotations
 

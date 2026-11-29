@@ -36,108 +36,80 @@ async function checkApp() {
   return false;
 }
 activeAdminStep = "users_users";
+// Guidance pane text, written for a reader with little technical or financial experience
+// (system review 2026-11-28, W2-07, decision D3). Checked by tests/frontend/app_help_copy.test.mjs.
 const ADMIN_HELP = {
   users: {
     title: "Users & access",
-    purpose: "Add people, give them access to the Financial Insights or Planner apps, and end their sessions.",
-    impact: "Changes apply to the next request the person makes in each app.",
-    consider: "Give each person only the apps and views they need. Money views control whether dollars, percentages or both are shown.",
+    purpose: "Add people, choose which apps each person may use, and sign them out.",
+    impact: "A change takes effect the next time the person does something in that app.",
+    consider: "Give each person only the apps and views they need. Money views decide whether a person sees dollars, percents or both.",
   },
   app_settings: {
     title: "App settings",
-    purpose: "Start and stop the Retirement Planner and Financial Insights, see each app's port and process id, and see who is signed in.",
-    impact:
-      "These settings affect whether the local User UI and System Configuration can connect and whether workbook builds run from the browser.",
-    consider:
-      "Ask: do I need to change how I start the local app or give builds more time? Change the port only if it conflicts with another local program; change build timeout when Advanced Exact Scalar Monte Carlo needs more time. This build is local-only: client registry, public-hosting, reverse-proxy and browser-login controls are removed, plan data lives in the plan file, and reports come from the download buttons after a build. Clear cache removes saved browser-side UI state (Build History, workbench layout, etc.) and the app window's render/HTTP cache; use it if the UI still looks stale after an update. A code change to the Python backend always needs a full app restart.",
+    purpose: "Start and stop the two apps. See the port each one uses and who is signed in.",
+    impact: "These settings decide whether the apps can start and talk to each other, and how long a plan build may run.",
+    consider: "Change the port only if another program on this computer already uses it. Give builds more time only if they stop before they finish.",
   },
   system_config: {
     title: "System",
-    purpose:
-      "Maintain the shared settings that shape app behavior, build behavior, pricing, security, and reporting defaults.",
-    impact:
-      "These rows flow into runtime startup, workbook generation, optimizer choices, report content, output warnings, and advisor-readiness flags.",
-    consider:
-      "Use the focused pages for routine edits. Use the broad table only when you need to audit or change several related settings. Compact table view: changes save to the system configuration store and keep CSV adapter compatibility. Use the triangles to expand sections; focus any value control to update this panel. The raw CSV editor is only for bulk adapter maintenance or adding columns; normal planning edits belong in the main UI.",
+    purpose: "Shared settings that shape how the apps run, how plans are built, and what reports show.",
+    impact: "These values are used when the apps start and every time a plan is built.",
+    consider: "Change one setting at a time, then build the plan again and check the result. Compact table view: use it only when you need to change many settings at once.",
   },
   pricing: {
     title: "Pricing / market data",
-    purpose:
-      "Control whether holdings are valued from live quotes, cached quotes, or fallback cost basis.",
-    impact:
-      "Pricing affects account values in the workbook, allocation drift, trade recommendations, tax-lot gain/loss estimates, report warnings, and advisor-ready pricing status.",
-    consider:
-      "Use CACHE for ordinary work. It uses any cached quote, even stale, before falling back to cost basis when no cache exists. Cost basis is now only a fallback when no cached quote exists. The single-symbol tester calls each live provider directly, bypassing cache selection, and prints the redacted command sent to each service plus response status, timing, preview, parser result and final provider selection.",
+    purpose: "Choose where prices for your holdings come from: saved prices, fresh prices from the web, or no web at all.",
+    impact: "Prices set the value of each account. That changes the totals, your mix of funds and the trade ideas.",
+    consider: "Saved prices suit everyday use. If there is no saved price, the app uses what you paid for the holding instead. Cost basis is now only a fallback when no cached quote exists. The tester checks one symbol against each price service.",
   },
   tax_law: {
     title: "Tax-law update dashboard",
-    purpose:
-      "Review every tax-sensitive constant with its vintage, source, last reviewed date and whether it blocks advisor-ready status.",
-    impact:
-      "Blocking means the report may still be illustrative, but advisor-ready or recommendation status is not allowed until the constant is updated or signed off.",
-    consider:
-      "Plan assumption review lives in the User UI Review section so it stays connected to plan outputs; it is not mandatory signoff language.",
+    purpose: "Each tax and benefit value the plan uses, with the year it is for, where it came from and when it was last checked.",
+    impact: "If a value needs a check, plan results may be out of date until someone fixes it.",
+    consider: "Check these once a year, when the new tax figures come out.",
   },
   diagnostics: {
     title: "Workbook build diagnostics",
-    purpose: "Review what the last build actually used and produced.",
-    impact:
-      "Diagnostics reveal the source data behind workbook outputs: price sources, QC status, generated files, and whether report warnings should be investigated.",
-    consider:
-      "Ask: did the workbook use the data and assumptions I expected? Open this after changing pricing, tax, allocation, or other system settings. The list shows the last generated local output files.",
+    purpose: "What the last plan build used and what it made.",
+    impact: "It shows where prices came from, which checks passed, and which files were written.",
+    consider: "Look here after you change prices, tax values or fund settings. Check that the build used what you meant.",
   },
   allocation: {
     title: "Allocation policy / asset classes",
-    purpose:
-      "Define which asset classes are targets, alternates, exclusions, or covered by existing non-liquid assets.",
-    impact:
-      "These controls drive recommended allocations, drift analysis, coverage by pensions/home equity/notes, and trade completeness.",
-    consider:
-      "Do not let excluded or covered sleeves consume liquid target allocation unless that is intentional.",
+    purpose: "Choose which kinds of investments the plan aims for, which it may swap in, and which it leaves out.",
+    impact: "These choices shape the suggested investment mix and how far your real mix is from it.",
+    consider: "Make sure an investment you leave out does not still take up part of the target mix by mistake.",
   },
   optimizer: {
     title: "Optimizer / rebalancing controls",
-    purpose:
-      "Set the constraints that balance drift, taxes, turnover, account location, concentration, and fallback behavior.",
-    impact:
-      "Tighter limits reduce unintended trades but can leave more drift; looser limits may improve fit at greater tax or turnover cost.",
-    consider:
-      "Change one family of constraints at a time and check diagnostics after rebuilding.",
+    purpose: "Limits on how the planner may move money between investments.",
+    impact: "Tight limits mean fewer trades but a mix further from the target. Loose limits get closer to the target but may cost more in tax.",
+    consider: "Change one kind of limit at a time and check the result after the next build.",
   },
   etf: {
     title: "ETF universe / replacements",
-    purpose:
-      "Maintain the security universe and capital-market assumptions used by allocation and replacement recommendations.",
-    impact:
-      "Ticker mapping, expected return, volatility, and correlations affect optimizer output even when account values are correct.",
-    consider:
-      "Review asset-class mapping before trusting recommendations for a new holding.",
+    purpose: "The funds the plan may suggest. It also holds how much each kind of fund is expected to earn and how much it may rise and fall.",
+    impact: "These numbers change the suggested mix even when your account values are right.",
+    consider: "Check which kind of investment a new holding counts as before you trust its suggestions.",
   },
   accountsTax: {
     title: "Tax constants & tax-aware settings",
-    purpose:
-      "Maintain reference tax constants and system-level tax-aware trade assumptions. Client holdings and tax lots are edited in the User UI.",
-    impact:
-      "Tax constants affect workbook tax schedules, Roth strategy scoring, withdrawal taxes, estate-tax exposure, and tax-freshness warnings. Pricing fallback behavior still uses cost basis only when no cached quote exists.",
-    consider:
-      "Review tax source years before relying on tax-sensitive outputs; stale cache remains preferred over cost basis for prices.",
+    purpose: "Tax values shared by every plan on this computer. Each household's own holdings are edited in the Planner.",
+    impact: "These values change the tax you pay each year, the Roth plan, and the tax due at death.",
+    consider: "Check the year each value is for before you rely on tax results.",
   },
   household: {
     title: "User inputs / household assumptions",
-    purpose:
-      "Edit client facts from the admin side using the same style of field help as the user workflow.",
-    impact:
-      "Household, income, spending, insurance, estate, and policy rows feed projections and report language.",
-    consider:
-      "Treat these as production Plan Data changes, not just admin settings.",
+    purpose: "Edit a household's own facts from here, with the same help as in the Planner.",
+    impact: "These values feed the plan's numbers and the words in its reports.",
+    consider: "These are real changes to the plan, not just settings. Make them with care.",
   },
   optional: {
     title: "Optional workbook functions",
-    purpose: "Turn advanced report modules on or off.",
-    impact:
-      "Disabled modules shorten reports but can hide diagnostics or explanations that matter for review.",
-    consider:
-      "Disable only when a section is irrelevant or intentionally out of scope.",
+    purpose: "Turn extra report sections on or off.",
+    impact: "A section you turn off makes reports shorter. But it can hide a note you may need.",
+    consider: "Turn a section off only when it does not apply to you.",
   },
 };
 function navHelpKey(id) {
@@ -147,7 +119,7 @@ function navHelpKey(id) {
   return item?.helpKey || id;
 }
 function adminHelpMarkup(h) {
-  return `<div class="help-title">${esc(h.title || "Guided step")}</div><div class="help-body"><h3>What this page controls</h3><p>${esc(h.purpose || "Review this setting and change it only when the real-world assumption, data source, or planning goal has changed.")}</p><h3>How the settings work together</h3><p>${esc(h.connections || h.impact || "These settings can affect cash flow, terminal net worth, lifetime taxes, post-terminal taxes, Medicare premiums, risk, recommendations, warnings, workbook narratives, or system reliability.")}</p><h3>How to choose values</h3><p>${esc(h.options || h.consider || "Choose the value that matches the documented assumption or operational goal. Change one related setting family at a time when troubleshooting.")}</p><h3>Likely planning or system impact</h3><p>${esc(h.impact || "Changes can affect report output, build behavior, diagnostics, or recommendations after the next save/rebuild.")}</p></div>`;
+  return `<div class="help-title">${esc(h.title || "Guided step")}</div><div class="help-body"><h3>What this page controls</h3><p>${esc(h.purpose || "Review this setting. Change it only when the fact or goal behind it has changed.")}</p><h3>How the settings work together</h3><p>${esc(h.connections || h.impact || "Settings on a page often work together. Look at the others before you change one.")}</p><h3>How to choose values</h3><p>${esc(h.options || h.consider || "Pick the value that matches your real situation. Change one setting at a time.")}</p><h3>Likely planning or system impact</h3><p>${esc(h.impact || "A change shows up in reports after you save and build the plan again.")}</p></div>`;
 }
 function setAdminStep(id) {
   activeAdminStep = id || activeAdminStep;
@@ -163,13 +135,10 @@ function setAdminStep(id) {
     (editorHeadingNavPages || []).find((x) => x.id === activeAdminStep);
   const h = ADMIN_HELP[navHelpKey(activeAdminStep)] || {
     title: item?.title || "Guided step",
-    purpose: item?.desc || "Review this focused system configuration area.",
-    impact:
-      "The edited values flow into the database-backed build workflow while preserving CSV adapter compatibility for bulk maintenance.",
-    connections:
-      "Settings on this page often work together; review sibling fields before changing isolated values.",
-    options:
-      "Use row help for value-level meaning, options, relationships, and likely impact. Rebuild after saving when outputs depend on the setting.",
+    purpose: item?.desc || "Settings for one part of the system.",
+    impact: "Saved values are used the next time the plan is built.",
+    connections: "Settings on this page often work together. Look at the others before you change one.",
+    options: "Each setting has its own help. Build the plan again after you save.",
   };
   const box = document.getElementById("adminHelp");
   if (box) box.innerHTML = adminHelpMarkup(h);
