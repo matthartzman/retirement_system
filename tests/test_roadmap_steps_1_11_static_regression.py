@@ -1,6 +1,10 @@
-"""Pure source-text substring checks, as the filename already says ("static").
-No execution, no DOM, no render -- a trip-wire against a renamed/deleted
-identifier, not behavioral coverage."""
+"""Structural checks for the roadmap overlay (dashboard_source_truth_banners.js).
+
+What the overlay renders, its shortcuts and its helpers are tested by running it in a vm sandbox:
+tests/frontend/roadmap_overlay_banners.test.mjs. What stays here is structural, with no behaviour to
+run: the page loads the overlay, its stylesheet styles the label it inserts, and the design doc names
+the restore contract.
+"""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,20 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
-
-
-def test_frontend_phase3_and_ux_surfaces_present():
-    js = read("frontend/js/dashboard_source_truth_banners.js")
-    assert "dashboard_phase3_module_manifest_v1" in js
-    assert "source-of-truth" in js
-    assert "Recommended spending flow" in js
-    assert "first_run.skip_reason" in js
-    assert "Plan Data Summary preview" in js
-    assert "important-row jumps" in js or "detail-jump" in js
-    assert "State tax assumptions" in js
-    assert "Withdrawal order" in js
-    assert "Keyboard shortcuts" not in js  # behavior is encoded as key handlers, not a user-facing label
-    assert "ctrlKey" in js and "ArrowRight" in js
 
 
 def test_index_loads_modular_overlay_and_manifest():
@@ -35,13 +25,3 @@ def test_css_and_docs_record_roadmap_steps_1_11():
     api = read("documentation/DESIGN.md")
     assert "source-truth-label" in css
     assert "plan_snapshot_restore_v1" in api
-
-
-def test_static_journey_guards_for_remaining_roadmap_items():
-    js = read("frontend/js/dashboard_source_truth_banners.js")
-    assert "Open Build & Results" in js  # #338 W-C: hub renamed
-    assert "Categories → Transactions → Spending Analysis" in js
-    assert "Open source input" in js
-    assert "printPage()" in js
-    assert "Advisor-ready disabled" in js
-    assert "expandPrintableSections" in js

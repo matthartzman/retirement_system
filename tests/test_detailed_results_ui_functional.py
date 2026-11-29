@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.route_modules import route_source
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.version import VERSION
@@ -26,7 +25,6 @@ def _no_stored_results_model(tmp_path, monkeypatch):
     plan = tmp_path / 'empty_plan.rpx'
     monkeypatch.setenv(PLAN_DB_ENV, str(plan))
     ensure_plan_file(plan)
-from tests._decomp_dashboard import dashboard_js_text
 
 
 def test_detailed_results_parser_groups_workbook_sections(tmp_path):
@@ -271,82 +269,13 @@ def test_chart_dashboard_falls_back_to_embedded_excel_chart_ranges(tmp_path):
     assert 'embedded Excel chart source ranges' in sheet['chart_note']
     assert 'could not be reconstructed' not in sheet['chart_note']
 
-def test_detailed_results_ui_nav_and_endpoint_are_present():
-    js = dashboard_js_text()
-    js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    rui = (ROOT / 'frontend/js/reports_ui.js').read_text(encoding='utf-8')
+def test_results_explorer_stylesheet_styles_the_classes_it_renders():
+    """Style rules only: there is no behaviour to run. What the explorer loads, renders and remembers
+    is tested in a vm sandbox by tests/frontend/detailed_results_explorer.test.mjs."""
     css = (ROOT / 'frontend/css/dashboard.css').read_text(encoding='utf-8')
-    routes = route_source()
-    assert 'id: "detailed_results"' in js
-    assert 'Results Explorer' in js
-    assert 'Workbook Results Explorer' not in js
-    assert 'Workbook result explorer' not in js
-    assert 'View Detailed Results' not in js
-    assert 'renderDetailedResultsNav' in js
-    assert 'renderDetailedResults' in js
-    assert 'startDetailedResultsProgress' in js
-    assert 'detailedResultsNavOpen' in js
-    assert 'retirementDetailedResultsNavOpen' in js
-    assert 'setDetailedResultsNavOpen(this.open)' in js
-    assert 'window.setDetailedResultsNavOpen=setDetailedResultsNavOpen' in js
-    assert 'timeoutMs: 30000' in js
-    assert 'isAssetAllocationSheet' in js
-    assert "timeoutMs: isChartDashboardSheet\n            ? 20000\n            : isAssetAllocationSheet" in js
-    assert 'Chart Dashboard loading timed out' in js
-    assert 'Asset Allocation loading timed out' in js
-    assert 'detailedResultSheetSeq' in js
-    assert 'detailedResultSheetInFlight' in js
-    assert 'detailedResultsIndexInFlight' in js
-    assert 'async function api' in js
-    assert 'async function loadAll' in js
-    assert 'async function saveAll' in js
-    assert 'async function runBuild' in js
-    assert 'detail-progress-bar' in css
-    assert 'DETAIL_MONEY_TERMS' in rui
-    assert 'detailCurrencyK' in rui
-    assert 'detailHeaderRowIndex' in rui
-    assert 'detailedProgressHtml(true)' not in js
-    assert 'detail-cell-currency' in css
-    assert 'if (sheet.kind === "chart_dashboard" && Array.isArray(sheet.charts)) {' in rui
-    assert 'renderChartDashboardSheet' in rui
-    assert 'detail-chart-grid' in css
-    assert 'Show / hide columns' in rui
-    assert 'toggleDetailColumnGroup' in js
-    assert 'Workbook row' not in js
-    assert 'detailColumnLabel' not in js
-    assert 'data-detail-sheet' in js
-    assert "detailed_results" in js
-    assert "planLoaded" in js
-    assert '/api/detailed-results?index=1' in js
-    assert '/api/detailed-results?sheet=' in js
-    assert 'detailed-results-nav' in css
-    assert 'detailed-result-section' in css
-    service = (ROOT / 'src/server_services/report_service.py').read_text(encoding='utf-8')
-    assert '@route("/api/detailed-results"' in routes
-    assert 'report_service.detailed_results_payload(' in routes
-    assert 'workbook_detailed_results' in service
-    assert 'workbook_detailed_index' in service
-    assert 'workbook_detailed_sheet' in service
-
-
-def test_results_explorer_uses_human_headings_not_measure_fallbacks():
-    js = dashboard_js_text()
-    js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    rui = (ROOT / 'frontend/js/reports_ui.js').read_text(encoding='utf-8')
-    css = (ROOT / 'frontend/css/dashboard.css').read_text(encoding='utf-8')
-
-    assert "function detailProgressState" in js
-    assert "setInterval(() => {" in js and ", 250)" in js
-    assert "Detecting sticky heading rows and human-readable column groups" in js
-    assert "function detailLabelForColumn" in rui
-    assert "function detailGroupLabel" in rui
-    assert "Years ${first}–${last}" in rui
-    assert "Measure ${i+1}" not in js
-    assert "detailIdentifierRowIndex" in rui
-    assert "detail-super-head" in rui
-    assert "has-super-head" in rui
-    assert "detailCleanSectionTitle" in rui
-    assert ".detail-result-table.has-super-head" in css
+    for cls in ('detail-progress-bar', 'detail-cell-currency', 'detail-chart-grid', 'detailed-results-nav',
+                'detailed-result-section', '.detail-result-table.has-super-head'):
+        assert cls in css, cls
 
 
 def test_chart_dashboard_derives_browser_charts_from_projection_sheets_when_sources_missing(tmp_path):

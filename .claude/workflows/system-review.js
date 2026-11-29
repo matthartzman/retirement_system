@@ -37,6 +37,9 @@ if (!A.scratch || !/^([A-Za-z]:[\\/]|\/)/.test(String(A.scratch))) {
 const SCRATCH = String(A.scratch).replace(/[\\/]+$/, '')
 const SCOPE = (A.scope && String(A.scope).trim()) || 'the entire system'
 const DEPTH = A.depth === 'deep' ? 'deep' : 'standard'
+// Finding IDs carry the review's month and day (R1128-ARC-03) so they never collide with an
+// earlier review's IDs. Pattern and rule: skills/system-review/references/findings-schema.md.
+const REVIEW_PREFIX = `R${DATE.slice(5, 7)}${DATE.slice(8, 10)}`
 const OUT_PATH = A.outPath || `documentation/archive/reports/SYSTEM_REVIEW_${DATE}.md`
 if (!/\.md$/i.test(OUT_PATH)) throw new Error(`args.outPath must end in .md (got ${OUT_PATH}).`)
 // Never overwrite: the writer takes the first candidate that does not exist yet.
@@ -146,7 +149,7 @@ const findingSchema = prefix => ({
     'observed_behavior', 'impact', 'affected_workflows', 'root_cause', 'options', 'recommendation',
     'dependencies', 'implementation_considerations', 'risk_of_change', 'verification_method'],
   properties: {
-    id: { type: 'string', pattern: `^${prefix}-[0-9]{3,}$` },
+    id: { type: 'string', pattern: `^${REVIEW_PREFIX}-${prefix}-[0-9]{2,}$` },
     title: STR, category: STR, severity: SEVERITY, confidence: CONFIDENCE,
     inspection_status: { type: 'string', enum: INSPECTION },
     evidence: {
@@ -342,7 +345,7 @@ Coverage areas assigned to you: ${JSON.stringify(map.coverage_areas.filter(c => 
 Review the codebase within scope against your charter and the cross-cutting checks that apply to you. Open every file you cite. Consider the relevant GitHub issues/PRs listed in the manifest; independently inspect linked files before turning any into a finding, and give each a disposition.
 
 Return:
-- findings: material findings only, IDs ${p.prefix}-001, ${p.prefix}-002, ... in order. Severity per findings-schema.md (do not inflate). For objective correctness defects, options = ["No credible alternative; this is a correctness defect."]. No CI findings.
+- findings: material findings only, IDs ${REVIEW_PREFIX}-${p.prefix}-01, ${REVIEW_PREFIX}-${p.prefix}-02, ... in order. Severity per findings-schema.md (do not inflate). For objective correctness defects, options = ["No credible alternative; this is a correctness defect."]. No CI findings.
 - coverage_updates: one entry per assigned area (and any other area you inspected) with status, evidence citations, finding_ids, residual uncertainty.
 - github_items_reviewed: each issue/PR you considered with its disposition.
 - limitations: what you could not inspect or validate.`

@@ -1,10 +1,6 @@
 // v11 other asset display ordering: {'Note Receivable':0,'HSA':1,'DAF':2,'529 Plans':3}
-// Dashboard extraction markers for no-build dashboard tests:
-// Extracted reports_ui.js retains branch marker: if(sheet.kind==='chart_dashboard'&&Array.isArray(sheet.charts)).
-// Extracted navigation/reports marker: data-detail-sheet.
 // Extraction markers retained after modularization: planning_case_v1 browser-local store; window.setDetailedResultsNavOpen=setDetailedResultsNavOpen; Search this page...
 // Frontend module ownership markers: planning_workbench_ui.js owns retirement.planning_case_v1; reports_ui.js renders setDetailedResultsNavOpen(this.open); Planning cases never mutate the saved plan automatically.
-// reports_ui.js owns (Phase 3 extraction): DETAIL_MONEY_TERMS; detailCurrencyK; detailHeaderRowIndex; renderChartDashboardSheet; Column groups; function detailLabelForColumn; function detailGroupLabel; Years ${first}–${last}; detailIdentifierRowIndex; detail-super-head; has-super-head; detailCleanSectionTitle
 // Earned Income End Year; lbl!=='earned_income_last_year'
 // YTD Accounts & Sources save to the local database; CSV remains an import/export adapter
 let csrfToken = "";

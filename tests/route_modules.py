@@ -31,6 +31,37 @@ def patch_route_modules(monkeypatch, name: str, value) -> None:
     assert hit, f"no route module binds {name}"
 
 
+class ServiceRecorder:
+    """A stand-in feature service: records each method call and returns a canned result.
+
+    ``returns`` maps a method name to what it returns; a route that unpacks ``payload, status`` needs a tuple.
+    """
+
+    def __init__(self, returns: dict):
+        self.returns = returns
+        self.calls: list[tuple[str, tuple, dict]] = []
+
+    def __getattr__(self, name: str):
+        if name not in self.returns:
+            raise AttributeError(name)
+
+        def method(*args, **kwargs):
+            self.calls.append((name, args, kwargs))
+            return self.returns[name]
+
+        return method
+
+    def called(self) -> list[str]:
+        return [name for name, _, _ in self.calls]
+
+
+def record_service(monkeypatch, factory: str, returns: dict) -> ServiceRecorder:
+    """Replace the route-side service factory ``factory`` (e.g. ``_ytd_feature_service``) with a recorder."""
+    recorder = ServiceRecorder(returns)
+    patch_route_modules(monkeypatch, factory, lambda: recorder)
+    return recorder
+
+
 def route_source(*modules: str) -> str:
     """The source text of the named split modules (all of them when none is named), joined."""
     names = modules or SPLIT_MODULES
