@@ -3543,13 +3543,14 @@ checkAppStatus(true).then(function (ok) {
     })
     .catch(function () {});
   // Dynamic import, not a bare global call: the local-backups and monarch-autoupdate modules install their
-  // window bridges at evaluation time, and re-importing the same specifier (byte-identical to the <script src>
-  // in index.html, ?v= included) awaits that evaluation without re-running the file. See
+  // window bridges at evaluation time, and re-importing the exact URL of their <script> tag (read from the tag,
+  // so the build's content-hashed ?v= matches too) awaits that evaluation without re-running the file. See
   // test_dashboard_startup_race_and_script_order.py (test_dynamic_import_specifiers_match_script_tags).
-  import("./dashboard_decomp_local_backups.js?v=1").then(function () {
+  const ownModuleUrl = (name) => (document.querySelector(`script[type="module"][src^="js/${name}"]`) || { src: `./${name}` }).src;
+  import(ownModuleUrl("dashboard_decomp_local_backups.js")).then(function () {
     return refreshLocalBackupStatus(true);
   }).catch(function () {});
-  import("./dashboard_decomp_monarch_autoupdate.js?v=1").then(function () {
+  import(ownModuleUrl("dashboard_decomp_monarch_autoupdate.js")).then(function () {
     return refreshMonarchAutoUpdateStatus(true);
   }).catch(function () {});
   refreshWorkbookDownloadSettings(true);

@@ -22,10 +22,13 @@ def test_local_refs_get_the_content_hash_and_everything_else_is_untouched(tmp_pa
             '<script src="js/missing.js"></script><a href="https://example.test/js/a.js">x</a>')
     out = sau.stamp_html(html, root)
     h = sau.asset_hash(root / "js" / "a.js")
+    stamped_script = 'src="js/a.js?v=' + h + '"'
+    stamped_style = 'href="css/b.css?v=' + sau.asset_hash(root / "css" / "b.css") + '"'
+    untouched = ['src="js/missing.js"', "https://example.test/js/a.js"]
     assert len(h) == 12
-    assert f'src="js/a.js?v={h}"' in out
-    assert f'href="css/b.css?v={sau.asset_hash(root / "css" / "b.css")}"' in out
-    assert 'src="js/missing.js"' in out and "https://example.test/js/a.js" in out
+    assert stamped_script in out
+    assert stamped_style in out
+    assert all(u in out for u in untouched)
     assert sau.stamp_html(out, root) == out  # idempotent
 
 
@@ -43,9 +46,11 @@ def test_source_pages_carry_no_hand_written_version_and_the_build_stamps_every_s
     written = sau.write_stamped(tmp_path)
     index = next(p for p in written if p.name == "index.html").read_text(encoding="utf-8")
     assert index.count("<script") == index.count("?v=") - index.count("<link")  # every script and stylesheet
-    assert "?v=" in index
+    assert index.count("?v=") > 0
 
 
 def test_the_pyinstaller_spec_bundles_the_stamped_pages():
     spec = (ROOT / "retirement_planner.spec").read_text(encoding="utf-8")
-    assert "write_stamped" in spec and '("frontend",        "frontend")' not in spec
+    wanted, gone = "write_stamped", '("frontend",        "frontend")'
+    assert wanted in spec
+    assert gone not in spec
