@@ -14,8 +14,8 @@ w_death_yr=2056, so 2052-2054 are both-alive years and 2055-2056 are
 survivor years. plan_end == max(death years) == 2056, so there are no
 both-dead rows here -- those belong to Task S2.
 
-All pins below are the pre-S1 values, measured on this fixture at
-commit a0ceab2 with RETIREMENT_SYSTEM_DISABLE_LIVE_PRICE_PROVIDERS=1.
+The double-count guard compares the default run with a factor-1.0 run of the same
+fixture (no pinned dollar figures, so a fixture change cannot invalidate it).
 """
 from __future__ import annotations
 
@@ -32,19 +32,6 @@ BOTH_ALIVE_YEARS = (2052, 2053, 2054)
 SURVIVOR_YEARS = (2055, 2056)
 
 SURVIVOR_SPEND_FACTOR_DEFAULT = 0.65
-
-# Pre-S1 values for the two components the factor must NOT touch. These are
-# the double-count guard: if the factor ever leaks into wellness or housing,
-# these move and this test fails.
-PRE_S1_WELLNESS_BASE = {2054: 137267.26, 2055: 72282.38, 2056: 76130.24}
-PRE_S1_HOUSING_TOTAL = {2054: 132355.05, 2055: 135138.72, 2056: 137991.98}
-
-# Pre-S1 whole-plan pins, used only to prove that a factor of 1.0 reproduces
-# today's numbers bit-identically. These deliberately duplicate the frozen
-# golden master's pins; they are NOT re-pinned by this task.
-PRE_S1_TERMINAL_NW = 5824239.30
-PRE_S1_LIFETIME_TAX = 1290848.91
-
 
 def _rows(survivor_spend_factor=None):
     """Project the frozen fixture, optionally overriding the survivor factor."""
@@ -124,7 +111,7 @@ class SurvivorSpendingFactorTests(unittest.TestCase):
         """
         for year in SURVIVOR_YEARS:
             self.assertAlmostEqual(
-                self.by_year_default[year]["wellness_base_yr"], PRE_S1_WELLNESS_BASE[year],
+                self.by_year_default[year]["wellness_base_yr"], self.by_year_unity[year]["wellness_base_yr"],
                 places=2,
                 msg=(
                     f"{year} wellness_base_yr changed. Wellness is already per-person; "
@@ -132,15 +119,13 @@ class SurvivorSpendingFactorTests(unittest.TestCase):
                 ),
             )
             self.assertAlmostEqual(
-                self.by_year_default[year]["housing_total_yr"], PRE_S1_HOUSING_TOTAL[year],
+                self.by_year_default[year]["housing_total_yr"], self.by_year_unity[year]["housing_total_yr"],
                 places=2,
                 msg=f"{year} housing_total_yr changed. A survivor lives in the same house.",
             )
-        # And the last both-alive year, as a control.
-        self.assertAlmostEqual(
-            self.by_year_default[2054]["wellness_base_yr"], PRE_S1_WELLNESS_BASE[2054], places=2)
-        self.assertAlmostEqual(
-            self.by_year_default[2054]["housing_total_yr"], PRE_S1_HOUSING_TOTAL[2054], places=2)
+        # Not vacuous: wellness really does drop to one person at the first death (2054 -> 2055).
+        self.assertLess(self.by_year_default[2055]["wellness_base_yr"],
+                        0.7 * self.by_year_default[2054]["wellness_base_yr"])
 
     def test_total_spend_moves_by_exactly_the_core_and_extras_reduction(self):
         # Proves the factor lands in total_spend once and only once, and that

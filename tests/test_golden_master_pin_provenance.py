@@ -2,7 +2,7 @@
 
 Ticket 286. The recovery process for this repo's golden-master pins
 (`tools/regen_golden_master.py`,
-`documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md`) is only as strong as its
+`documentation/OPERATIONS_RUNBOOK.md`) is only as strong as its
 weakest enforcement point, and a tool that merely *asks nicely* for a
 justification is not an enforcement point at all: under time pressure,
 someone editing `PINNED_TERMINAL_NW`/`PINNED_LIFETIME_TAX` by hand to make a
@@ -81,7 +81,7 @@ CHANGELOG_ENTRY_HEADER_RE = re.compile(r"^## (\d{4}-\d{2}-\d{2}).*$", re.MULTILI
 
 HELP = (
     "Regenerate via `py -3.14 tools/regen_golden_master.py regen --reason <file>` "
-    "(see documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md) -- never hand-edit "
+    "(see documentation/OPERATIONS_RUNBOOK.md) -- never hand-edit "
     "PINNED_TERMINAL_NW / PINNED_LIFETIME_TAX directly."
 )
 

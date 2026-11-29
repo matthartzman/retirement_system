@@ -1,6 +1,6 @@
 """Gateway side of Financial Insight: flag, /insights redirect, session JSON, background-poll idle policy, audit, CSRF.
 
-Design: documentation/future/multi-user-insights-design.md (4.4, 5, 8).
+Design: documentation/archive/multi-user/multi-user-insights-design.md (4.4, 5, 8).
 """
 from __future__ import annotations
 

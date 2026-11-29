@@ -30,15 +30,28 @@ CENSUS_SCRIPT = ROOT / "tools" / "js_codemod" / "census.mjs"
 REPORT_PATH = ROOT / "tools" / "js_codemod" / "census_report.json"
 
 
-def _run_census():
+def _run_census(out_path: Path):
+    # Always write to a temp path: running the census must never rewrite the
+    # committed census_report.json (gate runs used to dirty the tree).
     return subprocess.run(
-        ["node", str(CENSUS_SCRIPT)], cwd=ROOT, text=True, capture_output=True, timeout=60
+        ["node", str(CENSUS_SCRIPT), "--out", str(out_path)],
+        cwd=ROOT, text=True, capture_output=True, timeout=60,
     )
 
 
-def test_census_script_runs_successfully():
-    result = _run_census()
+def test_census_script_runs_successfully(tmp_path):
+    before = REPORT_PATH.read_bytes()
+    result = _run_census(tmp_path / "census_report.json")
     assert result.returncode == 0, result.stdout + result.stderr
+    assert (tmp_path / "census_report.json").exists()
+    assert REPORT_PATH.read_bytes() == before, "census.mjs --out must not touch the committed report"
+
+
+def test_census_output_is_deterministic(tmp_path):
+    first, second = tmp_path / "a.json", tmp_path / "b.json"
+    assert _run_census(first).returncode == 0
+    assert _run_census(second).returncode == 0
+    assert first.read_bytes() == second.read_bytes()
 
 
 def test_census_function_and_variable_counts_are_in_expected_bands():
@@ -93,10 +106,11 @@ def test_no_reassigned_function_is_ever_a_const_variable():
     assert set(report["reassigned_functions"]).isdisjoint(report["const_variables"])
 
 
-def test_census_report_committed_copy_matches_a_fresh_run():
+def test_census_report_committed_copy_matches_a_fresh_run(tmp_path):
     committed = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-    _run_census()
-    fresh = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    fresh_path = tmp_path / "census_report.json"
+    assert _run_census(fresh_path).returncode == 0
+    fresh = json.loads(fresh_path.read_text(encoding="utf-8"))
     assert committed == fresh, (
         "dashboard.js's top-level declarations or cross-file references changed since "
         "the committed census_report.json was generated. Re-run tools/js_codemod/census.mjs "

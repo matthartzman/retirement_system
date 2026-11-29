@@ -1,3 +1,27 @@
+## 2026-11-28 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
+
+<!-- pin-provenance: terminal_nw=4189206.24 lifetime_tax=830452.61 -->
+
+**Old pins.** terminal_nw=5,232,148.02, lifetime_tax=1,231,686.10
+
+**New pins.** terminal_nw=4,189,206.24, lifetime_tax=830,452.61
+
+**Reason.**
+
+Leaf A, intentional fixture change (system review 2026-11-28, W1-09, finding ARC-05, owner decision D1).
+The frozen fixture tests/fixtures/csv_exchange/sample_plan_frozen/ carried a real household. Its people,
+employer, birth dates (month and day; birth years kept so age-based rules behave the same), card last-4
+digits and every personal money value (balances, holdings share counts, income, Social Security
+benefits, annuities, insurance, spending, budgets, account balances and transactions) were replaced with
+fictional values: money was rescaled by a fixed factor that is not recorded. Law, market and model
+constants and per-share prices were left unchanged.
+Hand check: with only the names, dates and digits changed (no money change), the pins moved by
+terminal_nw +24,124.34 and lifetime_tax -6,047.69 (birth-month shifts), so the rest of the move comes
+from the money change. Home value 1,313,000 became 1,089,790, exactly the factor. Terminal net worth
+falls slightly more than the factor because fixed costs (Medicare premiums, tax thresholds) were not
+scaled; lifetime tax falls more than the factor because the brackets are progressive.
+Old -> new: terminal_nw 5,232,148.02 -> 4,189,206.24; lifetime_tax 1,231,686.10 -> 830,452.61.
+
 ## 2026-11-28 — W0-01 2027 tax refresh: demo phase baseline and tax-law reference goldens re-recorded
 
 **Reason.** Published 2027 rows added to `reference_src/tax_law_v10.json` (Rev. Proc. 2026-35, Rev. Proc. 2026-26, Notice 2026-66, SSA 2027 COLA fact sheet, CMS 2027 Part B fact sheet and Part D bid release); no existing row changed. Frozen sample-plan pin unchanged (`regen_golden_master.py measure` before and after: terminal_nw 5,232,148.02, lifetime_tax 1,231,686.10), so no `regen`. `golden_compare.py record --plan demo`: six cells move, all from the 2030 pre-conversion ACA premium tax credit, which now uses the 2027 applicable-percentage table. Hand check: MAGI 48,744.34 at 208.79% FPL, band 200-250%, applicable percentage 6.9236% -> 7.1107%, PTC 26,625.12 -> 26,533.95 (-91.17 = 48,744.34 x 0.1871%); the Roth Conversion sheet comparison cell moves 6,959,785.72 -> 6,959,850.98 as a knock-on. Reference goldens re-recorded from the source files with the old loader logic (WP12a exception): `tax_law` and `tax_law_freshness` additions only (values 281 -> 396, brackets 56 -> 84); `tax_update_dashboard` carries the eight refreshed rows (year 2027, reviewed 2026-11-28). See `release_notes/2026-12-2027-tax-refresh.md`.
@@ -1361,7 +1385,7 @@ binding, because entries about unrelated work routinely restate unchanged pins.)
 process tooling, not an engine or fixture change.
 
 Added `tools/regen_golden_master.py` (`measure` / `verify-endpoint <sha>` / `origin <value>` /
-`regen --reason <file>`) and `documentation/reference/GOLDEN_MASTER_RECOVERY_RUNBOOK.md`, mechanizing the two
+`regen --reason <file>`) and `documentation/OPERATIONS_RUNBOOK.md`, mechanizing the two
 method traps recorded in the 2026-08-10 postmortem
 (`documentation/archive/superpowers/plans/2026-08-10-golden-master-and-at-rest-plan-data-migration.md`, "Phase 1"):
 `git bisect` never re-verifies the "good" endpoint you hand it (`verify-endpoint` checks it first,
@@ -1816,7 +1840,7 @@ Absolute dollars for this household are now asserted in exactly one place,
 `test_frozen_sample_plan_golden_master_regression.py`, to the cent.
 
 Also corrected two stale docs that pointed maintainers at the live plan:
-`documentation/reference/CLAUDE.md`'s "Golden master maintenance" regen snippet read
+`documentation/archive/reference/CLAUDE.md`'s "Golden master maintenance" regen snippet read
 `input/client_data.csv` (gitignored real client data, absent on CI and in any
 fresh worktree) — running it reproduces the original defect, since it prints
 figures for whatever household the author last saved rather than the frozen

@@ -55,10 +55,10 @@ def test_frozen_plan_2026_is_never_elected():
 
 def test_frozen_plan_2027_pte_election_hand_check():
     off, on = _frozen_rows(False)[2027], _frozen_rows(True)[2027]
-    # replacement tax 3,514.78 = 1.5% x (D - 1,000), so D = 235,318.60 and the PTE base is D less that tax = 231,803.82;
-    # 4.95% of the base = 11,474.29.
-    assert on["scorp_pte_base"] == pytest.approx(231_803.82, abs=0.01)
-    assert on["scorp_pte_tax"] == pytest.approx(11_474.29, abs=0.01)
+    # replacement tax 2,914.72 = 1.5% x (D - 1,000), so D = 195,314.85 and the PTE base is D less that tax = 192,400.13;
+    # 4.95% of the base = 9,523.81.
+    assert on["scorp_pte_base"] == pytest.approx(192_400.13, abs=0.01)
+    assert on["scorp_pte_tax"] == pytest.approx(9_523.81, abs=0.01)
     assert off.get("scorp_pte_tax", 0.0) == 0.0
-    assert on["state_earned_net"] == pytest.approx(off["state_earned_net"] - 231_803.82 - 11_474.29, abs=0.01)   # base excluded, and the entity tax already left the distribution
+    assert on["state_earned_net"] == pytest.approx(off["state_earned_net"] - 192_400.13 - 9_523.81, abs=0.01)   # base excluded, and the entity tax already left the distribution
     assert on["state_tax"] < off["state_tax"]

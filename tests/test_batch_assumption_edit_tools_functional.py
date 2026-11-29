@@ -54,7 +54,7 @@ def test_system_config_api_contracts_are_registered():
 
 
 def test_docs_mark_batch_assumption_editing_complete():
-    api = read("documentation/reference/API_CONTRACTS.md")
+    api = read("documentation/DESIGN.md")
     changelog = read("documentation/reference/GOLDEN_MASTER_CHANGELOG.md")
     assert "`/api/plan/engine-assumptions`" in api
     assert "Roadmap continuation: batch assumption editing" in changelog

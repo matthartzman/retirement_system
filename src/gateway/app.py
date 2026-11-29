@@ -2,7 +2,7 @@
 
 Everything not owned by the gateway (``/login``, ``/gateway/*``, ``/api/auth/*``) goes to the
 ``Upstream`` after the gate has authenticated it; see ``upstream.py`` and
-``documentation/future/multi-user-server-gateway-design.md``.
+``documentation/archive/multi-user/multi-user-server-gateway-design.md``.
 """
 from __future__ import annotations
 

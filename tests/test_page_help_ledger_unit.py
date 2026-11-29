@@ -125,7 +125,7 @@ def test_slot_column_and_review(tmp_path):
 
 
 def test_committed_drafts_are_self_consistent():
-    drafts = json.loads((ROOT / "documentation" / "future" / "page_help_drafts.json").read_text(encoding="utf-8"))
+    drafts = json.loads((ROOT / "documentation" / "archive" / "help-work" / "page_help_drafts.json").read_text(encoding="utf-8"))
     assert len(drafts["pages"]) == 28
     for pid, page in drafts["pages"].items():
         assert phl.draft_problems(page) == [], pid
@@ -133,8 +133,8 @@ def test_committed_drafts_are_self_consistent():
 
 
 def test_committed_inventory_has_slot_for_every_page_row():
-    rows = list(csv.DictReader((ROOT / "documentation" / "future" / "ui_prose_inventory.csv").open(encoding="utf-8")))
-    drafts = json.loads((ROOT / "documentation" / "future" / "page_help_drafts.json").read_text(encoding="utf-8"))
+    rows = list(csv.DictReader((ROOT / "documentation" / "archive" / "help-work" / "ui_prose_inventory.csv").open(encoding="utf-8")))
+    drafts = json.loads((ROOT / "documentation" / "archive" / "help-work" / "page_help_drafts.json").read_text(encoding="utf-8"))
     page_rows = [r for r in rows if r["level"] == "page" and r["source_kind"] in ("steps", "pagehelp")]
     assert len(page_rows) >= 250
     for r in page_rows:

@@ -1084,7 +1084,7 @@ export function renderPlanDataReport() {
     }
 
     if (stepId === "household_people") {
-      // One row per person (Matthew / Patricia), plus a third row for
+      // One row per person (member 1 / member 2), plus a third row for
       // household-level fields neither person owns (residence state, filing
       // status, survivor assumptions) -- rather than one flat grid that
       // interleaves both people's fields depending on how many columns

@@ -5,7 +5,7 @@ WebSockets), with ``upstream_headers`` as the header contract: client credential
 stripped, the worker token injected, Host and Origin rewritten to the worker's exact loopback address,
 one ``Content-Length``. It enforces size limits and timeouts, refuses the event-stream build route,
 checks that the worker's port still belongs to the worker process, and routes build starts through the
-gateway-wide ``BuildQueue``. See ``documentation/future/multi-user-server-supervisor-design.md``.
+gateway-wide ``BuildQueue``. See ``documentation/archive/multi-user/multi-user-server-supervisor-design.md``.
 """
 from __future__ import annotations
 

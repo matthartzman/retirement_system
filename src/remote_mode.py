@@ -2,7 +2,7 @@ from __future__ import annotations
 """Remote mode: the switch and the shared helpers for running one worker per remote user.
 
 ``RETIREMENT_SYSTEM_REMOTE_MODE=1`` turns a server process into a worker behind the multi-user
-gateway (``documentation/future/multi-user-server-plan.md``, "Remote mode (Phase 1 contract)").
+gateway (``documentation/archive/multi-user/multi-user-server-plan.md``, "Remote mode (Phase 1 contract)").
 It is off by default, and every helper here is a no-op when it is off, so desktop mode is
 unchanged. The flag is read from the environment on every call (cheap), so tests can switch it.
 

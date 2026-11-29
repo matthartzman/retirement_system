@@ -99,7 +99,7 @@ def test_large_discretionary_reads_the_plan_and_replaces_its_block(ws, client):
     status, out = _get(client, "/api/large-discretionary-expenses")
     assert status == 200 and out["types"] == ["Wedding", "Large Gifts", "Other"]
     first = out["events"][0]
-    assert first == {"type": "Wedding", "amount": "$100,000", "year": "2027", "start_year": "", "end_year": "",
+    assert first == {"type": "Wedding", "amount": "$83,000", "year": "2027", "start_year": "", "end_year": "",
                      "comment": "Child Wedding 1"}  # the fixture's "Weddings" reads as Wedding
     before = _rows(ws, "Cashflow", "Large Discretionary Expenses")
     ids = _ids(before)
@@ -162,7 +162,7 @@ def test_large_discretionary_new_block_goes_after_the_post_sale_rent_rows(ws, cl
 def test_forced_roth_conversions_read_validate_and_replace(ws, client):
     status, out = _get(client, "/api/forced-roth-conversions")
     assert (status, out["accounts"]) == (200, PRE_TAX)
-    assert out["conversions"] == [{"source_account": "Member_2_IRA", "year": "2026", "amount": "$125,000"}]
+    assert out["conversions"] == [{"source_account": "Member_2_IRA", "year": "2026", "amount": "$103,750"}]
     ids = _ids(_rows(ws, "Forced Actions"))
     assert _post(client, "/api/forced-roth-conversions", {"conversions": "x"})[0] == 400
     status, out = _post(client, "/api/forced-roth-conversions", {"conversions": [{"source_account": "Bogus", "year": "2030", "amount": "1"}]})

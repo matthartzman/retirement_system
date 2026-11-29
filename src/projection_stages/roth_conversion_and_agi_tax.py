@@ -233,7 +233,7 @@ def agi_income_before_social_security(
 
 def rental_passive_magi(c: dict[str, Any], *, capital_gains: float = 0.0, **agi_terms: float) -> float:
     """WP12.2: modified AGI for the rental passive-loss allowance (IRC 469(i)(3)(F);
-    Form 8582 line 7; RENTAL_TAX_RULES.md section 2): the AGI terms of
+    Form 8582 line 7; FINANCIAL_METHODS.md part 2, section 2): the AGI terms of
     :func:`agi_income_before_social_security` (``agi_terms``, its keywords except
     ``half_se_ded``) without any rental Schedule E amount, without taxable Social Security
     and without the deduction for half of self-employment tax, plus the year's realized

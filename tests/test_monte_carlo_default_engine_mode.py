@@ -111,6 +111,11 @@ class ReleaseMonteCarloBehaviorTests(unittest.TestCase):
         to 0.6000, i.e. 5.25pp. Seed 7 reads +3.75pp and seed 99 -2.75pp (main) /
         -3.00pp (branch), one path of the same noise, so this is not a new
         divergence between the engines.
+
+        Widened to 8pp (2026-11-28, owner-approved, W1-09): the frozen fixture's
+        people and money became fictional. The gate reads 6.25pp (vec 0.5600 vs
+        scalar 0.6225); on the fixture at n=400 seeds 2026/7/99 read -0.75/+7.00/
+        -2.25pp, both signs around zero, so it is the same sampling noise.
         """
         data = plan_data()
         cfg = prepare_config_from_sectioned_data(data, "")

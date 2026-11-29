@@ -33,19 +33,19 @@ SECURITY_MASTER = {
     "CASH": {"asset_class": "CASH", "style": "Cash"},
 }
 ACCOUNTS = [  # the latest trends-log holdings.by_account rows
-    {"account": "IRA - Matt", "role": "Investment", "mapped_investment_account": "Member_1_IRA", "prior_year_end_balance": 23000.0},
-    {"account": "Trust - Matt", "role": "Investment", "mapped_investment_account": "Member_1_Trust", "prior_year_end_balance": 2000.0},
-    {"account": "Annuity Joint - Matt", "role": "Annuity", "mapped_investment_account": "Member 1 Joint Annuity", "prior_year_end_balance": 0.0},
+    {"account": "IRA - Dan", "role": "Investment", "mapped_investment_account": "Member_1_IRA", "prior_year_end_balance": 23000.0},
+    {"account": "Trust - Dan", "role": "Investment", "mapped_investment_account": "Member_1_Trust", "prior_year_end_balance": 2000.0},
+    {"account": "Annuity Joint - Dan", "role": "Annuity", "mapped_investment_account": "Member 1 Joint Annuity", "prior_year_end_balance": 0.0},
 ]
 FLOWS = {
-    "Trust - Matt": {"2025-12-15": {"from_checking": 9999.0, "to_checking": 0.0},     # before the baseline: ignored
+    "Trust - Dan": {"2025-12-15": {"from_checking": 9999.0, "to_checking": 0.0},     # before the baseline: ignored
                      "2026-03-01": {"from_checking": 4000.0, "to_checking": 0.0}},    # day 60, weight 0.8
-    "IRA - Matt": {"2026-08-28": {"from_checking": 0.0, "to_checking": 1000.0}},      # day 240, weight 0.2
+    "IRA - Dan": {"2026-08-28": {"from_checking": 0.0, "to_checking": 1000.0}},      # day 240, weight 0.2
 }
 MONARCH = {"latest_date": "2026-10-26", "by_account": [
-    {"account": "IRA - Matt", "type": "Retirement", "value": 26000.0},
-    {"account": "Trust - Matt", "type": "Investment", "value": 6000.0},
-    {"account": "Joint Annuity - Matt", "type": "Annuity/Pension", "value": 100000.0},
+    {"account": "IRA - Dan", "type": "Retirement", "value": 26000.0},
+    {"account": "Trust - Dan", "type": "Investment", "value": 6000.0},
+    {"account": "Joint Annuity - Dan", "type": "Annuity/Pension", "value": 100000.0},
     {"account": "Home", "type": "Real estate", "value": 500000.0},
     {"account": "RedMane Note Jan 2026", "type": "Other", "value": 50000.0},
     {"account": "Art", "type": "Other", "value": 5000.0},
@@ -242,14 +242,14 @@ def test_reconciliation_compares_previous_close_value_with_monarch():
 
 
 def test_reconciliation_flags_over_one_percent():
-    monarch = {**MONARCH, "by_account": [dict(a, value=30000.0) if a["account"] == "IRA - Matt" else a for a in MONARCH["by_account"]]}
+    monarch = {**MONARCH, "by_account": [dict(a, value=30000.0) if a["account"] == "IRA - Dan" else a for a in MONARCH["by_account"]]}
     assert _compute(monarch=monarch)["reconciliation"]["flag"] is True
 
 
 def test_gap_explained_by_todays_market_move_is_volatile_not_flagged():
     # Monarch's balances are dated today but struck before the open; markets are down ~3% today.
     quotes = {**QUOTES, "ITOT": {**QUOTES["ITOT"], "previous_close": 134.0}, "IXUS": {**QUOTES["IXUS"], "previous_close": 68.0}}
-    values = {"IRA - Matt": 27000.0, "Trust - Matt": 5950.0}
+    values = {"IRA - Dan": 27000.0, "Trust - Dan": 5950.0}
     monarch = {**MONARCH, "latest_date": TODAY.isoformat(),
                "by_account": [dict(a, value=values.get(a["account"], a["value"])) for a in MONARCH["by_account"]]}
     rec = _compute(quotes=quotes, monarch=monarch)["reconciliation"]
@@ -266,13 +266,13 @@ def test_gap_explained_by_todays_market_move_is_volatile_not_flagged():
 def test_balance_synced_partway_through_a_down_day_is_volatile():
     # Yesterday's close value was 27000 and the live value is 26200; Monarch synced in between (26600).
     quotes = {**QUOTES, "ITOT": {**QUOTES["ITOT"], "previous_close": 134.0}, "IXUS": {**QUOTES["IXUS"], "previous_close": 68.0}}
-    values = {"IRA - Matt": 26600.0, "Trust - Matt": 5950.0}
+    values = {"IRA - Dan": 26600.0, "Trust - Dan": 5950.0}
     monarch = {**MONARCH, "latest_date": TODAY.isoformat(),
                "by_account": [dict(a, value=values.get(a["account"], a["value"])) for a in MONARCH["by_account"]]}
     ira = _row_by(_compute(quotes=quotes, monarch=monarch)["reconciliation"]["accounts"], "Member_1_IRA")
     assert ira["delta"] == pytest.approx(-400) and ira["flag"] is False and ira["volatile"] is True
     # A balance well above even yesterday's close is not the market.
-    monarch["by_account"] = [dict(a, value=29000.0) if a["account"] == "IRA - Matt" else a for a in monarch["by_account"]]
+    monarch["by_account"] = [dict(a, value=29000.0) if a["account"] == "IRA - Dan" else a for a in monarch["by_account"]]
     ira = _row_by(_compute(quotes=quotes, monarch=monarch)["reconciliation"]["accounts"], "Member_1_IRA")
     assert ira["flag"] is True and ira["volatile"] is False
 
@@ -288,7 +288,7 @@ def _row_by(rows, account):
 def test_accounts_reconcile_and_foot_to_total():
     rec = _compute()["reconciliation"]
     ira, trust = rec["accounts"]                      # |150| before |-50|
-    assert (ira["holdings_account"], ira["monarch_accounts"]) == ("Member_1_IRA", ["IRA - Matt"])
+    assert (ira["holdings_account"], ira["monarch_accounts"]) == ("Member_1_IRA", ["IRA - Dan"])
     assert ira["holdings_value"] == pytest.approx(26150) and ira["delta"] == pytest.approx(150)
     assert ira["monarch_value"] == pytest.approx(26000) and ira["delta_pct"] == pytest.approx(150 / 26000)
     assert ira["flag"] is False and ira["hints"] == []
@@ -298,14 +298,14 @@ def test_accounts_reconcile_and_foot_to_total():
 
 
 def test_flag_needs_both_one_percent_and_100_dollars():
-    small = {**MONARCH, "by_account": [dict(a, value=5850.0) if a["account"] == "Trust - Matt" else a for a in MONARCH["by_account"]]}
+    small = {**MONARCH, "by_account": [dict(a, value=5850.0) if a["account"] == "Trust - Dan" else a for a in MONARCH["by_account"]]}
     trust = _row_by(_compute(monarch=small)["reconciliation"]["accounts"], "Member_1_Trust")
     assert trust["delta"] == pytest.approx(100) and trust["flag"] is False          # 1.7% but not > $100
 
 
 def test_matches_position_and_direction_hints():
     # Gap 26150 - 12950 = 13200. IXUS lot at Monarch's date: 200 x 66.25 = 13250 (0.4% off); ITOT 12900 (2.3%).
-    m = {**MONARCH, "by_account": [dict(a, value=12950.0) if a["account"] == "IRA - Matt" else a for a in MONARCH["by_account"]]}
+    m = {**MONARCH, "by_account": [dict(a, value=12950.0) if a["account"] == "IRA - Dan" else a for a in MONARCH["by_account"]]}
     ira = _row_by(_compute(monarch=m)["reconciliation"]["accounts"], "Member_1_IRA")
     assert ira["flag"] is True
     assert ira["hints"] == [
@@ -343,20 +343,20 @@ def test_mapped_account_with_no_lots_flags_at_zero():          # Review Focus 2
 
 def test_both_sides_zero_does_not_divide_or_flag():
     lots = [l for l in LOTS if l["account"] != "Member_1_Trust"]
-    m = {**MONARCH, "by_account": [dict(a, value=0.0) if a["account"] == "Trust - Matt" else a for a in MONARCH["by_account"]]}
+    m = {**MONARCH, "by_account": [dict(a, value=0.0) if a["account"] == "Trust - Dan" else a for a in MONARCH["by_account"]]}
     trust = _row_by(_compute(lots=lots, monarch=m)["reconciliation"]["accounts"], "Member_1_Trust")
     assert trust["delta"] == 0 and trust["delta_pct"] is None and trust["flag"] is False and trust["hints"] == []
 
 
 def test_unmapped_both_ways_and_two_monarch_accounts_to_one():
-    accounts = ACCOUNTS + [{"account": "IRA 2 - Matt", "role": "Investment", "mapped_investment_account": "Member_1_IRA"}]
+    accounts = ACCOUNTS + [{"account": "IRA 2 - Dan", "role": "Investment", "mapped_investment_account": "Member_1_IRA"}]
     monarch = {**MONARCH, "by_account": MONARCH["by_account"] + [
-        {"account": "IRA 2 - Matt", "type": "Retirement", "value": 100.0},
+        {"account": "IRA 2 - Dan", "type": "Retirement", "value": 100.0},
         {"account": "Old 401k", "type": "Retirement", "value": 900.0}]}
     lots = LOTS + [{"account": "Member_2_Roth", "symbol": "ITOT", "purchase_date": "2025-06-01", "shares": "1", "purchase_price": "100"}]
     rec = _compute(accounts=accounts, monarch=monarch, lots=lots)["reconciliation"]
     ira = _row_by(rec["accounts"], "Member_1_IRA")
-    assert ira["monarch_accounts"] == ["IRA - Matt", "IRA 2 - Matt"] and ira["monarch_value"] == pytest.approx(26100)
+    assert ira["monarch_accounts"] == ["IRA - Dan", "IRA 2 - Dan"] and ira["monarch_value"] == pytest.approx(26100)
     assert rec["unmapped_monarch"] == [{"name": "Old 401k", "value": 900.0}]
     assert rec["unmapped_holdings"] == [{"account": "Member_2_Roth", "value": pytest.approx(129)}]
     assert rec["footing"] == pytest.approx(rec["holdings_value"])
@@ -372,7 +372,7 @@ def test_matches_symbol_total_when_no_single_lot_fits():
     lots = [l for l in LOTS if l["account"] != "Member_1_IRA"] + [
         {"account": "Member_1_IRA", "symbol": "IXUS", "purchase_date": "2025-06-01", "shares": "100", "purchase_price": "50"},
         {"account": "Member_1_IRA", "symbol": "IXUS", "purchase_date": "2025-07-01", "shares": "100", "purchase_price": "50"}]
-    m = {**MONARCH, "by_account": [dict(a, value=50.0) if a["account"] == "IRA - Matt" else a for a in MONARCH["by_account"]]}
+    m = {**MONARCH, "by_account": [dict(a, value=50.0) if a["account"] == "IRA - Dan" else a for a in MONARCH["by_account"]]}
     ira = _row_by(_compute(lots=lots, monarch=m)["reconciliation"]["accounts"], "Member_1_IRA")
     assert ira["flag"] is True
     assert ira["hints"][0] == {"kind": "matches_position", "symbol": "IXUS", "shares": 200, "purchase_date": None,
@@ -380,7 +380,7 @@ def test_matches_symbol_total_when_no_single_lot_fits():
 
 
 def test_monarch_balance_of_zero_flags_on_dollars_alone():
-    m = {**MONARCH, "by_account": [dict(a, value=0.0) if a["account"] == "Trust - Matt" else a for a in MONARCH["by_account"]]}
+    m = {**MONARCH, "by_account": [dict(a, value=0.0) if a["account"] == "Trust - Dan" else a for a in MONARCH["by_account"]]}
     trust = _row_by(_compute(monarch=m)["reconciliation"]["accounts"], "Member_1_Trust")
     assert trust["holdings_value"] > 100 and trust["monarch_value"] == 0
     assert trust["delta_pct"] is None and trust["flag"] is True
@@ -398,7 +398,7 @@ def test_monday_with_friday_balances_is_not_stale():
 def test_non_liquid_rows_and_kinds():
     nl = _compute()["non_liquid"]
     assert [(r["name"], r["kind"], r["value"]) for r in nl["rows"]] == [
-        ("Home", "Real Estate", 500000), ("Joint Annuity - Matt", "Fixed Income", 100000),
+        ("Home", "Real Estate", 500000), ("Joint Annuity - Dan", "Fixed Income", 100000),
         ("RedMane Note Jan 2026", "Fixed Income", 50000), ("Art", "Alternatives", 5000)]
     assert nl["total"] == pytest.approx(655000)
     assert nl["as_of"] == "2026-10-26"
@@ -420,29 +420,29 @@ def test_tax_estimate():
 
 
 ANNUITIES = {"latest_date": "2026-10-26", "by_account": [
-    {"account": "Joint Annuity - Pat", "type": "Annuity/Pension", "value": 400000.0},
-    {"account": "Annuity - Matt - Dec 2025", "type": "Annuity/Pension", "value": 160000.0},
-    {"account": "Annuity - Pat - PV 6/1/26", "type": "Annuity/Pension", "value": 50000.0},
-    {"account": "Pension - Pat - June 2026", "type": "Annuity/Pension", "value": 95000.0},
+    {"account": "Joint Annuity - Sue", "type": "Annuity/Pension", "value": 400000.0},
+    {"account": "Annuity - Dan - Dec 2025", "type": "Annuity/Pension", "value": 160000.0},
+    {"account": "Annuity - Sue - PV 6/1/26", "type": "Annuity/Pension", "value": 50000.0},
+    {"account": "Pension - Sue - June 2026", "type": "Annuity/Pension", "value": 95000.0},
 ]}
 
 
 def test_annuity_and_pension_tax_treatment():
-    rates = {**TAX, "annuity_basis": {"Annuity - Matt - Dec 2025": 120000}}
+    rates = {**TAX, "annuity_basis": {"Annuity - Dan - Dec 2025": 120000}}
     out = _compute(lots=[], monarch=ANNUITIES, tax_rates=rates)
     treatment = {r["name"]: r["tax_treatment"] for r in out["non_liquid"]["rows"]}
-    assert treatment == {"Joint Annuity - Pat": "pre_tax", "Annuity - Matt - Dec 2025": "after_tax",
-                         "Annuity - Pat - PV 6/1/26": "after_tax", "Pension - Pat - June 2026": "pre_tax"}
+    assert treatment == {"Joint Annuity - Sue": "pre_tax", "Annuity - Dan - Dec 2025": "after_tax",
+                         "Annuity - Sue - PV 6/1/26": "after_tax", "Pension - Sue - June 2026": "pre_tax"}
     tax = out["tax"]
     assert tax["pre_tax_non_liquid"] == pytest.approx(495000)          # joint annuity + pension, full value
     assert tax["annuity_taxable_gain"] == pytest.approx(40000)         # after-tax annuity: value - basis only
-    assert tax["basis_missing"] == ["Annuity - Pat - PV 6/1/26"]       # no basis set: not taxed, listed
+    assert tax["basis_missing"] == ["Annuity - Sue - PV 6/1/26"]       # no basis set: not taxed, listed
     assert tax["total"] == pytest.approx((495000 + 40000) * 0.25)
 
 
 def test_tax_treatment_override_and_basis_above_value():
-    rates = {**TAX, "non_liquid_tax": {"Joint Annuity - Pat": "none"},
-             "annuity_basis": {"Annuity - Matt - Dec 2025": 200000, "Annuity - Pat - PV 6/1/26": 50000}}
+    rates = {**TAX, "non_liquid_tax": {"Joint Annuity - Sue": "none"},
+             "annuity_basis": {"Annuity - Dan - Dec 2025": 200000, "Annuity - Sue - PV 6/1/26": 50000}}
     tax = _compute(lots=[], monarch=ANNUITIES, tax_rates=rates)["tax"]
     assert tax["pre_tax_non_liquid"] == pytest.approx(95000)
     assert tax["annuity_taxable_gain"] == 0 and tax["basis_missing"] == []
@@ -493,9 +493,9 @@ def test_without_monarch_only_liquid_and_tax():
 def _monarch_with(ira_value, ira_as_of, trust_as_of="2026-10-26"):
     rows = [dict(r) for r in MONARCH["by_account"]]
     for r in rows:
-        if r["account"] == "IRA - Matt":
+        if r["account"] == "IRA - Dan":
             r.update(value=ira_value, as_of=ira_as_of)
-        if r["account"] == "Trust - Matt":
+        if r["account"] == "Trust - Dan":
             r["as_of"] = trust_as_of
     return {**MONARCH, "by_account": rows}
 

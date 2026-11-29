@@ -88,7 +88,7 @@ def test_aca_step_bites_end_to_end_in_bridge_years(monkeypatch):
 
 def test_frozen_plan_zeros_are_explained():
     """Frozen plan: no benefit to tax in gain years before Social Security starts, benefit at
-    the 85% cap after; the credit is zero in every year (bridge year 2026 has MAGI ~455k)."""
+    the 85% cap after; the credit is zero in every year (bridge year 2026 has MAGI ~350k)."""
     from tests.test_frozen_sample_plan_golden_master_regression import _frozen_config
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
         rows = project(_frozen_config())
@@ -99,4 +99,4 @@ def test_frozen_plan_zeros_are_explained():
         assert pct == 0.0 or pct == pytest.approx(0.85), r["year"]
         assert not r.get("ss_extra_taxable_from_brokerage_gain"), r["year"]
     assert all(float(r.get("aca_premium_tax_credit") or 0.0) == 0.0 for r in rows)
-    assert float(rows[0]["irmaa_magi_current"]) > 400_000.0
+    assert float(rows[0]["irmaa_magi_current"]) > 300_000.0

@@ -600,7 +600,7 @@ def _qlac_ui_plan_data_rows(member: str) -> list[list[str]]:
 
 QLAC_UI_PLAN_DATA_ROWS: list[list[str]] = _qlac_ui_plan_data_rows("1") + _qlac_ui_plan_data_rows("2")
 
-# Gross vs net (FUNCTIONAL_SPEC §6): initial_guaranteed_income_payment is the GROSS
+# Gross vs net (DESIGN.md Part B §6): initial_guaranteed_income_payment is the GROSS
 # monthly payment the engine taxes; net_monthly_payment is the optional deposit after
 # tax withholding, kept for reference only (blank = no withholding, net = gross).
 INCOME_STREAM_GROSS_NET_SUBSECTIONS: tuple[str, ...] = (

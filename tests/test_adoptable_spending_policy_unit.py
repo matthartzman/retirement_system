@@ -1,7 +1,7 @@
 """Wave 3 item 3.5 (system review 2026-08-31, finding F6, Options 1+2):
 the Guyton-Klinger 4-rule guardrail was modeled only as a Monte Carlo
 SHADOW -- computed and reported, never consumed as real policy
-(FUNCTIONAL_SPEC.md: "shown for comparison only; it never feeds back into
+(documentation/DESIGN.md Part B: "shown for comparison only; it never feeds back into
 the real plan"). This promotes it (plus a new, simpler floor-ceiling band
 policy) to a genuine, adoptable spending policy selector that governs the
 household's actual discretionary spend in BOTH engines, plus an

@@ -1,5 +1,5 @@
 // Rental Properties page (WP12.6, design 2026-10-05 sections 3 and 6; approved mockup
-// documentation/reference/wp12_screens/). Under Investments & Property: summary strip, warnings,
+// documentation/archive/reference/wp12_screens/). Under Investments & Property: summary strip, warnings,
 // property table (cards on a phone), a detail page with the tabs Basics / Income / Expenses /
 // Financing / Tax / Sale / Overrides, Convert my home, and the off state ("Off . N rows entered",
 // data kept, "Preview what it would add"). Data lives in the typed rental tables, read and written

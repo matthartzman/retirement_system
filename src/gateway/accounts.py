@@ -6,7 +6,7 @@ user, grants ``SeBatchLogonRight`` (the worker logs on as a batch job) and the d
 deny-remote-desktop and deny-network rights, and locks the user's data folder to that account and the
 gateway. The password exists only in memory and, DPAPI-protected for the gateway's account, in
 ``gateway.db``; it is never printed, logged or returned. Every call here needs an elevated gateway (the
-service runs as LocalSystem); see ``documentation/future/multi-user-server-supervisor-design.md``.
+service runs as LocalSystem); see ``documentation/archive/multi-user/multi-user-server-supervisor-design.md``.
 """
 from __future__ import annotations
 

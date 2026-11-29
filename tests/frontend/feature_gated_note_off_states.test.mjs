@@ -378,10 +378,10 @@ describe("DAF / QCD / LTC-Life switches live only on Plan Features", () => {
 describe("QCD section is one row per person with nickname labels", () => {
   test("Name / Annual Amount / Start Year / End Year, no H/W or QCD prefixes", () => {
     sandbox.window.rows = [
-      { row_index: 1, section: "Household", label: "member_1_name", value: "Matthew" },
-      { row_index: 2, section: "Household", label: "member_1_nickname", value: "Matt" },
-      { row_index: 3, section: "Household", label: "member_2_name", value: "Patricia" },
-      { row_index: 4, section: "Household", label: "member_2_nickname", value: "Pat" },
+      { row_index: 1, section: "Household", label: "member_1_name", value: "Daniel" },
+      { row_index: 2, section: "Household", label: "member_1_nickname", value: "Dan" },
+      { row_index: 3, section: "Household", label: "member_2_name", value: "Susan" },
+      { row_index: 4, section: "Household", label: "member_2_nickname", value: "Sue" },
       { row_index: 10, section: "Cashflow", subsection: "Charitable Giving", label: "qcd_enabled", value: "YES" },
       { row_index: 11, section: "Cashflow", subsection: "Charitable Giving", label: "h_qcd_annual_amount", value: "5000" },
       { row_index: 12, section: "Cashflow", subsection: "Charitable Giving", label: "w_qcd_annual_amount", value: "3000" },
@@ -389,7 +389,7 @@ describe("QCD section is one row per person with nickname labels", () => {
     const html = sandbox.renderEntityCharitable();
     assert.ok(html.includes("Qualified Charitable Distribution (QCD)"));
     assert.ok(html.includes("<th>Name</th><th>Annual Amount</th><th>Start Year</th><th>End Year</th>"));
-    assert.ok(html.includes("<td>Matt</td>") && html.includes("<td>Pat</td>"));
+    assert.ok(html.includes("<td>Dan</td>") && html.includes("<td>Sue</td>"));
     assert.ok(html.includes("editValue(11,") && html.includes("editValue(12,"));
   });
 });

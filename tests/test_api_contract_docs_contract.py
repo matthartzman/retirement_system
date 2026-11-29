@@ -6,13 +6,13 @@ pytestmark = pytest.mark.contract
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "documentation" / "reference" / "API_CONTRACTS.md"
+DOC = ROOT / "documentation" / "DESIGN.md"
 
 
 def test_api_contract_doc_covers_p1_canonical_endpoints():
     text = DOC.read_text(encoding="utf-8")
 
-    assert "# API Contracts" in text
+    assert "## Part C. API Contracts" in text
     assert "build_preflight_v1" in text
     assert "build_snapshot_v1" in text
     assert "results_model_v10" in text

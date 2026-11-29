@@ -1,7 +1,7 @@
 """WP12.1: rental tax core (src/rental_tax.py) against IRS-style worked examples.
 
 Cases live in ``tests/fixtures/irs_style_examples.json`` under ``rental_property_examples``;
-each has an ``id`` (R01..R24) that ``documentation/reference/RENTAL_TAX_RULES.md`` explains.
+each has an ``id`` (R01..R24) that ``documentation/FINANCIAL_METHODS.md`` explains.
 Constants come from the shipped reference.db (``reference_src/tax_law_v10.json``).
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = json.loads((ROOT / "tests/fixtures/irs_style_examples.json").read_text(encoding="utf-8"))[
     "rental_property_examples"]
-RULES_DOC = ROOT / "documentation/reference/RENTAL_TAX_RULES.md"
+RULES_DOC = ROOT / "documentation/FINANCIAL_METHODS.md"
 YEAR = 2026
 
 
@@ -256,4 +256,4 @@ def test_rules_document_explains_every_example_id():
     text = RULES_DOC.read_text(encoding="utf-8")
     ids = {c["id"] for cases in EXAMPLES.values() for c in cases}
     missing = sorted(i for i in ids if f"| {i} " not in text)
-    assert not missing, f"RENTAL_TAX_RULES.md has no worked-example row for {missing}"
+    assert not missing, f"FINANCIAL_METHODS.md has no worked-example row for {missing}"

@@ -19,8 +19,8 @@ OPEN_WORK = re.compile(
 STATUS_LINE = re.compile(r"\s*\**Status\**\s*:", re.IGNORECASE)
 
 
-def _open_status_docs():
-    for path in sorted(FUTURE.rglob("*.md")):
+def _open_status_docs(folder: Path = FUTURE):
+    for path in sorted(folder.rglob("*.md")):
         head = path.read_text(encoding="utf-8").splitlines()[:20]
         for line in head:
             if STATUS_LINE.match(line) and OPEN_WORK.search(line):
@@ -37,6 +37,10 @@ def test_every_open_status_document_has_a_backlog_row():
     )
 
 
-def test_the_check_sees_the_known_open_documents():
-    names = {p.name for p in _open_status_docs()}
-    assert "2026-10-28-realized-sales-ledger-design-and-plan.md" in names
+def test_the_check_sees_open_work_status_lines(tmp_path):
+    # The documents this once pinned were archived in Wave 1 (W1-01), so the
+    # matcher is checked on synthetic documents instead.
+    (tmp_path / "open.md").write_text("# Plan\n\nStatus: draft (phase 2 not built)\n", encoding="utf-8")
+    (tmp_path / "done.md").write_text("# Plan\n\nStatus: implemented (merged, PR #1)\n", encoding="utf-8")
+    names = {p.name for p in _open_status_docs(tmp_path)}
+    assert names == {"open.md"}

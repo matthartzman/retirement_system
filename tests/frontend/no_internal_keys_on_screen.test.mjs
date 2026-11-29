@@ -1,5 +1,5 @@
 // Storage identifiers must never reach the screen. Subsection keys like
-// SN_Beneficiary, PC_Homeowner, DI_Group_Matthew, Grandchild_A_529, ISO_2023,
+// SN_Beneficiary, PC_Homeowner, DI_Group_Daniel, Grandchild_A_529, ISO_2023,
 // buffer_1 and Member_1_401k used to be printed verbatim as section headings
 // (and the Beneficiary & Titling panel additionally echoed the raw account key
 // in parentheses next to the display name). humanizeGroupKey() turns each into

@@ -2877,7 +2877,10 @@ def sustainable_spending_solve(c: dict, base_rows: list[dict], batch: dict, succ
 #: on main, and the Other Asset gain tax moved it one path (0.25pp of 400) over;
 #: seeds 7 and 99 read +3.75pp and -3.00pp on the same plan, so the gap is
 #: sampling noise at the edge of the band, not a new engine divergence.
-MC_VECTORIZED_PARITY_TOLERANCE_PP = 6.0
+#: Widened 6 -> 8pp (2026-11-28, owner-approved, W1-09): the fictionalized frozen
+#: fixture reads 6.25pp in the gate; seeds 2026/7/99 at n=400 read -0.75/+7.00/-2.25pp,
+#: i.e. noise of both signs around zero, not a new divergence.
+MC_VECTORIZED_PARITY_TOLERANCE_PP = 8.0
 
 #: Roth policies whose vectorized-vs-scalar signed gap (replay headline path,
 #: paired paths) has been MEASURED and found within the tolerance above.

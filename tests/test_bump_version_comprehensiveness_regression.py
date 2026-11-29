@@ -133,7 +133,7 @@ def test_dynamic_stale_patterns_do_not_flag_architecture_era_comments():
 def test_is_history_doc_excludes_changelog_and_completion_summary_by_name():
     assert cvs._is_history_doc(Path('documentation/reference/GOLDEN_MASTER_CHANGELOG.md'))
     assert cvs._is_history_doc(Path('documentation/archive/F0_F1_F2_COMPLETION_SUMMARY.md'))
-    assert not cvs._is_history_doc(Path('documentation/reference/API_CONTRACTS.md'))
+    assert not cvs._is_history_doc(Path('documentation/DESIGN.md'))
 
 
 def test_check_tests_for_hardcoded_workspace_path_flags_a_real_leak(tmp_path, monkeypatch):

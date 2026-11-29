@@ -1,7 +1,7 @@
 """The supervisor: one headless worker per signed-in user, started on demand, restarted after a crash,
 stopped on logout, disable, delete or idle, and never reaped while a build is running.
 
-See ``documentation/future/multi-user-server-supervisor-design.md``. The worker contract is
+See ``documentation/archive/multi-user/multi-user-server-supervisor-design.md``. The worker contract is
 ``src/remote_worker.py``; the launcher decides which Windows account it runs as.
 """
 from __future__ import annotations

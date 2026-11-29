@@ -11,8 +11,8 @@ def _base_config(rent=0, ltc=0):
         'ltc_annual_prem': ltc,
         'state': 'IL',
         'inf': 0.025,
-        'h_name': 'Matthew',
-        'w_name': 'Patricia',
+        'h_name': 'Daniel',
+        'w_name': 'Susan',
     }
 
 

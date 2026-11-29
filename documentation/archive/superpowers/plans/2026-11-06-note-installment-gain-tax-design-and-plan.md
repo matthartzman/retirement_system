@@ -146,7 +146,7 @@ interest matrix in the UI already renders whatever rows exist.
 
 - **ACA MAGI.** Both gains count toward ACA subsidy MAGI, since that MAGI is AGI-based and taxes must be right.
   If the Other Asset paths (`home_sale_ltcg_gain`, the stacked ordinary path) do not already reach the ACA
-  MAGI used in `spending_and_rmd.py` (~line 579), the note gains are added there explicitly. Matthew is 64 in
+  MAGI used in `spending_and_rmd.py` (~line 579), the note gains are added there explicitly. Daniel is 64 in
   2026, so 2026 is the year this can matter.
 - **Interest years outside the plan.** Interest rows for years before `plan_start` are ignored; years after it
   are read through the note's last payment year. Consumers of `note_interest` are grepped during the build and

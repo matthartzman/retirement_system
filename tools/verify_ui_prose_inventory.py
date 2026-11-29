@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify the Contextual Help Panel prose inventory (Phase 4 closeout).
 
-Checks documentation/future/ui_prose_inventory.csv:
+Checks documentation/archive/help-work/ui_prose_inventory.csv:
   1. every row's destination starts with moved: / deleted: / kept:  (no class A row left unmoved);
   2. class A rows are not `kept:` unless they are hover-only tooltips;
   3. every class D row's merged_into target exists (a file, `file:line` within the file, or a
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSV_PATH = ROOT / "documentation" / "future" / "ui_prose_inventory.csv"
+CSV_PATH = ROOT / "documentation" / "archive" / "help-work" / "ui_prose_inventory.csv"
 PREFIXES = ("moved", "deleted", "kept")
 
 

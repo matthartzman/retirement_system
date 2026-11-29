@@ -134,7 +134,7 @@ def test_input_only_workspace_converts_on_first_launch(ws):
     res = convert_workspace(ws)
     assert res.needed and res.status == "done" and res.verified, res.as_dict()
     plan = ws / "plan.rpx"
-    assert _household(plan) == "Matthew"
+    assert _household(plan) == "Daniel"
     assert _count(plan, "holdings") > 0 and _count(plan, "ytd_transactions") > 0
     assert _meta(plan, runner.DONE_MARKER)
     staged = res.step("SRC")["detail"]["staged"]
@@ -152,7 +152,7 @@ def test_client_files_only_workspace_converts(ws):
     before = _tree_hashes(ws)
     res = convert_workspace(ws)
     assert res.ok, res.as_dict()
-    assert _household(ws / "plan.rpx") == "Matthew"
+    assert _household(ws / "plan.rpx") == "Daniel"
     assert _count(ws / "plan.rpx", "holdings") > 0
     assert res.step("SRC")["detail"]["staged"]["client_household.csv"] == "client_files"
     assert _tree_hashes(ws) == before
@@ -164,7 +164,7 @@ def test_input_wins_over_client_files_per_file(ws):
     res = convert_workspace(ws)
     staged = res.step("SRC")["detail"]["staged"]
     assert staged["client_household.csv"] == "input" and staged["client_holdings.csv"] == "client_files"
-    assert _household(ws / "plan.rpx") == "Matthew"
+    assert _household(ws / "plan.rpx") == "Daniel"
 
 
 def test_snapshot_is_the_last_resort_for_the_plan_rows(ws):
@@ -191,7 +191,7 @@ def test_placeholder_plan_rows_are_replaced_and_kept_as_revision(ws):
         store.set_value("Withdrawal Policy", "Order", "placeholder", "1")
     res = convert_workspace(ws)
     assert res.ok, res.as_dict()
-    assert _household(ws / "plan.rpx") == "Matthew"
+    assert _household(ws / "plan.rpx") == "Daniel"
     with PlanStore.open(ws / "plan.rpx", create=False, readonly=True) as store:
         assert store.latest_revision(runner.PRE_CONVERSION_REVISION) is not None
         assert not store.find_rows("Withdrawal Policy", "Order", "placeholder")
@@ -240,7 +240,7 @@ def test_mid_demo_upgrade_restores_real_plan_and_recreates_demo(ws):
     before = _tree_hashes(ws)
     res = convert_workspace(ws)
     assert res.mode == "mid_demo" and res.ok, res.as_dict()
-    assert _household(ws / "plan.rpx") == "Matthew"
+    assert _household(ws / "plan.rpx") == "Daniel"
     assert _household(ws / "demo.rpx") == "Alexander"
     assert list(ws.glob("plan.rpx.pre_conversion_*"))  # the demo copy is kept
     assert _tree_hashes(ws) == before  # plan.rpx.before_demo untouched
@@ -262,7 +262,7 @@ def test_pre_wp45_mid_demo_uses_text_and_database_backups(ws):
     staged = res.step("SRC")["detail"]["staged"]
     assert staged["client_data.csv"] == "demo_text_backup"
     assert staged["client_household.csv"] == "client_files_before_demo"
-    assert _household(ws / "plan.rpx") == "Matthew"
+    assert _household(ws / "plan.rpx") == "Daniel"
     assert (ws / "demo.rpx").is_file()
     assert _tree_hashes(ws) == before
 

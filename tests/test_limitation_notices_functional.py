@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORDING = ROOT / "documentation" / "archive" / "reports" / "SYSTEM_REVIEW_2026-10-19_WAVE1_NOTICE_WORDING.md"
 
 ALL_IDS = ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N10"]
-WAVE2_WORDING = ROOT / "documentation" / "reference" / "NOTICE_WORDING_2026-11_WAVE2.md"
+WAVE2_WORDING = ROOT / "documentation" / "FINANCIAL_METHODS.md"
 # The registry as shipped, captured before any test patches it.
 REAL_NOTICES = ln.NOTICES
 # Notices whose fix has shipped (their removal triggers are marked shipped in the registry).

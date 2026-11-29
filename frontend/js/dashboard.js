@@ -479,7 +479,7 @@ function stripUiLabelPrefix(text) {
     .trim();
 }
 // Subsection keys are storage identifiers (SN_Beneficiary, PC_Homeowner,
-// DI_Group_Matthew, Grandchild_A_529, ISO_2023, buffer_1). They used to be
+// DI_Group_Daniel, Grandchild_A_529, ISO_2023, buffer_1). They used to be
 // printed verbatim as section headings; nothing internal belongs on screen.
 // Specific families get real copy; anything unrecognized still gets the
 // generic underscores-to-words treatment rather than leaking raw.
@@ -501,7 +501,7 @@ const GROUP_KEY_LABELS = {
   family_checking: "Family Checking",
   business_checking: "Business Checking",
 };
-// A trailing person token (Life_Whole_Patricia) is a first name captured when
+// A trailing person token (Life_Whole_Susan) is a first name captured when
 // the row was created; show the household's current display name instead.
 function personTokenLabel(token) {
   const raw = String(token || "").replace(/_/g, " ").trim();
@@ -4049,7 +4049,7 @@ const FIELD_GUIDANCE_OVERRIDES = {
     consider: "Use the full legal name as it appears on tax returns and Social Security records to avoid confusion, but set a separate nickname for cleaner-looking charts and reports.",
   },
   member_1_nickname: {
-    purpose: "A short, friendly name used in all reports and charts for this household member — for example, 'Pat' instead of 'Patricia'. If left blank, the first name from the full name is used instead.",
+    purpose: "A short, friendly name used in all reports and charts for this household member — for example, 'Sue' instead of 'Susan'. If left blank, the first name from the full name is used instead.",
     impact: "Purely cosmetic — shortens labels in charts and reports for readability but has no effect on calculations or tax treatment of any kind.",
     consider: "Use a single short name or initial for clean-looking charts, especially if you're sharing the plan with a spouse or advisor.",
   },

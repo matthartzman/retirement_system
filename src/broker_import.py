@@ -3,7 +3,7 @@
 Buys and reinvestments become holdings lots (unless the lot is already there), sells become ``broker`` sale candidates
 with same-day fills combined, and every row is stored for the year-end 1099 checks. Commit can confirm the fully covered sales in bulk with a lot method the user picked in the
 preview, through the same ``sales_confirm.confirm_in`` path as the queue panel. Design:
-``documentation/future/superpowers/plans/2026-10-30-broker-activity-bulk-import-design-and-plan.md`` section 3.4.
+``documentation/archive/superpowers/plans/2026-10-30-broker-activity-bulk-import-design-and-plan.md`` section 3.4.
 
 Ledger convention: proceeds are the broker Amount (net of fees) with ``fees`` 0 on the ledger row, so the gain is
 amount - basis; the fees stay on the candidate and the activity rows.

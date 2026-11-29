@@ -1,7 +1,7 @@
 """WI-402 (system review 2026-09-25-2, QA-002): the frozen fixture's household
 fields must actually be READ by parse_client.
 
-The frozen fixture's member_1_dob (8/3/1962), member_2_dob (5/30/1961),
+The frozen fixture's member_1_dob (2/17/1962), member_2_dob (11/8/1961),
 member_1_retirement_date (2027-01-01) and mortality ages (92/95) coincide with
 the literal fallbacks parse_client historically used when those rows were
 missing. So if parse_client stopped reading one of them (e.g. after a label

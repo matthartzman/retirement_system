@@ -12,7 +12,7 @@ same way.
 This is a ratchet, not a budget: the ceiling only ever moves DOWN (when a
 spec is consolidated the way the three were) or is deliberately raised WITH
 a comment explaining why a new call site genuinely needs its own real build
-(matching the pattern documentation/reference/CLAUDE.md's frontend-size
+(matching the pattern documentation/CONTRIBUTING.md's frontend-size
 ratchet already establishes for dashboard.js). It counts call sites to the
 shared helper, not literal builds -- tests/e2e/build-failure.spec.js's call
 intercepts the build API routes (page.route(...)) and never spawns a real

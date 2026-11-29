@@ -4,7 +4,7 @@ Plain-language record of changes that can move your results. If your numbers
 change after updating and you have not edited your own data, look here first.
 The technical record (with the exact pinned figures) is
 `../GOLDEN_MASTER_CHANGELOG.md`; the sale-gain rules are in
-`../CAPITAL_GAINS_IN_AGI.md`.
+`../../archive/reference/CAPITAL_GAINS_IN_AGI.md`.
 
 ## Changes that can move your results
 
@@ -26,7 +26,7 @@ detail in the changelog).
 
 These apply only when the rental feature is on (it is off by default), so plans
 that do not use it are unchanged. No golden-master pin moved. Rules are in
-`../RENTAL_TAX_RULES.md` sections 9 to 13.
+`../../archive/reference/RENTAL_TAX_RULES.md` sections 9 to 13.
 
 | Change | What you may notice | Direction |
 |---|---|---|

@@ -96,7 +96,9 @@ def test_loss_making_case_suspends_losses_and_releases_them_at_sale():
         assert cur.opening == pytest.approx(prev.closing)
     sale = next(x for x in ledger if x.year == 2040)  # the fixture sells in 2040
     assert sale.closing == 0 and sale.released == pytest.approx(sale.opening + sale.current_loss)
-    assert sale.released >= peak
+    assert peak > 0 and sale.released > 0
+    # every suspended dollar is either used in a later year (MAGI under the phase-out) or released at the sale
+    assert sum(x.current_loss for x in ledger) == pytest.approx(sum(x.used + x.released for x in ledger))
     assert next(y for y in rep.totals if y.year == 2040).schedule_e_to_agi == pytest.approx(-(sale.opening + sale.current_loss))
     assert all(x.opening == x.closing == 0 for x in ledger if x.year > 2040)
     assert any("suspends rental losses" in w for w in rep.warnings)

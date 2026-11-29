@@ -5,7 +5,7 @@ Behind the ``rental_property_income`` feature (default off). Off, or with no
 runs exactly as before: no rental row fields, no changed number.
 
 The tax rules are the pure core in ``src/rental_tax.py`` (rules document
-``documentation/reference/RENTAL_TAX_RULES.md``). This module is the year loop around
+``documentation/FINANCIAL_METHODS.md``). This module is the year loop around
 it: one :class:`RentalBook` carries the cross-year state (suspended passive losses, loan
 balances, sold flags) and produces, per year,
 

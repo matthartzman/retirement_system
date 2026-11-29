@@ -72,7 +72,7 @@ def load_stream(data, c, name, annuitant='wife'):
     s['div_rate'] = _n(_v(data,'Income Streams',name,'dividend_rate',str(c['ann_div'])), c['ann_div'])
     # add_pct = reinvested fraction (20% default); cash payout = 1 - add_pct
     s['add_pct']  = _n(_v(data,'Income Streams',name,'additional_income_pct',str(c['ann_add'])), c['ann_add'])
-    # Gross monthly payment: the engine taxes this itself (FUNCTIONAL_SPEC §6).
+    # Gross monthly payment: the engine taxes this itself (DESIGN.md Part B §6).
     s['init_pmt'] = _n(_v(data,'Income Streams',name,'initial_guaranteed_income_payment','0'), 0)
     # Optional net deposit after withholding -- reference only, never fed to the
     # engine. Blank = no withholding (net = gross).
@@ -191,16 +191,16 @@ def parse_household_and_pricing(data, c, _sv):
         set_frozen_prices,
     )
     # Household
-    c['h_name']    = _v(data,'Household','','member_1_name','Matthew')
-    c['w_name']    = _v(data,'Household','','member_2_name','Patricia')
+    c['h_name']    = _v(data,'Household','','member_1_name','Member 1')
+    c['w_name']    = _v(data,'Household','','member_2_name','Member 2')
     # Nicknames: short names used in every user-facing report/chart label.
     # Fall back to the first word of the full name when not provided.
     c['h_nick'] = nickname(_v(data,'Household','','member_1_nickname',''), c['h_name'])
     c['w_nick'] = nickname(_v(data,'Household','','member_2_nickname',''), c['w_name'])
     # WI-401 (system review 2026-09-25-2, QA-001): DOBs go through the one
     # shared plan-date parser, and a missing/blank/unparseable/2-digit-year
-    # DOB is a hard error instead of a silent literal fallback ('8/3/1962',
-    # '5/30/1961') or a raw 2-digit birth year (which modeled the member as
+    # DOB is a hard error instead of a silent literal fallback (a fixed
+    # sample birth date) or a raw 2-digit birth year (which modeled the member as
     # dead in every plan year). Member 2's DOB is only required when there is
     # a member 2 (resolved below, once member_2_name is known).
     _h_dob_parts = _parse_member_dob(_v(data,'Household','','member_1_dob',''), 'member_1_dob')

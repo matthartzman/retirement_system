@@ -354,7 +354,7 @@ export function incomeStreamSubsections() {
   ];
 }
 
-// Gross vs net (FUNCTIONAL_SPEC §6): initial_guaranteed_income_payment is the
+// Gross vs net (DESIGN.md Part B §6): initial_guaranteed_income_payment is the
 // gross monthly payment the engine taxes; net_monthly_payment is the optional
 // deposit after withholding (blank = no withholding). Withholding = gross - net.
 const GROSS_NET_LABELS = ["initial_guaranteed_income_payment", "net_monthly_payment"];

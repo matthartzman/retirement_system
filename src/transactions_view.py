@@ -1,6 +1,6 @@
 """Read-only Transactions view: purchases, reinvestments and sales per account, with the lots still held.
 
-Phase 1 of ``documentation/future/superpowers/plans/2026-10-31-transaction-log-design-and-plan.md``. Built from data
+Phase 1 of ``documentation/archive/superpowers/plans/2026-10-31-transaction-log-design-and-plan.md``. Built from data
 that already exists (``broker_activity``, manual ``realized_sales`` rows, the holdings dataset); nothing is written.
 Monarch-sourced sales are never listed (they stay in the sales queue). A broker redemption is a ``sell`` row.
 """

@@ -139,7 +139,7 @@ def _top_level_doc_md_files(doc_dir: Path | None = None) -> list[Path]:
     subdirs, which are separately excluded below), minus history-named
     files. Computed at call time, not a static list, so a doc added after
     this script was written is swept without needing this file edited too --
-    found 2026-09-04: a single hardcoded `documentation/reference/CLAUDE.md` entry let
+    found 2026-09-04: a single hardcoded `documentation/CONTRIBUTING.md` entry let
     documentation/archive/F0_F1_F2_COMPLETION_SUMMARY.md and
     documentation/reference/GOLDEN_MASTER_CHANGELOG.md's own "Version 12" text sit in
     neither the sweep nor the history exclusion -- a real gap, though both
@@ -342,7 +342,7 @@ def bump(new_version: str) -> str | None:
     # Manifest" heading (finding DOC-202, system review 2026-09-07: this
     # file, like admin.html before item 3b, was never in this script's
     # replace-set, so it kept reading "v11" a full version bump after the
-    # rest of the app moved to v12). documentation/reference/readme/README.md's
+    # rest of the app moved to v12). the root README.md's
     # heading is deliberately NOT tracked here -- DOC-202 also removed the
     # version number from it entirely, since the running app already
     # reports its own version and a second hardcoded copy is just another

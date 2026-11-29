@@ -1,6 +1,6 @@
 """Account-number masking: the one place that knows the rules.
 
-Design: documentation/future/superpowers/plans/2026-10-31-account-number-protection-design-and-plan.md
+Design: documentation/archive/superpowers/plans/2026-10-31-account-number-protection-design-and-plan.md
 
 A full account number must never be stored, shown, logged or exported; at most
 the last 4 digits may appear. Detection is cue-based (decision 2), so CUSIPs,

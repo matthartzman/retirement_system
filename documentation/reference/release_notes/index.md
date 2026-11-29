@@ -3,7 +3,7 @@
 Versioned release notes for the Retirement Planning system live in this
 directory, one file per release (for example `v11.0.0.md`; today's files are dated, such as `2026-09-changes-334-339.md`). Keeping them here
 matches the repository's documentation layout — long-form docs under
-`documentation/`, READMEs under `documentation/reference/readme/`, and release notes under
+`documentation/`, one README at the repository root (`README.md`), and release notes under
 `documentation/reference/release_notes/` — and keeps the project root free of
 `RELEASE_NOTES*.md` files.
 

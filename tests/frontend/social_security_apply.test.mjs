@@ -37,7 +37,7 @@ function planRows() {
       section: "Household",
       subsection: "",
       label: "member_1_dob",
-      value: "8/3/1962",
+      value: "8/14/1962",
       editable: true,
     },
     {
@@ -72,7 +72,7 @@ function planRows() {
 function result(over) {
   return Object.assign(
     {
-      member_1_label: "Pat",
+      member_1_label: "Sue",
       member_2_label: "Sam",
       recommended_member_1_claim_age: 70,
       recommended_member_2_claim_age: 67,

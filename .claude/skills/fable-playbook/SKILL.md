@@ -111,7 +111,7 @@ Use this for anything sized *large*, and in miniature for everything else.
 **Fit the system that is there.**
 - Find the existing seam for this kind of change and use it, even if you would have
   drawn it differently. Consistency is worth more than a locally better pattern.
-- Read `documentation/reference/CLAUDE.md` and the system design spec before
+- Read `documentation/CONTRIBUTING.md` and the system design spec before
   touching server, plan-file storage, the build subprocess, or frontend nav.
 - Check for an enforcing test (size ratchets, allowlists, naming rules, source-grep
   freezes) before choosing where code goes. Those are constraints on the design,

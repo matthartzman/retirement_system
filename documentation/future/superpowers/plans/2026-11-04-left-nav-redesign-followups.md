@@ -50,7 +50,7 @@ Do them in this order. A and B are independent and can share a session; C depend
 - Model/effort: Sonnet, medium. Usage: moderate.
 
 ### E. Year-End help and the agreement test (decisions 7 and 10) - small
-- Help: read `documentation/reference/ANNUAL_MAINTENANCE_RUNBOOK.md` (year-end section only), then rewrite the `year_end` entry in `help_registry.js` with the runbook's terms (carryforward, wash sale, 1099-B, cash-year close). Terms must exist in the glossary map or the glossary test fails; add definitions where needed. Needs the user's sign-off on terminology.
+- Help: read `documentation/OPERATIONS_RUNBOOK.md` (year-end section only), then rewrite the `year_end` entry in `help_registry.js` with the runbook's terms (carryforward, wash sale, 1099-B, cash-year close). Terms must exist in the glossary map or the glossary test fails; add definitions where needed. Needs the user's sign-off on terminology.
 - Agreement test (`tests/test_nav_feature_agreement_unit.py`): for one module-toggle feature and one plan flag, flip it with `set_feature` (popover path) and by writing the plan row the Plan Features row switch writes (`feature_row_key` / `gate_ref`), then assert identical stored value and identical `feature_enabled`. Run both directions (on and off).
 - Model/effort: Sonnet, medium for the test; Sonnet, low for the help text. Usage: light.
 

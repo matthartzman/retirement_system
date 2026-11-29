@@ -1,6 +1,6 @@
 """Financial Insight in worker mode (a user's own planner worker): data location, active plan, view-only, allow-list.
 
-Design: documentation/future/multi-user-insights-design.md. The conftest workspace is the "live" workspace, so
+Design: documentation/archive/multi-user/multi-user-insights-design.md. The conftest workspace is the "live" workspace, so
 the active plan here is exactly what a worker's pinned workspace gives a user.
 """
 from __future__ import annotations

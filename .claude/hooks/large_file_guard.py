@@ -10,7 +10,7 @@ cheap alternative, so the model re-issues a bounded Read instead of being stuck.
 Denial is recoverable by design: a chunked read with offset/limit is allowed, so
 a genuinely necessary full pass still works, just in bounded pieces.
 
-Companion to the "Reading Large Files" bands in .claude/claude.md (DOC-005, W1-08).
+Enforces the "Reading large files" rule in .claude/CLAUDE.md; it measures files itself (DOC-005, W1-08; the band table was removed from CLAUDE.md in 2026-11, W1-04).
 The per-file entry hints below carry no line counts for that reason.
 """
 
