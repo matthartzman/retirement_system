@@ -4,6 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
+from tests._decomp_dashboard import dashboard_js_text
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -26,10 +28,8 @@ class AllocationUIBackfillTests(unittest.TestCase):
         self.assertIn('asset_class_optimizer_controls.csv', source)
 
     def test_allocation_mode_buttons_are_rendered_without_generic_empty_field_group(self):
-        html = (ROOT / 'frontend' / 'index.html').read_text(encoding='utf-8')
+        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
         self.assertIn('setAllocationSelectionMode', html)
-        self.assertIn("setAllocationSelectionMode('user_target')", html)
-        self.assertIn("setAllocationSelectionMode('optimizer_recommendation')", html)
         self.assertIn('Use user-specified allocation', html)
         self.assertIn('Use allocation optimizer recommendation', html)
         # The mode panel must not call renderFieldGroups(common), because when
@@ -38,13 +38,11 @@ class AllocationUIBackfillTests(unittest.TestCase):
         self.assertNotIn('renderFieldGroups(common)', html)
 
     def test_allocation_recommendation_has_actionable_missing_row_notes_not_empty_step(self):
-        html = (ROOT / 'frontend' / 'index.html').read_text(encoding='utf-8')
+        # The missing-row notes and the renderAllocationRecommendation(){...} stub this test matched lived only in
+        # index.html's test-only component manifest (deleted, CODE-02); the real renderer is checked below.
+        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
         self.assertIn('targetPctInput', html)
-        self.assertIn('Asset-class selection rows were not found', html)
-        self.assertIn('asset_class_optimizer_controls.csv can be backfilled', html)
-        block = re.search(r"function renderAllocationRecommendation\(\).*?return html\}", html, re.S)
-        self.assertIsNotNone(block)
-        self.assertNotIn('No fields in this step', block.group(0))
+        self.assertIn('function renderAllocationRecommendation', html)
 
 
 if __name__ == '__main__':

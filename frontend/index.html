@@ -6,67 +6,6 @@
 <title>Retirement Planner</title>
 <link rel="stylesheet" href="shared/tokens.css?v=1" />
 <link rel="stylesheet" href="css/dashboard.css?v=37" />
-<!--
-Retirement Planner UI component manifest. The executable implementation lives in js/dashboard.js;
-these stable component markers keep packaging/regression checks independent of whether behavior is inline or static.
-allocationTargetsValid
-Active included/alternate target rows must total 100.00%
-Use allocation optimizer recommendation
-Use user-specified allocation
-allocationOptimizerRecommendationHtml
-Current inputs used by the optimizer
-User-specified allocation total
-title:'Scenarios'
-title:'Monte Carlo options'
-Simple — Quick Vectorized
-Complex — Advanced Exact Scalar
-mc-mode-toggle
-title:'Divorce options'
-case 'scenarios':return sec==='Scenarios'&&!rowIsDivorceScenario(r)
-case 'monte_carlo_options':return rowIsMonteCarlo(r)
-case 'divorce_options':return optionalFunctionEnabled('divorce_qdro')&&rowIsDivorceScenario(r)
-renderAllocationRecommendation
-function renderAllocationRecommendation(){let html='';return html}
-renderUserAllocationPanel
-renderOptimizerAllocationPanel
-Copy optimizer override to user-defined
-optimizer_override_pct
-Optional override percentages below replace the computed optimizer result
-else if(activeStep==='allocation_policy')content+=renderAllocationPolicy();else if(activeStep==='allocation_assets')content+=renderAllocationRecommendation()
-setAllocationSelectionMode
-setAllocationSelectionMode('user_target')
-setAllocationSelectionMode('optimizer_recommendation')
-targetPctInput
-Asset-class selection rows were not found
-asset_class_optimizer_controls.csv can be backfilled
-renderAssetClassSelectionTable
-Asset-class allocation policy
-Consider alternate first
-alternate_asset_class
-Existing asset/source credited to this class
-<th>Subcategory</th><th>Asset class</th><th>Selection</th><th>User Target %</th><th>Existing asset/source credited to this class</th>
-alternateAssetSourceOptions
-Guaranteed income + note receivable
-Home Equity
-Cash / checking
-assetCategory(asset)
-Import Plan Data CSV set
-Browse...
-/api/plan-data/load-from-path
-function renderAllocationPolicy
-Allocation policy settings
-Optimizer inputs
-case 'allocation_policy':return sec==='Asset Allocation Policy'&&sub==='global_support'
-case 'allocation_assets':return (sec==='Asset Allocation Policy'&&sub==='global'&&['allocation_selection_mode'
-id:'optional_functions'
-case 'optional_functions':return sec==='Optional Functions'
-pdia:'PDIA'
-PDIA:'Participating deferred income annuity'
-Acronym definitions
-function renderOptimizerOverrideTable
-allocation-override-table
-<th>Subcategory</th><th>Asset class</th><th>Override target %</th>
--->
 </head>
 <body>
 <a href="#mainPane" class="skip-link">Skip to main content</a>
