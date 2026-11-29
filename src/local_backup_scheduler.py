@@ -293,7 +293,7 @@ def scheduler_status(base_dir: str | Path, db_path: str | Path, now: datetime | 
 
 
 def _backup_filename(db_path: Path, stamp: str) -> str:
-    stem = db_path.stem or "retirement_system_v10"
+    stem = db_path.stem or "plan"
     return f"{stem}.auto_{stamp}.rpx"
 
 

@@ -96,7 +96,7 @@ def main() -> int:
     except Exception as exc:
         # Surface snapshot/schema failures without hiding whether live pricing
         # itself worked.  Older upgraded SQLite DBs have been seen with stale
-        # price_snapshots columns; init_sqlite now migrates that schema, but
+        # price_snapshots columns; the app.db schema upgrade migrates them, but
         # this keeps the refresh result truthful if persistence fails.
         snapshot_error = repr(exc)
 

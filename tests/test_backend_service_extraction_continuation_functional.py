@@ -69,7 +69,6 @@ def test_plan_file_service_owns_snapshot_compare_and_restore(tmp_path):
     write_build_results("phase3", path=active_db, snapshot=snapshot)
 
     service = PlanFileService(PlanFileServiceContext(
-        sqlite_db=lambda: tmp_path / "local_state" / "retirement_system_v10.db",
         plan_db=lambda: active_db,
         audit=lambda event, payload: audits.append((event, payload)),
         output_dir=lambda: output,

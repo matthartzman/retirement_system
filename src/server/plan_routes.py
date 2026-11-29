@@ -7,7 +7,6 @@ from .app_core import (
     _audit,
     _require,
     _runtime_config,
-    _sqlite_db,
     jsonify,
     Path,
     platform_runtime,
@@ -24,6 +23,7 @@ from .route_helpers import (
 )
 from .route_registry import READ, REFUSED_DESKTOP, REFUSED_MONARCH, REFUSED_SERVER_PATH, REMOTE_OK, route, UNGATED
 from .. import local_backup_scheduler, monarch_autoupdate, plan_limits, plan_manage, plan_registry, remote_mode
+from ..active_plan import active_plan_path
 from ..http_runtime.wsgi_facade import Response as _Response
 from ..monarch_autoimport_job import run as _run_monarch_autoimport
 from ..server_services import demo_plan_service
@@ -36,7 +36,7 @@ def local_backups_status():
     denied = _require("view_dashboard")
     if denied:
         return denied
-    payload = local_backup_scheduler.scheduler_status(WORKSPACE_ROOT, _sqlite_db())
+    payload = local_backup_scheduler.scheduler_status(WORKSPACE_ROOT, active_plan_path())
     return jsonify(payload)
 
 
@@ -50,7 +50,7 @@ def local_backup_config():
     if refused:
         return refused
     payload = local_backup_scheduler.save_policy(WORKSPACE_ROOT, body)
-    status = local_backup_scheduler.scheduler_status(WORKSPACE_ROOT, _sqlite_db())
+    status = local_backup_scheduler.scheduler_status(WORKSPACE_ROOT, active_plan_path())
     status.update(payload)
     _audit("local_backup_policy_saved", {"policy": status.get("policy")})
     return jsonify(status)
@@ -76,7 +76,7 @@ def local_backup_run():
         return resp, 429, {"Retry-After": str(int(wait) + 1)}
     payload = local_backup_scheduler.run_backup(
         WORKSPACE_ROOT,
-        _sqlite_db(),
+        active_plan_path(),
         trigger=trigger,
         force=bool(body.get("force")),
     )

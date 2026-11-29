@@ -81,7 +81,7 @@ def _optional_functions_service(tmp_path, *, load_active_config, edits=None):
         csv_rows_payload=_store_rows_payload(store),
         read_schema_map=lambda: {},
         load_active_config=load_active_config,
-        runtime_config=lambda: type("Cfg", (), {"sqlite_db": "", "config_backend": "SQLITE"})(),
+        runtime_config=lambda: type("Cfg", (), {"config_backend": "SQLITE"})(),
         normalize_date_for_csv=lambda value: value,
     ))
     return service, store

@@ -58,7 +58,7 @@ def _plan_marker(path: Path) -> str:
 
 def _service(active: Path, migrate=None) -> PlanFileService:
     return PlanFileService(PlanFileServiceContext(
-        sqlite_db=lambda: active.parent / "legacy.db", plan_db=lambda: active, audit=lambda e, p: None, migrate=migrate))
+        plan_db=lambda: active, audit=lambda e, p: None, migrate=migrate))
 
 
 def test_load_non_sqlite_file_errors_and_leaves_active_db_unchanged(tmp_path):

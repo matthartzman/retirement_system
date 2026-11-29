@@ -17,7 +17,7 @@ Never put a password, key, token or full account number in a command line, a tic
 2. Financial Insights remote access (Tailscale Funnel, people, phone test)
 3. Multi-user server operations (install, daily operation, accounts, backups, upgrades, incidents)
 4. Security owner checks (verification steps that need the server host)
-5. Legacy conversion (safeguard, rehearsal on a copy, rollback)
+5. Legacy conversion (safeguard, rehearsal on a copy, rollback, removing the legacy database file)
 6. Golden-master recovery (when the frozen-fixture pins fail)
 7. Monarch manual run (refresh transactions and balances by hand)
 8. Entry points (every launcher and operator command, in one table)
@@ -895,6 +895,56 @@ plan is written to `--out` (default a temp folder that is deleted).
 #### Notes
 - The script is Windows-safe (closes its database handles, tolerates a UTF-8 BOM in the CSVs).
 - The converted `plan.rpx` in `--out` holds your plan: keep it private like the originals.
+
+### Part 3. Removing the legacy database file (manual owner step)
+
+The app no longer reads `local_state\retirement_system_v10.db` (R1128-ARC-03). The first start
+after the upgrade moves its KPI snapshots, result snapshots, build events, price history,
+pricing freezes and local settings into `local_state\app.db`, once. It does these steps in order:
+
+1. Copies the file to `retirement_system_v10.db.before_legacy_migration_<date>_<time>` next to it.
+2. Copies the rows from that copy into `app.db`.
+3. Checks that every row arrived.
+4. Records the move in `app.db` (setting `legacy_store_migration`).
+
+It never changes or deletes the legacy file. The flat datasets (`client_files`) are not copied:
+the plan file has held them since the conversion, and the backup keeps the old text.
+
+Remove the file by hand when you are ready. Do it from the folder that holds `local_state`, with the app closed.
+
+1. **Check that the move ran.** This should print one row with `"done":true`, the backup file
+   name and the row counts. If it prints `None`, start and close the app once, then check again.
+   If it still prints `None`, look in `local_state\logs\app.log` for `legacy store migration`
+   and stop here.
+
+   ```powershell
+   python -c "import sqlite3; c = sqlite3.connect('file:local_state/app.db?mode=ro', uri=True); print(c.execute('SELECT value FROM settings WHERE key = ?', ('legacy_store_migration',)).fetchone())"
+   ```
+
+2. **Check that the backup exists.** This should print `True`.
+
+   ```powershell
+   Test-Path local_state\retirement_system_v10.db.before_legacy_migration_*
+   ```
+
+3. **Move the legacy file out of the way, do not delete it yet.** Move
+   `retirement_system_v10.db` and any `-wal` and `-shm` files beside it into a folder such as
+   `local_state\retired_legacy_db\`. Leave the `before_legacy_migration` backup where it is.
+4. **Check the app without it.** Start the app, then check four things:
+   - the plan opens;
+   - Build History and the KPI history show their earlier entries;
+   - a build runs;
+   - **Back up now** on the Local backups card (Settings, then System Configuration) makes a backup.
+5. **Delete after a month.** If nothing has gone wrong after about 30 days, delete the
+   `retired_legacy_db` folder. Keep the `before_legacy_migration` backup with your other
+   backups.
+
+   If you later need to run the legacy conversion (section 5, Part 1), give it that backup as
+   its `legacy_db` source. The conversion is the only code that still reads the old
+   `client_files`.
+
+**Rollback:** put the moved files back into `local_state`. The app does not read them either
+way, so this only matters for the legacy conversion.
 
 ## 6. Golden-master recovery
 

@@ -24,7 +24,7 @@ install can hold several: a workspace id, an output folder, a backup folder, a p
 ``price_cache``      ``scope``, ``symbol`` (PK together), ``record`` (JSON quote record).
 
 Schema v3 (WI-038: the snapshot and build-history tables that lived in the legacy
-``retirement_system_v10.db``; the legacy database is no longer written)
+``retirement_system_v10.db``; moved here once at startup by ``src/legacy_store_migration.py``)
 -------------------------------------------------------------------------------------------
 ``local_settings``   ``key`` (PK), ``value_json``, ``updated_at``.
 ``result_snapshots`` ``result_id`` (PK), ``created_at``, ``plan_snapshot_id``, ``result_json``,

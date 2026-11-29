@@ -62,7 +62,7 @@ def test_capabilities_snapshot_shape():
 
 
 def test_writable_root_modules_follow_override(monkeypatch, tmp_path):
-    """config_backend and local_store resolve their DB under the workspace root.
+    """local_store resolves app.db under the workspace root; config_backend keeps the code root.
 
     They read the override at import time (matching a shell-launched process), so
     reload them with the env set and confirm the writable paths track it while
@@ -75,7 +75,6 @@ def test_writable_root_modules_follow_override(monkeypatch, tmp_path):
     config_backend = importlib.reload(config_backend)
     local_store = importlib.reload(local_store)
     try:
-        assert Path(config_backend.DEFAULT_DB) == tmp_path / "local_state" / "retirement_system_v10.db"
         assert Path(local_store._resolve(None)) == tmp_path / "local_state" / "app.db"
         # Code root is unchanged.
         assert Path(config_backend.PROJECT_ROOT) == platform_runtime.package_root()

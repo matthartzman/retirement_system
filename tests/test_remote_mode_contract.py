@@ -211,15 +211,6 @@ def test_monarch_source_dir_outside_workspace_is_refused(monkeypatch, tmp_path):
         monarch_autoupdate.resolve_source_dir(platform_runtime.workspace_root(), {"source_dir": str(tmp_path)})
 
 
-def test_sqlite_db_setting_outside_workspace_is_refused(monkeypatch, tmp_path):
-    from src.runtime_config import RuntimeConfig
-
-    monkeypatch.setenv(remote_mode.REMOTE_MODE_ENV, "1")
-    monkeypatch.setattr(app_core, "_runtime_config", lambda: RuntimeConfig(sqlite_db=str(tmp_path / "other.db")))
-    with pytest.raises(remote_mode.PathOutsideWorkspace):
-        app_core._sqlite_db()
-
-
 def test_output_dir_setting_outside_workspace_is_refused(monkeypatch, tmp_path):
     from src import workspace_context
     from src.runtime_config import RuntimeConfig
@@ -243,12 +234,10 @@ def test_pinned_environment_wins_over_stored_setting(monkeypatch):
     """The supervisor pins the paths through the environment; a stored setting cannot move them."""
     from src import runtime_config
 
-    monkeypatch.setenv("RETIREMENT_SYSTEM_SQLITE_DB", "local_state/pinned.db")
     monkeypatch.setenv("RETIREMENT_SYSTEM_OUTPUT_DIR", "output")
-    data = {"System Configuration": {"Runtime": {"sqlite_db": "C:/elsewhere/x.db", "output_dir": "C:/elsewhere/out"}}}
+    data = {"System Configuration": {"Runtime": {"output_dir": "C:/elsewhere/out"}}}
     monkeypatch.setattr(runtime_config, "load_system_config", lambda _path=None: data)
     cfg = runtime_config.load_runtime_config()
-    assert cfg.sqlite_db == "local_state/pinned.db"
     assert cfg.output_dir == "output"
 
 

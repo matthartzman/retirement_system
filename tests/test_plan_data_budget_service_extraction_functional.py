@@ -83,7 +83,6 @@ def _blank_service(tmp_path, events, written, blank_calls, blank_rows=lambda **k
         return blank_rows(**kwargs)
 
     return BlankPlanService(BlankPlanServiceContext(
-        sqlite_db=lambda: db,
         plan_db=lambda: plan,
         read_plan_data_file=lambda name: "account,symbol\n" if name == "client_holdings.csv" else None,
         write_plan_data_file=write,
@@ -103,10 +102,9 @@ def test_blank_plan_service_blank_backup_and_write_callbacks(tmp_path):
     assert payload["success"] is True and payload["plan_values_cleared"] == 3
     assert written == {"client_holdings.csv": "account,symbol\n"}
     assert blank_calls == [{"ytd_blend_enabled": None}]
-    # the plan file (the rows a blank plan clears) and the legacy database are both backed up first
+    # the plan file (its rows and dataset tables) is backed up first; the legacy database is not touched
     assert any(event == "blank_plan_backup" for event, _ in events)
-    assert any(event == "blank_plan_plan_file_backup" for event, _ in events)
-    assert list(tmp_path.glob("plan.rpx.before_blank_*")) and list(tmp_path.glob("retirement_system_v10.db.before_blank_*"))
+    assert list(tmp_path.glob("plan.rpx.before_blank_*")) and not list(tmp_path.glob("retirement_system_v10.db.before_blank_*"))
 
 
 def test_start_blank_payload_passes_the_ytd_blend_choice_to_the_plan_rows(tmp_path):

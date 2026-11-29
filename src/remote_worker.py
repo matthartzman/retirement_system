@@ -49,7 +49,6 @@ def _pin_environment(workspace: Path) -> None:
     os.environ["RETIREMENT_SYSTEM_WORKSPACE_ROOT"] = str(workspace)
     os.environ["RETIREMENT_SYSTEM_NO_AUTO_OPEN"] = "1"
     os.environ["RETIREMENT_SYSTEM_DASHBOARD_HOST"] = "127.0.0.1"
-    os.environ.setdefault("RETIREMENT_SYSTEM_SQLITE_DB", str(workspace / "local_state" / "retirement_system_v10.db"))
     os.environ.setdefault("RETIREMENT_SYSTEM_APP_DB", str(workspace / "local_state" / "app.db"))
     os.environ.setdefault("RETIREMENT_SYSTEM_OUTPUT_DIR", str(workspace / "output"))
 
@@ -214,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         remote_mode.assert_startup_ok()
-        for name in ("RETIREMENT_SYSTEM_SQLITE_DB", "RETIREMENT_SYSTEM_APP_DB", "RETIREMENT_SYSTEM_OUTPUT_DIR"):
+        for name in ("RETIREMENT_SYSTEM_APP_DB", "RETIREMENT_SYSTEM_OUTPUT_DIR"):
             remote_mode.confine_path(os.environ[name], what=name)
     except (remote_mode.RemoteModeError, remote_mode.PathOutsideWorkspace) as exc:
         sys.stderr.write(f"remote worker: {exc}\n")

@@ -39,7 +39,6 @@ from ..build_snapshot import (
 
 @dataclass(frozen=True)
 class PlanFileServiceContext:
-    sqlite_db: Callable[[], Path]
     plan_db: Callable[[], Path]
     audit: Callable[[str, dict[str, Any]], None]
     retention_count: int = 10
@@ -107,22 +106,15 @@ class PlanFileService:
         return dict((row or {}).get("snapshot") or {})
 
     def exit_snapshot(self) -> dict[str, Any]:
-        """A versioned copy of the legacy database, of app.db (snapshots, prices, history) and of the plan file; each keeps the last
-        ``retention_count``."""
-        src = self.ctx.sqlite_db()
+        """A versioned copy of app.db (snapshots, prices, history) and of the plan file; each keeps the last
+        ``retention_count``. The legacy database is not copied: it is no longer read (R1128-ARC-03)."""
         plan = self.ctx.plan_db()
-        if not src.exists() and not plan.exists():
+        app_db = app_store_path()
+        if not app_db.exists() and not plan.exists():
             return {"success": True, "message": "No database to snapshot"}
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         out: dict[str, Any] = {"success": True}
         pruned = 0
-        if src.exists():
-            _checkpoint_sqlite(src)
-            snapshot_name = f"retirement_system_v10.db.version_{ts}"
-            shutil.copy2(str(src), str(src.parent / snapshot_name))
-            pruned += self._prune_backups(src.parent, "retirement_system_v10.db.version_*")
-            out["snapshot"] = snapshot_name
-        app_db = app_store_path()
         if app_db.exists():
             _checkpoint_sqlite(app_db)
             app_snapshot = f"{app_db.name}.version_{ts}"
@@ -134,7 +126,7 @@ class PlanFileService:
             copy_sqlite_file(plan, plan.parent / plan_snapshot)
             pruned += self._prune_backups(plan.parent, f"{plan.name}.version_*")
             out["plan_snapshot"] = plan_snapshot
-        self.ctx.audit("exit_snapshot_created", {"snapshot": out.get("snapshot"), "plan_snapshot": out.get("plan_snapshot"), "pruned": pruned})
+        self.ctx.audit("exit_snapshot_created", {"app_snapshot": out.get("app_snapshot"), "plan_snapshot": out.get("plan_snapshot"), "pruned": pruned})
         return out
 
     def _plan_view(self, rec: dict[str, Any]) -> dict[str, Any]:

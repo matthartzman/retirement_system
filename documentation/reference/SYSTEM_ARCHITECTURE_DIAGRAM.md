@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 411 Python files under `src/`, 95 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 412 Python files under `src/`, 95 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (290 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (291 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -617,7 +617,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/app_state.py` | `stores` | — |
 | `src/balance_sheet_liabilities.py` | — | — |
 | `src/blank_plan.py` | `csv_exchange` | — |
-| `src/bootstrap.py` | `src`, `account_numbers`, `plan_data_migration`, `platform_runtime`, `security` | — |
+| `src/bootstrap.py` | `src`, `account_numbers`, `legacy_store_migration`, `plan_data_migration`, `platform_runtime`, `security` | — |
 | `src/broker_1099b/__init__.py` | `broker_1099b`, `broker_1099b.normalized`, `tlh` | — |
 | `src/broker_1099b/etrade.py` | `broker_1099b.normalized` | — |
 | `src/broker_1099b/etrade_gl.py` | `broker_1099b.normalized` | — |
@@ -644,7 +644,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/cash_view.py` | `cash_ledger`, `cash_pairing`, `local_store`, `platform_runtime`, `sales_confirm`, `workspace_context` | — |
 | `src/cash_year_close.py` | `local_store`, `platform_runtime`, `workspace_context` | — |
 | `src/common_passwords.py` | — | — |
-| `src/config_backend.py` | `active_plan`, `app_state`, `engine_defaults`, `sqlite_util`, `system_config` | — |
+| `src/config_backend.py` | `active_plan`, `app_state`, `engine_defaults`, `system_config` | — |
 | `src/core.py` | `person_labels`, `tax_law` | — |
 | `src/csv_exchange/__init__.py` | `csv_exchange`, `csv_exchange.core`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `csv_exchange.plan_set`, `csv_exchange.text_csv`, `plan_label_rules` | — |
 | `src/csv_exchange/core.py` | `csv_exchange`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `money`, `schema_registry`, `stores.datasets` | — |
@@ -761,6 +761,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/legacy_conversion/steps/t8_tier_mapping.py` | `feature_entry_counts` | — |
 | `src/legacy_conversion/verify.py` | `active_plan`, `csv_exchange`, `data_io`, `engine_defaults`, `legacy_conversion`, `legacy_conversion.steps`, `legacy_conversion.steps.c3b_plan_overrides`, `legacy_conversion.steps.c6a_settings`, `plan_data_migration`, `plan_db_replace`, `plan_label_rules`, `plan_overrides`, `planning_engines`, `report_compute` | — |
 | `src/legacy_conversion/workspace.py` | `active_plan`, `app_state`, `legacy_conversion`, `legacy_conversion.result`, `legacy_conversion.steps`, `plan_db_replace` | — |
+| `src/legacy_store_migration.py` | `app_state`, `local_store`, `plan_db_replace` | — |
 | `src/limitation_notices.py` | `planning_engines`, `projection_stages.life_insurance_proceeds`, `stores.ref_getters.tax_law`, `stores.ref_getters.tax_update_dashboard`, `tax_law` | — |
 | `src/local_backup_scheduler.py` | `app_state`, `onedrive_guard`, `plan_db_replace` | — |
 | `src/local_store.py` | `app_state`, `sqlite_util` | — |

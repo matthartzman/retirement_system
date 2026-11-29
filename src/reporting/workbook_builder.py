@@ -982,7 +982,7 @@ def _main(plan_read):
     # Checkpoint the WAL now, before any output artifact is written -- see
     # checkpoint_sqlite_database()'s docstring for why this must happen here
     # and not only inside make_build_snapshot() at the end of this function.
-    _checkpoint_path = config_meta.get('plan_db') or config_meta.get('sqlite_db') or config_meta.get('path')
+    _checkpoint_path = config_meta.get('plan_db') or config_meta.get('path')
     plan_read.refresh(while_released=lambda: checkpoint_sqlite_database(_checkpoint_path))
     config_meta['plan_revision'] = plan_read.revision
     workspace_id = sanitize_id(config_meta.get('workspace_id', 'local'))
@@ -1479,7 +1479,7 @@ def _main(plan_read):
         print(f'Warning: KPI snapshot archive failed (build continues): {_kpi_snap_exc}')
     # The KPI snapshot lives in app.db (WI-038), not in the plan file the build snapshots below,
     # so the checkpoint here only settles the plan file's own pending writes.
-    checkpoint_sqlite_database(config_meta.get('plan_db') or config_meta.get('sqlite_db') or config_meta.get('path'))
+    checkpoint_sqlite_database(config_meta.get('plan_db') or config_meta.get('path'))
 
     # Widen any numeric column that would otherwise render "#####" at its
     # current width before row heights are computed from final widths --
@@ -1536,7 +1536,7 @@ def _main(plan_read):
         explorer=explorer_model,
         system_settings=_system_settings_record((config_meta or {}).get('app_db')),
         pricing=pricing_diag,
-        sqlite_db_path=(config_meta or {}).get('plan_db') or (config_meta or {}).get('sqlite_db') or (config_meta or {}).get('path'),
+        sqlite_db_path=(config_meta or {}).get('plan_db') or (config_meta or {}).get('path'),
     )
     package = build_report_package(
         output_path_dir,

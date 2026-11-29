@@ -51,7 +51,7 @@ def _debt_kind(name: str, role: str, value: float) -> str | None:
     return "other"
 
 
-def _liabilities_csv_total(base_dir: Path, db_path: Path, skip_types: frozenset[str] = frozenset()) -> float:
+def _liabilities_csv_total(base_dir: Path, skip_types: frozenset[str] = frozenset()) -> float:
     # plan.rpx only: the legacy client_files / input CSV fallback was removed (ARC-004), so a
     # plan with no liabilities counts none instead of an old converted balance. ``skip_types``
     # are the row types account setup already counts at their live balance.
@@ -114,7 +114,7 @@ def _non_investment_balances(accounts: list[dict[str, Any]]) -> list[dict[str, A
     return out
 
 
-def _plan_rows(base_dir: Path, db_path: Path, filename: str) -> dict[tuple[str, str, str], str]:
+def _plan_rows(base_dir: Path) -> dict[tuple[str, str, str], str]:
     """{(section, subsection, label): value} for a section/subsection/label/value plan CSV."""
     out: dict[tuple[str, str, str], str] = {}
     # plan.rpx only (client_assets/client_spending rows live in plan_rows; legacy fallback removed, ARC-004).
@@ -147,7 +147,7 @@ def _amortized_balance(balance: float, annual_rate: float, payment: float, month
     return balance
 
 
-def _plan_assets_and_mortgage(base_dir: Path, db_path: Path, as_of: date) -> dict[str, float]:
+def _plan_assets_and_mortgage(base_dir: Path, as_of: date) -> dict[str, float]:
     """Non-account assets (home, startup equity, cash, autos) and the mortgage.
 
     Account setup only knows investment/annuity/pension balances; the plan
@@ -155,8 +155,7 @@ def _plan_assets_and_mortgage(base_dir: Path, db_path: Path, as_of: date) -> dic
     plan's own "as of plan start" figures; the mortgage is amortized from its
     plan-start balance (4/1/2026 in the spending inputs) to ``as_of``.
     """
-    assets = _plan_rows(base_dir, db_path, "client_assets.csv")
-    spending = _plan_rows(base_dir, db_path, "client_spending.csv")
+    assets = spending = _plan_rows(base_dir)
 
     def money(rows, key):
         return ytd.parse_money(rows.get(key))
@@ -227,7 +226,6 @@ def compute_snapshot(base_dir: str | Path, *, today=None, passthrough_decisions:
     """
     base_dir = Path(base_dir)
     input_dir = base_dir / "input"
-    db_path = base_dir / "local_state" / "retirement_system_v10.db"
 
     summary = ytd.ytd_summary(input_dir, today=today, passthrough_decisions=passthrough_decisions)
 
@@ -273,8 +271,8 @@ def compute_snapshot(base_dir: str | Path, *, today=None, passthrough_decisions:
     # Once account setup (Monarch) carries a mortgage or card, it is the live balance for that kind of
     # debt: the plan's own copy (Cashflow mortgage, liabilities rows of that type) would count it twice.
     debt_kinds = from_accounts["debt_kinds"]
-    liabilities_csv_total = _liabilities_csv_total(base_dir, db_path, frozenset(debt_kinds & {"mortgage", "credit_card"}))
-    plan = _plan_assets_and_mortgage(base_dir, db_path, today or date.today())
+    liabilities_csv_total = _liabilities_csv_total(base_dir, frozenset(debt_kinds & {"mortgage", "credit_card"}))
+    plan = _plan_assets_and_mortgage(base_dir, today or date.today())
     if "mortgage" in debt_kinds:
         plan["mortgage"] = 0.0
     plan_assets = plan["home"] + plan["startup_equity"] + plan["cash"] + plan["autos"]

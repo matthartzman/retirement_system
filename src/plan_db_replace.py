@@ -38,7 +38,7 @@ from .sqlite_util import foreign_objects, harden
 
 SQLITE_HEADER = b"SQLite format 3\x00"
 
-# ``client_files`` is created by config_backend.init_sqlite for the legacy local database.
+# The legacy local database's table (the old default); every app caller passes PLAN_FILE_TABLES.
 DEFAULT_REQUIRED_TABLES: tuple[str, ...] = ("client_files",)
 # The tables of a plan file (``PlanStore`` schema v1).
 PLAN_FILE_TABLES: tuple[str, ...] = ("plan_rows", "plan_revisions", "revision_rows", "plan_meta")
