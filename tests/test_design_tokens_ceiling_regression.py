@@ -19,7 +19,7 @@ SMALL_TEXT = re.compile(r"font-size:\s*(?:[0-9]|10(?:\.\d+)?)px")
 
 # Measured 2026-11-29 after the W2-04 replacement pass (before: planner CSS 635, planner JS 219,
 # inline style= 116, other apps 217).
-PLANNER_CSS_HEX_CEILING = 47
+PLANNER_CSS_HEX_CEILING = 46
 PLANNER_JS_HEX_CEILING = 219
 PLANNER_JS_INLINE_STYLE_CEILING = 116
 OTHER_APPS_HEX_CEILING = 99
