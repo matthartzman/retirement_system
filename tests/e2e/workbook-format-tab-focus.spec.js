@@ -106,6 +106,14 @@ test.describe('Workbook Formatting: Tab/Shift+Tab column-width traversal survive
     const firstSheetCol = await sheetColOf(first);
     const originalFirstWidth = await first.inputValue();
 
+    // Every toast, not just the latest: the "9" probe below can itself autosave the second field when the
+    // first field's async re-render lands mid-probe (it blurs the dirty field), and that toast can replace the
+    // first one before a poll sees it. The toast host is in the page header, outside the re-rendered pane.
+    await page.evaluate(() => {
+      const host = document.getElementById('actionMessage');
+      window.__wfToasts = [];
+      new MutationObserver(() => window.__wfToasts.push(host.textContent)).observe(host, { childList: true, characterData: true, subtree: true });
+    });
     try {
       await first.fill((parseFloat(originalFirstWidth) + 2).toFixed(2));
       await first.press('Tab');
@@ -134,10 +142,9 @@ test.describe('Workbook Formatting: Tab/Shift+Tab column-width traversal survive
       // block's SECOND renderMain() has already run. Without the general
       // fix in renderMain(), that second re-render destroys focus again
       // even if the first (synchronous) one were fixed.
-      await expect(page.locator('.message')).toContainText(
-        `Column ${firstSheetCol.col} width saved.`,
-        { timeout: 10_000 },
-      );
+      await expect
+        .poll(() => page.evaluate(() => window.__wfToasts.join('\n')), { timeout: 10_000 })
+        .toContain(`Column ${firstSheetCol.col} width saved.`);
 
       const afterAutosave = await activeElementInfo(page);
       expect(afterAutosave.tag, 'the SECOND (async, post-autosave) renderMain() destroyed focus').toBe('INPUT');
