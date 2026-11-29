@@ -307,3 +307,4 @@ export function showFieldHelp(idx) {
 Object.assign(window, {
   ensureHelpPanelVisible, fieldGuidance, showFieldHelp,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { showFieldHelp });

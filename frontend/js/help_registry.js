@@ -974,7 +974,7 @@ export function sectionHelpHtml(key) {
   const s = HELP_SECTIONS[key];
   if (!s) return null;
   const page = HELP_PAGES[s.pageId] || {};
-  return `<div class="help-title">${escHtml(s.title)}</div><div class="help-body"><p class="small">Section of ${escHtml(page.title || s.pageId)} <button type="button" class="btn tiny" onclick="openStepHelp('${s.pageId}')">Page help</button></p><p>${prose(s.body)}</p>${termsHtml(page.terms)}</div>`;
+  return `<div class="help-title">${escHtml(s.title)}</div><div class="help-body"><p class="small">Section of ${escHtml(page.title || s.pageId)} <button type="button" class="btn tiny" data-on-click="openStepHelp('${s.pageId}')">Page help</button></p><p>${prose(s.body)}</p>${termsHtml(page.terms)}</div>`;
 }
 
 // Curated field help (reference_src/field_help.json), served with the rows as cfg.field_help and kept
@@ -986,7 +986,7 @@ export function fieldHelpEntry(label) {
 
 // Small "?" beside a page title / section heading; aria-controls marks it as a panel opener.
 export function pageHelpButtonHtml(stepId) {
-  return `<button type="button" class="page-help-btn" aria-controls="helpPanel" aria-label="Help for this page" title="Help for this page" onclick="openStepHelp('${escHtml(stepId)}')">?</button>`;
+  return `<button type="button" class="page-help-btn" aria-controls="helpPanel" aria-label="Help for this page" title="Help for this page" data-on-click="openStepHelp('${escHtml(stepId)}')">?</button>`;
 }
 export function sectionHelpButtonHtml(key) {
   const s = HELP_SECTIONS[key];
@@ -1109,3 +1109,5 @@ if (typeof window !== "undefined") {
     window.document.addEventListener("keydown", onHelpKeydown);
   }
 }
+export function openActiveStepHelp() { return openStepHelp(window.activeStep); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { openActiveStepHelp, openStepHelp });

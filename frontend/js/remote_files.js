@@ -92,11 +92,11 @@
       esc(r.accounts) + ' accounts' + (range ? ', ' + esc(range) : '') + '.' +
       (r.added != null && !r.dry_run ? ' Added ' + esc(r.added) + ', updated ' + esc(r.updated) + ', skipped ' + esc(r.skipped) + '.' : '') +
       (names ? '<br>Accounts: ' + names : '') + '</p>' +
-      (r.dry_run ? '<button class="btn primary" type="button" onclick="event.stopPropagation();confirmMonarchUpload(\'' + kind + '\')">Import ' + esc(count) + ' rows</button>' : '');
+      (r.dry_run ? '<button class="btn primary" type="button" data-on-click="event.stopPropagation();confirmMonarchUpload(\'' + kind + '\')">Import ' + esc(count) + ' rows</button>' : '');
   }
   function monarchUploadCardHtml() {
     const box = (kind, label, help) => '<div data-monarch-upload="' + kind + '"><b>' + label + '</b><p class="small" data-kind="state">' + help + '</p>' +
-      '<button class="btn" type="button" onclick="event.stopPropagation();chooseMonarchUpload(\'' + kind + '\')">Choose ' + label.toLowerCase() + ' file</button>' +
+      '<button class="btn" type="button" data-on-click="event.stopPropagation();chooseMonarchUpload(\'' + kind + '\')">Choose ' + label.toLowerCase() + ' file</button>' +
       '<div id="monarchUpload_' + kind + '">' + shown[kind] + '</div></div>';
     return '<div class="feature-card monarch-upload-card" tabindex="0"><h3>Third-party import</h3><p class="small" data-kind="state">Each file is checked first; nothing imports until you confirm.</p>' +
       box('transactions', 'Transactions', 'Transactions export (CSV).') +
@@ -146,7 +146,7 @@
   function drawConn() {
     const el = doc.getElementById('monarchConnector');
     if (!el || !conn) return;
-    const b = (fn, label, cls) => '<button class="btn ' + (cls || '') + '" type="button" onclick="event.stopPropagation();' + fn + '">' + label + '</button>';
+    const b = (fn, label, cls) => '<button class="btn ' + (cls || '') + '" type="button" data-on-click="event.stopPropagation();' + fn + '">' + label + '</button>';
     let h = '<b>Connect your account</b>';
     if (!conn.available) h += '<p class="small" data-kind="state">' + esc(conn.reason || 'Not available on this server. Use the files above.') + '</p>';
     else if (conn.connected) h += '<p class="small" data-kind="state">Connected' + (conn.last_sync ? '; last sync ' + esc(conn.last_sync) : '') + '.</p>' + b('monarchConnectorSync()', 'Sync now', 'primary') + b('monarchConnectorDisconnect()', 'Disconnect');
@@ -187,4 +187,6 @@
   const R = global.RetirementRemote || (global.RetirementRemote = {});
   Object.assign(R, { downloadPlan, uploadPlan, monarchUploadCardHtml: () => { setTimeout(loadConnector, 0); return monarchUploadCardHtml(); } });
   Object.assign(global, { chooseMonarchUpload, confirmMonarchUpload, monarchConnectorStart, monarchConnectorFinish, monarchConnectorSync, monarchConnectorDisconnect });
+  Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { chooseMonarchUpload, confirmMonarchUpload, monarchConnectorDisconnect, monarchConnectorFinish, monarchConnectorStart,
+    monarchConnectorSync, uploadRemotePlan: uploadPlan });
 })(window);

@@ -327,11 +327,11 @@ export function renderDomainBudgetPage(domain, opts) {
   html +=
     '<div class="table-actions"><button class="btn primary" ' +
     (budgetLinesChanged || taxBudgetChanged ? "" : "disabled") +
-    ' onclick="saveAll(true)">Save Changes</button><button class="btn" onclick="reloadDomainBudget(\'' +
+    ' data-on-click="saveAll(true)">Save Changes</button><button class="btn" data-on-click="reloadDomainBudget(\'' +
     esc(domain) +
     "')\">Reload</button>" +
     (domain === "core"
-      ? '<button class="btn" onclick="recoverPriorSpendingBudget()">Recover prior budget values</button><button class="btn" onclick="hideUnusedTemplateCategories()">Hide unused template categories</button>'
+      ? '<button class="btn" data-on-click="recoverPriorSpendingBudget()">Recover prior budget values</button><button class="btn" data-on-click="hideUnusedTemplateCategories()">Hide unused template categories</button>'
       : "") +
     "</div>";
   if (!taxonomyData) {
@@ -349,3 +349,5 @@ Object.assign(window, {
   saveMappingRulesData, saveTaxonomyBudgetData, syncCategoryTotal, syncTaxonomyBudgetToBudgetLines,
   toggleAnnualizeFlag, updateCategoryDetail, updateTaxBudget,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadBudgetLines, loadTaxonomy, saveMappingRulesData, toggleAnnualizeFlag,
+  updateCategoryDetail, updateTaxBudget });

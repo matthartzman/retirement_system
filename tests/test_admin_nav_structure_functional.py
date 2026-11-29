@@ -33,13 +33,13 @@ def test_admin_left_nav_has_non_clickable_intuitive_groups():
 
 
 def test_admin_click_handlers_still_have_backing_functions_after_refinement():
-    """All onclick handlers have declared functions or are allowed builtins."""
+    """Every data-on-* call list names declared functions or allowed builtins."""
     html = ADMIN_HTML.read_text(encoding="utf-8") + "\n" + ADMIN_CSS.read_text(encoding="utf-8") + "\n" + ADMIN_JS.read_text(encoding="utf-8") + "\n" + (ROOT / "frontend" / "js" / "settings_renderer.js").read_text(encoding="utf-8")
     functions = set(re.findall(r"\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", html))
     functions.update(re.findall(r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>", html))
     allowed = {"location", "document", "querySelectorAll", "forEach", "Math", "JSON", "encodeURIComponent", "esc"}
     missing = []
-    for onclick in re.findall(r'onclick="([^"]+)"', html):
+    for onclick in re.findall(r'data-on-[a-z]+="([^"]+)"', html):
         if onclick == "${it.action}":
             continue
         for name in re.findall(r"\b([A-Za-z_$][\w$]*)\s*\(", onclick):

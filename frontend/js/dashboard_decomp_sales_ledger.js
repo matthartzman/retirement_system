@@ -34,7 +34,7 @@ const slTermText = (t) => SL_TERM[t] || t || "";
 const slGainCell = (v) => (v === null || v === undefined ? `<span title="not taxable">—</span>` : slGainHtml(v));
 // A ⋯ menu: each item is [label, onclick, reason]; an item that does not apply is disabled and says why.
 const slMenu = (items) => `<details class="sl-menu"><summary aria-label="Actions">⋯</summary><div class="sl-menu-items">${items.map(([label, fn, why]) =>
-  `<button class="btn" type="button"${why ? ` disabled title="${esc(why)}"` : ` onclick="${fn}"`}>${label}${why ? ` <span class="muted">(${esc(why)})</span>` : ""}</button>`).join("")}</div></details>`;
+  `<button class="btn" type="button"${why ? ` disabled title="${esc(why)}"` : ` data-on-click="${fn}"`}>${label}${why ? ` <span class="muted">(${esc(why)})</span>` : ""}</button>`).join("")}</div></details>`;
 export function slLotRowHtml(s) {
   const voided = s.status === "voided", id = Number(s.sale_id);
   const why = s.source !== "manual" ? "came from the queue: send the sale back to the queue to change it" : (s.lot_key || "").includes("log_sell") ? "linked to the transaction log: void it and record the sale again" : "";
@@ -47,7 +47,7 @@ const slOpenSales = new Set(); // sale keys whose lots are showing
 export function slSaleRowHtml(g, i) {
   const open = slOpenSales.has(g.key), voided = g.lots.every((l) => l.status === "voided");
   const why = g.lots.every((l) => l.source === "manual") ? "a hand-recorded sale has no queue entry" : "";
-  return `<tr class="sl-sale${voided ? " sl-voided" : ""}"><td><button class="btn" type="button" aria-expanded="${open}" aria-label="Lots of this sale" onclick="slToggleSale(${i})">${open ? "▾" : "▸"}</button></td><td>${esc(g.sale_date)}</td>` +
+  return `<tr class="sl-sale${voided ? " sl-voided" : ""}"><td><button class="btn" type="button" aria-expanded="${open}" aria-label="Lots of this sale" data-on-click="slToggleSale(${i})">${open ? "▾" : "▸"}</button></td><td>${esc(g.sale_date)}</td>` +
     `<td>${esc(accountDisplayLabel(g.account))}</td><td>${esc(g.symbol)}${g.wash ? ` <span class="sl-chip">wash?</span>` : ""}</td><td class="rc-num">${esc(String(+g.shares.toFixed(6)))}</td>` +
     `<td class="rc-num">${slMoney(g.proceeds)}</td><td class="rc-num">${slMoney(g.basis)}</td><td>${slGainCell(g.gain)}</td><td>${esc(slTermText(g.term))}</td>` +
     `<td>${voided ? "" : slMenu([["Send back to queue", `slRequeue(${Number(g.lots[0].sale_id)})`, why]])}</td></tr>` + (open ? g.lots.map(slLotRowHtml).join("") : "");
@@ -81,10 +81,10 @@ export function slHeadHtml() {
   const dis = hc.disabled ? ` disabled aria-disabled="true" title="${esc(hc.title)}"` : "";
   const cls = hc.disabled ? ' class="sl-ctl-off"' : "";
   const names = slTaxableNames();
-  return `<label>Year <select id="slYear" onchange="slSetYear(this.value)">${slYearOptionsHtml(slYears, slYear)}</select></label> ` +
-    `<label${cls}><input type="checkbox" id="slTaxableBox"${dis} ${hc.disabled || slTaxableOnly() ? "checked" : ""} onchange="slSetTaxableOnly(this.checked)"> Taxable accounts only</label>` +
+  return `<label>Year <select id="slYear" data-on-change="slSetYear(this.value)">${slYearOptionsHtml(slYears, slYear)}</select></label> ` +
+    `<label${cls}><input type="checkbox" id="slTaxableBox"${dis} ${hc.disabled || slTaxableOnly() ? "checked" : ""} data-on-change="slSetTaxableOnly(this.checked)"> Taxable accounts only</label>` +
     `${names ? ` <span class="muted" id="slTaxableNames">${esc(names)}</span>` : ""} ` +
-    `<a href="#" class="sl-voided-link" id="slVoidedLink" aria-pressed="${slShowVoided}" onclick="slSetShowVoided(!${slShowVoided});return false">${slHiddenText()}</a>`;
+    `<a href="#" class="sl-voided-link" id="slVoidedLink" aria-pressed="${slShowVoided}" data-on-click="slSetShowVoided(${!slShowVoided});return false">${slHiddenText()}</a>`;
 }
 function slListHtml() {
   const msg = panelMsgHtml("sl", slMessage);
@@ -112,8 +112,8 @@ export function slHashTarget() {
   return { tab: p.tab, sec: SL_SECS.includes(p.sec) ? p.sec : null };
 }
 const slTabsHtml = (active) => window.slTabBarHtml(active, window.slMarkers(window.slSummaries())) +
-  `<div class="sl-secctl"><button type="button" class="btn" id="slExpandAll" onclick="slSecAll(null,true)">Expand all</button> ` +
-  `<button type="button" class="btn" id="slCollapseAll" onclick="slSecAll(null,false)">Collapse all</button></div>`;
+  `<div class="sl-secctl"><button type="button" class="btn" id="slExpandAll" data-on-click="slSecAll(null,true)">Expand all</button> ` +
+  `<button type="button" class="btn" id="slCollapseAll" data-on-click="slSecAll(null,false)">Collapse all</button></div>`;
 // Wrap a panel in the collapsible section shell; the panel's own markup is passed through untouched.
 function slSection(key, title, fn, stateFn) {
   if (!window[fn]) return "";
@@ -273,3 +273,5 @@ Object.assign(window, {
   slMoney, slGainHtml, slHpHtml, slLotRowHtml, slSaleRowHtml, slTableHtml, slToggleSale, slKpiHtml, renderSalesLedger, slHashTarget, loadSalesLedger, slAfterEntry, slVoid, slUnvoid,
   slSetYear, slSetShowVoided, slSetTaxableOnly, slCurrentYear, slTaxableOnly, slYearOptionsHtml, slHeadHtml, slEdit, slRequeue, slHealthSlotHtml, slHealthSlotInnerHtml, slQueueStateText, slHealthStateText, slLedgerBodyHtml, slHiddenVoidCount,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { slEdit, slRequeue, slSetShowVoided, slSetTaxableOnly, slSetYear, slToggleSale,
+  slUnvoid, slVoid });

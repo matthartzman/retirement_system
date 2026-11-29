@@ -122,7 +122,7 @@ export function renderSaveErrorSummary(moveFocus) {
     items
       .map(
         ([i, msg]) =>
-          '<li><button type="button" class="link-btn" onclick="goToInvalidField(' +
+          '<li><button type="button" class="link-btn" data-on-click="goToInvalidField(' +
           Number(i) +
           ')">' +
           esc(label(i)) +
@@ -214,3 +214,4 @@ export function reportSaveFailure(e) {
 Object.assign(window, {
   reportSaveFailure, clearFieldSaveError, clearSaveValidationErrors, goToInvalidField, markSaveValidationErrors, renderSaveErrorSummary, resolveSaveErrors, rowIndexesForSaveErrors,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { goToInvalidField });

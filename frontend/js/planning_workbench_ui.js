@@ -325,7 +325,7 @@
       );
   }
   function sourceButtons() {
-    return `<div class="workbench-action-grid"><button class="btn primary" type="button" onclick="planningCaseCreate('manual')">Save staged edits as case</button><button class="btn" type="button" onclick="planningCaseCreate('strategy')">Save strategy levers as case</button><button class="btn" type="button" onclick="planningCaseCreate('scenario')">Save scenario overrides as case</button><button class="btn" type="button" onclick="planningCaseCreate('stress')">Save stress suite as case</button></div>`;
+    return `<div class="workbench-action-grid"><button class="btn primary" type="button" data-on-click="planningCaseCreate('manual')">Save staged edits as case</button><button class="btn" type="button" data-on-click="planningCaseCreate('strategy')">Save strategy levers as case</button><button class="btn" type="button" data-on-click="planningCaseCreate('scenario')">Save scenario overrides as case</button><button class="btn" type="button" data-on-click="planningCaseCreate('stress')">Save stress suite as case</button></div>`;
   }
   function overrideTable(ctx, items, empty) {
     items = items || [];
@@ -359,7 +359,7 @@
       '<div class="lot-table-wrap" data-help-section="strategy_workbench.impact_matrix"><table class="lot-table planning-workbench-matrix"><thead><tr><th>Case</th><th>Source</th><th>Run type</th><th>Success</th><th>Lifetime value (LCV)</th><th>Lifetime tax rate (ELTR)</th><th>Roth conversions</th><th>Decision</th></tr></thead><tbody>';
     rows.forEach(function (c, i) {
       const r = c.result_summary || {};
-      html += `<tr class="${i === 0 ? "baseline-row" : ""}"><td><b>${esc(ctx, c.name || "Built Baseline")}</b><div class="small">${esc(ctx, c.base_snapshot_id || "latest build")}</div></td><td>${esc(ctx, c.source || "baseline")}</td><td>${esc(ctx, c.run_type || "baseline")}</td><td>${ctx.fmtPct((Number(r.success_probability ?? r.mc_success ?? 0) || 0) * 100)}</td><td>${ctx.fmtMoney(Number(r.lcv ?? r.lcv_score ?? 0) || 0)}</td><td>${ctx.fmtPct((Number(r.eltr ?? r.effective_lifetime_tax_rate ?? 0) || 0) * 100)}</td><td>${ctx.fmtMoney(Number(r.roth_conversion_total ?? 0) || 0)}</td><td>${i === 0 ? "—" : `<button class="btn tiny" type="button" onclick="setPlanningCaseActive('${escJs(ctx, c.case_id)}')">Review</button>`}</td></tr>`;
+      html += `<tr class="${i === 0 ? "baseline-row" : ""}"><td><b>${esc(ctx, c.name || "Built Baseline")}</b><div class="small">${esc(ctx, c.base_snapshot_id || "latest build")}</div></td><td>${esc(ctx, c.source || "baseline")}</td><td>${esc(ctx, c.run_type || "baseline")}</td><td>${ctx.fmtPct((Number(r.success_probability ?? r.mc_success ?? 0) || 0) * 100)}</td><td>${ctx.fmtMoney(Number(r.lcv ?? r.lcv_score ?? 0) || 0)}</td><td>${ctx.fmtPct((Number(r.eltr ?? r.effective_lifetime_tax_rate ?? 0) || 0) * 100)}</td><td>${ctx.fmtMoney(Number(r.roth_conversion_total ?? 0) || 0)}</td><td>${i === 0 ? "—" : `<button class="btn tiny" type="button" data-on-click="setPlanningCaseActive('${escJs(ctx, c.case_id)}')">Review</button>`}</td></tr>`;
     });
     html += "</tbody></table></div>";
     return html;
@@ -383,7 +383,7 @@
     let html = '<div class="planning-case-list">';
     cases.forEach(function (c) {
       const selected = active && c.case_id === active.case_id;
-      html += `<details class="scenario-set-card planning-case-card"><summary><b>${esc(ctx, c.name)}</b><span>${esc(ctx, c.source)} · ${esc(ctx, c.run_type)} · ${(c.overrides || []).length} override${(c.overrides || []).length === 1 ? "" : "s"}${c.archived ? " · archived" : ""}</span></summary><div class="scenario-set-body">${overrideTable(ctx, c.overrides, "This case has no captured override rows.")}<div class="table-actions">${(c.overrides || []).some((x) => x.row_index != null) ? `<button class="btn" type="button" onclick="promotePlanningCase('${escJs(ctx, c.case_id)}')">Promote to Plan</button>` : ""}<button class="btn primary" type="button" onclick="planningCaseAdopt('${escJs(ctx, c.case_id)}')">Adopt via source pages</button><button class="btn" type="button" onclick="setPlanningCaseActive('${escJs(ctx, c.case_id)}')">Use for comparison</button><button class="btn" type="button" onclick="planningCaseArchive('${escJs(ctx, c.case_id)}')">${c.archived ? "Unarchive" : "Archive"}</button>${window.deleteIconBtn(`planningCaseDelete('${escJs(ctx, c.case_id)}')`)}</div></div></details>`;
+      html += `<details class="scenario-set-card planning-case-card"><summary><b>${esc(ctx, c.name)}</b><span>${esc(ctx, c.source)} · ${esc(ctx, c.run_type)} · ${(c.overrides || []).length} override${(c.overrides || []).length === 1 ? "" : "s"}${c.archived ? " · archived" : ""}</span></summary><div class="scenario-set-body">${overrideTable(ctx, c.overrides, "This case has no captured override rows.")}<div class="table-actions">${(c.overrides || []).some((x) => x.row_index != null) ? `<button class="btn" type="button" data-on-click="promotePlanningCase('${escJs(ctx, c.case_id)}')">Promote to Plan</button>` : ""}<button class="btn primary" type="button" data-on-click="planningCaseAdopt('${escJs(ctx, c.case_id)}')">Adopt via source pages</button><button class="btn" type="button" data-on-click="setPlanningCaseActive('${escJs(ctx, c.case_id)}')">Use for comparison</button><button class="btn" type="button" data-on-click="planningCaseArchive('${escJs(ctx, c.case_id)}')">${c.archived ? "Unarchive" : "Archive"}</button>${window.deleteIconBtn(`planningCaseDelete('${escJs(ctx, c.case_id)}')`)}</div></div></details>`;
     });
     html += "</div>";
     return html;
@@ -399,13 +399,13 @@
           ),
       )
       .join("");
-    return `<div class="feature-card" data-help-section="strategy_workbench.stress_suite"><h3>Stress suite target</h3><label class="small">Apply stress assumptions to</label><select class="compact-input" onchange="setPlanningCaseActive(this.value==='baseline'?'':this.value)">${opts}</select><div class="pane-actions"><button class="btn" type="button" data-step-id="monte_carlo_options">Configure Stress Suite</button><button class="btn" type="button" onclick="planningCaseCreate('stress')">Save stress case</button></div></div>`;
+    return `<div class="feature-card" data-help-section="strategy_workbench.stress_suite"><h3>Stress suite target</h3><label class="small">Apply stress assumptions to</label><select class="compact-input" data-on-change="selectPlanningCase(this.value)">${opts}</select><div class="pane-actions"><button class="btn" type="button" data-step-id="monte_carlo_options">Configure Stress Suite</button><button class="btn" type="button" data-on-click="planningCaseCreate('stress')">Save stress case</button></div></div>`;
   }
   function renderBuildImpactContext(ctx) {
     const cases = readAll().filter((c) => !c.archived);
     if (!cases.length) return "";
     const active = cases.find((c) => c.case_id === activeId()) || cases[0];
-    return `<div class="impact-panel planning-workbench-impact" data-help-section="strategy_workbench.comparison_context"><h3>Planning Workbench comparison context</h3><div class="feature-grid"><div class="feature-card"><h3>Baseline</h3><p>${esc(ctx, active.base_snapshot_id || "Latest saved/built plan")}</p></div><div class="feature-card"><h3>Change Set</h3><p><b>${esc(ctx, active.name)}</b></p><p class="small">${(active.overrides || []).length} override${(active.overrides || []).length === 1 ? "" : "s"} from ${esc(ctx, active.source)}</p></div><div class="feature-card"><h3>Run Type</h3><p>${esc(ctx, active.run_type || "quick_compare")}</p></div><div class="feature-card"><h3>Decision</h3><div class="pane-actions"><button class="btn tiny" type="button" data-step-id="planning_workbench">Open Workbench</button><button class="btn tiny" type="button" onclick="planningCaseAdopt('${escJs(ctx, active.case_id)}')">Adopt via source pages</button></div></div></div>${overrideTable(ctx, (active.overrides || []).slice(0, 8), "No overrides captured for the selected case.")}</div>`;
+    return `<div class="impact-panel planning-workbench-impact" data-help-section="strategy_workbench.comparison_context"><h3>Planning Workbench comparison context</h3><div class="feature-grid"><div class="feature-card"><h3>Baseline</h3><p>${esc(ctx, active.base_snapshot_id || "Latest saved/built plan")}</p></div><div class="feature-card"><h3>Change Set</h3><p><b>${esc(ctx, active.name)}</b></p><p class="small">${(active.overrides || []).length} override${(active.overrides || []).length === 1 ? "" : "s"} from ${esc(ctx, active.source)}</p></div><div class="feature-card"><h3>Run Type</h3><p>${esc(ctx, active.run_type || "quick_compare")}</p></div><div class="feature-card"><h3>Decision</h3><div class="pane-actions"><button class="btn tiny" type="button" data-step-id="planning_workbench">Open Workbench</button><button class="btn tiny" type="button" data-on-click="planningCaseAdopt('${escJs(ctx, active.case_id)}')">Adopt via source pages</button></div></div></div>${overrideTable(ctx, (active.overrides || []).slice(0, 8), "No overrides captured for the selected case.")}</div>`;
   }
   window.RetirementPlanningWorkbench = {
     STORE_KEY,
@@ -439,3 +439,7 @@
     renderBuildImpactContext,
   };
 })();
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { planningCaseAdopt: (...a) => window.planningCaseAdopt(...a),
+  planningCaseArchive: (...a) => window.planningCaseArchive(...a), planningCaseCreate: (...a) => window.planningCaseCreate(...a),
+  planningCaseDelete: (...a) => window.planningCaseDelete(...a), selectPlanningCase: (v) => setPlanningCaseActive(v === "baseline" ? "" : v),
+  setPlanningCaseActive: (...a) => window.setPlanningCaseActive(...a) });

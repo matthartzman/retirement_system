@@ -148,7 +148,7 @@ export function renderSpendingDashboard() {
   if (window.spendingError && !window.spendingData) {
     return '<div class="holdings spending-dashboard"><div class="missing-list"><h3>Spending data unavailable</h3>' +
       '<p>' + esc(window.spendingError) + '</p></div>' +
-      '<div class="table-actions"><button class="btn" onclick="loadSpendingDashboard(true)">Retry</button></div></div>';
+      '<div class="table-actions"><button class="btn" data-on-click="loadSpendingDashboard(true)">Retry</button></div></div>';
   }
   var d = window.spendingData || {};
   // Same scope on both sides: annualized spending and the annual budget cover
@@ -158,7 +158,7 @@ export function renderSpendingDashboard() {
   if (prevOver !== (window.spendingDivergencePct > 0.03)) setTimeout(function () { if (window.renderSteps) window.renderSteps(); }, 0);
   if (!d.enabled) {
     return '<div class="holdings spending-dashboard"><div class="question"><b>No transaction data loaded.</b> ' +
-      'Import transactions on the <a href="#" onclick="navigateTo(\'ytd_transactions\');return false">Income &amp; Expense Transactions tab</a> first, then return here to track budget vs actuals.</div></div>';
+      'Import transactions on the <a href="#" data-on-click="navigateTo(\'ytd_transactions\');return false">Income &amp; Expense Transactions tab</a> first, then return here to track budget vs actuals.</div></div>';
   }
 
   var html = '<div class="holdings spending-dashboard">';
@@ -180,9 +180,9 @@ export function renderSpendingDashboard() {
   // Business now appears inside the main Tracking Type hierarchy; no separate section below Monthly Trajectory.
   if (d.unmapped_categories && d.unmapped_categories.length) html += renderUnmappedWarning(d);
   html += '<div class="table-actions">';
-  html += '<button class="btn" onclick="loadSpendingDashboard(true)">Refresh</button>';
-  if (!d.budget_total) html += '<button class="btn primary" data-requires-app="1" onclick="seedSpendingBudget()" data-help-section="actual_spending.actions">Initialize Budget from Actual Spending</button>';
-  if (d.forecast_total > 0 && d.year === new Date().getFullYear()) html += '<button class="btn good" data-requires-app="1" onclick="applySpendingForecast()" data-help-section="actual_spending.actions">Sync Actual Rate → 30-Year Model</button>';
+  html += '<button class="btn" data-on-click="loadSpendingDashboard(true)">Refresh</button>';
+  if (!d.budget_total) html += '<button class="btn primary" data-requires-app="1" data-on-click="seedSpendingBudget()" data-help-section="actual_spending.actions">Initialize Budget from Actual Spending</button>';
+  if (d.forecast_total > 0 && d.year === new Date().getFullYear()) html += '<button class="btn good" data-requires-app="1" data-on-click="applySpendingForecast()" data-help-section="actual_spending.actions">Sync Actual Rate → 30-Year Model</button>';
   html += '</div>';
   html += '</div>';
   return html;
@@ -205,7 +205,7 @@ export function renderSpendingSummary(d) {
   // and YTD spending cards in This Year Performance (same classifier).
   html += '<div class="spend-kpi"><span class="spend-kpi-value">' + fmtSpend(annualized) + '</span><span class="spend-kpi-label">Annualized Expenses</span>';
   if (annualized > 0) {
-    html += '<button class="btn tiny good" data-requires-app="1" onclick="applySpendingForecast()" data-help-section="actual_spending.actions">Sync Actual Rate → 30-Year Model</button>';
+    html += '<button class="btn tiny good" data-requires-app="1" data-on-click="applySpendingForecast()" data-help-section="actual_spending.actions">Sync Actual Rate → 30-Year Model</button>';
   }
   html += '</div>';
   html += '<div class="spend-kpi"><span class="spend-kpi-value">' + fmtSpend(budget || d.model_core_spending) + '</span><span class="spend-kpi-label">' + (budget ? 'Annual Budget' : 'Model Spending Categories') + '</span></div>';
@@ -280,9 +280,9 @@ export function renderSpendingBars(d) {
   }
 
   var html = '<h3 class="group-title">Income and Expenses by Tracking Type / Group / Category' +
-    ' <button class="btn tiny' + (exceptionsOnly ? ' primary' : '') + '" type="button" onclick="toggleSpendingExceptionsOnly()">' +
+    ' <button class="btn tiny' + (exceptionsOnly ? ' primary' : '') + '" type="button" data-on-click="toggleSpendingExceptionsOnly()">' +
     (exceptionsOnly ? 'Show all' : 'Show over/watch only') + '</button>' +
-    (window.spendingExpandedKeys.size ? ' <button class="btn tiny" type="button" onclick="collapseAllSpending()">Collapse all</button>' : '') +
+    (window.spendingExpandedKeys.size ? ' <button class="btn tiny" type="button" data-on-click="collapseAllSpending()">Collapse all</button>' : '') +
     '</h3>';
   html += '<div class="spend-bars">';
   html += '<div class="spend-bar-header"><span>Tracking type · Group · Category</span><span>Annualized vs. Annual Budget</span><span>YTD Actual | Annualized | Annual Budget | Projection</span></div>';
@@ -295,7 +295,7 @@ export function renderSpendingBars(d) {
     var typeExpanded = exceptionsOnly || window.spendingExpandedKeys.has('type:' + tt);
     var tytd = spendYtd(t), tann = spendAnnualized(t), tbud = spendBudget(t), tseed = spendProjectionSeed(t);
     var st = statusFor(tann, tbud);
-    html += '<div class="spend-bar-row spend-type-row ' + st.cls + '" onclick="toggleSpendingType(\'' + esc(tt).replace(/'/g, "\\'") + '\')">';
+    html += '<div class="spend-bar-row spend-type-row ' + st.cls + '" data-on-click="toggleSpendingType(\'' + esc(tt).replace(/'/g, "\\'") + '\')">';
     html += '<div class="spend-bar-label spend-type-label"><span class="spend-level-pill">Tracking Type</span><span class="spend-caret' + (typeExpanded ? ' open' : '') + '"></span><b>' + esc(tt) + '</b></div>';
     html += barCell(tann, tbud) + valCell(tytd, tann, tbud, tseed, st);
     html += '</div>';
@@ -307,7 +307,7 @@ export function renderSpendingBars(d) {
       var gExpanded = exceptionsOnly || window.spendingExpandedKeys.has('group:' + gkey);
       var gytd = spendYtd(g), gann = spendAnnualized(g), gbud = spendBudget(g), gseed = spendProjectionSeed(g);
       var gs = statusFor(gann, gbud);
-      html += '<div class="spend-bar-row spend-group-row ' + gs.cls + '" onclick="event.stopPropagation();toggleSpendingGroup(\'' + esc(gkey).replace(/'/g, "\\'") + '\')">';
+      html += '<div class="spend-bar-row spend-group-row ' + gs.cls + '" data-on-click="event.stopPropagation();toggleSpendingGroup(\'' + esc(gkey).replace(/'/g, "\\'") + '\')">';
       html += '<div class="spend-bar-label spend-group-label"><span class="spend-level-pill">Group</span><span class="spend-caret' + (gExpanded ? ' open' : '') + '"></span>' + esc(g.group) + '</div>';
       html += barCell(gann, gbud) + valCell(gytd, gann, gbud, gseed, gs);
       html += '</div>';
@@ -393,7 +393,7 @@ export function renderBusinessSection(d) {
       var hasMerchants = c.merchants && c.merchants.length > 1;
       var catExpanded = window.spendingExpandedKeys.has('cat:' + catKey);
       html += '<div class="spend-cat-row' + (hasMerchants ? ' expandable' : '') + '"' +
-        (hasMerchants ? ' onclick="toggleSpendingCat(\'' + esc(catKey).replace(/'/g, "\\'") + '\')"' : '') + '>' +
+        (hasMerchants ? ' data-on-click="toggleSpendingCat(\'' + esc(catKey).replace(/'/g, "\\'") + '\')"' : '') + '>' +
         '<span>' + (hasMerchants ? '<span class="spend-caret' + (catExpanded ? ' open' : '') + '"></span>' : '') + esc(c.category) +
         (hasMerchants ? ' <span class="spend-merch-count">' + c.merchants.length + '</span>' : '') + '</span>' +
         '<span>' + fmtSpend(c.actual) + '</span></div>';
@@ -498,16 +498,16 @@ function spendMapPanelHtml(st) {
   var groups = {};
   st.taxonomy.forEach(function (t) { (t.groups || []).forEach(function (g) { groups[g.group] = 1; }); });
   return '<div class="spend-map-panel">' +
-    '<input type="search" placeholder="Search categories..." oninput="spendMapFilter(' + i + ',this.value)"> ' +
-    '<select id="spendMapSel' + i + '" onchange="spendMapSelChanged(' + i + ')"><option value="">Choose a category...</option>' +
+    '<input type="search" placeholder="Search categories..." data-on-input="spendMapFilter(' + i + ',this.value)"> ' +
+    '<select id="spendMapSel' + i + '" data-on-change="spendMapSelChanged(' + i + ')"><option value="">Choose a category...</option>' +
     spendMapOptionsHtml(st.taxonomy) + '<option value="__new__">New category...</option></select>' +
     '<div id="spendMapNew' + i + '" style="display:none;margin-top:6px">' +
     '<label>Tracking type <select id="spendMapTT' + i + '">' + tts.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select></label> ' +
     '<label>Group <input id="spendMapGrp' + i + '" list="spendMapGrpList' + i + '" value="Other"></label>' +
     '<datalist id="spendMapGrpList' + i + '">' + Object.keys(groups).map(function (g) { return '<option value="' + esc(g) + '">'; }).join('') + '</datalist> ' +
     '<label>Label <input id="spendMapLbl' + i + '" value="' + esc(st.cat) + '"></label></div>' +
-    '<div style="margin-top:6px"><button class="btn primary" type="button"' + (st.busy ? ' disabled' : '') + ' onclick="spendMapConfirm(' + i + ')">Map</button> ' +
-    '<button class="btn" type="button" onclick="spendMapOpen(' + i + ')">Cancel</button>' +
+    '<div style="margin-top:6px"><button class="btn primary" type="button"' + (st.busy ? ' disabled' : '') + ' data-on-click="spendMapConfirm(' + i + ')">Map</button> ' +
+    '<button class="btn" type="button" data-on-click="spendMapOpen(' + i + ')">Cancel</button>' +
     (st.error ? ' <span class="small" style="color:#b00020">' + esc(st.error) + '</span>' : '') + '</div></div>';
 }
 
@@ -518,7 +518,7 @@ export function renderUnmappedWarning(d) {
   return '<div class="missing-list"><h3>' + cats.length + ' unmapped categories</h3>' +
     '<p>These transaction categories do not yet have a canonical Spending Category assignment and default to the Other group. Use <b>Map to category</b> to assign one.</p>' +
     '<ul>' + cats.map(function (c, i) {
-      return '<li>' + esc(c) + ' <button class="btn" type="button" onclick="spendMapOpen(' + i + ')">Map to category</button>' +
+      return '<li>' + esc(c) + ' <button class="btn" type="button" data-on-click="spendMapOpen(' + i + ')">Map to category</button>' +
         (open && open.idx === i ? spendMapPanelHtml(open) : '') + '</li>';
     }).join('') + '</ul></div>';
 }
@@ -545,3 +545,6 @@ Object.assign(window, {
   renderBusinessSection, renderUnmappedWarning,
   spendMapOpen, spendMapFilter, spendMapSelChanged, spendMapConfirm,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { applySpendingForecast, collapseAllSpending, loadSpendingDashboard, seedSpendingBudget,
+  spendMapConfirm, spendMapFilter, spendMapOpen, spendMapSelChanged, toggleSpendingCat, toggleSpendingExceptionsOnly, toggleSpendingGroup, toggleSpendingType,
+  navigateTo: (...a) => window.navigateTo(...a) });

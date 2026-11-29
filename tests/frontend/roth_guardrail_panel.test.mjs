@@ -118,8 +118,8 @@ test("tax bracket and ACA limit have their own on/off switches that follow the s
     g(),
     ctx({ idx: (k) => ({ roth_bracket_guardrail: 20, roth_aca_guardrail: 21 }[k] ?? null), val: () => "" }),
   );
-  assert.match(html, /editValue\(20,this\.checked\?'TRUE':'FALSE'/);
-  assert.match(html, /editValue\(21,this\.checked\?'TRUE':'FALSE'/);
+  assert.match(html, /editChecked\(20,this,'TRUE','FALSE'\)/);
+  assert.match(html, /editChecked\(21,this,'TRUE','FALSE'\)/);
 });
 
 test("a guardrail that is sized but not enforced still shows its dollars", () => {

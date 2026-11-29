@@ -63,7 +63,7 @@ describe("tierStatusHtml", () => {
     const html = sandbox.tierStatusHtml(ADVANCED_CUSTOMIZED, PRESETS);
     assert.match(html, /Plan tier: <b>Advanced \(customized\)<\/b>/);
     assert.match(html, /2 switches differ from the Advanced preset/);
-    assert.match(html, /onclick="pickPlanTier\('advanced'\)">Reset to Advanced preset</);
+    assert.match(html, /data-on-click="pickPlanTier\('advanced'\)">Reset to Advanced preset</);
   });
 
   test("matching the preset: no reset action", () => {
@@ -221,9 +221,9 @@ describe("interview and self-suggest (WP5.3)", () => {
     const html = sandbox.interviewHtml({ questions, answers: {}, result: null });
     assert.match(html, /How much detail\?/);
     assert.match(html, /Do you have a HELOC\?/);
-    assert.match(html, /disabled onclick="suggestFromInterview\(\)"/);
+    assert.match(html, /disabled data-on-click="suggestFromInterview\(\)"/);
     const ready = sandbox.interviewHtml({ questions, answers: { detail: "simple", heloc: false }, result: null });
-    assert.doesNotMatch(ready, /disabled onclick/);
+    assert.doesNotMatch(ready, /disabled data-on-click/);
     assert.equal((ready.match(/checked/g) || []).length, 2);
   });
 

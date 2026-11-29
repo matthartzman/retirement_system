@@ -25,7 +25,7 @@ export function hsInitial(hash, storage = globalThis.localStorage) {
   try { const t = JSON.parse(storage.getItem(HS_KEY)); if (hsTabOk(t)) return { tab: t, filters: {} }; } catch (e) { /* off or corrupt: Positions */ }
   return { tab: "positions", filters: {} };
 }
-export const hsBackHtml = (f) => (f && f.back === "sales" ? `<p class="hs-back"><a href="#sales_ledger?tab=fix" onclick="hsBack();return false">← Back to Sales Ledger</a></p>` : "");
+export const hsBackHtml = (f) => (f && f.back === "sales" ? `<p class="hs-back"><a href="#sales_ledger?tab=fix" data-on-click="hsBack();return false">← Back to Sales Ledger</a></p>` : "");
 export const hsTabBarHtml = (active) => window.tabBarHtml("hs", HOLDINGS_TABS, active, "hsSetTab", "Investment holdings sections", "workspace-tabs hs-tabbar");
 export function hsSetTab(id) {
   if (!hsTabOk(id)) return;
@@ -56,3 +56,4 @@ if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("load", () => setTimeout(hsGoHash, 400));
 }
 Object.assign(window, { HOLDINGS_TABS, hsParseHash, hsActivityLink, hsInitial, hsBackHtml, hsTabBarHtml, hsSetTab, hsBack, renderHoldingsTabs, hsGoHash });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { hsBack });

@@ -53,7 +53,7 @@ async function expandSheet(page, sheetIndex) {
 // the original value without depending on further UI interaction.
 async function sheetColOf(locator) {
   return locator.evaluate((el) => {
-    const m = (el.getAttribute('onchange') || '').match(
+    const m = (el.getAttribute('data-on-change') || '').match(
       /setWorkbookColWidth\('([^']*)','([^']*)'/,
     );
     return m ? { sheet: m[1], col: m[2] } : null;

@@ -86,7 +86,7 @@ export function rowIsSpendingSourceRow(r) {
 export function housingCostGroupsHtml(rows) {
   const cost = (rows || []).filter(rowIsHousingCost);
   let html =
-    '<div class="table-actions" data-help-section="spending_core.housing_costs"><button class="btn btn-sm" type="button" onclick="seedHousingRows()">Seed Housing Fields</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.housing_costs") || "") + '</div>';
+    '<div class="table-actions" data-help-section="spending_core.housing_costs"><button class="btn btn-sm" type="button" data-on-click="seedHousingRows()">Seed Housing Fields</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.housing_costs") || "") + '</div>';
   if (cost.length)
     html += '<div class="field-list">' + cost.map(fieldHtml).join("") + "</div>";
   return html;
@@ -127,7 +127,7 @@ export function spendingSourceTailHtml(tt) {
   if (tt !== "Housing") return "";
   return (
     homeImprovementsHtml(rowsForStep("spending_mortgage_events")) +
-    '<div class="section-note" data-kind="state" data-help-section="spending_core.home_links">See <a href="#" onclick="navigateTo(\'assets_special\');return false">Other Assets & Debts</a> and <a href="#" onclick="navigateTo(\'strategy_optimize\');return false">Optimize &rarr; Next Housing Move</a>. ' + (window.RPHelp?.sectionButtonHtml("spending_core.home_links") || "") + '</div>'
+    '<div class="section-note" data-kind="state" data-help-section="spending_core.home_links">See <a href="#" data-on-click="navigateTo(\'assets_special\');return false">Other Assets & Debts</a> and <a href="#" data-on-click="navigateTo(\'strategy_optimize\');return false">Optimize &rarr; Next Housing Move</a>. ' + (window.RPHelp?.sectionButtonHtml("spending_core.home_links") || "") + '</div>'
   );
 }
 
@@ -145,3 +145,4 @@ Object.assign(window, {
   spendingSourceHeadHtml,
   spendingSourceTailHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { navigateTo: (...a) => window.navigateTo(...a) });

@@ -61,7 +61,7 @@ export function tierCardsHtml(presets, profile, pageCounts) {
     const n = counts[t.key];
     html +=
       `<button type="button" class="pf-tier-card${selected ? " selected" : ""}" aria-pressed="${selected}" ` +
-      `data-requires-app="1" onclick="pickPlanTier('${esc(escJs(t.key))}')">` +
+      `data-requires-app="1" data-on-click="pickPlanTier('${esc(escJs(t.key))}')">` +
       `<span class="pf-tier-name">${esc(t.label)}</span>` +
       (Number.isFinite(n) ? `<span class="pf-tier-pages">${n} page${n === 1 ? "" : "s"}</span>` : "") +
       `<span class="pf-tier-desc">${esc(t.description || "")}</span>` +
@@ -86,7 +86,7 @@ export function tierStatusHtml(profile, presets) {
   html += "</span>";
   if (p.customized)
     html +=
-      `<button type="button" class="btn pf-tier-reset" data-requires-app="1" onclick="pickPlanTier('${esc(escJs(p.tier))}')">` +
+      `<button type="button" class="btn pf-tier-reset" data-requires-app="1" data-on-click="pickPlanTier('${esc(escJs(p.tier))}')">` +
       "Reset to " + esc(name) + " preset</button>";
   html += "</div>";
   if (!p.tier_stored)
@@ -172,7 +172,7 @@ export function fieldTierControlHtml(step, hiddenCount, expanded) {
   return (
     '<div class="section-note pf-show-advanced"><button class="btn" type="button" aria-pressed="' +
     (expanded ? "true" : "false") +
-    '" onclick="toggleFieldDetail(\'' +
+    '" data-on-click="toggleFieldDetail(\'' +
     esc(escJs(step)) +
     "')\">" +
     esc(label) +
@@ -213,7 +213,7 @@ export function featureSuggestionsHtml(suggestions) {
   list.forEach((s) => {
     html +=
       '<div class="pf-suggest-row"><span>' + esc(s.text || "Turn on " + s.name + "?") + "</span>" +
-      `<button type="button" class="btn" data-requires-app="1" onclick="setPlanFeatureSwitch('${esc(escJs(s.key))}', true)">Turn on ${esc(s.name)}</button></div>`;
+      `<button type="button" class="btn" data-requires-app="1" data-on-click="setPlanFeatureSwitch('${esc(escJs(s.key))}', true)">Turn on ${esc(s.name)}</button></div>`;
   });
   return html + "</div>";
 }
@@ -224,7 +224,7 @@ export function interviewHtml(state) {
   const qs = st.questions || [];
   if (!qs.length) return "";
   const answers = st.answers || {};
-  let html = '<form class="pf-interview" onsubmit="return false"><div class="pf-tier-head">Plan interview</div>';
+  let html = '<form class="pf-interview" data-on-submit="return false"><div class="pf-tier-head">Plan interview</div>';
   qs.forEach((q) => {
     html += '<fieldset class="pf-interview-q"><legend>' + esc(q.text) + "</legend>";
     const opts = q.kind === "choice" ? q.options || [] : [{ value: "true", label: "Yes" }, { value: "false", label: "No" }];
@@ -233,15 +233,15 @@ export function interviewHtml(state) {
       html +=
         `<label class="pf-interview-opt"><input type="radio" name="iv_${esc(q.id)}" value="${esc(o.value)}"` +
         (checked ? " checked" : "") +
-        ` onchange="setInterviewAnswer('${esc(escJs(q.id))}', '${esc(escJs(o.value))}')"> ${esc(o.label)}</label>`;
+        ` data-on-change="setInterviewAnswer('${esc(escJs(q.id))}', '${esc(escJs(o.value))}')"> ${esc(o.label)}</label>`;
     });
     html += "</fieldset>";
   });
   const ready = qs[0] && answers[qs[0].id];
   html +=
     '<div class="pf-interview-actions"><button type="button" class="btn" data-requires-app="1"' +
-    (ready ? "" : " disabled") + ' onclick="suggestFromInterview()">See my suggestion</button>' +
-    '<button type="button" class="btn" onclick="closePlanInterview()">Cancel</button></div>';
+    (ready ? "" : " disabled") + ' data-on-click="suggestFromInterview()">See my suggestion</button>' +
+    '<button type="button" class="btn" data-on-click="closePlanInterview()">Cancel</button></div>';
   return html + interviewResultHtml(st.result) + "</form>";
 }
 
@@ -255,7 +255,7 @@ export function interviewResultHtml(result) {
     html += "</ul>";
   } else html += ".</p>";
   html +=
-    '<button type="button" class="btn" data-requires-app="1" onclick="applyInterview()">Apply this suggestion</button></div>';
+    '<button type="button" class="btn" data-requires-app="1" data-on-click="applyInterview()">Apply this suggestion</button></div>';
   return html;
 }
 
@@ -327,7 +327,7 @@ export function planTierPickerHtml() {
     '<div class="pf-tier-intro">A tier is a starting set of features. Pick one, then turn any feature on or off below.</div>' +
     tierCardsHtml(presets, profile, counts) +
     tierStatusHtml(profile, presets) +
-    '<div class="pf-tier-status"><button type="button" class="btn" data-requires-app="1" onclick="openPlanInterview()">Not sure? Answer a few questions</button></div>' +
+    '<div class="pf-tier-status"><button type="button" class="btn" data-requires-app="1" data-on-click="openPlanInterview()">Not sure? Answer a few questions</button></div>' +
     interviewHtml(planInterview) +
     featureSuggestionsHtml(planTierPayload.suggestions) +
     "</section>"
@@ -414,3 +414,5 @@ Object.assign(window, {
   tierPreviewHtml,
   tierStatusHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { applyInterview, closePlanInterview, openPlanInterview, pickPlanTier,
+  setInterviewAnswer, setPlanFeatureSwitch, suggestFromInterview, toggleFieldDetail });

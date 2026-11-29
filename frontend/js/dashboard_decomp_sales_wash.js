@@ -12,8 +12,8 @@ export function swCardHtml(c, i) {
   return `<div class="sw-card" id="swCard${i}"><h4>${esc(c.symbol)} · ${esc(c.account)} · ${esc(c.sale_date)}</h4>` +
     `<p>Sold at a loss: ${esc(String(+c.shares.toFixed(4)))} shares for ${swMoney(c.proceeds)}, loss ${swMoney(c.loss)} (${Number(c.lots)} lot${c.lots === 1 ? "" : "s"}).</p><p>Replacement purchases:</p><ul>${rep}</ul>` +
     `<p><b>Disallowed ${swMoney(c.disallowed)} of ${swMoney(c.loss)} · ${swMoney(c.deductible)} still deductible</b></p>` +
-    `<div class="sl-filters"><label>Review <select id="swOutcome${i}" onchange="swOutcomeChanged(${i})">${SW_OUTCOMES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label> ` +
-    `<label id="swReasonLabel${i}" hidden>Reason <input id="swReason${i}" size="30" placeholder="why it is not a wash sale"></label> <button class="btn" type="button" onclick="swSave(${i})">Save review</button></div></div>`;
+    `<div class="sl-filters"><label>Review <select id="swOutcome${i}" data-on-change="swOutcomeChanged(${i})">${SW_OUTCOMES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label> ` +
+    `<label id="swReasonLabel${i}" hidden>Reason <input id="swReason${i}" size="30" placeholder="why it is not a wash sale"></label> <button class="btn" type="button" data-on-click="swSave(${i})">Save review</button></div></div>`;
 }
 // Prevention: one line per loss sale still inside its 30 days; it goes away on its own when the window closes.
 export function swWindowsHtml(list = swWindows) {
@@ -27,9 +27,9 @@ export function swHtml(d = swData) {
   if (!d) return `<p class="muted">Loading…</p>`;
   const msg = panelMsgHtml("sw", swMessage);
   const done = d.reviewed.length ? `<details><summary>Reviewed (${d.reviewed.length})</summary><ul>` + d.reviewed.map((r, i) =>
-    `<li>${esc(r.label)}: ${esc((SW_OUTCOMES.find((o) => o[0] === r.outcome) || [0, r.outcome])[1])}${r.reason ? ` (${esc(r.reason)})` : ""} <button class="btn" type="button" onclick="swUndo(${i})">Undo</button></li>`).join("") + `</ul></details>` : "";
+    `<li>${esc(r.label)}: ${esc((SW_OUTCOMES.find((o) => o[0] === r.outcome) || [0, r.outcome])[1])}${r.reason ? ` (${esc(r.reason)})` : ""} <button class="btn" type="button" data-on-click="swUndo(${i})">Undo</button></li>`).join("") + `</ul></details>` : "";
   return `${msg}${swWindowsHtml()}${d.cards.length ? d.cards.map(swCardHtml).join("") : `<p class="muted">No wash sales to review.</p>`}${done}` +
-    `<button class="btn" type="button" onclick="swRefresh()">Check for wash sales</button>`;
+    `<button class="btn" type="button" data-on-click="swRefresh()">Check for wash sales</button>`;
 }
 export const renderSalesWash = () => { if (swData === null) setTimeout(loadSalesWash, 0); return `<div id="swRoot">${swHtml()}</div>`; };
 // Flagged sales are bad; otherwise the last-run marker warns "never run" or "stale" (a scan clears it).
@@ -71,3 +71,4 @@ export function swSave(i) {
 export const swUndo = (i) => swPost("/api/sales/wash/review/clear", { sale_key: swData.reviewed[i].sale_key }, "Review undone; the sale is back in the list.");
 export const swRefresh = () => swPost("/api/sales/wash/refresh", {}, "Wash-sale check done.");
 Object.assign(window, { swWindowsHtml, swValidate, swCardHtml, swHtml, renderSalesWash, swSummary, swStateText, loadSalesWash, swOutcomeChanged, swSave, swUndo, swRefresh });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { swOutcomeChanged, swRefresh, swSave, swUndo });

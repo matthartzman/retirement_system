@@ -100,7 +100,7 @@ export function updatePlanStateBanner() {
       cls += " warn";
       title = "Unsaved edits";
       detail = `${unsaved} pending change${unsaved === 1 ? "" : "s"} must be saved before reports are current.`;
-      action = `<button class="btn primary" type="button" data-requires-app="1" onclick="saveAll(true)">Save Changes</button>`;
+      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="saveAll(true)">Save Changes</button>`;
     } else if (stats.missing && stats.missing.length) {
       cls += " warn";
       title = "Required inputs missing";
@@ -111,13 +111,13 @@ export function updatePlanStateBanner() {
       title = "No current report package";
       detail =
         "Build reports to create the workbook, dashboard, and Results Explorer model.";
-      action = `<button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Build Reports</button>`;
+      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button>`;
     } else if (!planStateFresh()) {
       cls += " warn";
       title = "Reports may be stale";
       detail =
         "Saved plan data or build status changed after the last confirmed build.";
-      action = `<button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Rebuild</button>`;
+      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>`;
     } else {
       cls += " ok";
       title = "Reports current";
@@ -327,3 +327,4 @@ Object.assign(window, {
   overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
   reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus });

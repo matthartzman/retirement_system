@@ -42,7 +42,7 @@ describe("Monarch auto-update card has no manual save button", () => {
     const html = sandbox.monarchAutoUpdateControlsHtml();
     assert.match(
       html,
-      /id="monarchAutoUpdateEnabled"[^>]*onchange="[^"]*saveMonarchAutoUpdatePolicy\(\)/,
+      /id="monarchAutoUpdateEnabled"[^>]*data-on-change="[^"]*saveMonarchAutoUpdatePolicy\(\)/,
     );
   });
 
@@ -51,7 +51,7 @@ describe("Monarch auto-update card has no manual save button", () => {
     const html = sandbox.monarchAutoUpdateControlsHtml();
     assert.match(
       html,
-      /id="monarchAutoUpdateSourceDir"[^>]*onblur="[^"]*saveMonarchAutoUpdatePolicy\(\)/,
+      /id="monarchAutoUpdateSourceDir"[^>]*data-on-blur="[^"]*saveMonarchAutoUpdatePolicy\(\)/,
     );
   });
 });
@@ -126,7 +126,7 @@ describe("Monarch auto-update card shows busy state while running an import", ()
     const inFlight = sandbox.runMonarchAutoUpdateNow().catch(() => {});
 
     const busyHtml = sandbox.monarchAutoUpdateControlsHtml();
-    assert.match(busyHtml, /disabled[^>]*onclick="[^"]*runMonarchAutoUpdateNow\(\)/);
+    assert.match(busyHtml, /disabled[^>]*data-on-click="[^"]*runMonarchAutoUpdateNow\(\)/);
     assert.match(busyHtml, />Importing…</);
 
     gate.resolve({ success: true, upsert: { added: 1, updated: 0 } });
@@ -134,7 +134,7 @@ describe("Monarch auto-update card shows busy state while running an import", ()
 
     const doneHtml = sandbox.monarchAutoUpdateControlsHtml();
     assert.match(doneHtml, />Import now</);
-    assert.doesNotMatch(doneHtml, /disabled[^>]*onclick="[^"]*runMonarchAutoUpdateNow\(\)/);
+    assert.doesNotMatch(doneHtml, /disabled[^>]*data-on-click="[^"]*runMonarchAutoUpdateNow\(\)/);
   });
 
   test("the running flag is cleared even when the run call throws", async () => {
@@ -147,6 +147,6 @@ describe("Monarch auto-update card shows busy state while running an import", ()
 
     const doneHtml = sandbox.monarchAutoUpdateControlsHtml();
     assert.match(doneHtml, />Import now</);
-    assert.doesNotMatch(doneHtml, /disabled[^>]*onclick="[^"]*runMonarchAutoUpdateNow\(\)/);
+    assert.doesNotMatch(doneHtml, /disabled[^>]*data-on-click="[^"]*runMonarchAutoUpdateNow\(\)/);
   });
 });

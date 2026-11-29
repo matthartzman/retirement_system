@@ -3,7 +3,7 @@
 // back to <body> after an edit -- it has the exact same "autosave, then
 // synchronous renderMain()" shape as the Workbook Formatting width field and
 // the Holdings account-select (dashboard_decomp_ytd_and_plan_folder_io.js:655,
-// oninput="ytdTxSearch=this.value;resetYtdTxnPage();renderMain()"), but was
+// data-on-input="setYtdTxFilter('ytdTxSearch',this.value)"), but was
 // never opted into the data-focus-key mechanism. The human reviewed the sweep
 // evidence and chose to opt this field in now.
 //

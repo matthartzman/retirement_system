@@ -3518,6 +3518,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_field_render.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "rows",
       "file": "frontend/js/dashboard_decomp_field_render.js",
       "kind": "read",
@@ -8426,6 +8432,30 @@
       "scope": "inside-function"
     },
     {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "rows",
       "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
       "kind": "assign",
@@ -8627,7 +8657,7 @@
       "name": "ytdAccountFilter",
       "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
       "kind": "assign",
-      "scope": "inline-html-handler"
+      "scope": "inside-function"
     },
     {
       "name": "ytdAccountFilter",
@@ -8681,7 +8711,7 @@
       "name": "ytdCategoryFilter",
       "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
       "kind": "assign",
-      "scope": "inline-html-handler"
+      "scope": "inside-function"
     },
     {
       "name": "ytdCategoryFilter",
@@ -9083,7 +9113,13 @@
       "name": "ytdTxColsCollapsed",
       "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
       "kind": "assign",
-      "scope": "inline-html-handler"
+      "scope": "inside-function"
+    },
+    {
+      "name": "ytdTxColsCollapsed",
+      "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
+      "kind": "read",
+      "scope": "inside-function"
     },
     {
       "name": "ytdTxColsCollapsed",
@@ -9197,7 +9233,7 @@
       "name": "ytdTxSearch",
       "file": "frontend/js/dashboard_decomp_ytd_and_plan_folder_io.js",
       "kind": "assign",
-      "scope": "inline-html-handler"
+      "scope": "inside-function"
     },
     {
       "name": "ytdTxSearch",
@@ -9536,6 +9572,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "closeChartModal",
+      "file": "frontend/js/dashboard_shared_helpers.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "activeStep",
       "file": "frontend/js/dashboard_source_truth_banners.js",
       "kind": "read",
@@ -9692,6 +9734,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "setPlanningCaseActive",
+      "file": "frontend/js/planning_workbench_ui.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "dirty",
       "file": "frontend/js/remote_mode.js",
       "kind": "read",
@@ -9701,7 +9749,7 @@
       "name": "detailResultsSearchText",
       "file": "frontend/js/reports_ui.js",
       "kind": "assign",
-      "scope": "inline-html-handler"
+      "scope": "inside-function"
     },
     {
       "name": "detailedProgressHtml",
@@ -9749,6 +9797,12 @@
       "name": "renderDetailedResultsNav",
       "file": "frontend/js/reports_ui.js",
       "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/reports_ui.js",
+      "kind": "call",
       "scope": "inside-function"
     },
     {

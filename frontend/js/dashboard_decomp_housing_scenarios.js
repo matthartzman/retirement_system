@@ -125,7 +125,7 @@ export function inactiveValuesPanel(stepId) {
     .map(({ row, state }) => {
       const action = state.noReveal
         ? `<span class="small">${esc(state.actionLabel || "Edit the active source instead")}</span>`
-        : `<button class="btn" type="button" onclick="revealInactiveRow(${row.row_index})">${esc(state.actionLabel || "Edit to activate")}</button>`;
+        : `<button class="btn" type="button" data-on-click="revealInactiveRow(${row.row_index})">${esc(state.actionLabel || "Edit to activate")}</button>`;
       const label = state.displayLabel || humanLabel(row.label, row);
       return `<tr><td><b>${esc(label)}</b><div class="small">${esc(friendlyGroup(row))}</div></td><td>${esc(inactiveValueDisplay(row, state))}</td><td>${esc(formatAcronyms(state.reason || "This value is currently not consumed by the build."))}</td><td>${esc(formatAcronyms(state.activation || "Change the controlling setting for this page."))}</td><td>${esc(formatAcronyms(state.effect || fieldGuidance(row).impact))}</td><td>${action}</td></tr>`;
     })
@@ -447,7 +447,7 @@ export function rowIsRentInput(r) {
 // dwelling, so area type omits the optimizer's "any" search wildcard.
 function _housingDwellingSelect(row, options) {
   const cur = String(valOf(row) || "").trim();
-  return `<select data-row="${row.row_index}" onchange="editValue(${row.row_index},this.value,this)" onfocus="showFieldHelp(${row.row_index})">${options.map((o) => `<option value="${esc(o.value)}" ${norm(o.value) === norm(cur) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  return `<select data-row="${row.row_index}" data-on-change="editValue(${row.row_index},this.value,this)" data-on-focus="showFieldHelp(${row.row_index})">${options.map((o) => `<option value="${esc(o.value)}" ${norm(o.value) === norm(cur) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
 }
 
 export function housingAreaTypeSelect(row) {
@@ -455,7 +455,7 @@ export function housingAreaTypeSelect(row) {
     .trim()
     .toLowerCase();
   const opts = HOUSING_DWELLING_OPTIONS.areaTypes;
-  return `<select data-row="${row.row_index}" onchange="editValue(${row.row_index},this.value,this)" onfocus="showFieldHelp(${row.row_index})"><option value="">Select area type</option>${opts.map((o) => `<option value="${o.value}" ${norm(o.value) === norm(cur) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  return `<select data-row="${row.row_index}" data-on-change="editValue(${row.row_index},this.value,this)" data-on-focus="showFieldHelp(${row.row_index})"><option value="">Select area type</option>${opts.map((o) => `<option value="${o.value}" ${norm(o.value) === norm(cur) ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
 }
 
 export function housingBedroomsSelect(row) {
@@ -632,7 +632,7 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
     '<div class="section-note" style="margin-top:4px;margin-bottom:8px">' +
     '<button class="btn btn-sm" type="button" data-requires-app="1"' +
     (estimateReady ? "" : ' disabled title="' + estimateHint + '"') +
-    ' onclick="estimateHousingFromState(' +
+    ' data-on-click="estimateHousingFromState(' +
     stepNum +
     ')">' +
     "Estimate fields" +
@@ -647,7 +647,7 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
   if (cachedEst) {
     var restoreLinks = Object.keys(restoreFieldLabels)
       .filter((lbl) => cachedEst[lbl] !== null && cachedEst[lbl] !== undefined)
-      .map((lbl) => '<button class="btn tiny" type="button" onclick="restoreHousingEstimateField(' + stepNum + ",'" + lbl + '\')">⇺ ' + esc(restoreFieldLabels[lbl]) + "</button>")
+      .map((lbl) => '<button class="btn tiny" type="button" data-on-click="restoreHousingEstimateField(' + stepNum + ",'" + lbl + '\')">⇺ ' + esc(restoreFieldLabels[lbl]) + "</button>")
       .join(" ");
     if (restoreLinks) estimateBtn += '<div class="section-note small" data-kind="state" style="margin-bottom:8px">Restore app estimate for one field: ' + restoreLinks + "</div>";
     // §6.4 site 6: start_year moved since this estimate was fetched, so the
@@ -664,7 +664,7 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
         cachedEst.__year +
         ". Re-estimate for " +
         startYearVal +
-        '? <button class="btn tiny" type="button" onclick="estimateHousingFromState(' +
+        '? <button class="btn tiny" type="button" data-on-click="estimateHousingFromState(' +
         stepNum +
         ')">Re-estimate</button></div>';
     }
@@ -677,12 +677,12 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
       '<div class="btn-toggle-group">' +
       '<button type="button" class="btn-toggle' +
       (isPurchase ? " active" : "") +
-      '" onclick="editValue(' +
+      '" data-on-click="editValue(' +
       typeRow.row_index +
       ",'purchase',null);renderMain()\">Buy</button>" +
       '<button type="button" class="btn-toggle' +
       (!isPurchase ? " active" : "") +
-      '" onclick="editValue(' +
+      '" data-on-click="editValue(' +
       typeRow.row_index +
       ",'rent',null);renderMain()\">Rent</button>" +
       '</div></div>';
@@ -693,7 +693,7 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
     esc(stepLabel) +
     '</summary><div class="section-body">';
   html +=
-    '<button class="btn danger" type="button" onclick="clearHousingNextStep(' +
+    '<button class="btn danger" type="button" data-on-click="clearHousingNextStep(' +
     stepNum +
     ')">Clear This Step</button>';
   html += typeToggle;
@@ -708,7 +708,7 @@ export function renderNextHousingStepSection(stepRows, stepLabel, stepNum) {
   var zipFieldHtml =
     '<div class="field"><div class="field-label">ZIP</div>' +
     '<input type="text" class="zip" maxlength="5" inputmode="numeric" value="' + esc(zipValue) + '" ' +
-    'onchange="resolveHousingStepZip(' + stepNum + ',this.value)">' +
+    'data-on-change="resolveHousingStepZip(' + stepNum + ',this.value)">' +
     zipErrorHtml +
     "</div>";
   html +=
@@ -847,7 +847,7 @@ export function nextHousingMoveInputsHtml(rs) {
   // WP12.8: keep the home and rent it out, via Rental Properties' convert dialog (rent asked there).
   if (typeof housingOptRentOutOn === "function" && housingOptRentOutOn())
     html +=
-      '<div class="table-actions"><button class="btn btn-sm" type="button" onclick="rpConvertFromHousing()">Convert my home to a rental</button></div>';
+      '<div class="table-actions"><button class="btn btn-sm" type="button" data-on-click="rpConvertFromHousing()">Convert my home to a rental</button></div>';
   if (nextStep1Rows.length)
     html += renderNextHousingStepSection(nextStep1Rows, "Next Housing Step 1", 1);
   if (nextStep2Rows.length)
@@ -856,7 +856,7 @@ export function nextHousingMoveInputsHtml(rs) {
     html +=
       '<details><summary class="section-header">Next Housing Step (Purchase)</summary><div class="section-body">';
     html +=
-      '<div class="section-note" data-kind="state">Next-step housing fields not found. <button class="btn btn-sm" type="button" onclick="seedHousingRows()">Seed Housing Fields</button></div>';
+      '<div class="section-note" data-kind="state">Next-step housing fields not found. <button class="btn btn-sm" type="button" data-on-click="seedHousingRows()">Seed Housing Fields</button></div>';
     html += "</div></details>";
   }
   return `<div data-help-section="spending_core.next_housing_move">${html}</div>`;
@@ -922,7 +922,7 @@ export function nextHousingMoveOffNoteHtml(rs) {
   const list = n
     ? `<ul class="small next-housing-saved">${saved.map((f) => `<li>${esc(f.label)}: ${esc(f.value)}</li>`).join("")}</ul>`
     : "";
-  return `<div class="section-note" data-kind="state">Off \u2014 ${n} saved ${n === 1 ? "field" : "fields"} not applied: the plan assumes you stay in your current home and state. <a href="#" onclick="navigateTo('optional_functions');return false">Open Plan Features</a></div>${list}`;
+  return `<div class="section-note" data-kind="state">Off \u2014 ${n} saved ${n === 1 ? "field" : "fields"} not applied: the plan assumes you stay in your current home and state. <a href="#" data-on-click="navigateTo('optional_functions');return false">Open Plan Features</a></div>${list}`;
 }
 
 export function homeSaleScenarioYearRow(home) {
@@ -1316,7 +1316,7 @@ export async function deleteSavedScenarioSet(id) {
 export function renderScenarioTemplatesHtml() {
   let html = '<div class="scenario-template-grid">';
   SCENARIO_TEMPLATES.forEach((t) => {
-    html += `<div class="scenario-template-card"><div class="scenario-template-card-head"><h4>${esc(t.title)}</h4><p class="small">${esc(t.desc)}</p><button class="btn" type="button" onclick="applyScenarioTemplate('${escJs(t.id)}')">Apply template</button></div>${scenarioDiffTableHtml(scenarioTemplateDiffItems(t), "Template assumptions are already set this way.")}</div>`;
+    html += `<div class="scenario-template-card"><div class="scenario-template-card-head"><h4>${esc(t.title)}</h4><p class="small">${esc(t.desc)}</p><button class="btn" type="button" data-on-click="applyScenarioTemplate('${escJs(t.id)}')">Apply template</button></div>${scenarioDiffTableHtml(scenarioTemplateDiffItems(t), "Template assumptions are already set this way.")}</div>`;
   });
   html += "</div>";
   return html;
@@ -1332,7 +1332,7 @@ export function renderSavedScenarioSetsHtml() {
     const date = set.created_at
       ? new Date(set.created_at).toLocaleString()
       : "";
-    html += `<details class="scenario-set-card"><summary><b>${esc(set.name)}</b><span>${esc(date)} · ${(set.items || []).length} assumption${(set.items || []).length === 1 ? "" : "s"}</span></summary><div class="scenario-set-body">${scenarioDiffTableHtml(diffs, "This saved set matches the current scenario assumptions.")}<div class="table-actions"><button class="btn" type="button" onclick="applySavedScenarioSet('${escJs(set.id)}')">Apply saved set</button>${deleteIconBtn(`deleteSavedScenarioSet('${escJs(set.id)}')`)}</div></div></details>`;
+    html += `<details class="scenario-set-card"><summary><b>${esc(set.name)}</b><span>${esc(date)} · ${(set.items || []).length} assumption${(set.items || []).length === 1 ? "" : "s"}</span></summary><div class="scenario-set-body">${scenarioDiffTableHtml(diffs, "This saved set matches the current scenario assumptions.")}<div class="table-actions"><button class="btn" type="button" data-on-click="applySavedScenarioSet('${escJs(set.id)}')">Apply saved set</button>${deleteIconBtn(`deleteSavedScenarioSet('${escJs(set.id)}')`)}</div></div></details>`;
   });
   html += "</div>";
   return html;
@@ -1354,7 +1354,7 @@ export function renderCurrentScenarioOverridesHtml(rs) {
 }
 
 export function renderScenarioManagementPanel(rs) {
-  return `<section class="scenario-management" data-help-section="strategy_scenarios.change_sets"><div class="scenario-management-head"><div><span class="eyebrow">Planning Workbench</span><h3>Scenario Change Sets</h3></div><button class="btn primary" type="button" onclick="saveCurrentScenarioSet()">Save current scenario set</button></div><details><summary>Scenario templates</summary>${renderScenarioTemplatesHtml()}</details><details><summary>Saved named scenario sets</summary>${renderSavedScenarioSetsHtml()}</details><details><summary>Current scenario overrides</summary>${renderCurrentScenarioOverridesHtml(rs)}</details></section>`;
+  return `<section class="scenario-management" data-help-section="strategy_scenarios.change_sets"><div class="scenario-management-head"><div><span class="eyebrow">Planning Workbench</span><h3>Scenario Change Sets</h3></div><button class="btn primary" type="button" data-on-click="saveCurrentScenarioSet()">Save current scenario set</button></div><details><summary>Scenario templates</summary>${renderScenarioTemplatesHtml()}</details><details><summary>Saved named scenario sets</summary>${renderSavedScenarioSetsHtml()}</details><details><summary>Current scenario overrides</summary>${renderCurrentScenarioOverridesHtml(rs)}</details></section>`;
 }
 
 export function renderScenarios() {
@@ -1403,11 +1403,8 @@ export async function seedHousingRows() {
   }
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   primaryHomeRows,
   primaryHomeFieldsHtml,
@@ -1464,3 +1461,6 @@ Object.assign(window, {
   renderScenarios,
   seedHousingRows,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { applySavedScenarioSet, applyScenarioTemplate, clearHousingNextStep,
+  deleteSavedScenarioSet, estimateHousingFromState, resolveHousingStepZip, revealInactiveRow, saveCurrentScenarioSet, seedHousingRows,
+  navigateTo: (...a) => window.navigateTo(...a) });

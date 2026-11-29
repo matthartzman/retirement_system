@@ -289,3 +289,4 @@ Object.assign(window, {
   buildWarningsBannerHtml, downloadWithBuild, reportsAndReviewCanBuild,
   reportsAndReviewDownloadWorkbook, runBuild,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { downloadWithBuild, reportsAndReviewDownloadWorkbook, runBuild });

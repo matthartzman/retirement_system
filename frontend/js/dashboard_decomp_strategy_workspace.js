@@ -92,7 +92,7 @@ export function featureGatedNote(key, opts = {}) {
   const countNote = (n ? ` ${offRowsLabel(n)}.` : "") + (engineIgnoredWarning(meta) ? ` ${engineIgnoredWarning(meta)}` : "");
   // Every optional feature's switch lives on Plan Features only -- no inline
   // switch here, just the one link.
-  const action = `<a href="#" onclick="navigateTo('optional_functions');return false">Turn it on in Plan Features</a>`;
+  const action = `<a href="#" data-on-click="navigateTo('optional_functions');return false">Turn it on in Plan Features</a>`;
   return `<div class="section-note">${esc(title)} is off.${countNote} ${action}.</div>`;
 }
 
@@ -141,7 +141,7 @@ export function strategySection(key, title, bodyFn, gateStepId, defaultOpen, off
     : open
       ? bodyFn()
       : "";
-  return `<details class="strategy-section" data-dkey="strategy:${esc(key)}"${open ? " open" : ""} ontoggle="strategySectionToggle('${escJs(key)}',this.open)"><summary class="section-header">${esc(title)}</summary><div class="section-body">${body}</div></details>`;
+  return `<details class="strategy-section" data-dkey="strategy:${esc(key)}"${open ? " open" : ""} data-on-toggle="strategySectionToggle('${escJs(key)}',this.open)"><summary class="section-header">${esc(title)}</summary><div class="section-body">${body}</div></details>`;
 }
 
 // A screen is a list of section descriptors rendered in order. The first
@@ -474,7 +474,7 @@ export function renderStrategyWorkbench() {
           W.stressSelectorHtml(ctx, cases) +
           '<div class="feature-card" data-help-section="strategy_workbench.decision_panel"><h3>Decision panel</h3>' +
           (active
-            ? `<p><b>Selected:</b> ${esc(active.name)}</p><div class="pane-actions"><button class="btn primary" type="button" onclick="planningCaseAdopt('${escJs(active.case_id)}')">Adopt via source pages</button><button class="btn" type="button" data-step-id="build_impact">View impact</button><button class="btn" type="button" onclick="planningCaseArchive('${escJs(active.case_id)}')">Archive/no action</button></div>`
+            ? `<p><b>Selected:</b> ${esc(active.name)}</p><div class="pane-actions"><button class="btn primary" type="button" data-on-click="planningCaseAdopt('${escJs(active.case_id)}')">Adopt via source pages</button><button class="btn" type="button" data-step-id="build_impact">View impact</button><button class="btn" type="button" data-on-click="planningCaseArchive('${escJs(active.case_id)}')">Archive/no action</button></div>`
             : '<p class="small" data-kind="state">Select or create a case to make a decision.</p>') +
           "</div></div>",
       },
@@ -486,11 +486,8 @@ export function renderStrategyWorkbench() {
   );
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// ontoggle="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 if (typeof window !== "undefined") Object.assign(window, {
   strategySectionOpenMap,
   strategySectionResetOpenCache,
@@ -509,3 +506,5 @@ if (typeof window !== "undefined") Object.assign(window, {
   gainHarvestBlock,
   withdrawalMiscBlock,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { strategySectionToggle, navigateTo: (...a) => window.navigateTo(...a),
+  planningCaseAdopt: (...a) => window.planningCaseAdopt(...a), planningCaseArchive: (...a) => window.planningCaseArchive(...a) });

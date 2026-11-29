@@ -130,7 +130,7 @@ function htLotLinks(l) {
   const a = (f, text) => ` <a class="ht-link" href="${esc(window.hsActivityLink({ account: l.account, symbol: l.symbol, ...f }))}">${text}</a>`;
   const managed = window.isManagedHoldingAccount && window.isManagedHoldingAccount(l.account);
   const w = window.tlWashFor && l.shares ? window.tlWashFor(l.account, l.symbol, l.purchase_date, l.basis / l.shares) : null;
-  const mark = w ? ` <a class="sl-chip" href="#sales_ledger?tab=fix&amp;sec=wash" onclick="if(window.slGo){slGo('fix','wash');return false}" title="Includes $${esc(w.wash_adjustment.toFixed(2))} of a disallowed wash-sale loss; the holding period counts from ${esc(w.tacked_date)}">incl. $${esc(w.wash_adjustment.toFixed(2))} wash</a>` : "";
+  const mark = w ? ` <a class="sl-chip" href="#sales_ledger?tab=fix&amp;sec=wash" data-on-click="slGo('fix','wash');return false" title="Includes $${esc(w.wash_adjustment.toFixed(2))} of a disallowed wash-sale loss; the holding period counts from ${esc(w.tacked_date)}">incl. $${esc(w.wash_adjustment.toFixed(2))} wash</a>` : "";
   return mark + (managed && !l.purchase_date ? ` <span class="sl-chip">date not on file</span>${a({ type: "opening", source: "backfill" }, "Fix date")}` : "") + a({}, "History") + (managed ? a({}, "Edit in Activity") : "");
 }
 function htRows(nodes, depth, total, out) {
@@ -139,7 +139,7 @@ function htRows(nodes, depth, total, out) {
     const gain = n.row.gain, share = total.value ? (n.row.value / total.value) * 100 : 0;
     const lot = n.dim === "lot";
     out.push(`<tr class="ht-row ht-${n.dim}" data-depth="${depth}"><td style="padding-left:${depth * 18 + 6}px">`
-      + (has ? `<button type="button" class="ht-twisty" aria-expanded="${open}" onclick="toggleHoldingsTreeNode('${esc(n.path.replace(/'/g, "\\'"))}')">${open ? "▾" : "▸"}</button> ` : '<span class="ht-twisty-gap"></span>')
+      + (has ? `<button type="button" class="ht-twisty" aria-expanded="${open}" data-on-click="toggleHoldingsTreeNode('${esc(n.path.replace(/'/g, "\\'"))}')">${open ? "▾" : "▸"}</button> ` : '<span class="ht-twisty-gap"></span>')
       + `<span title="${esc(HT_DIMENSIONS[n.dim])}">${esc(n.label)}</span>${n.title ? ` <span class="muted ticker-title">${esc(n.title)}</span>` : ""}${lot ? htLotLinks(n.lot) : ""}</td>`
       + `<td class="ht-num">${esc(htShares(n.row.shares))}</td><td class="ht-num">${esc(htUnit(n.row.unitCost))}</td><td class="ht-num">${esc(htMoney(n.row.basis))}</td>`
       + `<td class="ht-num">${esc(htMoney(n.row.value))}</td>${htGainCell(gain, n.row.unpriced)}`
@@ -163,19 +163,20 @@ export function renderHoldingsTree(rows, labelOf) {
   const order = htOrder(), levels = order.filter((d) => d !== "lot");
   const unused = Object.keys(HT_DIMENSIONS).filter((d) => d !== "lot" && !levels.includes(d));
   const tree = htBuildTree(htLots(rows), order, labelOf);
-  const chips = levels.map((d, i) => `<span class="chip"><button type="button" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(HT_DIMENSIONS[d])} earlier" onclick="stepHoldingsTreeDim('${d}',-1)">◂</button>`
-    + `<span>${esc(HT_DIMENSIONS[d])}</span><button type="button" ${i === levels.length - 1 ? "disabled" : ""} aria-label="Move ${esc(HT_DIMENSIONS[d])} later" onclick="stepHoldingsTreeDim('${d}',1)">▸</button>`
-    + `<button type="button" aria-label="Stop grouping by ${esc(HT_DIMENSIONS[d])}" onclick="toggleHoldingsTreeDim('${d}')">×</button></span>`).join("")
+  const chips = levels.map((d, i) => `<span class="chip"><button type="button" ${i === 0 ? "disabled" : ""} aria-label="Move ${esc(HT_DIMENSIONS[d])} earlier" data-on-click="stepHoldingsTreeDim('${d}',-1)">◂</button>`
+    + `<span>${esc(HT_DIMENSIONS[d])}</span><button type="button" ${i === levels.length - 1 ? "disabled" : ""} aria-label="Move ${esc(HT_DIMENSIONS[d])} later" data-on-click="stepHoldingsTreeDim('${d}',1)">▸</button>`
+    + `<button type="button" aria-label="Stop grouping by ${esc(HT_DIMENSIONS[d])}" data-on-click="toggleHoldingsTreeDim('${d}')">×</button></span>`).join("")
     + `<span class="chip fixed" title="Lots are always the last level">Lot</span>`
-    + unused.map((d) => `<button type="button" class="chip off" aria-label="Also group by ${esc(HT_DIMENSIONS[d])}" onclick="toggleHoldingsTreeDim('${d}')">+ ${esc(HT_DIMENSIONS[d])}</button>`).join("");
+    + unused.map((d) => `<button type="button" class="chip off" aria-label="Also group by ${esc(HT_DIMENSIONS[d])}" data-on-click="toggleHoldingsTreeDim('${d}')">+ ${esc(HT_DIMENSIONS[d])}</button>`).join("");
   const paths = JSON.stringify(htPaths(tree.nodes)).replace(/"/g, "&quot;");
   const body = htRows(tree.nodes, 0, tree.total, []).join("");
   return `<div class="holdings" data-help-section="holdings.plan_holdings"><h3 class="group-title">Plan Holdings</h3>`
     + `<div class="group-by"><span class="group-by-label">Group by</span>${chips}`
-    + `<button class="btn" type="button" onclick="setHoldingsTreeAll(true, ${paths})">Expand all</button><button class="btn" type="button" onclick="setHoldingsTreeAll(false, [])">Collapse all</button></div>`
+    + `<button class="btn" type="button" data-on-click="setHoldingsTreeAll(true, ${paths})">Expand all</button><button class="btn" type="button" data-on-click="setHoldingsTreeAll(false, [])">Collapse all</button></div>`
     + `<div class="lot-table-wrap pinned-col"><table class="lot-table ht-table"><thead><tr><th>Name</th><th>Shares</th><th>Unit cost</th><th>Cost basis</th><th>Current value${htAsOf()}</th><th>Gain</th><th>Share</th></tr></thead><tbody>`
     + (body || `<tr><td colspan="7" class="muted">No holdings yet.</td></tr>`)
     + `<tr class="ht-total"><td><b>Total</b></td><td class="ht-num">${esc(htShares(tree.total.shares))}</td><td class="ht-num"></td><td class="ht-num">${esc(htMoney(tree.total.basis))}</td><td class="ht-num">${esc(htMoney(tree.total.value))}</td>${htGainCell(tree.total.gain, tree.total.unpriced)}<td class="ht-num">100.0%</td></tr>`
     + `</tbody></table></div></div>`;
 }
 Object.assign(window, { renderHoldingsTree, toggleHoldingsTreeDim, stepHoldingsTreeDim, toggleHoldingsTreeNode, setHoldingsTreeAll, loadHoldingsClasses });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setHoldingsTreeAll, stepHoldingsTreeDim, toggleHoldingsTreeDim, toggleHoldingsTreeNode });

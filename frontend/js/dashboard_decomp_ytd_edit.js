@@ -182,7 +182,7 @@ export function ytdSelectFieldHtml(i, field, value) {
   const has = ytdHasExistingValues(field);
   const disabled = has ? "" : " disabled";
   const placeholder = has ? `Select existing ${field}` : "No existing values";
-  return `<input class="ytd-existing-select" list="${ytdDatalistId(field)}"${disabled} placeholder="${esc(placeholder)}" value="${esc(value || "")}" onfocus="ytdOpenExistingList(this)" onblur="ytdRestoreExistingList(this)" onchange="commitYtdExistingValue(${i},'${field}',this)">`;
+  return `<input class="ytd-existing-select" list="${ytdDatalistId(field)}"${disabled} placeholder="${esc(placeholder)}" value="${esc(value || "")}" data-on-focus="ytdOpenExistingList(this)" data-on-blur="ytdRestoreExistingList(this)" data-on-change="commitYtdExistingValue(${i},'${field}',this)">`;
 }
 
 export function ytdTransactionAccounts() {
@@ -209,14 +209,14 @@ export function renderYtdAccounts() {
   if (!enabled) return "";
   const accounts = ytdData.account_setup || [];
   const holdingCount = ytdInvestmentHoldingAccounts().length;
-  const addSourceControls = `<input id="ytdManualAccountName" class="search ytd-add-source-name" placeholder="Account/source name"><select id="ytdManualAccountRole" aria-label="Account/source type to add">${ytdAccountRoleOptions("Offline asset")}</select><button class="btn" type="button" onclick="addManualYtdAccount()">Add account/source</button>`;
-  return `<div class="holdings ytd-section" data-help-section="actual_spending.accounts_sources"><h3 class="group-title">Accounts &amp; Sources</h3>${ytdRolloverBannerHtml()}<div class="table-actions ytd-account-actions">${addSourceControls}<button class="btn primary" id="ytdSaveAccountSetupBtn" type="button" ${ytdAccountsChanged ? "" : "disabled"} onclick="saveYtdAccountSetup()">Save Accounts &amp; Sources</button><button class="btn" type="button" onclick="recoverYtdAccountSetup()">Recover previous setup</button></div>${holdingCount ? "" : '<p class="small" data-kind="state">No investment holding accounts found in Holdings yet.</p>'}<div class="lot-table-wrap ytd-account-wrap"><table class="lot-table ytd-account-table"><thead><tr><th>Account / Source</th><th>Account Type</th><th>Mapped Account</th><th>${ytdPriorYearEndHeader()}</th><th>Current Value</th><th title="How a non-liquid balance is taxed when paid out. Used by the Financial Insight Current Snapshot estimate.">Tax Treatment</th><th title="What was paid in after tax. Only the growth above it is taxed.">After-Tax Premium</th><th class="ytd-delete-cell">Action</th></tr></thead><tbody>${
+  const addSourceControls = `<input id="ytdManualAccountName" class="search ytd-add-source-name" placeholder="Account/source name"><select id="ytdManualAccountRole" aria-label="Account/source type to add">${ytdAccountRoleOptions("Offline asset")}</select><button class="btn" type="button" data-on-click="addManualYtdAccount()">Add account/source</button>`;
+  return `<div class="holdings ytd-section" data-help-section="actual_spending.accounts_sources"><h3 class="group-title">Accounts &amp; Sources</h3>${ytdRolloverBannerHtml()}<div class="table-actions ytd-account-actions">${addSourceControls}<button class="btn primary" id="ytdSaveAccountSetupBtn" type="button" ${ytdAccountsChanged ? "" : "disabled"} data-on-click="saveYtdAccountSetup()">Save Accounts &amp; Sources</button><button class="btn" type="button" data-on-click="recoverYtdAccountSetup()">Recover previous setup</button></div>${holdingCount ? "" : '<p class="small" data-kind="state">No investment holding accounts found in Holdings yet.</p>'}<div class="lot-table-wrap ytd-account-wrap"><table class="lot-table ytd-account-table"><thead><tr><th>Account / Source</th><th>Account Type</th><th>Mapped Account</th><th>${ytdPriorYearEndHeader()}</th><th>Current Value</th><th title="How a non-liquid balance is taxed when paid out. Used by the Financial Insight Current Snapshot estimate.">Tax Treatment</th><th title="What was paid in after tax. Only the growth above it is taxed.">After-Tax Premium</th><th class="ytd-delete-cell">Action</th></tr></thead><tbody>${
     accounts
       .map((r, i) => {
         const role = String(r.Role || "Cash / spending");
         const isInv = role === "Investment";
         const isGrowth = ytdIsGrowthRole(role);
-        return `<tr><td><input list="ytdAccountChoices" value="${esc(r.Account || "")}" oninput="updateYtdAccount(${i},'Account',this.value)" placeholder="Account or source name"></td><td><select onchange="updateYtdAccount(${i},'Role',this.value)">${ytdAccountRoleOptions(role)}</select></td><td><select onchange="updateYtdAccount(${i},'Mapped Investment Account',this.value)" ${isGrowth ? "" : "disabled"}>${ytdInvestmentOptions(r["Mapped Investment Account"] || "")}</select></td><td><input class="ytd-money-input" value="${esc(ytdAccountMoneyDisplay(r["Prior Year End Balance"]))}" onfocus="focusYtdAccountMoney(this)" oninput="updateYtdAccountMoney(${i},'Prior Year End Balance',this)" onblur="blurYtdAccountMoney(${i},'Prior Year End Balance',this)" placeholder="$0"></td><td><input class="ytd-money-input" value="${esc(ytdAccountMoneyDisplay(r["Current Value"]))}" ${(() => {
+        return `<tr><td><input list="ytdAccountChoices" value="${esc(r.Account || "")}" data-on-input="updateYtdAccount(${i},'Account',this.value)" placeholder="Account or source name"></td><td><select data-on-change="updateYtdAccount(${i},'Role',this.value)">${ytdAccountRoleOptions(role)}</select></td><td><select data-on-change="updateYtdAccount(${i},'Mapped Investment Account',this.value)" ${isGrowth ? "" : "disabled"}>${ytdInvestmentOptions(r["Mapped Investment Account"] || "")}</select></td><td><input class="ytd-money-input" value="${esc(ytdAccountMoneyDisplay(r["Prior Year End Balance"]))}" data-on-focus="focusYtdAccountMoney(this)" data-on-input="updateYtdAccountMoney(${i},'Prior Year End Balance',this)" data-on-blur="blurYtdAccountMoney(${i},'Prior Year End Balance',this)" placeholder="$0"></td><td><input class="ytd-money-input" value="${esc(ytdAccountMoneyDisplay(r["Current Value"]))}" ${(() => {
           const mapped = r["Mapped Investment Account"] || "";
           const annuityPension =
             ytdData?.summary?.annuity_pension_accounts || [];
@@ -227,12 +227,12 @@ export function renderYtdAccounts() {
             : isMappedAnnuity
               ? 'disabled placeholder="From income stream"'
               : 'placeholder="$0"';
-        })()} onfocus="focusYtdAccountMoney(this)" oninput="updateYtdAccountMoney(${i},'Current Value',this)" onblur="blurYtdAccountMoney(${i},'Current Value',this)"></td>${(() => {
+        })()} data-on-focus="focusYtdAccountMoney(this)" data-on-input="updateYtdAccountMoney(${i},'Current Value',this)" data-on-blur="blurYtdAccountMoney(${i},'Current Value',this)"></td>${(() => {
           const taxable = ["Annuity/Pension", "Annuity", "Pension", "Offline asset"].includes(role);
           const treat = r["Tax Treatment"] || "";
           const opts = ["", "Taxed in full", "Taxed above premium", "Not taxed"]
             .map((o) => `<option value="${esc(o)}"${o === treat ? " selected" : ""}>${o || "Guess from name"}</option>`).join("");
-          return `<td><select aria-label="Tax treatment" onchange="updateYtdAccount(${i},'Tax Treatment',this.value)" ${taxable ? "" : "disabled"}>${opts}</select></td><td><input class="ytd-money-input" aria-label="After-tax premium" value="${esc(r["After-Tax Premium"] || "")}" oninput="updateYtdAccount(${i},'After-Tax Premium',this.value)" placeholder="$0" ${taxable && treat === "Taxed above premium" ? "" : "disabled"}></td>`;
+          return `<td><select aria-label="Tax treatment" data-on-change="updateYtdAccount(${i},'Tax Treatment',this.value)" ${taxable ? "" : "disabled"}>${opts}</select></td><td><input class="ytd-money-input" aria-label="After-tax premium" value="${esc(r["After-Tax Premium"] || "")}" data-on-input="updateYtdAccount(${i},'After-Tax Premium',this.value)" placeholder="$0" ${taxable && treat === "Taxed above premium" ? "" : "disabled"}></td>`;
         })()}<td class="ytd-delete-cell">${deleteIconBtn(`deleteYtdAccount(${i})`)}</td></tr>`;
       })
       .join("") ||
@@ -248,3 +248,5 @@ Object.assign(window, {
   ytdHasExistingValues, ytdOpenExistingList, ytdRawMoney, ytdRestoreExistingList,
   ytdSelectFieldHtml, ytdTransactionAccounts, ytdTxnMoneyDisplay,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { commitYtdExistingValue, updateYtdAccount, updateYtdTxn, ytdOpenExistingList,
+  ytdRestoreExistingList });

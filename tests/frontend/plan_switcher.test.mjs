@@ -22,7 +22,7 @@ describe("planSwitcherHtml", () => {
     const html = sandbox.planSwitcherHtml({ plans: [userPlan, demoPlan], active: userPlan, demo_active: false });
     assert.match(html, /<option value="plan" selected>My Plan<\/option>/);
     assert.match(html, /<option value="demo">Demo plan \(Alex &amp; Morgan\) \(demo\)<\/option>/);
-    assert.match(html, /onchange="switchPlanFromSelect\(this.value\)"/);
+    assert.match(html, /data-on-change="switchPlanFromSelect\(this.value\)"/);
     assert.doesNotMatch(html, /Exit demo/);
   });
 
@@ -31,7 +31,7 @@ describe("planSwitcherHtml", () => {
     const html = sandbox.planSwitcherHtml({ plans: [{ ...userPlan, active: false }, active], active, demo_active: true });
     assert.match(html, /<option value="demo" selected>/);
     assert.match(html, /plan-demo-badge/);
-    assert.match(html, /onclick="openCurrentPlan\(\)">Exit demo<\/button>/);
+    assert.match(html, /data-on-click="openCurrentPlan\(\)">Exit demo<\/button>/);
   });
 
   test("a plan whose file is missing is listed but cannot be chosen", () => {

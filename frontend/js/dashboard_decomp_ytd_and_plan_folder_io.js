@@ -31,7 +31,7 @@ export function ytdActualsPeriodToggleHtml(idSuffix) {
   const years = new Set([...(ytdData?.summary?.available_years || []).map(Number), ...(ytdData?.transactions || []).map((r) => ytdTxYear(r.Date)), now, selected].filter(Boolean));
   const options = [...years].sort((a, b) => b - a)
     .map((y) => `<option value="${y}"${y === selected ? " selected" : ""}>${y} (${y === now ? "year-to-date" : "full year"})</option>`).join("");
-  return `<div class="ytd-actuals-period-toggle"><label for="${id}">Year </label><select id="${id}" aria-label="Spending year" onchange="setYtdActualsPeriod(this.value)">${options}</select></div>`;
+  return `<div class="ytd-actuals-period-toggle"><label for="${id}">Year </label><select id="${id}" aria-label="Spending year" data-on-change="setYtdActualsPeriod(this.value)">${options}</select></div>`;
 }
 
 export function cacheChart(html, title) {
@@ -458,7 +458,7 @@ export function ytdTxnPager(total, start, end, pages, firstDate, lastDate, total
   const label = bottom
     ? `Page ${ytdTxPage + 1} of ${pages}`
     : `${rangeLabel}${canShowRange ? "" : "."}${totalsHtml} · Page ${ytdTxPage + 1} of ${pages}${ytdTxSort.field === "Date" ? " · pages break on day boundaries" : ""}`;
-  return `<div class="ytd-tx-pager"><span>${label}</span><div class="ytd-tx-pager-buttons"><button class="btn" type="button" ${ytdTxPage <= 0 ? "disabled" : ""} onclick="setYtdTxnPage(0,${total})">First</button><button class="btn" type="button" ${ytdTxPage <= 0 ? "disabled" : ""} onclick="setYtdTxnPage(${ytdTxPage - 1},${total})">Previous</button><button class="btn" type="button" ${ytdTxPage >= pages - 1 ? "disabled" : ""} onclick="setYtdTxnPage(${ytdTxPage + 1},${total})">Next</button><button class="btn" type="button" ${ytdTxPage >= pages - 1 ? "disabled" : ""} onclick="setYtdTxnPage(${pages - 1},${total})">Last</button></div></div>`;
+  return `<div class="ytd-tx-pager"><span>${label}</span><div class="ytd-tx-pager-buttons"><button class="btn" type="button" ${ytdTxPage <= 0 ? "disabled" : ""} data-on-click="setYtdTxnPage(0,${total})">First</button><button class="btn" type="button" ${ytdTxPage <= 0 ? "disabled" : ""} data-on-click="setYtdTxnPage(${ytdTxPage - 1},${total})">Previous</button><button class="btn" type="button" ${ytdTxPage >= pages - 1 ? "disabled" : ""} data-on-click="setYtdTxnPage(${ytdTxPage + 1},${total})">Next</button><button class="btn" type="button" ${ytdTxPage >= pages - 1 ? "disabled" : ""} data-on-click="setYtdTxnPage(${pages - 1},${total})">Last</button></div></div>`;
 }
 
 export function ytdTxYear(dateStr) {
@@ -520,7 +520,7 @@ export function setYtdSort(field) {
 export function ytdHeader(label, field) {
   const mark =
     ytdTxSort.field === field ? (ytdTxSort.dir === "asc" ? " ▲" : " ▼") : "";
-  return `<th><button class="table-sort" type="button" onclick="setYtdSort('${escJs(field)}')">${esc(label)}${mark}</button></th>`;
+  return `<th><button class="table-sort" type="button" data-on-click="setYtdSort('${escJs(field)}')">${esc(label)}${mark}</button></th>`;
 }
 
 export function ytdSparkline(series, actualKey, forecastKey, opts = null) {
@@ -582,7 +582,7 @@ export function ytdSparkline(series, actualKey, forecastKey, opts = null) {
   var svgStr = `<svg class="ytd-chart" viewBox="0 0 340 145" role="img" aria-label="YTD chart"><line x1="${X0}" y1="${Y_BOT}" x2="${X1}" y2="${Y_BOT}"/><line x1="${X0}" y1="${Y_TOP}" x2="${X0}" y2="${Y_BOT}"/>${legend}${yLabels}${forecastLine}<polyline class="actual" points="${points(actualKey)}"/>${xLabels}</svg>`;
   var sparkId = cacheChart(svgStr, "Chart");
   return (
-    '<div class="ytd-chart-wrap chart-expandable" onclick="openCachedChart(\'' +
+    '<div class="ytd-chart-wrap chart-expandable" data-on-click="openCachedChart(\'' +
     sparkId +
     '\')" title="Click to expand"><div class="chart-expand-hint">&#x2922; Expand</div>' +
     svgStr +
@@ -608,7 +608,7 @@ export function ytdMetricCard(
 }
 
 export function renderYtdUploadPanel(enabled) {
-  return `<div class="ytd-upload-panel"><input type="file" id="ytdUploadInput" accept=".csv,text/csv" style="display:none" onchange="handleYtdTransactionUpload(this)"><div data-help-section="actual_spending.import_transactions"><h3>Import transactions ${window.RPHelp?.sectionButtonHtml("actual_spending.import_transactions") || ""}</h3></div><div class="table-actions"><select id="ytdUploadMode"><option value="replace">Replace all</option><option value="incremental">Add without replacing</option></select><button class="btn primary" type="button" data-requires-app="1" onclick="document.getElementById('ytdUploadInput').click()">Preview &amp; import CSV</button><button class="btn" type="button" data-requires-app="1" onclick="downloadYtdTemplate()">Download Template</button>${enabled ? `<button class="btn" type="button" data-requires-app="1" onclick="deduplicateYtdTransactions()">Remove Duplicates</button>` : ""} ${enabled ? `<button class="btn danger" type="button" data-requires-app="1" onclick="deleteAllYtdTransactions()">Delete All</button>` : ""}</div></div>`;
+  return `<div class="ytd-upload-panel"><input type="file" id="ytdUploadInput" accept=".csv,text/csv" style="display:none" data-on-change="handleYtdTransactionUpload(this)"><div data-help-section="actual_spending.import_transactions"><h3>Import transactions ${window.RPHelp?.sectionButtonHtml("actual_spending.import_transactions") || ""}</h3></div><div class="table-actions"><select id="ytdUploadMode"><option value="replace">Replace all</option><option value="incremental">Add without replacing</option></select><button class="btn primary" type="button" data-requires-app="1" data-on-click="clickElement('ytdUploadInput')">Preview &amp; import CSV</button><button class="btn" type="button" data-requires-app="1" data-on-click="downloadYtdTemplate()">Download Template</button>${enabled ? `<button class="btn" type="button" data-requires-app="1" data-on-click="deduplicateYtdTransactions()">Remove Duplicates</button>` : ""} ${enabled ? `<button class="btn danger" type="button" data-requires-app="1" data-on-click="deleteAllYtdTransactions()">Delete All</button>` : ""}</div></div>`;
 }
 
 export function renderYtdSummary() {
@@ -673,7 +673,7 @@ export function renderYtdTransactions() {
   const totals = ytdTxnTotals(tx);
   const pagerHtml = ytdTxnPager(total, start, end, pages, firstDate, lastDate, totals);
   const pagerBottomHtml = ytdTxnPager(total, start, end, pages, firstDate, lastDate, totals, true);
-  return `<div class="holdings ytd-section">${ytdExistingDatalistsHtml()}<h3 class="group-title">Transactions</h3><div class="table-actions"><input class="search" data-focus-key="ytd:tx-search" style="max-width:260px" placeholder="Search transactions..." value="${esc(ytdTxSearch)}" oninput="ytdTxSearch=this.value;resetYtdTxnPage();renderMain()"><select data-focus-key="ytd:category-filter" onchange="ytdCategoryFilter=this.value;resetYtdTxnPage();renderMain()"><option value="">All categories</option>${ytdFilterOptions("Category").replace(`value=\"${esc(ytdCategoryFilter)}\"`, `value=\"${esc(ytdCategoryFilter)}\" selected`)}</select><select onchange="ytdAccountFilter=this.value;resetYtdTxnPage();renderMain()"><option value="">All accounts</option>${ytdFilterOptions("Account").replace(`value=\"${esc(ytdAccountFilter)}\"`, `value=\"${esc(ytdAccountFilter)}\" selected`)}</select><button class="btn" type="button" onclick="addYtdTxn()">Add transaction</button><button class="btn primary" id="ytdSaveTransactionsBtn" type="button" ${ytdTransactionsChanged ? "" : "disabled"} onclick="saveYtdTransactions()">Save transaction edits</button><button class="btn col-group-toggle" type="button" onclick="ytdTxColsCollapsed=!ytdTxColsCollapsed;renderMain()">${ytdTxColsCollapsed ? "Show all columns" : "Hide extra columns"}</button></div>${pagerHtml}<div class="lot-table-wrap ytd-table-wrap ytd-tx-table-wrap pinned-col${ytdTxColsCollapsed ? " cols-collapsed" : ""}"><table class="lot-table ytd-tx-table"><thead><tr>${ytdHeader("Date", "Date")}${ytdHeader("Merchant", "Merchant")}${ytdHeader("Category", "Category")}${ytdHeader("Account", "Account")}${ytdHeader("Amount", "Amount")}<th data-col-group="extra">Statement</th><th data-col-group="extra">Notes</th><th data-col-group="extra">Tags</th><th data-col-group="extra">Owner</th><th></th></tr></thead><tbody>${pageRows.map(({ r, i }) => `<tr><td class="ytd-date-cell"><input class="ytd-date-input" value="${esc(r.Date || "")}" oninput="updateYtdTxn(${i},'Date',this.value)"></td><td>${ytdSelectFieldHtml(i, "Merchant", r.Merchant)}</td><td>${ytdSelectFieldHtml(i, "Category", r.Category)}</td><td>${ytdSelectFieldHtml(i, "Account", r.Account)}</td><td class="ytd-amount-cell"><input class="ytd-amount-input${ytdAmountIsNegative(r.Amount) ? " ytd-negative-amount" : ""}" value="${esc(ytdTxnMoneyDisplay(r.Amount))}" onfocus="focusYtdTxnAmount(this)" oninput="updateYtdTxnAmount(${i},this)" onblur="blurYtdTxnAmount(${i},this)"></td><td data-col-group="extra"><input value="${esc(r["Original Statement"] || "")}" oninput="updateYtdTxn(${i},'Original Statement',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Notes || "")}" oninput="updateYtdTxn(${i},'Notes',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Tags || "")}" oninput="updateYtdTxn(${i},'Tags',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Owner || "")}" oninput="updateYtdTxn(${i},'Owner',this.value)"></td><td>${deleteIconBtn(`deleteYtdTxn(${i})`)}</td></tr>`).join("") || `<tr><td colspan="10"><span class="small">${esc(emptyMessage)}</span></td></tr>`}</tbody></table></div>${pagerBottomHtml}</div>`;
+  return `<div class="holdings ytd-section">${ytdExistingDatalistsHtml()}<h3 class="group-title">Transactions</h3><div class="table-actions"><input class="search" data-focus-key="ytd:tx-search" style="max-width:260px" placeholder="Search transactions..." value="${esc(ytdTxSearch)}" data-on-input="setYtdTxSearch(this.value)"><select data-focus-key="ytd:category-filter" data-on-change="setYtdCategoryFilter(this.value)"><option value="">All categories</option>${ytdFilterOptions("Category").replace(`value=\"${esc(ytdCategoryFilter)}\"`, `value=\"${esc(ytdCategoryFilter)}\" selected`)}</select><select data-on-change="setYtdAccountFilter(this.value)"><option value="">All accounts</option>${ytdFilterOptions("Account").replace(`value=\"${esc(ytdAccountFilter)}\"`, `value=\"${esc(ytdAccountFilter)}\" selected`)}</select><button class="btn" type="button" data-on-click="addYtdTxn()">Add transaction</button><button class="btn primary" id="ytdSaveTransactionsBtn" type="button" ${ytdTransactionsChanged ? "" : "disabled"} data-on-click="saveYtdTransactions()">Save transaction edits</button><button class="btn col-group-toggle" type="button" data-on-click="toggleYtdTxCols()">${ytdTxColsCollapsed ? "Show all columns" : "Hide extra columns"}</button></div>${pagerHtml}<div class="lot-table-wrap ytd-table-wrap ytd-tx-table-wrap pinned-col${ytdTxColsCollapsed ? " cols-collapsed" : ""}"><table class="lot-table ytd-tx-table"><thead><tr>${ytdHeader("Date", "Date")}${ytdHeader("Merchant", "Merchant")}${ytdHeader("Category", "Category")}${ytdHeader("Account", "Account")}${ytdHeader("Amount", "Amount")}<th data-col-group="extra">Statement</th><th data-col-group="extra">Notes</th><th data-col-group="extra">Tags</th><th data-col-group="extra">Owner</th><th></th></tr></thead><tbody>${pageRows.map(({ r, i }) => `<tr><td class="ytd-date-cell"><input class="ytd-date-input" value="${esc(r.Date || "")}" data-on-input="updateYtdTxn(${i},'Date',this.value)"></td><td>${ytdSelectFieldHtml(i, "Merchant", r.Merchant)}</td><td>${ytdSelectFieldHtml(i, "Category", r.Category)}</td><td>${ytdSelectFieldHtml(i, "Account", r.Account)}</td><td class="ytd-amount-cell"><input class="ytd-amount-input${ytdAmountIsNegative(r.Amount) ? " ytd-negative-amount" : ""}" value="${esc(ytdTxnMoneyDisplay(r.Amount))}" data-on-focus="focusYtdTxnAmount(this)" data-on-input="updateYtdTxnAmount(${i},this)" data-on-blur="blurYtdTxnAmount(${i},this)"></td><td data-col-group="extra"><input value="${esc(r["Original Statement"] || "")}" data-on-input="updateYtdTxn(${i},'Original Statement',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Notes || "")}" data-on-input="updateYtdTxn(${i},'Notes',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Tags || "")}" data-on-input="updateYtdTxn(${i},'Tags',this.value)"></td><td data-col-group="extra"><input value="${esc(r.Owner || "")}" data-on-input="updateYtdTxn(${i},'Owner',this.value)"></td><td>${deleteIconBtn(`deleteYtdTxn(${i})`)}</td></tr>`).join("") || `<tr><td colspan="10"><span class="small">${esc(emptyMessage)}</span></td></tr>`}</tbody></table></div>${pagerBottomHtml}</div>`;
 }
 
 export function ytdBlendEnabledRow() {
@@ -692,7 +692,7 @@ export function ytdBlendToggleHtml() {
   const val = String(valOf(row) || "TRUE").toUpperCase();
   const on = val === "TRUE" || val === "YES";
   const dirtyHere = dirty.has(row.row_index);
-  return `<div class="section-note${on ? "" : " warn"}"><b>Blend real YTD actuals into this plan's current-year projection:</b> ${on ? "On (recommended) — the current-year Net Worth/Cash Flow projection blends real spending/income tracked below into the remainder of this year." : "Off — this plan is modeled as fully hypothetical for the current year; real activity tracked below is not blended in."} <select onchange="editValue(${row.row_index},this.value,this);renderMain()"><option value="TRUE" ${on ? "selected" : ""}>On (recommended)</option><option value="FALSE" ${on ? "" : "selected"}>Off (fully hypothetical)</option></select>${dirtyHere ? ' <span class="badge dirty">Edited — Save Changes to apply</span>' : ""}</div>`;
+  return `<div class="section-note${on ? "" : " warn"}"><b>Blend real YTD actuals into this plan's current-year projection:</b> ${on ? "On (recommended) — the current-year Net Worth/Cash Flow projection blends real spending/income tracked below into the remainder of this year." : "Off — this plan is modeled as fully hypothetical for the current year; real activity tracked below is not blended in."} <select data-on-change="editValue(${row.row_index},this.value,this);renderMain()"><option value="TRUE" ${on ? "selected" : ""}>On (recommended)</option><option value="FALSE" ${on ? "" : "selected"}>Off (fully hypothetical)</option></select>${dirtyHere ? ' <span class="badge dirty">Edited — Save Changes to apply</span>' : ""}</div>`;
 }
 
 export function renderYtdTracking() {
@@ -702,7 +702,7 @@ export function renderYtdTracking() {
 
 export function renderYtdTransactionsStep() {
   const enabled = !!ytdData?.summary?.enabled;
-  return `<div class="holdings ytd-tracking"><h3 class="group-title">Income &amp; Expense Transactions</h3><div class="section-note" data-kind="state"><b>Step 1 of 2 — Import transactions here.</b> Then assign categories in <a href="#" onclick="navigateTo('spending_core');return false">Spending Categories</a> (step 2).</div>${enabled ? ytdActualsPeriodToggleHtml("transactions_step") : ""}${ytdBlendToggleHtml()}${renderYtdUploadPanel(enabled)}${renderYtdTransactions()}${renderYtdAccounts()}</div>`;
+  return `<div class="holdings ytd-tracking"><h3 class="group-title">Income &amp; Expense Transactions</h3><div class="section-note" data-kind="state"><b>Step 1 of 2 — Import transactions here.</b> Then assign categories in <a href="#" data-on-click="navigateTo('spending_core');return false">Spending Categories</a> (step 2).</div>${enabled ? ytdActualsPeriodToggleHtml("transactions_step") : ""}${ytdBlendToggleHtml()}${renderYtdUploadPanel(enabled)}${renderYtdTransactions()}${renderYtdAccounts()}</div>`;
 }
 
 export function deduplicateYtdTransactions() {
@@ -826,15 +826,15 @@ export function renderYtdDuplicateReview() {
     '<p class="small" data-kind="warn">Dup rows are pre-checked for deletion; uncheck any to keep.</p>';
   html += '<div class="table-actions">';
   html +=
-    '<button class="btn danger ytd-dedup-delete-btn" type="button" onclick="ytdDeleteSelectedDuplicates()">' +
+    '<button class="btn danger ytd-dedup-delete-btn" type="button" data-on-click="ytdDeleteSelectedDuplicates()">' +
     (ytdDuplicateSelected.size
       ? "Delete " + ytdDuplicateSelected.size + " selected"
       : "Delete Selected") +
     "</button>";
   html +=
-    ' <button class="btn" type="button" onclick="ytdSelectAllDuplicates()">Re-select defaults</button>';
+    ' <button class="btn" type="button" data-on-click="ytdSelectAllDuplicates()">Re-select defaults</button>';
   html +=
-    ' <button class="btn" type="button" onclick="ytdCancelDedup()">Cancel</button>';
+    ' <button class="btn" type="button" data-on-click="ytdCancelDedup()">Cancel</button>';
   html += "</div>";
   html +=
     '<div class="lot-table-wrap ytd-dedup-wrap"><table class="lot-table ytd-dedup-table"><thead><tr><th></th><th>Date</th><th>Merchant</th><th>Category</th><th>Account</th><th>Amount</th><th>Statement</th></tr></thead><tbody>';
@@ -845,7 +845,7 @@ export function renderYtdDuplicateReview() {
       gi +
       '"><td colspan="7"><label style="cursor:pointer;display:flex;align-items:center;gap:6px"><input type="checkbox" ' +
       (allSel ? "checked" : "") +
-      ' onchange="ytdToggleDuplicateGroup(' +
+      ' data-on-change="ytdToggleDuplicateGroup(' +
       gi +
       ',this.checked)"> <b>Group ' +
       (gi + 1) +
@@ -865,7 +865,7 @@ export function renderYtdDuplicateReview() {
         gi +
         '"><td><label style="cursor:pointer;display:flex;align-items:center;gap:4px"><input type="checkbox" ' +
         (sel ? "checked" : "") +
-        ' onchange="ytdToggleDuplicateSelect(' +
+        ' data-on-change="ytdToggleDuplicateSelect(' +
         i +
         ')">' +
         (rowIdx === 0
@@ -1073,7 +1073,7 @@ export function renderHsaSchedule() {
     `${esc(hsaScheduleFeasibilityLabel(verdict))}</span>`;
   let html =
     `<div class="hsa-schedule" data-help-section="strategy_optimize.hsa_schedule"><h3 class="group-title">HSA Withdrawal Schedule</h3>` +
-    `<div class="table-actions">${badge}<button class="btn" type="button" onclick="addHsaScheduleYear()">Add Year</button></div>`;
+    `<div class="table-actions">${badge}<button class="btn" type="button" data-on-click="addHsaScheduleYear()">Add Year</button></div>`;
   if (!rows.length) {
     html +=
       `<div class="section-note small" data-kind="state">No schedule years yet. Click "Add Year" to add one.</div></div>`;
@@ -1089,9 +1089,9 @@ export function renderHsaSchedule() {
       `<tr>` +
       `<td data-label="Year">${esc(r.year ?? "")}</td>` +
       `<td data-label="Optimizer"><span class="hsa-optimizer-amount">${esc(hsaScheduleAmountDisplay(r.optimizer_amount))}</span></td>` +
-      `<td data-label="Override"><input class="hsa-override-amount" type="text" value="${esc(r.override_amount ?? "")}" placeholder="—" oninput="updateHsaScheduleOverride(${i},this.value)"></td>` +
-      `<td data-label="Locked"><input type="checkbox" class="hsa-schedule-locked" ${locked ? "checked" : ""} onchange="toggleHsaScheduleLock(${i},this.checked)"></td>` +
-      `<td data-label="Note"><input type="text" class="hsa-schedule-note" value="${esc(r.note ?? "")}" oninput="updateHsaScheduleNote(${i},this.value)"></td>` +
+      `<td data-label="Override"><input class="hsa-override-amount" type="text" value="${esc(r.override_amount ?? "")}" placeholder="—" data-on-input="updateHsaScheduleOverride(${i},this.value)"></td>` +
+      `<td data-label="Locked"><input type="checkbox" class="hsa-schedule-locked" ${locked ? "checked" : ""} data-on-change="toggleHsaScheduleLock(${i},this.checked)"></td>` +
+      `<td data-label="Note"><input type="text" class="hsa-schedule-note" value="${esc(r.note ?? "")}" data-on-input="updateHsaScheduleNote(${i},this.value)"></td>` +
       `<td data-label="Actions">${deleteIconBtn(`deleteHsaScheduleYear(${i})`)}</td>` +
       `</tr>`;
   });
@@ -1099,11 +1099,8 @@ export function renderHsaSchedule() {
   return html;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   normalizeYtdActualsPeriod,
   selectedSpendingYear,
@@ -1178,3 +1175,13 @@ Object.assign(window, {
   serializeHsaSchedule,
   saveHsaSchedule,
 });
+// These filters are dashboard.js state; bare assignments reach its window accessors (and the census sees them).
+export function setYtdTxSearch(v) { ytdTxSearch = v; resetYtdTxnPage(); renderMain(); }
+export function setYtdCategoryFilter(v) { ytdCategoryFilter = v; resetYtdTxnPage(); renderMain(); }
+export function setYtdAccountFilter(v) { ytdAccountFilter = v; resetYtdTxnPage(); renderMain(); }
+export function toggleYtdTxCols() { ytdTxColsCollapsed = !ytdTxColsCollapsed; renderMain(); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addHsaScheduleYear, addYtdTxn, blurYtdTxnAmount, deduplicateYtdTransactions,
+  deleteAllYtdTransactions, deleteHsaScheduleYear, deleteYtdTxn, downloadYtdTemplate, focusYtdTxnAmount, handleYtdTransactionUpload, openCachedChart,
+  saveYtdTransactions, setYtdAccountFilter, setYtdActualsPeriod, setYtdCategoryFilter, setYtdSort, setYtdTxnPage, setYtdTxSearch, toggleHsaScheduleLock,
+  toggleYtdTxCols, updateHsaScheduleNote, updateHsaScheduleOverride, updateYtdTxnAmount, ytdCancelDedup, ytdDeleteSelectedDuplicates, ytdSelectAllDuplicates,
+  ytdToggleDuplicateGroup, ytdToggleDuplicateSelect, navigateTo: (...a) => window.navigateTo(...a), renderMain: (...a) => window.renderMain(...a) });

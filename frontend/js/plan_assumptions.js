@@ -15,7 +15,7 @@ function renderAdminNav() {
   lastAdminNavItems = PLAN_PAGES.map((p) => ({ id: "plan_" + p.id, group: "Plan assumptions", title: p.title, desc: p.desc, action: `showPlanAssumptions('${p.id}')` }));
   const items = [...lastAdminNavItems, ...editorHeadingNavPages].filter((it) => !q || [it.title, it.desc].join(" ").toLowerCase().includes(q) || it.id === activeAdminStep);
   box.classList.add("grouped");
-  box.innerHTML = items.map((it) => `<button class="stepbtn ${it.id === activeAdminStep ? "active" : ""}" data-admin-step="${esc(it.id)}" onclick="${it.action}"><span class="step-title">${esc(it.title)}</span><br><span class="step-desc">${esc(it.desc || "")}</span></button>`).join("") || '<div class="no-results">No navigation matches.</div>';
+  box.innerHTML = items.map((it) => `<button class="stepbtn ${it.id === activeAdminStep ? "active" : ""}" data-admin-step="${esc(it.id)}" data-on-click="${it.action}"><span class="step-title">${esc(it.title)}</span><br><span class="step-desc">${esc(it.desc || "")}</span></button>`).join("") || '<div class="no-results">No navigation matches.</div>';
 }
 function setAdminStep(id) { activeAdminStep = id || activeAdminStep; renderAdminNav(); }
 function setAdminNavSearch(q) { adminNavSearchText = q; renderAdminNav(); }
@@ -50,3 +50,4 @@ async function _bootPlanAssumptions() {
   showPlanAssumptions().catch((e) => msg("Error: " + e.message, true));
 }
 window.addEventListener("DOMContentLoaded", _bootPlanAssumptions, { once: true });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setAdminCombinedSearch, setAdminSearchScope, showAppSettings, showPlanAssumptions });

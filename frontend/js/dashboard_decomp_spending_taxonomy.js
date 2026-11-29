@@ -151,10 +151,10 @@ export function renderTaxonomyManager() {
   if (taxonomyLoading) {
     html += '<div class="question"><b>Loading taxonomy…</b></div>';
   } else if (taxonomyError && !taxonomyData) {
-    html += `<div class="missing-list"><p>${esc(taxonomyError)}</p></div><button class="btn" onclick="loadTaxonomy(true)">Retry</button>`;
+    html += `<div class="missing-list"><p>${esc(taxonomyError)}</p></div><button class="btn" data-on-click="loadTaxonomy(true)">Retry</button>`;
   } else if (taxonomyData) {
     html +=
-      '<div class="table-actions"><button class="btn" onclick="showTaxonomyAddForm()">+ Add Category</button><button class="btn" onclick="loadTaxonomy(true)">Reload</button></div>';
+      '<div class="table-actions"><button class="btn" data-on-click="showTaxonomyAddForm()">+ Add Category</button><button class="btn" data-on-click="loadTaxonomy(true)">Reload</button></div>';
     html += '<div id="taxonomyAddForm" style="display:none"></div>';
     html += '<div class="taxonomy-tree">';
     sortByTrackingTypeOrder(taxonomyData || []).forEach(function (typeData) {
@@ -177,7 +177,7 @@ export function renderTaxonomyManager() {
     html += "</div>";
   } else {
     html +=
-      '<div class="question"><b>No taxonomy loaded.</b> <button class="btn" onclick="loadTaxonomy(true)">Load Taxonomy</button></div>';
+      '<div class="question"><b>No taxonomy loaded.</b> <button class="btn" data-on-click="loadTaxonomy(true)">Load Taxonomy</button></div>';
   }
   html +=
     '<details class="advanced-mapping-rules" style="margin-top:32px"><summary><b>Advanced Auto-Mapping Rules</b></summary>' +
@@ -198,7 +198,7 @@ export function showTaxonomyAddForm() {
     )
     .join("");
   form.style.display = "block";
-  form.innerHTML = `<div class="taxonomy-add-inner" style="padding:12px;border:1px solid var(--line);border-radius:6px;margin:12px 0"><h4>Add Custom Category</h4><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Tracking Type</label><select id="taxAddType" onchange="updateTaxAddGroups()">${typeOpts}</select></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Group</label><select id="taxAddGroup"></select><span class="small" style="margin-left:8px">or new: <input id="taxAddNewGroup" placeholder="New group name" style="width:160px"></span></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Category key</label><input id="taxAddId" placeholder="e.g. my_category (lowercase_underscores)" style="width:220px" oninput="this.value=this.value.replace(/[^a-z0-9_]/g,'')"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Label</label><input id="taxAddLabel" placeholder="Display name" style="width:220px"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Notes</label><input id="taxAddNotes" placeholder="Optional description" style="width:220px"></div><div class="table-actions"><button class="btn primary" onclick="submitAddTaxonomy()">Add Category</button><button class="btn" onclick="document.getElementById('taxonomyAddForm').style.display='none'">Cancel</button></div></div>`;
+  form.innerHTML = `<div class="taxonomy-add-inner" style="padding:12px;border:1px solid var(--line);border-radius:6px;margin:12px 0"><h4>Add Custom Category</h4><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Tracking Type</label><select id="taxAddType" data-on-change="updateTaxAddGroups()">${typeOpts}</select></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Group</label><select id="taxAddGroup"></select><span class="small" style="margin-left:8px">or new: <input id="taxAddNewGroup" placeholder="New group name" style="width:160px"></span></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Category key</label><input id="taxAddId" placeholder="e.g. my_category (lowercase_underscores)" style="width:220px" data-on-input="taxonomyIdInput(this)"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Label</label><input id="taxAddLabel" placeholder="Display name" style="width:220px"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Notes</label><input id="taxAddNotes" placeholder="Optional description" style="width:220px"></div><div class="table-actions"><button class="btn primary" data-on-click="submitAddTaxonomy()">Add Category</button><button class="btn" data-on-click="hideElement('taxonomyAddForm')">Cancel</button></div></div>`;
   updateTaxAddGroups();
 }
 
@@ -379,10 +379,10 @@ export function renderCategoryMappingRules() {
     '<div class="holdings" data-help-section="spending_core.category_rules"><h3 class="group-title">Advanced Auto-Mapping Rules ' + (window.RPHelp?.sectionButtonHtml("spending_core.category_rules") || "") + '</h3>';
   const rules = mappingRules || [];
   html +=
-    '<div class="table-actions"><button class="btn" onclick="addMappingRule()">+ Add rule</button>';
-  html += `<button class="btn primary" ${rulesChanged ? "" : "disabled"} onclick="saveMappingRulesData()">Save Changes</button>`;
+    '<div class="table-actions"><button class="btn" data-on-click="addMappingRule()">+ Add rule</button>';
+  html += `<button class="btn primary" ${rulesChanged ? "" : "disabled"} data-on-click="saveMappingRulesData()">Save Changes</button>`;
   html +=
-    '<button class="btn" onclick="loadMappingRules(true)">Reload</button></div>';
+    '<button class="btn" data-on-click="loadMappingRules(true)">Reload</button></div>';
   html +=
     '<div class="lot-table-wrap pinned-col-right"><table class="lot-table"><thead><tr><th>Match text</th><th>Match source</th><th style="width:64px">Exact?</th><th>Target category</th><th>Priority</th><th style="width:64px"></th></tr></thead><tbody>';
   if (!rules.length) {
@@ -404,7 +404,7 @@ export function renderCategoryMappingRules() {
         opts =
           `<option value="${esc(current)}" selected>${esc(current)}</option>` +
           opts;
-      html += `<tr><td><input value="${esc(rule.keyword)}" oninput="updateMappingRule(${i},'keyword',this.value)" style="width:160px"></td><td><select onchange="updateMappingRule(${i},'match_field',this.value)"><option value="category"${rule.match_field === "category" ? " selected" : ""}>Category text</option><option value="merchant"${rule.match_field === "merchant" ? " selected" : ""}>Merchant text</option></select></td><td style="width:64px;text-align:center"><input type="checkbox" ${rule.exact ? "checked" : ""} onchange="updateMappingRule(${i},'exact',this.checked)"></td><td><select onchange="updateMappingRule(${i},'category_id',this.value)" style="min-width:260px"><option value="" ${current ? "" : "selected"}>Select category…</option>${opts}</select></td><td><input type="number" value="${rule.priority || 50}" oninput="updateMappingRule(${i},'priority',parseInt(this.value)||50)" style="width:70px"></td><td style="width:64px;white-space:nowrap">${deleteIconBtn(`deleteMappingRule(${i})`)}</td></tr>`;
+      html += `<tr><td><input value="${esc(rule.keyword)}" data-on-input="updateMappingRule(${i},'keyword',this.value)" style="width:160px"></td><td><select data-on-change="updateMappingRule(${i},'match_field',this.value)"><option value="category"${rule.match_field === "category" ? " selected" : ""}>Category text</option><option value="merchant"${rule.match_field === "merchant" ? " selected" : ""}>Merchant text</option></select></td><td style="width:64px;text-align:center"><input type="checkbox" ${rule.exact ? "checked" : ""} data-on-change="updateMappingRule(${i},'exact',this.checked)"></td><td><select data-on-change="updateMappingRule(${i},'category_id',this.value)" style="min-width:260px"><option value="" ${current ? "" : "selected"}>Select category…</option>${opts}</select></td><td><input type="number" value="${rule.priority || 50}" data-on-input="updateMappingPriority(${i},this.value)" style="width:70px"></td><td style="width:64px;white-space:nowrap">${deleteIconBtn(`deleteMappingRule(${i})`)}</td></tr>`;
     });
   }
   html += "</tbody></table></div></div>";
@@ -629,7 +629,7 @@ export function renderDomainBudgetTable(domain) {
     return (
       '<div class="missing-list"><p>' +
       esc(spendingModelError) +
-      '</p><button class="btn" onclick="reloadDomainBudget(\'' +
+      '</p><button class="btn" data-on-click="reloadDomainBudget(\'' +
       esc(domain) +
       "')\">Reload</button></div>"
     );
@@ -662,7 +662,7 @@ export function renderDomainBudgetTable(domain) {
   // There is no workspace-wide read-only mode to guard this with; the
   // showInAppConfirm() inside loadAnnualizedActuals is the guard.
   if (domain === "core") {
-    html += `<div class="table-actions"><button class="btn" type="button" onclick="loadAnnualizedActuals()" title="Overwrite every category budget with its annualized current-year spend; new transaction categories are merged into the taxonomy">Load annualized current spend</button> <span class="small" data-kind="warn" style="color:var(--muted)">Overwrites all category budgets across every tracking type.</span></div>`;
+    html += `<div class="table-actions"><button class="btn" type="button" data-on-click="loadAnnualizedActuals()" title="Overwrite every category budget with its annualized current-year spend; new transaction categories are merged into the taxonomy">Load annualized current spend</button> <span class="small" data-kind="warn" style="color:var(--muted)">Overwrites all category budgets across every tracking type.</span></div>`;
   }
   html += '<div class="taxonomy-tree">';
   (domain === "core" ? sortByTrackingTypeOrder(data) : data).forEach(function (typeData) {
@@ -696,14 +696,14 @@ export function renderDomainBudgetTable(domain) {
       const catSum = groupCatSum(tt, gname);
       const eff = groupEffectiveBudget(tt, gname);
       const catCount = (grp.categories || []).length;
-      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span style="white-space:nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" onclick="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" onclick="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" onclick="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
+      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span style="white-space:nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" data-on-click="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
       if (gmode === "summary") {
         // #231: Travel/Large Discretionary group budgets are time-bounded in
         // the projection (spending_budget_resolver.py TIME_BOUNDED_LINE_TRACKING_TYPES)
         // -- only these two tracking types honor start/end year on the group
         // row, so only show the fields where they actually take effect.
         const gYearFields = ["Travel", "Large Discretionary"].includes(tt)
-          ? `<label class="small">Start year&nbsp;</label><input type="number" value="${esc((taxBudget[gk] || {}).start_year || "")}" placeholder="plan start" oninput="updateTaxBudget('${esc(gk)}','start_year',this.value)" style="width:90px"> <label class="small">End year&nbsp;</label><input type="number" value="${esc((taxBudget[gk] || {}).end_year || "")}" placeholder="plan end" oninput="updateTaxBudget('${esc(gk)}','end_year',this.value)" style="width:90px"> `
+          ? `<label class="small">Start year&nbsp;</label><input type="number" value="${esc((taxBudget[gk] || {}).start_year || "")}" placeholder="plan start" data-on-input="updateTaxBudget('${esc(gk)}','start_year',this.value)" style="width:90px"> <label class="small">End year&nbsp;</label><input type="number" value="${esc((taxBudget[gk] || {}).end_year || "")}" placeholder="plan end" data-on-input="updateTaxBudget('${esc(gk)}','end_year',this.value)" style="width:90px"> `
           : "";
         const gNoAnnualizeRaw = (taxBudget[gk] || {}).no_annualize || "";
         const gIsNoAnnualize = gNoAnnualizeRaw === "TRUE";
@@ -712,7 +712,7 @@ export function renderDomainBudgetTable(domain) {
             `toggleAnnualizeFlag('${esc(gk)}',${gIsNoAnnualize})`,
             gIsNoAnnualize,
           ) + " ";
-        html += `<div class="table-actions" style="flex-wrap:nowrap;overflow-x:auto"><label class="small" style="white-space:nowrap">Group budget / yr&nbsp;</label><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue((taxBudget[gk] || {}).annual_budget))}" placeholder="${catSum > 0 ? dollars0(catSum) : "$0"}" onfocus="focusBudgetMoney(this)" oninput="updateTaxBudgetMoney('${esc(gk)}','annual_budget',this)" onblur="blurBudgetMoney(this)" style="width:140px;flex-shrink:0"> ${gYearFields}${gAnnualizeField}<span class="small" data-kind="state" style="white-space:nowrap">category and line detail disabled — group number wins</span></div>`;
+        html += `<div class="table-actions" style="flex-wrap:nowrap;overflow-x:auto"><label class="small" style="white-space:nowrap">Group budget / yr&nbsp;</label><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue((taxBudget[gk] || {}).annual_budget))}" placeholder="${catSum > 0 ? dollars0(catSum) : "$0"}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${esc(gk)}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:140px;flex-shrink:0"> ${gYearFields}${gAnnualizeField}<span class="small" data-kind="state" style="white-space:nowrap">category and line detail disabled — group number wins</span></div>`;
       } else {
         html += '<div class="budget-cat-detail-list">';
         (grp.categories || []).forEach(function (cat) {
@@ -738,7 +738,7 @@ export function renderDomainBudgetTable(domain) {
               : cNoAnnualizeRaw === "FALSE"
                 ? false
                 : !!cat.no_annualize;
-          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small" style="color:var(--muted)">${cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" onfocus="focusBudgetMoney(this)" oninput="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" onblur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
+          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small" style="color:var(--muted)">${cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
         });
         html += "</div>";
         const allGroupLines = [];
@@ -752,11 +752,11 @@ export function renderDomainBudgetTable(domain) {
           allGroupLines.forEach(function (l) {
             const lid = esc(l.line_id);
             const cidEsc = esc(l.category_id || "");
-            html += `<tr><td><select  onchange="updateGroupDetailCategory('${lid}',this.value,'${cidEsc}')">${(grp.categories || []).map((c) => `<option value="${esc(c.id)}"${c.id === l.category_id ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</select></td><td><input value="${esc(l.label || "")}" placeholder="description" oninput="updateCategoryDetail('${lid}','label',this.value,'${cidEsc}')" style="width:120px"></td><td><input type="number" value="${esc(l.start_year || "")}" placeholder="—" oninput="updateCategoryDetail('${lid}','start_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="number" value="${esc(l.end_year || "")}" placeholder="forever" oninput="updateCategoryDetail('${lid}','end_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" placeholder="—" oninput="updateCategoryDetail('${lid}','one_time_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" placeholder="$0" onfocus="focusBudgetMoney(this)" oninput="updateCategoryDetailMoney('${lid}','amount_per_year',this,'${cidEsc}')" onblur="blurBudgetMoney(this)" style="width:100px"></td><td>${deleteIconBtn(`deleteCategoryDetailRow('${lid}','${cidEsc}')`)}</td></tr>`;
+            html += `<tr><td><select  data-on-change="updateGroupDetailCategory('${lid}',this.value,'${cidEsc}')">${(grp.categories || []).map((c) => `<option value="${esc(c.id)}"${c.id === l.category_id ? " selected" : ""}>${esc(c.label)}</option>`).join("")}</select></td><td><input value="${esc(l.label || "")}" placeholder="description" data-on-input="updateCategoryDetail('${lid}','label',this.value,'${cidEsc}')" style="width:120px"></td><td><input type="number" value="${esc(l.start_year || "")}" placeholder="—" data-on-input="updateCategoryDetail('${lid}','start_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="number" value="${esc(l.end_year || "")}" placeholder="forever" data-on-input="updateCategoryDetail('${lid}','end_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" placeholder="—" data-on-input="updateCategoryDetail('${lid}','one_time_year',this.value,'${cidEsc}')" style="width:72px"></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateCategoryDetailMoney('${lid}','amount_per_year',this,'${cidEsc}')" data-on-blur="blurBudgetMoney(this)" style="width:100px"></td><td>${deleteIconBtn(`deleteCategoryDetailRow('${lid}','${cidEsc}')`)}</td></tr>`;
           });
           html += "</tbody></table>";
         }
-        html += `<div class="table-actions" style="margin-top:4px"><button class="btn" style="font-size:12px"  onclick="addGroupDetailRow('${esc(tt)}','${gj}')">+ Add row</button></div>`;
+        html += `<div class="table-actions" style="margin-top:4px"><button class="btn" style="font-size:12px"  data-on-click="addGroupDetailRow('${esc(tt)}','${gj}')">+ Add row</button></div>`;
       }
       html += "</div>";
     });
@@ -788,11 +788,8 @@ export function renderSpendingSetup() {
   return renderCoreSpendingUnified();
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   updateTaxBudgetMoney,
   updateCategoryDetailMoney,
@@ -834,3 +831,9 @@ Object.assign(window, {
   renderSpendingSetup,
   
 });
+export function taxonomyIdInput(el) { el.value = el.value.replace(/[^a-z0-9_]/g, ""); }
+export function updateMappingPriority(i, v) { updateMappingRule(i, "priority", parseInt(v) || 50); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addGroupDetailRow, addMappingRule, deleteCategoryDetailRow, deleteMappingRule,
+  deleteTaxonomyCat, deleteTaxonomyGroup, loadAnnualizedActuals, loadMappingRules, loadTemplateGroup, reloadDomainBudget, setGroupBudgetMode,
+  showTaxonomyAddForm, submitAddTaxonomy, taxonomyIdInput, updateCategoryDetailMoney, updateGroupDetailCategory, updateMappingPriority, updateMappingRule,
+  updateTaxAddGroups, updateTaxBudgetMoney });

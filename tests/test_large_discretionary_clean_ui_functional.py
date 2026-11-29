@@ -91,7 +91,7 @@ def test_user_ui_uses_visible_category_select_not_vacation_only_button():
     js = dashboard_js_text()
     # The live editor and its category dropdown.
     assert "function renderLargeDiscretionaryBudgetPage" in js
-    assert '<select onchange="updateLargeDiscLine(' in js
+    assert '<select data-on-change="updateLargeDiscLine(' in js
     # The dropdown is populated from a real category list, not a single button.
     # #336: the five one-time Large Discretionary categories.
     assert "export const LARGE_DISC_TYPES = [" in js

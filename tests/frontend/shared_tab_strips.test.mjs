@@ -24,7 +24,7 @@ describe("shared tab strip", () => {
   });
   test("the Sales Ledger strip is built by the shared helper", () => {
     const bar = sl.slTabBarHtml("fix", {});
-    assert.match(bar, /onclick="tabSelect\('sl','slSetTab','fix'\)"/);
-    assert.match(bar, /onkeydown="tabKeydown\(event,'sl','slSetTab'\)"/);
+    assert.match(bar, /data-on-click="tabSelect\('sl','slSetTab','fix'\)"/);
+    assert.match(bar, /data-on-keydown="tabKeydown\(event,'sl','slSetTab'\)"/);
   });
 });

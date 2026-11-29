@@ -35,7 +35,7 @@ export function planningLeversBaselineReady() {
 export function planningLeversPlaceholder() {
   if (!buildPreflight)
     setTimeout(() => refreshBuildStatus().catch(function () {}), 0);
-  return `<div class="holdings planning-levers planning-levers-empty" data-help-section="strategy_optimize.levers"><div class="empty-state-panel"><span class="eyebrow">Baseline required</span><h3>Build once before using Strategy Levers</h3><p data-kind="state">Build reports first so the levers rank against a real baseline.</p><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Build Reports</button><button class="btn" type="button" data-step-id="review">Open Review and Build</button><button class="btn" type="button" onclick="refreshPreflightForReview()">Refresh Preflight</button></div></div></div>`;
+  return `<div class="holdings planning-levers planning-levers-empty" data-help-section="strategy_optimize.levers"><div class="empty-state-panel"><span class="eyebrow">Baseline required</span><h3>Build once before using Strategy Levers</h3><p data-kind="state">Build reports first so the levers rank against a real baseline.</p><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button><button class="btn" type="button" data-step-id="review">Open Review and Build</button><button class="btn" type="button" data-on-click="refreshPreflightForReview()">Refresh Preflight</button></div></div></div>`;
 }
 
 export function renderPlanningLevers() {
@@ -51,7 +51,7 @@ export function renderPlanningLevers() {
     .sort((a, b) => b.success - a.success)
     .slice(0, 6);
   function inputCell(r) {
-    return `<span class="lever-input-wrap"><input class="compact-input lever-test-input" value="${esc(planningLeverInputs[r.key])}" onchange="setPlanningLeverInput('${escJs(r.key)}',this.value)"><small class="lever-unit">${esc(r.unit)}</small></span>`;
+    return `<span class="lever-input-wrap"><input class="compact-input lever-test-input" value="${esc(planningLeverInputs[r.key])}" data-on-change="setPlanningLeverInput('${escJs(r.key)}',this.value)"><small class="lever-unit">${esc(r.unit)}</small></span>`;
   }
   function sourceCell(r) {
     if (!r.source) return "—";
@@ -259,7 +259,7 @@ export function allocationModeHtml() {
   const buttonsHtml = modeButtons
     .map(
       ([v, label]) =>
-        `<button class="btn ${mode === v ? "primary" : ""}" type="button" onclick="setAllocationSelectionMode('${v}')"${disabled}>${esc(label)}</button>`,
+        `<button class="btn ${mode === v ? "primary" : ""}" type="button" data-on-click="setAllocationSelectionMode('${v}')"${disabled}>${esc(label)}</button>`,
     )
     .join("");
   return `<div class="holdings"><h3 class="group-title">Allocation Mode</h3><div class="section-note allocation-mode-panel" id="allocationModeNote" data-help-section="strategy_optimize.allocation_mode"><span data-kind="state">Active: ${esc(activeLabel)}.</span><div class="table-actions">${buttonsHtml}</div>${r ? "" : '<p class="small" data-kind="warn">allocation_selection_mode row not found; reload the current plan.</p>'}</div>${allocationOptimizerApplyStripHtml()}</div>`;
@@ -343,7 +343,7 @@ export function setSelectionAction(idx, value) {
 export function selectionActionSelect(row, assetClass) {
   if (!row) return '<span class="small">Missing row</span>';
   const val = rowActionValue(row);
-  return `<select aria-label="Selection action for ${esc(assetClass)}" onchange="setSelectionAction(${row.row_index},this.value)"><option value="include" ${val === "include" ? "selected" : ""}>Include</option><option value="exclude" ${val === "exclude" ? "selected" : ""}>Exclude</option><option value="consider_alternate_first" ${val === "consider_alternate_first" ? "selected" : ""}>Consider alternate first</option></select>`;
+  return `<select aria-label="Selection action for ${esc(assetClass)}" data-on-change="setSelectionAction(${row.row_index},this.value)"><option value="include" ${val === "include" ? "selected" : ""}>Include</option><option value="exclude" ${val === "exclude" ? "selected" : ""}>Exclude</option><option value="consider_alternate_first" ${val === "consider_alternate_first" ? "selected" : ""}>Consider alternate first</option></select>`;
 }
 
 export function normalizedAssetSourceName(x) {
@@ -418,7 +418,7 @@ export function alternateSelect(row, assetClass, action) {
   const opts = alternateAssetSourceOptions();
   const cur = String(valOf(row) || "").trim();
   const disabled = action !== "consider_alternate_first" ? " disabled" : "";
-  let html = `<select aria-label="Existing asset to credit against ${esc(assetClass)} target" onchange="editValue(${row.row_index},this.value,this)"${disabled}><option value="" ${cur ? "" : "selected"}>No existing asset selected</option>`;
+  let html = `<select aria-label="Existing asset to credit against ${esc(assetClass)} target" data-on-change="editValue(${row.row_index},this.value,this)"${disabled}><option value="" ${cur ? "" : "selected"}>No existing asset selected</option>`;
   let currentGroup = "";
   opts.forEach((o) => {
     if (o.group !== currentGroup) {
@@ -437,7 +437,7 @@ export function targetPctInput(row, assetClass, action) {
   if (!row) return '<span class="small" data-kind="state">Missing target row</span>';
   const disabled = action === "exclude" ? " disabled" : "";
   const label = "Target percent for " + assetClass;
-  return `<input class="tiny" type="text" value="${esc(displayValueForInput(row, valOf(row)))}" aria-label="${esc(label)}" oninput="editValue(${row.row_index},this.value,this)" onfocus="beginEdit(${row.row_index},this)" onblur="finishEdit(${row.row_index},this)"${disabled}>`;
+  return `<input class="tiny" type="text" value="${esc(displayValueForInput(row, valOf(row)))}" aria-label="${esc(label)}" data-on-input="editValue(${row.row_index},this.value,this)" data-on-focus="beginEdit(${row.row_index},this)" data-on-blur="finishEdit(${row.row_index},this)"${disabled}>`;
 }
 
 export function fmtPctCell(value) {
@@ -660,10 +660,10 @@ export function renderOptimizerOverrideTable() {
     const r = rowsByClass.find((x) => norm(x.subsection) === norm(asset));
     if (!r) return;
     const c = assetCategory(asset);
-    html += `<tr><td>${c !== cat ? `<b>${esc(c)}</b>` : ""}</td><td><b>${esc(asset)}</b></td><td><input class="tiny" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" placeholder="blank" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)"></td></tr>`;
+    html += `<tr><td>${c !== cat ? `<b>${esc(c)}</b>` : ""}</td><td><b>${esc(asset)}</b></td><td><input class="tiny" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" placeholder="blank" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)"></td></tr>`;
     cat = c;
   });
-  html += `</tbody></table></div>${optimizerOverrideTotalHtml()}<div class="table-actions"><button class="btn" type="button" onclick="copyOptimizerOverrideToUserTargets()">Copy optimizer override to user-defined</button></div></div>`;
+  html += `</tbody></table></div>${optimizerOverrideTotalHtml()}<div class="table-actions"><button class="btn" type="button" data-on-click="copyOptimizerOverrideToUserTargets()">Copy optimizer override to user-defined</button></div></div>`;
   return html;
 }
 
@@ -1382,11 +1382,8 @@ export function renderRothConversion() {
   return html;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   kpiHasValues,
   setPlanningLeverInput,
@@ -1450,3 +1447,5 @@ Object.assign(window, {
   renderRothOptimizerResultPanel,
   renderRothConversion,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { copyOptimizerOverrideToUserTargets, setAllocationSelectionMode, setPlanningLeverInput,
+  setSelectionAction });

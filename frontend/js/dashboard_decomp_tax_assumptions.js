@@ -53,10 +53,10 @@ function taxLeverRow(lv, draft) {
   const val = draft === undefined ? taxOverrideText(lv) : draft;
   let h = `<tr data-tax-key="${esc(lv.key)}"><td><b>${esc(lv.label)}</b></td>`;
   h += `<td title="${esc(lv.basis || "")}">${esc(taxPct(lv.model_value))}</td>`;
-  h += `<td><input type="text" value="${esc(val)}" placeholder="Auto" aria-label="${esc(lv.label)} override (blank = Auto)" oninput="taxAssumptionsEdit('${esc(escJs(lv.key))}',this.value)"></td>`;
+  h += `<td><input type="text" value="${esc(val)}" placeholder="Auto" aria-label="${esc(lv.label)} override (blank = Auto)" data-on-input="taxAssumptionsEdit('${esc(escJs(lv.key))}',this.value)"></td>`;
   h += `<td>${esc(taxEffectiveText(lv, draft))}</td>`;
   h += `<td><span class="badge ${isOv ? "warn" : "ok"}">${isOv ? "Override" : "Auto"}</span> `;
-  h += `<button class="btn" type="button" onclick="taxAssumptionsReset('${esc(escJs(lv.key))}')"${isOv || draft !== undefined ? "" : " disabled"}>Reset to Auto</button></td></tr>`;
+  h += `<button class="btn" type="button" data-on-click="taxAssumptionsReset('${esc(escJs(lv.key))}')"${isOv || draft !== undefined ? "" : " disabled"}>Reset to Auto</button></td></tr>`;
   const notes = [];
   if (lv.warning) notes.push(lv.warning);
   if (lv.drifted)
@@ -84,13 +84,13 @@ function taxPlanRow(label) {
 }
 export function taxScenarioRowsHtml(scenario, startYear, scenarioIdx, startIdx) {
   const cur = String(scenario || "current_law").trim().toLowerCase() || "current_law";
-  let h = `<tr><td><b>Tax law scenario</b></td><td colspan="4"><select aria-label="Tax law scenario" onchange="editValue(${Number(scenarioIdx)},this.value,this);renderMain()">`;
+  let h = `<tr><td><b>Tax law scenario</b></td><td colspan="4"><select aria-label="Tax law scenario" data-on-change="editValue(${Number(scenarioIdx)},this.value,this);renderMain()">`;
   h += TAX_LAW_SCENARIO_OPTIONS.map(
     ([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`,
   ).join("");
   h += `</select> </td></tr>`;
   if (cur === "higher_rates" && startIdx !== null && startIdx !== undefined)
-    h += `<tr><td><b>Higher-rates start year</b></td><td colspan="4"><input type="text" class="tiny" value="${esc(startYear || "")}" placeholder="First plan year" aria-label="Higher-rates start year" oninput="editValue(${Number(startIdx)},this.value,this)"></td></tr>`;
+    h += `<tr><td><b>Higher-rates start year</b></td><td colspan="4"><input type="text" class="tiny" value="${esc(startYear || "")}" placeholder="First plan year" aria-label="Higher-rates start year" data-on-input="editValue(${Number(startIdx)},this.value,this)"></td></tr>`;
   return h;
 }
 function taxScenarioRows() {
@@ -150,8 +150,8 @@ export function taxAssumptionsCardHtml(p, drafts, err, loading) {
   });
   h += `</tbody></table></div>`;
   h += panelMsgHtml("ta", err && { text: err, error: true }, "missing-list", "", "div");
-  h += `<div class="table-actions"><button class="btn primary" type="button" onclick="taxAssumptionsSave()">Save</button>`;
-  h += `<button class="btn" type="button" onclick="taxAssumptionsResetAll()">Reset all</button></div>`;
+  h += `<div class="table-actions"><button class="btn primary" type="button" data-on-click="taxAssumptionsSave()">Save</button>`;
+  h += `<button class="btn" type="button" data-on-click="taxAssumptionsResetAll()">Reset all</button></div>`;
   return h + taxNoticesHtml(p.limitation_notices) + taxLawHtml(p.law_table, p.residency_periods) + `</div>`;
 }
 
@@ -241,3 +241,5 @@ Object.assign(window, {
   taxOverrideText,
   taxPct,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { taxAssumptionsEdit, taxAssumptionsReset, taxAssumptionsResetAll, taxAssumptionsSave,
+  renderMain: (...a) => window.renderMain(...a) });

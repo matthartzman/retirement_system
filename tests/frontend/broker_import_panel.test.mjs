@@ -186,7 +186,7 @@ describe("unreadable files and the imports table", () => {
     assert.match(m.biImportsHtml(list), /aria-sort="descending"/);
   });
   test("the imports list is a collapsed section by default", () => {
-    assert.match(m.renderBrokerImport(), /<details\s+ontoggle/);
+    assert.match(m.renderBrokerImport(), /<details\s+data-on-toggle/);
     m.biToggleImports(true);
     assert.match(m.renderBrokerImport(), /<details open/);
     m.biToggleImports(false);
@@ -222,7 +222,7 @@ describe("skeleton and next steps (Task 15)", () => {
     await m.biCommit();
     const h = m.renderBrokerImport();
     assert.match(h, /2 sales waiting → Fix lots/);
-    assert.match(h, /<details\s+ontoggle/);
+    assert.match(h, /<details\s+data-on-toggle/);
     ui.slPublish("queue", { count: 0, tone: "", text: "" });
   });
 });

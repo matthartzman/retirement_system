@@ -73,13 +73,13 @@ export function otherAssetRow(sub, label) {
 export function otherAssetTypeCell(r) {
   if (!r) return '<span class="small">—</span>';
   const cur = String(valOf(r) || "").trim();
-  return `<select data-row="${r.row_index}" onchange="editValue(${r.row_index},this.value,this)" onfocus="showFieldHelp(${r.row_index})">${OTHER_ASSET_TYPES.map((t) => `<option value="${esc(t)}" ${norm(t) === norm(cur) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  return `<select data-row="${r.row_index}" data-on-change="editValue(${r.row_index},this.value,this)" data-on-focus="showFieldHelp(${r.row_index})">${OTHER_ASSET_TYPES.map((t) => `<option value="${esc(t)}" ${norm(t) === norm(cur) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 }
 
 export function otherAssetInputCell(sub, label, placeholder = "") {
   const r = otherAssetRow(sub, label);
   if (!r) return '<span class="small">—</span>';
-  return `<input class="year-cell" type="${isDateField(r) ? "date" : "text"}" value="${esc(displayValueForInput(r, valOf(r)))}" placeholder="${esc(placeholder || r.schema?.default || "")}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">`;
+  return `<input class="year-cell" type="${isDateField(r) ? "date" : "text"}" value="${esc(displayValueForInput(r, valOf(r)))}" placeholder="${esc(placeholder || r.schema?.default || "")}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
 }
 
 // How a sale is taxed (src/other_asset_tax.py); blank = the type's default, named in the first option.
@@ -87,13 +87,13 @@ export function otherAssetTreatmentCell(sub) {
   const r = otherAssetRow(sub, "tax_treatment"), t = norm(valOf(otherAssetRow(sub, "type")) || "");
   if (!r) return '<span class="small">—</span>';
   const def = /auto|boat|vehicle|car|truck|rv/.test(t) ? "Not taxed" : /(^|_)art($|_)|collectible/.test(t) ? "Taxed on gains (collectible)" : "Taxed on gains";
-  return `<select aria-label="Tax treatment" onchange="editValue(${r.row_index},this.value,this)" onfocus="showFieldHelp(${r.row_index})">${["", "Not taxed", "Taxed on gains", "Taxed on gains (collectible)"].map((o) => `<option value="${esc(o)}" ${o === String(valOf(r) || "") ? "selected" : ""}>${esc(o || `Default: ${def}`)}</option>`).join("")}</select>`;
+  return `<select aria-label="Tax treatment" data-on-change="editValue(${r.row_index},this.value,this)" data-on-focus="showFieldHelp(${r.row_index})">${["", "Not taxed", "Taxed on gains", "Taxed on gains (collectible)"].map((o) => `<option value="${esc(o)}" ${o === String(valOf(r) || "") ? "selected" : ""}>${esc(o || `Default: ${def}`)}</option>`).join("")}</select>`;
 }
 
 export function renderOtherAssetItemsTable() {
   const subs = otherAssetSubsections();
   let html = `<details data-help-section="assets_special.other_asset_items"><summary>Other Asset Items</summary><div class="field-list">`;
-  html += `<div class="table-actions"><select id="newOtherAssetType">${OTHER_ASSET_TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" onclick="addOtherAssetItem()">Add asset</button></div>`;
+  html += `<div class="table-actions"><select id="newOtherAssetType">${OTHER_ASSET_TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="addOtherAssetItem()">Add asset</button></div>`;
   if (!subs.length) {
     return (
       html +
@@ -191,7 +191,7 @@ export function renderNoteInterestTable(sub) {
   let html = `<div class="help-section-head" data-help-section="assets_special.note_interest">${(window.RPHelp?.sectionButtonHtml("assets_special.note_interest") || "")}</div><div class="matrix-wrap" role="region" aria-label="Note receivable interest schedule" tabindex="0"><table class="matrix-table"><thead><tr><th>Schedule</th>${years.map((y) => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody><tr><td>Interest income</td>`;
   years.forEach((y) => {
     const r = rs.find((x) => String(x.label) === String(y));
-    html += `<td>${r ? `<input class="year-cell" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="Note interest ${esc(y)}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">` : '<span class="small">—</span>'}</td>`;
+    html += `<td>${r ? `<input class="year-cell" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="Note interest ${esc(y)}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">` : '<span class="small">—</span>'}</td>`;
   });
   html += `</tr></tbody></table></div>`;
   return html;
@@ -200,7 +200,7 @@ export function renderNoteInterestTable(sub) {
 export function renderNoteReceivableTable() {
   const subs = noteReceivableSubsections();
   let html = "";
-  html += `<div class="table-actions" data-help-section="assets_special.notes_receivable"><button class="btn" type="button" data-requires-app="1" onclick="addNoteReceivable()">Add note</button>${(window.RPHelp?.sectionButtonHtml("assets_special.notes_receivable") || "")}</div>`;
+  html += `<div class="table-actions" data-help-section="assets_special.notes_receivable"><button class="btn" type="button" data-requires-app="1" data-on-click="addNoteReceivable()">Add note</button>${(window.RPHelp?.sectionButtonHtml("assets_special.notes_receivable") || "")}</div>`;
   if (!subs.length)
     return (
       html +
@@ -356,7 +356,7 @@ export function familyBusinessGroupsHtml(rsAll, only) {
         "education_funding_529",
         eduGate ? optionalFunctionEnabled(eduGate.key) : true,
         `<div class="help-section-head" data-help-section="assets_special.education_529">${(window.RPHelp?.sectionButtonHtml("assets_special.education_529") || "")}</div>`,
-        `<div class="table-actions"><button class="btn" type="button" data-requires-app="1" onclick="addEducation529Section()">Add 529 section</button></div>`,
+        `<div class="table-actions"><button class="btn" type="button" data-requires-app="1" data-on-click="addEducation529Section()">Add 529 section</button></div>`,
       ),
     );
   }
@@ -644,7 +644,7 @@ export function renderLiabilitiesTable() {
     "carry_zero",
     "notes",
   ];
-  let html = `<details><summary>Liabilities</summary><div class="field-list"><div class="table-actions" data-help-section="assets_special.liabilities"><button class="btn" type="button" data-requires-app="1" onclick="addLiability()">Add liability</button>${(window.RPHelp?.sectionButtonHtml("assets_special.liabilities") || "")}</div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Type</th>${cols.map((c) => `<th>${esc(LIABILITY_LABELS[c] || humanLabel(c))}</th>`).join("")}<th>Actions</th></tr></thead><tbody>`;
+  let html = `<details><summary>Liabilities</summary><div class="field-list"><div class="table-actions" data-help-section="assets_special.liabilities"><button class="btn" type="button" data-requires-app="1" data-on-click="addLiability()">Add liability</button>${(window.RPHelp?.sectionButtonHtml("assets_special.liabilities") || "")}</div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Type</th>${cols.map((c) => `<th>${esc(LIABILITY_LABELS[c] || humanLabel(c))}</th>`).join("")}<th>Actions</th></tr></thead><tbody>`;
   if (!h.data.length) {
     html += `<tr><td colspan="${cols.length + 2}"><span class="small" data-kind="state">No liabilities yet.</span></td></tr>`;
   }
@@ -652,11 +652,11 @@ export function renderLiabilitiesTable() {
     const type = String(r.type || "other").toLowerCase();
     const allowed = liabilityFieldsForType(type);
     html += "<tr>";
-    html += `<td data-label="Type"><select onchange="setLiabilityType(${i},this.value)">${LIABILITY_TYPES.map((o) => `<option value="${o.v}" ${type === o.v ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select></td>`;
+    html += `<td data-label="Type"><select data-on-change="setLiabilityType(${i},this.value)">${LIABILITY_TYPES.map((o) => `<option value="${o.v}" ${type === o.v ? "selected" : ""}>${esc(o.t)}</option>`).join("")}</select></td>`;
     cols.forEach((c) => {
       const lbl = esc(LIABILITY_LABELS[c] || humanLabel(c));
       if (c === "label" || c === "notes") {
-        html += `<td data-label="${lbl}"><input data-lcol="${esc(c)}" type="text" value="${esc(r[c] || "")}" oninput="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
+        html += `<td data-label="${lbl}"><input data-lcol="${esc(c)}" type="text" value="${esc(r[c] || "")}" data-on-input="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
         return;
       }
       const shown = allowed.includes(c);
@@ -666,17 +666,17 @@ export function renderLiabilitiesTable() {
       }
       if (c === "carry_zero") {
         const on = !["no", "false", "0", "n"].includes(String(r[c] || "").trim().toLowerCase());
-        html += `<td data-label="${lbl}"><input data-lcol="carry_zero" type="checkbox" ${on ? "checked" : ""} onchange="updateLiability(${i},'carry_zero',this.checked?'yes':'no')"></td>`;
+        html += `<td data-label="${lbl}"><input data-lcol="carry_zero" type="checkbox" ${on ? "checked" : ""} data-on-change="updateLiabilityChecked(${i},'carry_zero',this.checked)"></td>`;
         return;
       }
       const isMoney = c === "balance" || c === "monthly_payment";
       const isYear = c === "start_year" || c === "payoff_year" || c === "payoff_month";
       if (isMoney) {
-        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="text" value="${esc(currencyDisplay(r[c] || ""))}" oninput="updateLiability(${i},'${esc(c)}',currencyRaw(this.value))" onfocus="this.value=currencyRaw(this.value);this.select&&this.select()" onblur="this.value=currencyDisplay(this.value)"></td>`;
+        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="text" value="${esc(currencyDisplay(r[c] || ""))}" data-on-input="updateLiabilityMoney(${i},'${esc(c)}',this.value)" data-on-focus="moneyInputFocus(this)" data-on-blur="moneyInputBlur(this)"></td>`;
       } else if (isYear) {
-        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="number" step="1" value="${esc(r[c] || "")}" oninput="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
+        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="number" step="1" value="${esc(r[c] || "")}" data-on-input="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
       } else {
-        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="number" step="0.01" value="${esc(r[c] || "")}" oninput="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
+        html += `<td data-label="${lbl}"><input class="tiny" data-lcol="${esc(c)}" type="number" step="0.01" value="${esc(r[c] || "")}" data-on-input="updateLiability(${i},'${esc(c)}',this.value)"></td>`;
       }
     });
     html += `<td data-label="Actions">${deleteIconBtn(`deleteLiability(${i})`)}</td></tr>`;
@@ -685,11 +685,8 @@ export function renderLiabilitiesTable() {
   return html;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   OTHER_ASSET_TYPES,
   otherAssetRows,
@@ -726,3 +723,7 @@ Object.assign(window, {
   deleteLiability,
   renderLiabilitiesTable,
 });
+export function updateLiabilityChecked(i, col, on) { updateLiability(i, col, on ? "yes" : "no"); }
+export function updateLiabilityMoney(i, col, v) { updateLiability(i, col, currencyRaw(v)); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addEducation529Section, addLiability, addNoteReceivable, addOtherAssetItem,
+  deleteLiability, deleteNoteReceivable, deleteOtherAssetItem, setLiabilityType, updateLiability, updateLiabilityChecked, updateLiabilityMoney });

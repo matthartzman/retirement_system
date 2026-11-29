@@ -37,7 +37,7 @@ const LIQUIDITY_ACCOUNT_OPTIONS = [
   "Cash",
 ];
 export function liquidityAccountSelect(i, val) {
-  return `<select onchange="updateLiquidityBuffer(${i},'reserve_account',this.value)">${LIQUIDITY_ACCOUNT_OPTIONS.map((x) => `<option value="${esc(x)}" ${String(val || "Taxable/Trust") === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+  return `<select data-on-change="updateLiquidityBuffer(${i},'reserve_account',this.value)">${LIQUIDITY_ACCOUNT_OPTIONS.map((x) => `<option value="${esc(x)}" ${String(val || "Taxable/Trust") === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
 }
 export function addLiquidityBuffer() {
   const last = liquidityBuffers[liquidityBuffers.length - 1] || {};
@@ -76,12 +76,12 @@ export function renderStandardCashBalances() {
   return std.length ? `<details open><summary>Checking & credit-card balances in forecast years</summary><div class="field-list">${std.map(fieldHtml).join("")}</div></details>` : "";
 }
 export function renderLiquidityBuffers() {
-  let html = `<div class="holdings" data-help-section="assets_home_cash.reserve_rules"><h3 class="group-title">Reserve requirements ${window.RPHelp?.sectionButtonHtml("assets_home_cash.reserve_rules") || ""}</h3><div class="table-actions"><button class="btn" type="button" onclick="addLiquidityBuffer()">Add reserve rule</button></div><div class="lot-table-wrap"><table class="lot-table liquidity-table"><thead><tr><th>Start year</th><th>End year</th><th>Years of expenses to retain</th><th>Reserve account</th><th></th></tr></thead><tbody>`;
+  let html = `<div class="holdings" data-help-section="assets_home_cash.reserve_rules"><h3 class="group-title">Reserve requirements ${window.RPHelp?.sectionButtonHtml("assets_home_cash.reserve_rules") || ""}</h3><div class="table-actions"><button class="btn" type="button" data-on-click="addLiquidityBuffer()">Add reserve rule</button></div><div class="lot-table-wrap"><table class="lot-table liquidity-table"><thead><tr><th>Start year</th><th>End year</th><th>Years of expenses to retain</th><th>Reserve account</th><th></th></tr></thead><tbody>`;
   if (!liquidityBuffers.length) {
     html += `<tr><td colspan="5"><span class="small" data-kind="state">No reserve rows yet; the reserve is 0 years.</span></td></tr>`;
   }
   liquidityBuffers.forEach((b, i) => {
-    html += `<tr data-liquidity-row="${i}"><td><input type="number" value="${esc(b.start_year || "")}" oninput="updateLiquidityBuffer(${i},'start_year',this.value)"></td><td><input type="number" value="${esc(b.end_year || "")}" oninput="updateLiquidityBuffer(${i},'end_year',this.value)"></td><td><input type="text" value="${esc(b.years_of_expenses || "0")}" oninput="updateLiquidityBuffer(${i},'years_of_expenses',this.value)"></td><td>${liquidityAccountSelect(i, b.reserve_account)}</td><td>${deleteIconBtn(`deleteLiquidityBuffer(${i})`)}</td></tr>`;
+    html += `<tr data-liquidity-row="${i}"><td><input type="number" value="${esc(b.start_year || "")}" data-on-input="updateLiquidityBuffer(${i},'start_year',this.value)"></td><td><input type="number" value="${esc(b.end_year || "")}" data-on-input="updateLiquidityBuffer(${i},'end_year',this.value)"></td><td><input type="text" value="${esc(b.years_of_expenses || "0")}" data-on-input="updateLiquidityBuffer(${i},'years_of_expenses',this.value)"></td><td>${liquidityAccountSelect(i, b.reserve_account)}</td><td>${deleteIconBtn(`deleteLiquidityBuffer(${i})`)}</td></tr>`;
   });
   html += `</tbody></table></div></div>`;
   return html;
@@ -159,13 +159,13 @@ export async function deleteForcedConversion(i) {
 }
 export function renderForcedConversionsTable() {
   const accounts = forcedAccountOptions();
-  let html = `<details class="roth-section" data-help-section="roth_conversion.forced_conversions"><summary>Forced conversions</summary><div class="field-list"><div class="section-note" data-kind="warn">Only for conversions already done or required in a scenario; the optimizer will not remove these rows.</div><div class="table-actions"><button class="btn" type="button" onclick="addForcedConversion()">Add Forced Conversion</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Source Account</th><th>Year</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
+  let html = `<details class="roth-section" data-help-section="roth_conversion.forced_conversions"><summary>Forced conversions</summary><div class="field-list"><div class="section-note" data-kind="warn">Only for conversions already done or required in a scenario; the optimizer will not remove these rows.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addForcedConversion()">Add Forced Conversion</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Source Account</th><th>Year</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
   if (!forcedConversions.length) {
     html += `<tr><td colspan="4"><span class="small" data-kind="state">No forced conversions.</span></td></tr>`;
   }
   forcedConversions.forEach((e, i) => {
     const cur = e.source_account || "";
-    html += `<tr data-forced-row="${i}"><td><select onchange="updateForcedConversion(${i},'source_account',this.value)">${accounts.map((a) => `<option value="${esc(a)}" ${a === cur ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}${cur && !accounts.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(accountDisplayLabel(cur))}</option>` : ""}</select></td><td><input class="tiny" type="text" value="${esc(e.year || "")}" placeholder="YYYY" oninput="updateForcedConversion(${i},'year',this.value)"></td><td><input type="text" value="${esc(currencyDisplay(e.amount || ""))}" placeholder="$0" onfocus="this.value=currencyRaw(this.value);this.select&&this.select()" oninput="updateForcedConversion(${i},'amount',currencyRaw(this.value))" onblur="this.value=currencyDisplay(this.value)"></td><td>${deleteIconBtn(`deleteForcedConversion(${i})`)}</td></tr>`;
+    html += `<tr data-forced-row="${i}"><td><select data-on-change="updateForcedConversion(${i},'source_account',this.value)">${accounts.map((a) => `<option value="${esc(a)}" ${a === cur ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}${cur && !accounts.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(accountDisplayLabel(cur))}</option>` : ""}</select></td><td><input class="tiny" type="text" value="${esc(e.year || "")}" placeholder="YYYY" data-on-input="updateForcedConversion(${i},'year',this.value)"></td><td><input type="text" value="${esc(currencyDisplay(e.amount || ""))}" placeholder="$0" data-on-focus="moneyInputFocus(this)" data-on-input="updateForcedConversionMoney(${i},this.value)" data-on-blur="moneyInputBlur(this)"></td><td>${deleteIconBtn(`deleteForcedConversion(${i})`)}</td></tr>`;
   });
   return html + `</tbody></table></div></div></details>`;
 }
@@ -266,14 +266,14 @@ export function homeSaleSplitPctTotal() {
 export function renderHomeSaleSplits() {
   const total = homeSaleSplitPctTotal();
   const totalOk = homeSaleSplits.length === 0 || Math.abs(total - 100) < 0.01;
-  let html = `<div class="holdings" data-help-section="spending_core.sale_proceeds_split"><h3 class="group-title">Split sale proceeds across accounts</h3><div class="section-note" data-kind="warn">Rows must sum to 100%.</div><div class="table-actions"><button class="btn" type="button" onclick="addHomeSaleSplit()">Add split row</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Account</th><th>Percentage</th><th></th></tr></thead><tbody>`;
+  let html = `<div class="holdings" data-help-section="spending_core.sale_proceeds_split"><h3 class="group-title">Split sale proceeds across accounts</h3><div class="section-note" data-kind="warn">Rows must sum to 100%.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addHomeSaleSplit()">Add split row</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Account</th><th>Percentage</th><th></th></tr></thead><tbody>`;
   if (!homeSaleSplits.length) {
     html += `<tr><td colspan="3"><span class="small" data-kind="state">No split rows.</span></td></tr>`;
   }
   homeSaleSplits.forEach((s, i) => {
     const cur = s.account || "";
     const accts = homeSaleSplitAccounts;
-    html += `<tr data-home-sale-split-row="${i}"><td><select onchange="updateHomeSaleSplit(${i},'account',this.value)">${accts.map((a) => `<option value="${esc(a)}" ${a === cur ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}${cur && !accts.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(accountDisplayLabel(cur))}</option>` : ""}</select></td><td><input class="tiny" type="text" value="${esc(s.percentage || "")}" placeholder="0%" oninput="updateHomeSaleSplit(${i},'percentage',this.value)"></td><td>${deleteIconBtn(`deleteHomeSaleSplit(${i})`)}</td></tr>`;
+    html += `<tr data-home-sale-split-row="${i}"><td><select data-on-change="updateHomeSaleSplit(${i},'account',this.value)">${accts.map((a) => `<option value="${esc(a)}" ${a === cur ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}${cur && !accts.includes(cur) ? `<option value="${esc(cur)}" selected>${esc(accountDisplayLabel(cur))}</option>` : ""}</select></td><td><input class="tiny" type="text" value="${esc(s.percentage || "")}" placeholder="0%" data-on-input="updateHomeSaleSplit(${i},'percentage',this.value)"></td><td>${deleteIconBtn(`deleteHomeSaleSplit(${i})`)}</td></tr>`;
   });
   html += `</tbody></table></div>`;
   if (homeSaleSplits.length) {
@@ -365,13 +365,13 @@ export async function deleteResidencyPeriod(i) {
   renderMain();
 }
 export function renderResidencySchedule() {
-  let html = `<div class="holdings" data-help-section="spending_core.residency_periods"><div class="table-actions"><button class="btn" type="button" onclick="addResidencyPeriod()">Add residency period</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>State</th><th>Start year</th><th>End year</th><th></th></tr></thead><tbody>`;
+  let html = `<div class="holdings" data-help-section="spending_core.residency_periods"><div class="table-actions"><button class="btn" type="button" data-on-click="addResidencyPeriod()">Add residency period</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>State</th><th>Start year</th><th>End year</th><th></th></tr></thead><tbody>`;
   if (!residencySchedule.length) {
     html += `<tr><td colspan="4"><span class="small" data-kind="state">No residency rows.</span></td></tr>`;
   }
   residencySchedule.forEach((p, i) => {
     const isLast = i === residencySchedule.length - 1;
-    html += `<tr data-residency-row="${i}"><td><input type="text" value="${esc(p.state || "")}" placeholder="Illinois" data-focus-key="residency:${i}:state" oninput="updateResidencyPeriod(${i},'state',this.value)"></td><td><input class="tiny" type="text" value="${esc(p.start_year || "")}" placeholder="YYYY" data-focus-key="residency:${i}:start_year" oninput="updateResidencyPeriod(${i},'start_year',this.value)"></td><td>${isLast ? `<span class="small" title="The last row is always open-ended">Open-ended</span>` : `<input class="tiny" type="text" value="${esc(p.end_year || "")}" placeholder="YYYY" data-focus-key="residency:${i}:end_year" oninput="updateResidencyPeriod(${i},'end_year',this.value)">`}</td><td>${deleteIconBtn(`deleteResidencyPeriod(${i})`)}</td></tr>`;
+    html += `<tr data-residency-row="${i}"><td><input type="text" value="${esc(p.state || "")}" placeholder="Illinois" data-focus-key="residency:${i}:state" data-on-input="updateResidencyPeriod(${i},'state',this.value)"></td><td><input class="tiny" type="text" value="${esc(p.start_year || "")}" placeholder="YYYY" data-focus-key="residency:${i}:start_year" data-on-input="updateResidencyPeriod(${i},'start_year',this.value)"></td><td>${isLast ? `<span class="small" title="The last row is always open-ended">Open-ended</span>` : `<input class="tiny" type="text" value="${esc(p.end_year || "")}" placeholder="YYYY" data-focus-key="residency:${i}:end_year" data-on-input="updateResidencyPeriod(${i},'end_year',this.value)">`}</td><td>${deleteIconBtn(`deleteResidencyPeriod(${i})`)}</td></tr>`;
   });
   html += `</tbody></table></div></div>`;
   return html;
@@ -423,3 +423,7 @@ Object.assign(window, {
   deleteResidencyPeriod,
   renderResidencySchedule,
 });
+export function updateForcedConversionMoney(i, v) { updateForcedConversion(i, "amount", currencyRaw(v)); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addForcedConversion, addHomeSaleSplit, addLiquidityBuffer, addResidencyPeriod,
+  deleteForcedConversion, deleteHomeSaleSplit, deleteLiquidityBuffer, deleteResidencyPeriod, updateForcedConversion, updateForcedConversionMoney,
+  updateHomeSaleSplit, updateLiquidityBuffer, updateResidencyPeriod });

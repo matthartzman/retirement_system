@@ -23,7 +23,7 @@ export function workbookDownloadControlsHtml() {
     { filename_root: "Retirement Workbook", desktop_download_folder: "" },
     workbookDownloadSettings || {},
   );
-  return `<div class="feature-card" tabindex="0" onclick="showConfigCardHelp('workbook_download')" onfocus="showConfigCardHelp('workbook_download')"><h3>Workbook download</h3><label class="small">Filename <input id="workbookFilenameRoot" type="text" value="${esc(s.filename_root)}" style="width:220px"></label><label class="small">Desktop download folder <input id="workbookDownloadFolder" type="text" value="${esc(s.desktop_download_folder)}" placeholder="Default: OS Downloads folder" style="width:260px"></label><div class="table-actions"><button class="btn" type="button" onclick="event.stopPropagation();saveWorkbookDownloadSettings()" onfocus="event.stopPropagation();showConfigCardHelp('workbook_download')">Save</button> <button class="btn" type="button" onclick="event.stopPropagation();refreshWorkbookDownloadSettings()" onfocus="event.stopPropagation();showConfigCardHelp('workbook_download')">Refresh</button></div></div>`;
+  return `<div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('workbook_download')" data-on-focus="showConfigCardHelp('workbook_download')"><h3>Workbook download</h3><label class="small">Filename <input id="workbookFilenameRoot" type="text" value="${esc(s.filename_root)}" style="width:220px"></label><label class="small">Desktop download folder <input id="workbookDownloadFolder" type="text" value="${esc(s.desktop_download_folder)}" placeholder="Default: OS Downloads folder" style="width:260px"></label><div class="table-actions"><button class="btn" type="button" data-on-click="event.stopPropagation();saveWorkbookDownloadSettings()" data-on-focus="event.stopPropagation();showConfigCardHelp('workbook_download')">Save</button> <button class="btn" type="button" data-on-click="event.stopPropagation();refreshWorkbookDownloadSettings()" data-on-focus="event.stopPropagation();showConfigCardHelp('workbook_download')">Refresh</button></div></div>`;
 }
 export async function refreshWorkbookDownloadSettings(silent = false) {
   try {
@@ -76,7 +76,7 @@ export function recentChangesLogHtml() {
     const src = c.sourceStep
       ? `<button class="btn tiny" type="button" data-step-id="${esc(c.sourceStep)}">${esc(c.sourceTitle || c.sourceStep)}</button>`
       : esc(c.group || "—");
-    html += `<tr><td>${esc(c.label)}</td><td>${src}</td><td>${esc(c.before || "blank")}</td><td>${esc(c.after || "blank")}</td><td><button class="btn tiny" type="button" onclick="undoSessionFieldChange(${c.row_index})">Undo</button></td></tr>`;
+    html += `<tr><td>${esc(c.label)}</td><td>${src}</td><td>${esc(c.before || "blank")}</td><td>${esc(c.after || "blank")}</td><td><button class="btn tiny" type="button" data-on-click="undoSessionFieldChange(${c.row_index})">Undo</button></td></tr>`;
   });
   if (changes.length > 20)
     html += `<tr><td colspan="5" class="small">${changes.length - 20} more changes.</td></tr>`;
@@ -211,7 +211,7 @@ export function nbaPanelHtml() {
         (unsaved === 1 ? "" : "s") +
         " — save before rebuilding.";
       action =
-        '<button class="btn primary" type="button" data-requires-app="1" onclick="saveAll(true)">Save Changes</button>';
+        '<button class="btn primary" type="button" data-requires-app="1" data-on-click="saveAll(true)">Save Changes</button>';
       cls += " nba-warn";
     } else if (stats.missing && stats.missing.length) {
       const n = stats.missing.length;
@@ -229,7 +229,7 @@ export function nbaPanelHtml() {
       msg =
         "All required fields are complete. Build outputs to generate the workbook and results.";
       action =
-        '<button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Build Reports</button>';
+        '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button>';
       cls += " nba-action";
     } else {
       const wbMtime = ((p.artifacts || {}).workbook || {}).mtime;
@@ -244,14 +244,14 @@ export function nbaPanelHtml() {
           (d === 1 ? "" : "s") +
           " ago — rebuild to reflect any recent changes.";
         action =
-          '<button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Rebuild</button>';
+          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>';
         cls += " nba-warn";
       } else if (!fresh) {
         state = "Plan changed since last build";
         msg =
           "Plan data was saved after the last build — rebuild to keep reports current.";
         action =
-          '<button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Rebuild</button>';
+          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>';
         cls += " nba-warn";
       } else {
         state = "Reports are current";
@@ -282,11 +282,11 @@ export function renderWelcome() {
     if (_autoLoadPref === null)
       _autoLoad = localStorage.getItem("rpAutoLoad") === "1";
   } catch (_e) {}
-  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build reports, and review the workbook results.</p>${demoModeActive ? '<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">Viewing the demo plan (Alex &amp; Morgan); your plan is not changed. <b>Exit demo</b> switches back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>' : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" onclick="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" onclick="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" onclick="loadSavedPlan()">Load Saved Plan</button><button class="btn" onclick="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" onclick="startNewPlan()">Start New Plan</button><button class="btn destructive" onclick="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" onclick="RetirementRemote.uploadPlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} onchange="setAutoLoad(this.checked)"> Auto-load plan on next start</label></div></div>${nbaPanelHtml()}${taxFreshnessBannerHtml()}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan Data files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then rebuild to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build Reports</b> and <b>Download Workbook</b> save first, run preflight, then rebuild reports.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
+  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build reports, and review the workbook results.</p>${demoModeActive ? '<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">Viewing the demo plan (Alex &amp; Morgan); your plan is not changed. <b>Exit demo</b> switches back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>' : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" data-on-click="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" data-on-click="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" data-on-click="loadSavedPlan()">Load Saved Plan</button><button class="btn" data-on-click="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" data-on-click="startNewPlan()">Start New Plan</button><button class="btn destructive" data-on-click="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" data-on-click="uploadRemotePlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} data-on-change="setAutoLoad(this.checked)"> Auto-load plan on next start</label></div></div>${nbaPanelHtml()}${taxFreshnessBannerHtml()}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan Data files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then rebuild to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build Reports</b> and <b>Download Workbook</b> save first, run preflight, then rebuild reports.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
 }
 
 export function renderSystemConfiguration() {
-  return `<div class="system-config-panel"><section class="system-config-section"><div class="system-config-grid"><div class="feature-card" tabindex="0" onclick="showConfigCardHelp('pricing_mode')" onfocus="showConfigCardHelp('pricing_mode')"><h3>Pricing mode</h3><p class="small" data-kind="warn"><b>Privacy:</b> LIVE sends ticker symbols of your holdings and your IP to price services; OFFLINE mode makes no outside calls.</p><button class="btn" type="button" data-step-id="build_impact" onfocus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Open Build History</button> <button class="btn primary" type="button" onclick="event.stopPropagation();refreshLivePrices()" onfocus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Refresh Prices</button> <button class="btn" type="button" onclick="event.stopPropagation();freezePricingSnapshot()" onfocus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Freeze latest prices</button> <button class="btn" type="button" onclick="event.stopPropagation();unfreezePricingSnapshot()" onfocus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Unfreeze prices</button></div>${localBackupControlsHtml()}${monarchAutoUpdateControlsHtml()}${workbookDownloadControlsHtml()}<div class="feature-card" tabindex="0"><h3>Help: Concepts Guide</h3><p class="small" data-kind="state"><a href="/frontend/concepts.html" target="_blank" rel="noopener">Open the Concepts Guide</a>: plain-English help for every page, with a glossary.</p></div><div class="feature-card" tabindex="0" onclick="showConfigCardHelp('session_changes')" onfocus="showConfigCardHelp('session_changes')"><h3>Session changes</h3>${recentChangesLogHtml()}</div><div class="feature-card" tabindex="0" onclick="showConfigCardHelp('system_config_console')" onfocus="showConfigCardHelp('system_config_console')"><h3>System configuration console</h3><button class="btn primary" type="button" onclick="event.stopPropagation();openSystemConfigurationConsole()" onfocus="event.stopPropagation();showConfigCardHelp('system_config_console')">Open System Configuration Console</button> <a class="btn" href="/plan-assumptions" onclick="event.stopPropagation()">Plan assumptions</a></div><div class="feature-card" tabindex="0" onclick="showConfigCardHelp('annualized_actuals')" onfocus="showConfigCardHelp('annualized_actuals')"><h3>Annualized actuals</h3><p class="small" data-kind="warn">Overwrites <b>every</b> category budget. No undo — export a backup first.</p><button class="btn" type="button" onclick="event.stopPropagation();loadAnnualizedActuals()" onfocus="event.stopPropagation();showConfigCardHelp('annualized_actuals')">Load annualized current spend</button></div><div class="feature-card" tabindex="0" onclick="showConfigCardHelp('csv_backup')" onfocus="showConfigCardHelp('csv_backup')"><h3>CSV backup</h3><p class="small" data-kind="state">Importing a folder of CSV files shows a preview first.</p><button class="btn" type="button" onclick="event.stopPropagation();exportCsvBackup()" onfocus="event.stopPropagation();showConfigCardHelp('csv_backup')">Export CSV backup</button> <button class="btn" type="button" onclick="event.stopPropagation();exportPlanFolder()">Export to folder</button> <button class="btn" type="button" onclick="event.stopPropagation();importPlanFolder()">Import from folder</button></div></div></section></div>`;
+  return `<div class="system-config-panel"><section class="system-config-section"><div class="system-config-grid"><div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('pricing_mode')" data-on-focus="showConfigCardHelp('pricing_mode')"><h3>Pricing mode</h3><p class="small" data-kind="warn"><b>Privacy:</b> LIVE sends ticker symbols of your holdings and your IP to price services; OFFLINE mode makes no outside calls.</p><button class="btn" type="button" data-step-id="build_impact" data-on-focus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Open Build History</button> <button class="btn primary" type="button" data-on-click="event.stopPropagation();refreshLivePrices()" data-on-focus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Refresh Prices</button> <button class="btn" type="button" data-on-click="event.stopPropagation();freezePricingSnapshot()" data-on-focus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Freeze latest prices</button> <button class="btn" type="button" data-on-click="event.stopPropagation();unfreezePricingSnapshot()" data-on-focus="event.stopPropagation();showConfigCardHelp('pricing_mode')">Unfreeze prices</button></div>${localBackupControlsHtml()}${monarchAutoUpdateControlsHtml()}${workbookDownloadControlsHtml()}<div class="feature-card" tabindex="0"><h3>Help: Concepts Guide</h3><p class="small" data-kind="state"><a href="/frontend/concepts.html" target="_blank" rel="noopener">Open the Concepts Guide</a>: plain-English help for every page, with a glossary.</p></div><div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('session_changes')" data-on-focus="showConfigCardHelp('session_changes')"><h3>Session changes</h3>${recentChangesLogHtml()}</div><div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('system_config_console')" data-on-focus="showConfigCardHelp('system_config_console')"><h3>System configuration console</h3><button class="btn primary" type="button" data-on-click="event.stopPropagation();openSystemConfigurationConsole()" data-on-focus="event.stopPropagation();showConfigCardHelp('system_config_console')">Open System Configuration Console</button> <a class="btn" href="/plan-assumptions" data-on-click="event.stopPropagation()">Plan assumptions</a></div><div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('annualized_actuals')" data-on-focus="showConfigCardHelp('annualized_actuals')"><h3>Annualized actuals</h3><p class="small" data-kind="warn">Overwrites <b>every</b> category budget. No undo — export a backup first.</p><button class="btn" type="button" data-on-click="event.stopPropagation();loadAnnualizedActuals()" data-on-focus="event.stopPropagation();showConfigCardHelp('annualized_actuals')">Load annualized current spend</button></div><div class="feature-card" tabindex="0" data-on-click="showConfigCardHelp('csv_backup')" data-on-focus="showConfigCardHelp('csv_backup')"><h3>CSV backup</h3><p class="small" data-kind="state">Importing a folder of CSV files shows a preview first.</p><button class="btn" type="button" data-on-click="event.stopPropagation();exportCsvBackup()" data-on-focus="event.stopPropagation();showConfigCardHelp('csv_backup')">Export CSV backup</button> <button class="btn" type="button" data-on-click="event.stopPropagation();exportPlanFolder()">Export to folder</button> <button class="btn" type="button" data-on-click="event.stopPropagation();importPlanFolder()">Import from folder</button></div></div></section></div>`;
 }
 
 export async function refreshLivePrices() {
@@ -721,7 +721,7 @@ export function taxFreshnessBannerHtml() {
         `<li><b>${esc(plainConstantName(r.constant))}</b> (${esc(r.category || "")}): ${esc(plainFreshness(r))}</li>`,
     )
     .join("");
-  return `<div class="section-note warning" data-kind="warn" title="These constants drive tax brackets, IRMAA, Social Security, state tax, and capital market return calculations. Confirm before relying on projections."><b>${rows.length} tax or benefit value${rows.length === 1 ? " needs" : "s need"} a yearly check.</b> Confirm each against this year's official source.<ul class="inapp-modal-list">${items}</ul><button class="btn tiny" type="button" data-page="system_configuration" onclick="navigateTo(this.dataset.page).then(function(ok){ok&&openSystemConfigurationConsole()})">Open tax-law dashboard</button></div>`;
+  return `<div class="section-note warning" data-kind="warn" title="These constants drive tax brackets, IRMAA, Social Security, state tax, and capital market return calculations. Confirm before relying on projections."><b>${rows.length} tax or benefit value${rows.length === 1 ? " needs" : "s need"} a yearly check.</b> Confirm each against this year's official source.<ul class="inapp-modal-list">${items}</ul><button class="btn tiny" type="button" data-page="system_configuration" data-on-click="openSystemConfigurationConsoleAt(this.dataset.page)">Open tax-law dashboard</button></div>`;
 }
 
 export function renderDetailedResults() {
@@ -782,7 +782,7 @@ export function renderBuildPreflightPanel() {
       body += "</ul>";
     }
   }
-  return `<div class="preflight-panel ${cls}"><div><h3>${esc(title)}</h3>${body}</div><div class="preflight-actions"><button class="btn" type="button" onclick="refreshPreflightForReview()">Refresh Preflight</button></div></div>`;
+  return `<div class="preflight-panel ${cls}"><div><h3>${esc(title)}</h3>${body}</div><div class="preflight-actions"><button class="btn" type="button" data-on-click="refreshPreflightForReview()">Refresh Preflight</button></div></div>`;
 }
 
 export function renderReview() {
@@ -791,7 +791,7 @@ export function renderReview() {
   const unsaved = unsavedChangeCount();
   let statusHtml = "";
   if (unsaved)
-    statusHtml = `<div class="section-note warning"><b>${unsaved} unsaved change${unsaved === 1 ? "" : "s"}.</b> Changes are saved automatically before download. <button class="btn tiny" type="button" data-requires-app="1" onclick="saveAll(true)">Save Now</button></div>`;
+    statusHtml = `<div class="section-note warning"><b>${unsaved} unsaved change${unsaved === 1 ? "" : "s"}.</b> Changes are saved automatically before download. <button class="btn tiny" type="button" data-requires-app="1" data-on-click="saveAll(true)">Save Now</button></div>`;
   else if (!fresh)
     statusHtml = `<div class="section-note warning" data-kind="warn"><b>Outputs may be stale.</b> Inputs changed since last build. <button class="btn tiny" type="button" data-step-id="reports_and_review">Go to Build &amp; Results →</button></div>`;
   else if (arts)
@@ -800,7 +800,7 @@ export function renderReview() {
   else
     statusHtml =
       '<div class="section-note" data-kind="state">No report outputs yet — build first, then download.</div>';
-  return `<div class="reports-panel"><h3>Downloads</h3><p class="small" data-kind="state">Downloads rebuild automatically if outputs are not current.</p>${statusHtml}<div class="pane-actions"><button class="btn good" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
+  return `<div class="reports-panel"><h3>Downloads</h3><p class="small" data-kind="state">Downloads rebuild automatically if outputs are not current.</p>${statusHtml}<div class="pane-actions"><button class="btn good" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
 }
 
 // The actual file-fetch mechanism, with no readiness gate of its own --
@@ -908,7 +908,7 @@ export function renderPlanDataReport() {
     nav +=
       '<button class="' +
       cls +
-      '" type="button" onclick="setPlanReportSection(\'' +
+      '" type="button" data-on-click="setPlanReportSection(\'' +
       s.id +
       "')\">" +
       esc(s.label) +
@@ -916,7 +916,7 @@ export function renderPlanDataReport() {
   });
   nav += "</div>";
   var tools =
-    '<div class="plan-data-preview-tools"><div><b>Plan Data Summary preview</b><span>Read-only saved input packet for final review. Print or save this section as PDF before sharing reports.</span></div><div class="pane-actions"><button class="btn primary" type="button" onclick="window.print()">Print / Save PDF</button></div></div>';
+    '<div class="plan-data-preview-tools"><div><b>Plan Data Summary preview</b><span>Read-only saved input packet for final review. Print or save this section as PDF before sharing reports.</span></div><div class="pane-actions"><button class="btn primary" type="button" data-on-click="printPage()">Print / Save PDF</button></div></div>';
 
   var body = "";
 
@@ -1221,7 +1221,7 @@ export function renderReportsBuild() {
     statusHtml =
       '<div class="section-note" data-kind="state">No build on record. Build Reports creates the workbook and Results Explorer.</div>';
   }
-  return `<div class="reports-panel"><h3>Build</h3><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" onclick="runBuild(false)">Build Reports</button><button class="btn" type="button" onclick="refreshBuildStatus()">Refresh Status</button></div>${statusHtml}</div>`;
+  return `<div class="reports-panel"><h3>Build</h3><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button><button class="btn" type="button" data-on-click="refreshBuildStatus()">Refresh Status</button></div>${statusHtml}</div>`;
 }
 
 // Reports & Review redesign: no tab strip -- Build/Download/Compare live in
@@ -1350,11 +1350,8 @@ export async function startNewPlan() {
   }
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   showConfigCardHelp,
   recentChangesLogHtml,
@@ -1391,3 +1388,8 @@ Object.assign(window, {
   saveWorkbookDownloadSettings,
   startNewPlan,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { exportCsvBackup, freezePricingSnapshot, loadSavedPlan, openCurrentPlan, openDemoPlan,
+  openSystemConfigurationConsole, refreshLivePrices, refreshWorkbookDownloadSettings, resetDemoToDefaults, savePlanAs, saveWorkbookDownloadSettings,
+  setAutoLoad, showConfigCardHelp, startNewPlan, undoSessionFieldChange, unfreezePricingSnapshot,
+  openSystemConfigurationConsoleAt: (page) => navigateTo(page).then((ok) => ok && openSystemConfigurationConsole()),
+  setPlanReportSection: (...a) => window.setPlanReportSection(...a) });

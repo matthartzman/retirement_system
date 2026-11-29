@@ -72,3 +72,4 @@ export async function exportPlanFolder() {
 }
 
 Object.assign(window, { importPlanFolder, exportPlanFolder });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { exportPlanFolder, importPlanFolder });

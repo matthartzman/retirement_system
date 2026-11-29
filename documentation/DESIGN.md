@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-11-28. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
+Last verified: 2026-11-29. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
 Audience: maintainers and AI assistants. Household users start with the root `README.md`; contributors with
 `documentation/CONTRIBUTING.md`; the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`.
 
@@ -704,8 +704,20 @@ Since the 2026-11-28 system review (Wave 2):
 - **Help pane.** At 1181 px and wider it opens on every page until the user closes it (remembered in
   `retirementHelpOpen`). Field help comes from `reference_src/field_help.json`, served with the rows
   (`GET /api/config/rows` -> `field_help`).
-- **Actions.** New UI uses `data-action` / `data-args` / `data-on` and `registerAction`
-  (`frontend/js/action_dispatch.js`), one delegated listener per event type, instead of inline `on*=`.
+- **Actions.** There are no inline `on*=` handlers in the planner, its HTML pages or the Admin app
+  (system review 2026-11-28, W3-01), so both content security policies allow no `'unsafe-inline'` script.
+  Markup writes `data-on-<event>="saveAll(true); renderMain()"`: a list of calls of registered actions whose
+  arguments are literals or reads of `this` and `event` (`this.value`, `this.dataset.key`, `event.key`), plus
+  `event.stopPropagation()` and `return false`. `frontend/js/action_dispatch.js` parses the list (no eval) and
+  runs it with `this` set to the element, from one delegated listener per event type: click, change, input,
+  key, submit and drag events bubble from the target up as inline handlers did; focus, blur and toggle run only
+  on their own element. Each file registers what its markup calls, without an import, in the one global
+  registry: `Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { saveAll })`; a function
+  the page reaches only through `window` is registered as an event-time lookup. Small bits of logic that used
+  to sit in handlers are named actions (`moneyInputFocus`, `editChecked`, `setYtdTxSearch`).
+  `node tools/js_codemod/inline_handlers.mjs --check` (run by `tests/test_inline_handler_dispatch_regression.py`)
+  fails on an inline handler, a list outside the grammar or an unregistered name. The W2 form
+  (`data-action` / `data-args` / `data-on` with `registerAction`) still works.
 
 #### 7.2 Monolith-being-decomposed pattern
 
@@ -718,8 +730,9 @@ globals (`rows`, `activeStep`, `planLoaded`, `holdingsChanged`, etc.). Each
 `dashboard_decomp_*` file is a mechanically extracted slice of that
 monolith — each carries a header comment naming exactly which `dashboard.js`
 globals it still reaches back into via `window.*` bridging, and most also
-`Object.assign(window, {...})` their own exports so inline `onclick="..."`
-HTML strings can call them.
+`Object.assign(window, {...})` their own exports for callers that still use bare globals (1,672 names
+on 2026-11-29, a falling ceiling in `tests/test_inline_handler_dispatch_regression.py`). Markup no longer
+needs them: it reaches actions through the action registry (7.1).
 
 A handful of files are genuine, independent modules rather than extracted
 slices:
@@ -773,8 +786,8 @@ esbuild) would add a Node build step to the PyInstaller release, and the node
 tests and several Python harnesses evaluate `dashboard.js` and the
 `dashboard_decomp_*` files as concatenated classic scripts. Load time and request
 count were not measured, so there is no evidence the local requests matter for a
-local-only app. Revisit if measured startup latency, CSP adoption (needs inline
-`onclick` removal) or cache-busting errors become a problem. Owner decision.
+local-only app. Revisit if measured startup latency or cache-busting errors become a problem (the CSP no longer needs
+`'unsafe-inline'` for scripts, so it is no reason to bundle). Owner decision.
 
 #### 7.3 Navigation model
 
@@ -912,9 +925,8 @@ as **present but inert**, not as enforced access control:
   and populates `g.user_context` if a token is presented, but nothing
   requires one.
 - CORS (`_local_cors`) sets `Access-Control-Allow-Origin: *`
-  unconditionally, by design — trading away CSP/X-Frame-Options headers
-  that would otherwise break `dashboard.js`'s inline `onclick="..."`
-  handlers.
+  unconditionally, by design. The CSP and frame headers are set on every response
+  (`src/http_runtime/security_headers.py`); scripts are same-origin only.
 - **Secrets storage** (`src/secrets_store.py`) keeps API keys in the OS
   credential store through `keyring` (Windows Credential Manager is the primary
   target; macOS Keychain and Secret Service also work). Only the secret names

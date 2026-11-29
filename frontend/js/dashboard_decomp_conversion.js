@@ -42,7 +42,7 @@ export function conversionNoticeHtml(state, busy) {
   const s = state || {};
   const res = s.last_result;
   const running = busy || s.running;
-  const btn = (label, cls, onclick) => `<button class="btn tiny ${cls || ""}" type="button" onclick="${onclick}">${esc(label)}</button>`;
+  const btn = (label, cls, onclick) => `<button class="btn tiny ${cls || ""}" type="button" data-on-click="${onclick}">${esc(label)}</button>`;
   const opts =
     '<div class="small" data-kind="state"><label><input type="checkbox" id="convBackupSecrets"> Also back up the old file that held your service keys</label><br>' +
     '<label><input type="checkbox" id="convDeleteSecrets"> Delete that old file once the keys are stored securely by the app</label></div>';
@@ -154,3 +154,4 @@ Object.assign(window, {
   runConversion,
   dismissConversionNotice,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { checkConversion, dismissConversionNotice, runConversion });

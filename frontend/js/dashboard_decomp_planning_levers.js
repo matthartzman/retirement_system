@@ -248,7 +248,7 @@ export function analysisFrame(body, kind) {
   const isStress = kind === "stress";
   const intro = `<div class="section-note">${isStress ? "Set the assumptions below, rebuild, then open the full result in the workbook." : "Set the inputs below, preview the directional impact on Planning Overview, then rebuild to confirm."}</div>`;
   const chip = `<div class="ytd-status-grid"><div class="pill"><b>Current terminal NW</b><span>${fmtMoney(b.terminal)}</span></div><div class="pill"><b>Monte Carlo success</b><span>${fmtPct(b.success)}</span></div></div>`;
-  const footer = `<div class="section-note" data-kind="state"><div class="pane-actions"><button class="btn" type="button" data-step-id="planning_levers">Preview impact (Planning overview)</button> <button class="btn good" type="button" onclick="navigateTo('detailed_results')">View full result in workbook</button></div></div>`;
+  const footer = `<div class="section-note" data-kind="state"><div class="pane-actions"><button class="btn" type="button" data-step-id="planning_levers">Preview impact (Planning overview)</button> <button class="btn good" type="button" data-on-click="navigateTo('detailed_results')">View full result in workbook</button></div></div>`;
   return intro + chip + (body || "") + footer;
 }
 
@@ -294,7 +294,7 @@ export function planningWorkbenchContext() {
 export function unsavedChangesPromptBar() {
   loadBuildHistory();
   if (hasUnsavedPlanChanges() && buildHistory.length > 0)
-    return '<div class="section-note warning build-snapshot-prompt" data-kind="warn"><b>You have unsaved changes.</b> Snapshot before rebuilding. <button class="btn" type="button" data-requires-app="1" onclick="takeBuildSnapshot()">Take Snapshot</button></div>';
+    return '<div class="section-note warning build-snapshot-prompt" data-kind="warn"><b>You have unsaved changes.</b> Snapshot before rebuilding. <button class="btn" type="button" data-requires-app="1" data-on-click="takeBuildSnapshot()">Take Snapshot</button></div>';
   return "";
 }
 
@@ -305,7 +305,7 @@ export function renderImpactSectionContent() {
 function renderImpactSectionBody() {
   loadBuildHistory();
   const headerActions =
-    '<div class="pane-actions"><button class="btn" type="button" data-requires-app="1" onclick="takeBuildSnapshot()">Take Snapshot</button> <button class="btn danger" type="button" data-requires-app="1" onclick="revertLastBuildChanges()">Revert User Changes</button></div>';
+    '<div class="pane-actions"><button class="btn" type="button" data-requires-app="1" data-on-click="takeBuildSnapshot()">Take Snapshot</button> <button class="btn danger" type="button" data-requires-app="1" data-on-click="revertLastBuildChanges()">Revert User Changes</button></div>';
   if (!buildHistory.length)
     return (
       "<h3>No build history yet</h3><p>Build or download your workbook above to see before/after impact here, or take a snapshot to record the current state.</p>" +
@@ -400,3 +400,4 @@ Object.assign(window, {
   planningWorkbenchContext, renderBuildImpactPage, renderImpactSectionContent,
   unsavedChangesPromptBar,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { navigateTo: (...a) => window.navigateTo(...a) });

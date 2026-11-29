@@ -96,7 +96,7 @@ export function ssClaimDateCell(person, claimDateRow) {
   if (!claimDateRow) return '<span class="small">Missing</span>';
   const monthValue = claimDateToMonthInputValue(valOf(claimDateRow));
   const idx = claimDateRow.row_index;
-  const input = `<input type="month" data-row="${idx}" value="${esc(monthValue)}" oninput="editValue(${idx},monthInputValueToClaimDate(this.value),this)" onfocus="showFieldHelp(${idx})">`;
+  const input = `<input type="month" data-row="${idx}" value="${esc(monthValue)}" data-on-input="editClaimMonth(${idx},this)" data-on-focus="showFieldHelp(${idx})">`;
   const raw = String(valOf(claimDateRow) || "").trim();
   // The blank-defaults-to-70 explanation lives once in the section-note
   // above the table, not repeated per row.
@@ -593,11 +593,8 @@ export function renderRetirementIncome() {
   return rothCoordinationSummaryHtml() + ssSection + renderIncomeStreamsSection();
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   findRows,
   ssPersonRows,
@@ -628,3 +625,5 @@ Object.assign(window, {
   rowSortKeyForIncomeWork,
   renderIncomeWork,
 });
+export function editClaimMonth(idx, el) { editValue(idx, monthInputValueToClaimDate(el.value), el); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { editClaimMonth });

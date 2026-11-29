@@ -128,3 +128,4 @@ export async function refreshPreflightForReview() {
   }
 }
 Object.assign(window, { _isViewingDetailedResults, _updateDetailGroupStatus, loadDetailedResultSheet, refreshPreflightForReview });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshPreflightForReview });

@@ -183,7 +183,7 @@ export function renderLargeDiscretionaryBudgetPage() {
   html +=
     '<div class="table-actions"><button class="btn primary" ' +
     (budgetLinesChanged ? "" : "disabled") +
-    ' onclick="saveAll(true)">Save Changes</button><button class="btn" onclick="loadBudgetLines(true)">Reload</button><button class="btn" onclick="addLargeDiscLine()">Add Row</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.large_discretionary") || "") + '</div>';
+    ' data-on-click="saveAll(true)">Save Changes</button><button class="btn" data-on-click="loadBudgetLines(true)">Reload</button><button class="btn" data-on-click="addLargeDiscLine()">Add Row</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.large_discretionary") || "") + '</div>';
   html +=
     '<div class="lot-table-wrap"><table class="lot-table large-disc-table"><thead><tr><th>Category</th><th>Amount</th><th>Year</th><th>Note</th><th>In budget</th><th>Actions</th></tr></thead><tbody>';
   if (!lines.length) {
@@ -194,17 +194,14 @@ export function renderLargeDiscretionaryBudgetPage() {
     const lid = esc(l.line_id);
     const typ = largeDiscTypeFromLine(l);
     const inBudget = parseInt(l.one_time_year, 10) === thisYear;
-    html += `<tr><td><select onchange="updateLargeDiscLine('${lid}','type',this.value)">${LARGE_DISC_TYPES.map((t) => `<option value="${esc(t)}" ${t === typ ? "selected" : ""}>${esc(largeDiscTypeLabel(t))}</option>`).join("")}</select></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" onfocus="focusBudgetMoney(this)" oninput="updateLargeDiscLineMoney('${lid}','amount_per_year',this)" onblur="blurBudgetMoney(this)" style="width:110px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" oninput="updateLargeDiscLine('${lid}','one_time_year',this.value)" style="width:90px"></td><td><input value="${esc(l.notes || "")}" placeholder="Optional" oninput="updateLargeDiscLine('${lid}','notes',this.value)" style="width:200px"></td><td class="large-disc-in-budget">${inBudget ? "✓" : "—"}</td><td>${deleteIconBtn(`deleteLargeDiscLine('${lid}')`)}</td></tr>`;
+    html += `<tr><td><select data-on-change="updateLargeDiscLine('${lid}','type',this.value)">${LARGE_DISC_TYPES.map((t) => `<option value="${esc(t)}" ${t === typ ? "selected" : ""}>${esc(largeDiscTypeLabel(t))}</option>`).join("")}</select></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateLargeDiscLineMoney('${lid}','amount_per_year',this)" data-on-blur="blurBudgetMoney(this)" style="width:110px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" data-on-input="updateLargeDiscLine('${lid}','one_time_year',this.value)" style="width:90px"></td><td><input value="${esc(l.notes || "")}" placeholder="Optional" data-on-input="updateLargeDiscLine('${lid}','notes',this.value)" style="width:200px"></td><td class="large-disc-in-budget">${inBudget ? "✓" : "—"}</td><td>${deleteIconBtn(`deleteLargeDiscLine('${lid}')`)}</td></tr>`;
   });
   html += `</tbody></table></div><div class="section-note" data-kind="state"><b>${thisYear} budget: $${Math.round(budgetThisYear).toLocaleString()}</b> (rows dated ${thisYear}). One-time rows project only in their own year; never annualized.</div></div>`;
   return html;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   LARGE_DISC_TYPES,
   LARGE_DISC_CATEGORY_IDS,
@@ -220,3 +217,4 @@ Object.assign(window, {
   migrateLargeDiscLines,
   renderLargeDiscretionaryBudgetPage,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addLargeDiscLine, deleteLargeDiscLine, updateLargeDiscLine, updateLargeDiscLineMoney });

@@ -48,7 +48,7 @@ describe("rows", () => {
   test("a differing updatable row has a checkbox wired to rcToggle", () => {
     const html = m.rcRowHtml(ROW(), true);
     assert.match(html, /<input type="checkbox" data-id="setup:Checking"/);
-    assert.match(html, /onchange="rcToggle\(this\.dataset\.id, this\.checked\)" checked/);
+    assert.match(html, /data-on-change="rcToggle\(this\.dataset\.id, this\.checked\)" checked/);
     assert.match(html, /\$13,000\.00/);
     assert.match(html, /\+\$894\.27/);
   });
@@ -197,10 +197,10 @@ describe("wiring", () => {
     assert.match(html, /js\/dashboard_decomp_monarch_reconciliation\.js\?v=1/);
   });
 
-  test("every handler the markup calls is registered on window", () => {
+  test("every action the markup calls is registered with the action dispatcher", () => {
     const src = read("dashboard_decomp_monarch_reconciliation.js");
-    const called = new Set([...src.matchAll(/onchange="(rc\w+)\(|onclick="(rc\w+)\(|onclick="(loadMonarchReconciliation)\(/g)].map((x) => x[1] || x[2] || x[3]));
-    for (const fn of called) assert.equal(typeof globalThis[fn], "function", `${fn} is not on window`);
+    const called = new Set([...src.matchAll(/data-on-change="(rc\w+)\(|data-on-click="(rc\w+)\(|data-on-click="(loadMonarchReconciliation)\(/g)].map((x) => x[1] || x[2] || x[3]));
+    for (const fn of called) assert.equal(typeof globalThis.__rpActionRegistry?.[fn], "function", `${fn} is not a registered action`);
   });
 });
 
@@ -208,7 +208,7 @@ describe("review fixes", () => {
   test("each matched Monarch account has a remove-match control (by-name matches switch to ignore)", () => {
     const html = m.rcRowHtml(ROW({ monarch_accounts: [{ account_key: "chk", account: "Checking", balance: 1, closed: false, balance_date: "2026-10-14", auto: true },
       { account_key: "car", account: "Car", balance: 2, closed: false, balance_date: "2026-10-14", auto: false }] }), false, "2026-10-14");
-    assert.match(html, /data-key="chk" data-auto="1"[^>]*onclick="rcUnmatch\(this\.dataset\.key, this\.dataset\.auto\)"/);
+    assert.match(html, /data-key="chk" data-auto="1"[^>]*data-on-click="rcUnmatch\(this\.dataset\.key, this\.dataset\.auto\)"/);
     assert.match(html, /data-key="car" data-auto=""/);
   });
 

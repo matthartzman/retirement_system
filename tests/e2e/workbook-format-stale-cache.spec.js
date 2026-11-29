@@ -59,9 +59,9 @@ test('a rebuilt column width replaces the stale "Last built" value after navigat
 
   const firstRow = await expandFirstColumn(page);
   const input = firstRow.locator('input[type=number]');
-  const onchange = await input.getAttribute('onchange');
+  const onchange = await input.getAttribute('data-on-change');
   const match = onchange.match(/setWorkbookColWidth\('([^']*)','([^']*)'/);
-  expect(match, `could not parse sheet/col out of onchange="${onchange}"`).not.toBeNull();
+  expect(match, `could not parse sheet/col out of data-on-change="${onchange}"`).not.toBeNull();
   const [, sheet, col] = match;
 
   const originalWidth = await input.inputValue();
@@ -88,7 +88,7 @@ test('a rebuilt column width replaces the stale "Last built" value after navigat
     await expandFirstColumn(page);
 
     const rowAfter = page.locator('.wf-col-row', {
-      has: page.locator(`input[onchange*="setWorkbookColWidth('${sheet}','${col}'"]`),
+      has: page.locator(`input[data-on-change*="setWorkbookColWidth('${sheet}','${col}'"]`),
     });
     // Compare the NUMBER, not the formatted string: testWidth is built with
     // toFixed(2) ("15.00") but the page renders the width unpadded ("15"), so

@@ -7,8 +7,8 @@ let yeData = null, yeError = "";
 export function yeHtml(data) {
   if (!data) return `<h2>Year-End Transition</h2><p class="muted">${yeError ? "" : "Loading…"}</p>${panelMsgHtml("ye", yeError && { text: yeError, error: true }, "error")}`;
   const items = data.steps.map((s, i) => `<li data-step="${esc(s.id)}" data-state="${esc(s.state)}"><b>${i + 1}. ${esc(s.title)}</b> <span class="muted">${esc(YE_STATE[s.state] || s.state)}</span><br>` +
-    `${esc(s.detail)} <a href="#" onclick="${s.hash ? `yeGo(${esc(JSON.stringify(s.link))}, ${esc(JSON.stringify(s.hash))})` : `setStep(${esc(JSON.stringify(s.link))})`};return false">Go to this step</a>` +
-    (YE_CONFIRM[s.id] && s.state !== "na" && !(s.id === "tie_1099b" && s.state === "done" && s.count_known === true) ? ` <button class="btn" type="button" onclick="yeConfirm(${data.year}, ${s.state === "done" ? "false" : "true"}${s.id === "personal_numbers" ? "" : `, ${esc(JSON.stringify(s.id))}`})">${s.state === "done" ? "Undo confirmation" : YE_CONFIRM[s.id]}</button>` : "") + `</li>`).join("");
+    `${esc(s.detail)} <a href="#" data-on-click="${s.hash ? `yeGo(${esc(JSON.stringify(s.link))}, ${esc(JSON.stringify(s.hash))})` : `setStep(${esc(JSON.stringify(s.link))})`};return false">Go to this step</a>` +
+    (YE_CONFIRM[s.id] && s.state !== "na" && !(s.id === "tie_1099b" && s.state === "done" && s.count_known === true) ? ` <button class="btn" type="button" data-on-click="yeConfirm(${data.year}, ${s.state === "done" ? "false" : "true"}${s.id === "personal_numbers" ? "" : `, ${esc(JSON.stringify(s.id))}`})">${s.state === "done" ? "Undo confirmation" : YE_CONFIRM[s.id]}</button>` : "") + `</li>`).join("");
   return `<h2>Year-End Transition</h2><p>Closing ${esc(String(data.year))}${data.closed ? " (cash year closed)" : ""}. Each step's state comes from your data; nothing here changes the plan's tax numbers.</p>` +
     `${panelMsgHtml("ye", yeError && { text: yeError, error: true }, "error")}<ol class="ye-steps">${items}</ol>` +
     (window.renderCashInvestment ? `<h3>Investment cash, ${esc(String(data.year))}</h3>${window.renderCashInvestment(data.year)}` : "");
@@ -39,6 +39,7 @@ export async function yeConfirm(year, confirmed, step = "personal_numbers") {
 export function renderYearEndBanner(now = new Date()) {
   const m = now.getMonth() + 1, d = now.getDate();
   return (m === 12 && d >= 15) || m === 1
-    ? `<div class="section-note" data-kind="state"><b>Year-end:</b> a checklist is ready. <a href="#" onclick="setStep('year_end');return false">Open Year-End Transition</a></div>` : "";
+    ? `<div class="section-note" data-kind="state"><b>Year-end:</b> a checklist is ready. <a href="#" data-on-click="setStep('year_end');return false">Open Year-End Transition</a></div>` : "";
 }
 Object.assign(window, { renderYearEnd, yeHtml, yeGo, yeLoad, yeConfirm, renderYearEndBanner });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { yeConfirm, yeGo, setStep: (...a) => window.setStep(...a) });

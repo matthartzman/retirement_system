@@ -65,13 +65,13 @@ function rcMatchedNames(row, asOf) {
   // Each match can be removed: a saved match is cleared, a by-name match is switched off by ignoring that Imported account.
   const chip = (a) => esc(a.account) + (a.closed ? " (closed)" : "") +
     (a.balance_date && a.balance_date !== asOf ? ` (balance from ${esc(a.balance_date)})` : "") +
-    ` <button class="rc-unmatch" type="button" data-key="${esc(a.account_key)}" data-auto="${a.auto ? "1" : ""}" aria-label="Remove match for ${esc(a.account)}" onclick="rcUnmatch(this.dataset.key, this.dataset.auto)">✕</button>`;
+    ` <button class="rc-unmatch" type="button" data-key="${esc(a.account_key)}" data-auto="${a.auto ? "1" : ""}" aria-label="Remove match for ${esc(a.account)}" data-on-click="rcUnmatch(this.dataset.key, this.dataset.auto)">✕</button>`;
   return `<div class="rc-sub">${accts.map(chip).join(" + ")} · ${note}</div>`;
 }
 
 export function rcRowHtml(row, selected, asOf) {
   const box = row.updatable
-    ? `<input type="checkbox" data-id="${esc(row.id)}" aria-label="Update ${esc(row.label)}" onchange="rcToggle(this.dataset.id, this.checked)"${selected ? " checked" : ""}>`
+    ? `<input type="checkbox" data-id="${esc(row.id)}" aria-label="Update ${esc(row.label)}" data-on-change="rcToggle(this.dataset.id, this.checked)"${selected ? " checked" : ""}>`
     : "";
   const status = row.report_reason
     ? `<span class="rc-status rc-report" title="${esc(row.report_reason)}">Report only</span><div class="rc-sub">${esc(row.report_reason)}</div>`
@@ -93,7 +93,7 @@ export function rcGroupsHtml(data, selected, showMatched) {
     const selectable = shown.filter((r) => r.updatable);
     const all = selectable.length && selectable.every((r) => selected.has(r.id));
     const head = `<div class="rc-group-head"><h3>${esc(g)}</h3>` +
-      (selectable.length ? `<button class="btn" type="button" onclick="rcSelectGroup(${esc(JSON.stringify(g))}, ${all ? "false" : "true"})">${all ? "Clear" : "Select all differences"}</button>` : "") +
+      (selectable.length ? `<button class="btn" type="button" data-on-click="rcSelectGroup(${esc(JSON.stringify(g))}, ${all ? "false" : "true"})">${all ? "Clear" : "Select all differences"}</button>` : "") +
       (hidden ? `<span class="rc-sub">${hidden} matching hidden</span>` : "") + "</div>";
     html += head + (shown.length
       ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th></th><th>Account</th><th>Policy</th><th class="rc-num">App</th><th class="rc-num">Imported</th><th class="rc-num">Difference</th><th>Status</th></tr></thead><tbody>` +
@@ -109,7 +109,7 @@ export function rcPolicyHtml(row) {
   if (!accts.length) return '<span class="rc-sub">—</span>';
   const keys = accts.map((a) => a.account_key).join("\u001f");
   const opts = RC_POLICIES.map(([v, l]) => `<option value="${v}"${v === (row.policy || "ask") ? " selected" : ""}>${esc(l)}</option>`).join("");
-  return `<select class="rc-policy" data-keys="${esc(keys)}" aria-label="What to do when ${esc(row.label)} differs" onchange="rcSetPolicy(this.dataset.keys, this.value)">${opts}</select>`;
+  return `<select class="rc-policy" data-keys="${esc(keys)}" aria-label="What to do when ${esc(row.label)} differs" data-on-change="rcSetPolicy(this.dataset.keys, this.value)">${opts}</select>`;
 }
 
 const rcDismissKey = (r) => r.id + "@" + r.monarch_value;
@@ -124,10 +124,10 @@ export function rcInboxItems(data, dismissed) {
   return { diffs, unmatched, hidden: open.length - diffs.length };
 }
 
-const rcHiddenHtml = (n) => n ? `<div class="section-note" data-kind="state">${n} hidden by "Ignore this time". <button class="btn" type="button" onclick="rcRestoreDismissed()">Show hidden</button></div>` : "";
+const rcHiddenHtml = (n) => n ? `<div class="section-note" data-kind="state">${n} hidden by "Ignore this time". <button class="btn" type="button" data-on-click="rcRestoreDismissed()">Show hidden</button></div>` : "";
 
 export function rcInboxRowHtml(row) {
-  const btn = (act, label, cls) => `<button class="btn ${cls || ""}" type="button" data-id="${esc(row.id)}" onclick="rcDecide('${act}', this.dataset.id)">${label}</button>`;
+  const btn = (act, label, cls) => `<button class="btn ${cls || ""}" type="button" data-id="${esc(row.id)}" data-on-click="rcDecide('${act}', this.dataset.id)">${label}</button>`;
   const hold = row.auto_hold ? `<div class="rc-sub rc-warn">${esc(row.auto_hold)}</div>` : "";
   return `<tr class="rc-row" data-row="${esc(row.id)}"><td>${esc(row.label)}${rcMatchedNames(row, "")}${hold}</td>` +
     `<td class="rc-num">${esc(rcMoney(row.app_value))}</td><td class="rc-num">${esc(rcMoney(row.monarch_value))}</td><td class="rc-num">${rcDiffHtml(row.difference)}</td>` +
@@ -145,7 +145,7 @@ function rcInboxBody(data, dismissed) {
     : "";
   const closedMoney = unmatched.filter((u) => u.status === "closed_with_balance");
   const flagged = closedMoney.length
-    ? `<h3>Closed accounts that still show a balance (${closedMoney.length})</h3><div class="rc-scroll"><table class="rc-table"><tbody>${closedMoney.map((u) => `<tr><td>${esc(u.label)} <span class="rc-sub">stopped syncing ${esc(u.closed_since || "")}</span></td><td class="rc-num">${esc(rcMoney(u.monarch_value))}</td><td><button class="btn" type="button" data-key="${esc(u.account_key)}" onclick="rcMap(this.dataset.key, 'ignore')">Money moved: mark done</button></td></tr>`).join("")}</tbody></table></div>`
+    ? `<h3>Closed accounts that still show a balance (${closedMoney.length})</h3><div class="rc-scroll"><table class="rc-table"><tbody>${closedMoney.map((u) => `<tr><td>${esc(u.label)} <span class="rc-sub">stopped syncing ${esc(u.closed_since || "")}</span></td><td class="rc-num">${esc(rcMoney(u.monarch_value))}</td><td><button class="btn" type="button" data-key="${esc(u.account_key)}" data-on-click="rcMap(this.dataset.key, 'ignore')">Money moved: mark done</button></td></tr>`).join("")}</tbody></table></div>`
     : "";
   const rest = unmatched.filter((u) => u.status !== "closed_with_balance");
   return table + flagged + rcUnmatchedHtml({ ...data, unmatched: rest }) + rcHiddenHtml(hidden);
@@ -171,7 +171,7 @@ export function rcAutoBannerHtml(log, now) {
   const auto = (log || []).filter((e) => e.source === "auto" && !e.undone_at && Date.parse(e.applied_at) >= cutoff);
   if (!auto.length) return "";
   return `<div class="section-note" role="status" data-kind="state">${auto.length} number${auto.length === 1 ? " was" : "s were"} updated automatically from the import in the last 7 days (see the change log). ` +
-    '<button class="btn" type="button" onclick="rcUndoAuto()">Undo all automatic updates</button></div>';
+    '<button class="btn" type="button" data-on-click="rcUndoAuto()">Undo all automatic updates</button></div>';
 }
 
 export function rcPreviewHtml(preview) {
@@ -185,8 +185,8 @@ export function rcPreviewHtml(preview) {
     (changes.length ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Stored now</th><th class="rc-num">Will store</th><th class="rc-num">App → Imported</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="section-note" data-kind="state">Nothing to update.</div>') +
     (planInput ? '<div class="section-note rc-warn" data-kind="warn">Plan inputs change what the next build calculates. Rebuild after applying.</div>' : "") +
     (rejected.length ? `<div class="section-note">${rejected.map((r) => esc(r.id) + ": " + esc(r.reason)).join("<br>")}</div>` : "") +
-    `<div class="pane-actions"><button class="btn good" type="button" onclick="rcApply()"${changes.length ? "" : " disabled"}>Apply ${changes.length} change${changes.length === 1 ? "" : "s"}</button> ` +
-    `<button class="btn" type="button" onclick="rcPreviewCancel()">Cancel</button></div></div>`;
+    `<div class="pane-actions"><button class="btn good" type="button" data-on-click="rcApply()"${changes.length ? "" : " disabled"}>Apply ${changes.length} change${changes.length === 1 ? "" : "s"}</button> ` +
+    `<button class="btn" type="button" data-on-click="rcPreviewCancel()">Cancel</button></div></div>`;
 }
 
 export function rcUnmatchedHtml(data) {
@@ -198,7 +198,7 @@ export function rcUnmatchedHtml(data) {
     targets.map((t) => `<option value="${esc(t.id)}"${t.id === sel ? " selected" : ""}>${esc(t.label)}${t.role ? " (" + esc(t.role) + ")" : ""}</option>`).join("");
   return `<h3>Imported accounts with no match in the app</h3><div class="rc-scroll"><table class="rc-table"><thead><tr><th>Imported account</th><th class="rc-num">Balance</th><th>Match it to</th></tr></thead><tbody>` +
     items.map((u) => `<tr><td>${esc(u.label)}${u.closed ? ' <span class="rc-sub">(closed)</span>' : ""}</td><td class="rc-num">${esc(rcMoney(u.monarch_value))}</td>` +
-      `<td><select data-key="${esc(u.account_key)}" aria-label="Match ${esc(u.label)} to" onchange="rcMap(this.dataset.key, this.value)">${opts("")}</select></td></tr>`).join("") +
+      `<td><select data-key="${esc(u.account_key)}" aria-label="Match ${esc(u.label)} to" data-on-change="rcMap(this.dataset.key, this.value)">${opts("")}</select></td></tr>`).join("") +
     "</tbody></table></div>";
 }
 
@@ -206,7 +206,7 @@ export function rcIgnoredHtml(data) {
   const items = data.ignored_accounts || [];
   if (!items.length) return "";
   return `<details class="rc-ignored"><summary>Ignored imported accounts (${items.length})</summary><ul>` +
-    items.map((u) => `<li>${esc(u.label)} <button class="btn" type="button" data-key="${esc(u.account_key)}" onclick="rcMap(this.dataset.key, '')">Stop ignoring</button></li>`).join("") +
+    items.map((u) => `<li>${esc(u.label)} <button class="btn" type="button" data-key="${esc(u.account_key)}" data-on-click="rcMap(this.dataset.key, '')">Stop ignoring</button></li>`).join("") +
     "</ul></details>";
 }
 
@@ -215,7 +215,7 @@ export function rcLogHtml(log) {
   return '<div class="rc-scroll"><table class="rc-table"><thead><tr><th>When</th><th>Account</th><th>By</th><th class="rc-num">Old</th><th class="rc-num">New</th><th>Import date</th><th></th></tr></thead><tbody>' +
     log.map((e) => `<tr><td>${esc(String(e.applied_at || "").replace("T", " ").replace("+00:00", " UTC"))}</td><td>${esc(e.label)}</td><td>${e.source === "auto" ? "automatic" : "you"}</td>` +
       `<td class="rc-num">${esc(e.old_value === "" ? "blank" : e.old_value)}</td><td class="rc-num">${esc(e.new_value)}</td><td>${esc(e.monarch_date)}</td>` +
-      `<td>${e.undone_at ? '<span class="rc-sub">undone</span>' : `<button class="btn" type="button" data-id="${esc(String(e.id))}" onclick="rcUndo(this.dataset.id)">Undo</button>`}</td></tr>`).join("") +
+      `<td>${e.undone_at ? '<span class="rc-sub">undone</span>' : `<button class="btn" type="button" data-id="${esc(String(e.id))}" data-on-click="rcUndo(this.dataset.id)">Undo</button>`}</td></tr>`).join("") +
     "</tbody></table></div>";
 }
 
@@ -229,7 +229,7 @@ export function rcImportNote(data) {
 
 export function rcBodyHtml(state) {
   const { data, loading, error, message, selected, preview, showMatched, tolerance, log, tab, dismissed } = state;
-  if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" onclick="loadMonarchReconciliation()">Retry</button></div>`;
+  if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" data-on-click="loadMonarchReconciliation()">Retry</button></div>`;
   if (!data) return `<div class="section-note">${loading ? "Loading the comparison…" : "Nothing loaded yet."}</div>`;
   if (!data.has_balances) {
     return '<div class="section-note" data-kind="state">No account balances have been imported into this plan yet.</div>';
@@ -240,19 +240,19 @@ export function rcBodyHtml(state) {
   const dates = (data.dates || []).map((d) => `<option value="${esc(d)}"${d === data.as_of ? " selected" : ""}>${esc(d)}${d === data.latest ? " (latest)" : ""}</option>`).join("");
   const note = rcImportNote(data);
   const nSel = [...selected].filter((id) => data.rows.some((r) => r.id === id && r.updatable)).length;
-  const controls = `<div class="rc-controls"><label>Compare as of <select id="rcAsOf" onchange="rcSetAsOf(this.value)">${dates}</select></label> ` +
-    `<label>Count as matching within <select onchange="rcSetTolerance(this.value)">${[1, 10, 100].map((t) => `<option value="${t}"${t === tolerance ? " selected" : ""}>$${t}</option>`).join("")}</select></label></div>`;
+  const controls = `<div class="rc-controls"><label>Compare as of <select id="rcAsOf" data-on-change="rcSetAsOf(this.value)">${dates}</select></label> ` +
+    `<label>Count as matching within <select data-on-change="rcSetTolerance(this.value)">${[1, 10, 100].map((t) => `<option value="${t}"${t === tolerance ? " selected" : ""}>$${t}</option>`).join("")}</select></label></div>`;
   const head = panelMsgHtml("rc", message, "section-note rc-warn", "section-note", "div") +
     (note ? `<div class="section-note rc-warn" role="alert">${note}</div>` : "") + rcAutoBannerHtml(log) +
     window.tabBarHtml("rc", [["inbox", `Needs a decision (${need})`], ["all", "All mappings"]], tab, "rcSetTab", "Reconciliation sections", "rc-tabs", "btn", "good");
   const panel = (html) => head + window.tabPanelHtml("rc", tab, controls + rcPreviewHtml(preview) + html);
   if (tab === "inbox") return panel(rcInboxHtml(data, dismissed));
   return panel(
-    `<label><input type="checkbox" onchange="rcSetShowMatched(this.checked)"${showMatched ? " checked" : ""}> Show matching accounts (${s.match})</label>` +
+    `<label><input type="checkbox" data-on-change="rcSetShowMatched(this.checked)"${showMatched ? " checked" : ""}> Show matching accounts (${s.match})</label>` +
     `<div class="rc-summary"><strong>${s.differs}</strong> differ · <strong>${s.match}</strong> match · <strong>${s.reportOnly}</strong> report only · ` +
     `<strong>${s.notInMonarch}</strong> not in the import · <strong>${s.notInApp}</strong> Imported accounts not in the app</div>` +
-    `<div class="pane-actions"><button class="btn good" type="button" onclick="rcPreview()"${nSel ? "" : " disabled"}>Preview update from import (${nSel} selected)</button> ` +
-    `<label class="btn">Import mapping CSV<input type="file" accept=".csv,text/csv" hidden onchange="rcImportCsv(this.files[0])"></label></div>` +
+    `<div class="pane-actions"><button class="btn good" type="button" data-on-click="rcPreview()"${nSel ? "" : " disabled"}>Preview update from import (${nSel} selected)</button> ` +
+    `<label class="btn">Import mapping CSV<input type="file" accept=".csv,text/csv" hidden data-on-change="rcImportCsv(this.files[0])"></label></div>` +
     rcGroupsHtml(data, selected, showMatched) + rcUnmatchedHtml(data) + rcParkedHtml(data) + rcClosedHtml(data) + rcIgnoredHtml(data) +
     `<h3>Change log</h3>${rcLogHtml(log)}`);
 }
@@ -441,3 +441,5 @@ Object.assign(window, {
   rcPolicyHtml, rcParkedHtml, rcInboxItems, rcInboxRowHtml, rcInboxHtml, rcClosedHtml, rcAutoBannerHtml,
   rcSetTab, rcSetPolicy, rcDecide, rcUndoAuto, rcImportCsv,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadMonarchReconciliation, rcApply, rcDecide, rcImportCsv, rcMap, rcPreview,
+  rcPreviewCancel, rcRestoreDismissed, rcSelectGroup, rcSetAsOf, rcSetPolicy, rcSetShowMatched, rcSetTolerance, rcToggle, rcUndo, rcUndoAuto, rcUnmatch });

@@ -38,7 +38,7 @@ describe("history finds", () => {
     const on = q.sqHistoryHtml(items, true);
     assert.match(on, /<tr class="sq-hidden muted">/);
     assert.match(on, /hidden 2026-11-09/);
-    assert.match(on, /onclick="sqHistoryUnhide\(\d+\)">Unhide</);
+    assert.match(on, /data-on-click="sqHistoryUnhide\(\d+\)">Unhide</);
   });
   test("with nothing visible but some hidden the card collapses to its title and keeps the control", () => {
     const items = [sale({ hidden: true }), bill({ hidden: true })];

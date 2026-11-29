@@ -129,3 +129,21 @@ export function navigationContext() {
   };
 }
 Object.assign(window, { goToStrategyTab, navigationContext, strategyTabKey });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { goToStrategyTab });
+// The actions dashboard.js's markup calls. Its functions reach other files only through its window bridge, so
+// they are looked up there when the event fires (and dashboard.js stays under its line ratchet).
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addManualYtdAccount: (...a) => window.addManualYtdAccount(...a),
+  blurYtdAccountMoney: (...a) => window.blurYtdAccountMoney(...a), closeChartModal: (...a) => window.closeChartModal(...a),
+  closeExitModal: (...a) => window.closeExitModal(...a), closeNavDrawer: (...a) => window.closeNavDrawer(...a),
+  collapseAllDetailGroups: (...a) => window.collapseAllDetailGroups(...a), deleteYtdAccount: (...a) => window.deleteYtdAccount(...a),
+  discardAndExit: (...a) => window.discardAndExit(...a), dismissMessage: (...a) => window.dismissMessage(...a), exitApp: (...a) => window.exitApp(...a),
+  expandAllDetailColumnsOnPage: (...a) => window.expandAllDetailColumnsOnPage(...a), expandAllDetailGroups: (...a) => window.expandAllDetailGroups(...a),
+  focusYtdAccountMoney: (...a) => window.focusYtdAccountMoney(...a), hideUnusedTemplateCategories: (...a) => window.hideUnusedTemplateCategories(...a),
+  navigateTo: (...a) => window.navigateTo(...a), planningCaseCreate: (...a) => window.planningCaseCreate(...a),
+  promotePlanningCase: (...a) => window.promotePlanningCase(...a), recoverPriorSpendingBudget: (...a) => window.recoverPriorSpendingBudget(...a),
+  recoverYtdAccountSetup: (...a) => window.recoverYtdAccountSetup(...a), revertLastBuildChanges: (...a) => window.revertLastBuildChanges(...a),
+  rollForwardYtdAccounts: (...a) => window.rollForwardYtdAccounts(...a), saveAndExit: (...a) => window.saveAndExit(...a),
+  saveYtdAccountSetup: (...a) => window.saveYtdAccountSetup(...a), setCombinedSearch: (...a) => window.setCombinedSearch(...a),
+  setSearchScope: (...a) => window.setSearchScope(...a), takeBuildSnapshot: (...a) => window.takeBuildSnapshot(...a),
+  toggleDetailColGroup: (...a) => window.toggleDetailColGroup(...a), toggleHelpSheet: (...a) => window.toggleHelpSheet(...a),
+  toggleNavDrawer: (...a) => window.toggleNavDrawer(...a), updateYtdAccountMoney: (...a) => window.updateYtdAccountMoney(...a) });

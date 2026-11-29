@@ -23,7 +23,7 @@ describe("header button", () => {
   test("Manage plans shows only when the server marks the list manageable", () => {
     const on = sandbox.planSwitcherHtml({ plans: [base], active: base, manageable: true, limits });
     const off = sandbox.planSwitcherHtml({ plans: [base], active: base, limits });
-    assert.match(on, /onclick="openManagePlans\(\)">Manage plans<\/button>/);
+    assert.match(on, /data-on-click="openManagePlans\(\)">Manage plans<\/button>/);
     assert.doesNotMatch(off, /Manage plans/);
   });
 });

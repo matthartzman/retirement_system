@@ -62,7 +62,7 @@ describe("feature on: keep and rent out", () => {
       }],
     });
     assert.match(html, /Keep and rent out/);
-    assert.match(html, /onclick="rpConvertFromHousing\(2028, 4200\)"/);
+    assert.match(html, /data-on-click="rpConvertFromHousing\(2028, 4200\)"/);
     assert.match(html, /exclusion only if sold by 2031/);
   });
 });
@@ -96,6 +96,6 @@ describe("Convert my home from Next Housing Move", () => {
     featureOn(false);
     assert.ok(!sandbox.nextHousingMoveInputsHtml([]).includes("rpConvertFromHousing"));
     featureOn(true);
-    assert.match(sandbox.nextHousingMoveInputsHtml([]), /onclick="rpConvertFromHousing\(\)">Convert my home to a rental/);
+    assert.match(sandbox.nextHousingMoveInputsHtml([]), /data-on-click="rpConvertFromHousing\(\)">Convert my home to a rental/);
   });
 });
