@@ -85,7 +85,17 @@ def test_planner_server_responses_carry_the_headers():
         resp = app_core.app.handle_http("GET", resp.headers["Location"], {"Host": "127.0.0.1:5050"})
     assert resp.status_code == 200 and resp.mimetype == "text/html"
     _assert_base(resp.headers)
-    assert "'unsafe-inline'" in _csp(resp.headers)["script-src"]  # the page uses inline onclick handlers
+    # No inline handlers left (system review 2026-11-28 W3-01), so no 'unsafe-inline' for scripts; styles keep it.
+    assert _csp(resp.headers)["script-src"] == "script-src 'self'"
+    assert "'unsafe-inline'" in _csp(resp.headers)["style-src"]
+
+
+def test_admin_app_pages_allow_no_inline_script():
+    from admin_app.trust import SECURITY_HEADERS
+
+    csp = _csp(SECURITY_HEADERS)
+    assert csp["script-src"] == "script-src 'self'"
+    assert csp["frame-ancestors"] == "frame-ancestors 'none'"
 
 
 def test_planner_server_unknown_route_still_gets_the_headers():

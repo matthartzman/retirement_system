@@ -50,6 +50,7 @@ def test_pages_are_served_with_security_headers(rig):
         r = rig.client.get(path)
         assert r.status_code == 200 and mime in r.headers["Content-Type"]
         assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+        assert "script-src 'self';" in r.headers["Content-Security-Policy"]  # no 'unsafe-inline' for scripts
         assert r.headers["Cache-Control"] == "no-store"
     assert rig.client.get("/../src/identity/store.py").status_code == 404
     assert rig.client.get("/api/ping").status_code == 200
