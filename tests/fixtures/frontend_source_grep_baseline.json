@@ -72,7 +72,6 @@
   "test_ui_dependency_ordering_functional.py",
   "test_ui_responsibility_split.py",
   "test_ui_tax_ss_cleanup.py",
-  "test_v11_local_only_release_functional.py",
   "test_withdrawal_roth_ui_cleanup.py",
   "test_workbook_format_config_regression.py",
   "test_workbook_formatting_column_label_truncation_regression.py",

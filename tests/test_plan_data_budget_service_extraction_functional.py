@@ -1,30 +1,38 @@
-from pathlib import Path
-from tests.route_modules import route_source
+from src.server import app
+from src.server_services import holdings_service
+from tests.route_modules import record_service
 
 
-def test_blank_plan_service_exists_and_is_runtime_independent():
-    service = Path("src/server_services/blank_plan_service.py").read_text(encoding="utf-8")
-    assert "class BlankPlanService" in service
-    assert "BlankPlanServiceContext" in service
-    assert "def start_blank_payload" in service
+def test_blank_plan_factory_builds_the_extracted_service():
+    from src.server import workbook_routes
+    from src.server_services.blank_plan_service import BlankPlanService
+
+    assert isinstance(workbook_routes._blank_plan_feature_service(), BlankPlanService)
     # HTTP-runtime-independence itself is asserted once, for every service
     # module, by the AST-based check in test_service_extraction_functional.py.
 
 
-def test_workbook_routes_delegate_blank_plan_budget_lines_and_liabilities():
-    routes = route_source()
-    assert "def _blank_plan_feature_service()" in routes
-    assert "BlankPlanServiceContext" in routes
-    assert ".start_blank_payload(ytd_blend_enabled=ytd_blend_enabled)" in routes
-    assert "holdings_service.read_liabilities(" in routes
-    assert "holdings_service.save_liabilities(" in routes
-    assert ".budget_lines_payload()" in routes
-    assert ".save_budget_lines_payload(" in routes
-    assert ".budget_lines_defaults_payload()" in routes
-    assert "def _spending_tracker_module" not in routes
-    assert "def _unified_budget_lines_for_ui" not in routes
-    assert "retirement_system_v10.db.before_blank" not in routes
-    assert "workspace_file(\"client_liabilities.csv" not in routes
+def test_routes_delegate_blank_plan_budget_lines_and_liabilities(monkeypatch):
+    blank = record_service(monkeypatch, "_blank_plan_feature_service", {"start_blank_payload": ({"success": True}, 200)})
+    budget = record_service(monkeypatch, "_spending_budget_feature_service", {
+        "budget_lines_payload": ({"success": True, "lines": []}, 200),
+        "save_budget_lines_payload": ({"success": True}, 200),
+        "budget_lines_defaults_payload": ({"success": True, "lines": []}, 200),
+    })
+    liabilities = []
+    monkeypatch.setattr(holdings_service, "read_liabilities", lambda **kw: liabilities.append("read") or {"content": "a,b\n"})
+    monkeypatch.setattr(holdings_service, "save_liabilities", lambda **kw: liabilities.append("save") or {"bytes": 4})
+    client = app.test_client()
+
+    assert client.post("/api/plan/blank", json={"ytd_blend_enabled": 0}).status_code == 200
+    assert blank.calls == [("start_blank_payload", (), {"ytd_blend_enabled": False})]
+    assert client.get("/api/spending/budget-lines").status_code == 200
+    assert client.post("/api/spending/budget-lines", json={"lines": []}).status_code == 200
+    assert client.get("/api/spending/budget-lines/defaults").status_code == 200
+    assert budget.called() == ["budget_lines_payload", "save_budget_lines_payload", "budget_lines_defaults_payload"]
+    assert client.get("/api/liabilities").status_code == 200
+    assert client.post("/api/liabilities", data="a,b\n").status_code == 200
+    assert liabilities == ["read", "save"]
 
 
 def test_spending_service_owns_budget_line_contracts(tmp_path):

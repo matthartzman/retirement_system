@@ -56,13 +56,12 @@ def test_config_service_updates_plan_data_rows(tmp_path, monkeypatch):
 
 
 def test_route_manifest_has_config_owner():
-    text = Path("src/server/route_manifest.py").read_text(encoding="utf-8")
-    assert '"plan_config"' in text
-    assert '"/api/config/backends"' in text
-    assert '"/api/allocation-preview"' in text
+    from src.server.route_manifest import ROUTE_MODULES
+
+    assert "/api/config/backends" in ROUTE_MODULES["plan_config"]
     # Allocation preview is now owned by the Plan Configuration service, not the strategy/assets service.
-    strategy_block = text.split('"strategy_assets": [', 1)[1].split('],', 1)[0]
-    assert '"/api/allocation-preview"' not in strategy_block
+    assert "/api/allocation-preview" in ROUTE_MODULES["plan_config"]
+    assert "/api/allocation-preview" not in ROUTE_MODULES["strategy_assets"]
 
 
 # ── #330 §3.4 (W5): the soft-dependency relation reaches the UI ──────────────

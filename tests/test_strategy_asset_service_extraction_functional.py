@@ -1,29 +1,30 @@
-from pathlib import Path
-from tests.route_modules import route_source
+from src.server import app
+from tests.route_modules import record_service
 
 
-def test_strategy_asset_service_exists_and_is_runtime_independent():
-    service = Path("src/server_services/strategy_asset_service.py").read_text(encoding="utf-8")
-    assert "class StrategyAssetService" in service
-    assert "StrategyAssetServiceContext" in service
-    assert "def add_insurance_policy_payload" in service
-    assert "def seed_healthcare_oop_payload" in service
+def test_strategy_asset_factory_builds_the_extracted_service():
+    from src.server import strategy_asset_routes
+    from src.server_services.strategy_asset_service import StrategyAssetService
+
+    assert isinstance(strategy_asset_routes._strategy_asset_feature_service(), StrategyAssetService)
     # HTTP-runtime-independence itself is asserted once, for every service
     # module, by the AST-based check in test_service_extraction_functional.py.
 
 
-def test_plan_routes_delegate_strategy_assets_logic_to_service():
-    routes = route_source()
-    assert "def _strategy_asset_feature_service()" in routes
-    assert "StrategyAssetServiceContext" in routes
-    assert ".save_forced_roth_conversions_payload(" in routes
-    assert ".save_liquidity_buffers_payload(" in routes
-    assert ".add_insurance_policy_payload(" in routes
-    assert ".seed_healthcare_oop_payload()" in routes
-    # These row templates should live in the service, not in route adapters.
-    assert "HOUSING_SEED = [" not in routes
-    assert "HEALTHCARE_OOP_SEED = [" not in routes
-    assert "common[3:3]" not in routes
+def test_plan_routes_delegate_strategy_assets_logic_to_service(monkeypatch):
+    ok = ({"success": True}, 200)
+    svc = record_service(monkeypatch, "_strategy_asset_feature_service", {
+        "save_forced_roth_conversions_payload": ok,
+        "save_liquidity_buffers_payload": ok,
+        "add_insurance_policy_payload": ok,
+        "seed_healthcare_oop_payload": ok,
+    })
+    client = app.test_client()
+    for url in ("/api/forced-roth-conversions", "/api/liquidity-buffers", "/api/insurance-policy/add", "/api/wellness/seed"):
+        assert client.post(url, json={}).status_code == 200, url
+    # The seed row templates live in the service: the route only hands the call over.
+    assert svc.called() == ["save_forced_roth_conversions_payload", "save_liquidity_buffers_payload",
+                            "add_insurance_policy_payload", "seed_healthcare_oop_payload"]
 
 
 def test_strategy_asset_service_validates_insurance_delete_before_mutation(tmp_path):
