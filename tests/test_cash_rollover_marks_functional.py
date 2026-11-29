@@ -6,13 +6,14 @@ import pytest
 from src import active_plan, cash_rollover_marks as crm, cash_view
 from src.server import app, plan_routes
 from tests.test_cash_view_unit import ACCT, make
+from tests.route_modules import patch_route_modules
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     ws = make(tmp_path / "ws")
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
-    monkeypatch.setattr(plan_routes, "_audit", lambda e, d=None: None)
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_audit", lambda e, d=None: None)
     return app.test_client(), ws
 
 

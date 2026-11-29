@@ -3,6 +3,7 @@ from pathlib import Path
 from src.active_plan import PLAN_DB_ENV, ensure_plan_file, plan_state, write_build_results
 from src.build_snapshot import SNAPSHOT_SCHEMA
 import src.server.workbook_routes as workbook_routes
+from tests.route_modules import patch_route_modules
 
 
 def _plan_with_build(tmp_path, monkeypatch, *, state=None, **parts):
@@ -40,11 +41,11 @@ def test_build_preflight_reports_current_artifacts(monkeypatch, tmp_path):
             return _meta(p, mtime=100)
         return _meta(p, mtime=120)
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_sqlite_db", lambda: db)
-    monkeypatch.setattr(workbook_routes, "_file_meta", fake_file_meta)
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
+    patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     payload = workbook_routes._build_preflight_payload()
 
@@ -63,11 +64,11 @@ def test_build_preflight_warns_for_missing_outputs(monkeypatch, tmp_path):
     db = tmp_path / "local_state" / "retirement_system_v10.db"
     monkeypatch.setenv(PLAN_DB_ENV, str(tmp_path / "no_plan.rpx"))
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_sqlite_db", lambda: db)
-    monkeypatch.setattr(workbook_routes, "_file_meta", lambda path: _meta(Path(path), exists=False, mtime=100))
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
+    patch_route_modules(monkeypatch, "_file_meta", lambda path: _meta(Path(path), exists=False, mtime=100))
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     payload = workbook_routes._build_preflight_payload()
 
@@ -99,11 +100,11 @@ def test_build_preflight_blocks_missing_required_and_schema_errors(monkeypatch, 
             return _meta(p, mtime=100)
         return _meta(p, mtime=120)
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_sqlite_db", lambda: db)
-    monkeypatch.setattr(workbook_routes, "_file_meta", fake_file_meta)
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": rows})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: ["bad row"])
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
+    patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": rows})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: ["bad row"])
 
     payload = workbook_routes._build_preflight_payload()
 
@@ -129,17 +130,17 @@ def test_build_preflight_surfaces_format_override_warning(monkeypatch, tmp_path)
         "format_override_warning": "Workbook format overrides (column widths/alignment) were not applied: boom",
     })
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_sqlite_db", lambda: db)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     def fake_file_meta(path):
         p = Path(path)
         if p == db:
             return _meta(p, mtime=100)
         return _meta(p, mtime=120)
 
-    monkeypatch.setattr(workbook_routes, "_file_meta", fake_file_meta)
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     payload = workbook_routes._build_preflight_payload()
 
@@ -154,17 +155,17 @@ def test_build_preflight_omits_format_override_warning_when_absent(monkeypatch, 
     output.mkdir(parents=True)
     _plan_with_build(tmp_path, monkeypatch, summary={"qc_result": "QC: pass", "format_override_warning": None})
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_sqlite_db", lambda: db)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_sqlite_db", lambda: db)
     def fake_file_meta(path):
         p = Path(path)
         if p == db:
             return _meta(p, mtime=100)
         return _meta(p, mtime=120)
 
-    monkeypatch.setattr(workbook_routes, "_file_meta", fake_file_meta)
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_file_meta", fake_file_meta)
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     payload = workbook_routes._build_preflight_payload()
 
@@ -177,10 +178,10 @@ def test_build_preflight_marks_outputs_stale_when_the_plan_changed_since_the_bui
     _plan_with_build(tmp_path, monkeypatch, state="an-older-plan-state",
                      summary={"qc_result": "QC: pass"}, explorer={"schema": "m"},
                      snapshot={"schema": SNAPSHOT_SCHEMA})
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_file_meta", lambda path: _meta(Path(path), mtime=120))
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_file_meta", lambda path: _meta(Path(path), mtime=120))
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     payload = workbook_routes._build_preflight_payload()
 

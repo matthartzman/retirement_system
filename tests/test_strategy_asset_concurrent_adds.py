@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import src.server.app_core as app_core
-from src.server import plan_routes
+from src.server import route_helpers
 from tests.plan_fixture import make_plan
 
 
@@ -36,7 +36,7 @@ def ws(tmp_path, monkeypatch):
 
 
 def _service():
-    return plan_routes._strategy_asset_feature_service()
+    return route_helpers._strategy_asset_feature_service()
 
 
 def _run_concurrently(fns):

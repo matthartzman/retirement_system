@@ -6,6 +6,7 @@ import pytest
 from src import active_plan
 from src.server import app, plan_routes
 from tests.broker_activity_fixtures import FILE_NAME, VANGUARD_FILE_NAME, history_csv, vanguard_csv
+from tests.route_modules import patch_route_modules
 
 ACCT = "Member_1_HSA"
 HOLDINGS = [{"account": ACCT, "symbol": "TOTL", "purchase_date": "2025-12-30", "shares": "5", "purchase_price": "90",
@@ -17,7 +18,7 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "input").mkdir()
     with active_plan.workspace_store(tmp_path, write=True) as store:
         store.dataset("holdings").replace_all(HOLDINGS)
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     return app.test_client()
 
 

@@ -91,26 +91,31 @@ arrive over a real socket or an in-process test client.
 - **Server mode:** browser → TCP socket → `_Handler._handle()` parses the
   raw HTTP request → `app.handle_http(...)` → `Flask.dispatch_request`
   (`before_request` hooks including the security gate, route match,
-  `after_request` including local CORS) → a route function in
-  `plan_routes.py` / `workbook_routes.py` / `admin_routes.py` /
-  `base_routes.py` → typically delegates to a `src/server_services/*.py`
+  `after_request` including local CORS) → a route function in one of the
+  domain route modules (`src/server/*_routes.py`, §3.3) → typically delegates to a `src/server_services/*.py`
   module → reads/writes the active plan file (`plan.rpx`) and/or `app.db` → `jsonify(...)`.
 - **Desktop mode:** identical, minus the socket — see §3.1.
 
 #### 3.3 Route registration and module structure
 
 Routes are registered as decorator side effects at import time. `src/server/
-__init__.py` imports `base_routes`, `workbook_routes`, `plan_routes`,
-`import_export_routes`, `admin_routes` — in that order, purely for their `@app.route(...)`
-registration side effects. Each of those files does `from .app_core import *`
-(plus `from .security_audit import *`, re-exported through `app_core`) to
-share the `app` object, helper functions, and constants — a single shared
-namespace, not separately-scoped modules.
+__init__.py` imports one route module per domain (system review 2026-11-28, R1128-ARC-02): `base_routes`
+(app shell), `workbook_routes` (build and results), `runtime_routes`, `holdings_routes`, `pricing_routes`,
+`plan_routes` (plan files, backups, Monarch auto-update, demo plan, snapshots), `plan_config_routes`,
+`rental_routes`, `strategy_asset_routes`, `housing_routes`, `ytd_routes`, `sales_routes`, `cash_routes`,
+`reconcile_routes`, `spending_routes`, `plans_registry_routes`, `import_export_routes`, `admin_routes` and
+`monarch_routes`. The import order is the dispatch order (the first registered rule matching a path wins).
+Each module imports the names it uses explicitly from `app_core` and from `route_helpers.py` (helpers shared
+by several domains: the JSON-body reader, server-path guards, the YTD and sales service accessors). Every
+route file stays under 800 lines (`tests/test_route_registry_contract.py`).
 
-`src/server/route_manifest.py` is **not a route module** — every actual
-`@app.route` call lives in the five route files above (`plan_routes.py` holds
-the large majority). `route_manifest.py` is a hand-maintained ownership
-manifest used for documentation/introspection tooling only.
+Each handler is registered with `route()` from `src/server/route_registry.py`, not `app.route`: the call
+states the route's remote-mode decision (`remote=REMOTE_OK` or `remote=REFUSED_...` with its reason) and its
+write class (`writes=READ`, `PLAN_WRITE` or `UNGATED`), both required, and the module's `ROUTE_DOMAIN` names
+its group. The registry is the one source for the remote allow-list (`remote_allowlist.py`), the operator's
+CSV-write switch (`csv_write_gate.py` refuses the write methods of `PLAN_WRITE` routes) and the generated
+`route_manifest.py` (`python tools/generate_route_manifest.py`, `--check` in the contract test) and
+`documentation/reference/API_ROUTES.md` (`python tools/generate_api_routes.py`).
 
 `src/server_services/*.py` hold the business logic behind most routes,
 deliberately HTTP-framework-agnostic: they take plain dicts/paths/callables
@@ -126,12 +131,12 @@ else. Current service modules: `base_service`, `admin_service`,
 #### 3.4 Route groups
 
 The route inventory is not repeated here, because a hand-kept table drifts.
-`src/server/route_manifest.py` (`ROUTE_MODULES`) lists every route by group
-(build/results, app shell, runtime, plan data, rental, plan config, pricing,
-spending, YTD, strategy/assets, portfolio, secrets, admin and so on), and
-`documentation/DESIGN.md` documents the curated subset of
-stable contracts. Each group is served by one of the route files in section
-3.3 and delegates to the matching `src/server_services/*_service.py` module
+`src/server/route_manifest.py` (`ROUTE_MODULES`, generated) lists every route by the domain of the module
+that declares it (build_results, app_shell, runtime, holdings, pricing, plan_files, plan_config, rental,
+strategy_assets, housing, ytd, sales, cash, reconcile, spending, plan_registry, import_export, admin,
+monarch_upload), and `documentation/reference/API_ROUTES.md` adds each route's write class and remote
+decision; Part C documents the curated subset of stable contracts. Each group is served by its route module
+(section 3.3) and delegates to the matching `src/server_services/*_service.py` module
 (for example the build routes to `build_service.py`, `build_job_service.py` and
 `report_service.py`; the plan-file lifecycle routes to `plan_file_service.py`;
 the rental routes to `rental_service.py`).
@@ -171,7 +176,7 @@ ordinary app server in remote mode, bound to 127.0.0.1 and run under that user's
   `RETIREMENT_SYSTEM_SERVER_API_TOKEN` in the environment (never argv); every request needs it as `X-API-Token` or
   Bearer. The worker binds 127.0.0.1 on an ephemeral port, prints `RETIREMENT_WORKER_READY {json}` and writes the same
   JSON to `--port-file`, and exits if `--parent-pid` ends. `src/server/remote_allowlist.py` is a method+route
-  allow-list: refused routes answer 403 ("not available on the server"), unknown routes 404. Paths stored in settings
+  allow-list read from the decisions each route declares (`route_registry.py`, §3.3): refused routes answer 403 ("not available on the server"), unknown routes 404. Paths stored in settings
   go through `confine_path` so they stay inside the workspace; JSON responses have server paths rewritten
   (`~workspace` and so on). Plan transfer is `GET /api/plan/download` and `POST /api/plan/upload` (base64 JSON, `open`
   or `restore`, 64 MiB body cap). Builds use `/api/build/start` plus polling; the SSE route and synchronous
@@ -953,9 +958,9 @@ as **present but inert**, not as enforced access control:
 - Vectorized Monte Carlo output is explicitly labeled approximate relative
   to exact-scalar (§6.3); treat differences between the two as expected
   until a tolerance-bounded parity check exists.
-- `route_manifest.py` describes route *ownership* for tooling, not actual
-  route module boundaries (§3.3) — the five route files remain a single
-  shared namespace.
+- `route_manifest.py` is generated from the route registry and groups routes by the domain module that
+  declares them (§3.3); the modules still share helpers through explicit imports from `app_core` and
+  `route_helpers`, so a domain module is not an independently testable unit.
 - Multi-tenant identifiers (`workspace_id`, `client_id`) persist throughout
   the codebase but are hardcoded to `"local"` everywhere they resolve
   (§3.5) — there is no multi-tenant capability to build on top of without
@@ -2062,7 +2067,7 @@ Service-owned route families:
 - `/api/wellness/seed` route for healthcare OOP seed rows
 
 Ownership:
-- HTTP permissions, CSV-write gating, request extraction, and JSON serialization remain in `plan_routes.py`.
+- HTTP permissions, request extraction, and JSON serialization remain in `strategy_asset_routes.py` (`/api/housing/seed` in `housing_routes.py`); CSV-write gating is each route's `writes=` declaration (§3.3).
 - Row normalization, validation, seed row definitions, override-row validation and storage, and audit payload composition live in `strategy_asset_service.py`.
 
 Representative typed contracts are also exposed by `/api/contracts` using the `large_discretionary_expenses_v1`, `forced_roth_conversions_v1`, `liquidity_buffers_v1`, `insurance_policy_add_v1`, and `insurance_policy_delete_v1` schemas.

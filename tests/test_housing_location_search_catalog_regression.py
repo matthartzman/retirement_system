@@ -166,7 +166,7 @@ def test_the_home_and_housing_input_page_is_not_gated_by_this_switch():
 
 # ── Off-semantics half 2: the endpoints ──────────────────────────────────────
 
-ROUTES_PY = ROOT / "src" / "server" / "plan_routes.py"
+ROUTES_PY = ROOT / "src" / "server" / "housing_routes.py"
 GATED_ROUTES = {"housing_optimize", "housing_zip_screen"}
 # Reference/estimate helpers in `src/housing/api.py` that the ALWAYS-ON "Home &
 # Housing" input page also calls (`/api/housing/zip-lookup` via

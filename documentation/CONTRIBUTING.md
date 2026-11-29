@@ -1,6 +1,6 @@
 # Contributing
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 Audience: maintainers and AI assistants working on the code. Household users start with the root `README.md`;
 the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`; the design is `documentation/DESIGN.md`.
 
@@ -176,7 +176,7 @@ The maintained description is `documentation/DESIGN.md`; this file keeps only wh
 | Topic | Where |
 |---|---|
 | Launch modes (desktop PyWebView with no HTTP, server mode on port 5050), request lifecycle | `DESIGN.md` Part A section 3.1, 3.2 |
-| Local route registry (`src/server/`, five route files, `route_manifest.py`) and services | `DESIGN.md` Part A sections 3.3, 3.4 |
+| Local route registry (`src/server/`, one route module per domain, `route_registry.py`, generated `route_manifest.py`) and services | `DESIGN.md` Part A sections 3.3, 3.4 |
 | Workspace, paths and the frozen exe (`BASE_DIR` is `_internal/`; user data resolves from the exe path or `sys._MEIPASS`, never `BASE_DIR`) | `DESIGN.md` Part A section 3.5 |
 | Where plan data lives: `plan.rpx`, `local_state/app.db`, the legacy database, `input/` | `DESIGN.md` Part A section 4.1 |
 | Row model, writers, CSV exchange, switch and tier rows | `DESIGN.md` Part A section 4.6 |
@@ -191,7 +191,7 @@ The maintained description is `documentation/DESIGN.md`; this file keeps only wh
 
 - **Plan data is plan rows.** The sectioned plan data and the flat datasets are tables of `plan.rpx`. There is no CSV, JSON or YAML copy to resync after a schema change; CSV is only `src/csv_exchange` import and export. Readers use `active_plan_data()` / `load_active_config()`; writers edit through `active_plan.edit_active_plan()`.
 - **Start New Plan vs Load Saved Plan.** Start New Plan (`start_blank_plan` in `workbook_routes.py`) backs up the plan file and clears household facts in the rows (policy and settings sections and curated defaults keep their values). Load Saved Plan (`plan_load_file` in `plan_routes.py`) registers and activates the chosen `.rpx` without copying; `mode: "restore"` replaces `plan.rpx` instead. A saved `.rpx` is the whole plan file, flat datasets included.
-- **Local server.** Routes are decorator side effects in the five files under `src/server/`, sharing one namespace through `from .app_core import *`. `route_manifest.py` is documentation only.
+- **Local server.** Routes are decorator side effects in the domain modules `src/server/*_routes.py` (each under 800 lines), registered with `route()` from `route_registry.py`, which requires the route's remote decision (`remote=REMOTE_OK` or a `REFUSED_...` reason) and write class (`writes=READ`, `PLAN_WRITE` for plan data the CSV-write switch covers, or `UNGATED`). The allow-list and the CSV-write gate read those declarations. After adding or moving a route run `python tools/generate_route_manifest.py` and `python tools/generate_api_routes.py`; a new module also goes in `src/server/__init__.py` (the import order is the dispatch order) and the spec's hiddenimports.
 - **Writable data in the frozen exe** is resolved from the exe path, not `BASE_DIR`.
 - **Backups** the app writes stay on the local drive (`plan.rpx.version_<ts>`, `before_load_`, `before_snapshot_restore_`, `before_blank_`); full-project zips go to OneDrive through `tools/backup_to_onedrive.py` on each `build.py` rebuild. `dist/`, `build/`, `output/` and `local_state/` are gitignored.
 
@@ -199,7 +199,7 @@ The maintained description is `documentation/DESIGN.md`; this file keeps only wh
 
 Code: `src/remote_worker.py`, `src/server/remote_allowlist.py`, `src/gateway/*`, `frontend/js/remote_mode.js`, `remote_files.js` (with the optional Monarch connector panel). Plan and phase docs: `documentation/archive/multi-user/multi-user-server-plan.md` and its siblings; the runbook is `OPERATIONS_RUNBOOK.md`; the verdict is in `multi-user-server-security-review.md` (NO-GO for real users until its conditions are met).
 - Run: `python -m src.gateway.cli create-admin ...`, then `python -m src.gateway --db <gw>\gateway.db --funnel-port 5065 --public-origin <url> --data-root <data>`; operations: `python -m src.gateway.ops backup|restore|migrate-all|funnel|power|health`.
-- A new worker route needs a decision in `remote_allowlist.py` (`ALLOWED` or `REFUSED` with a reason); an unlisted route is a 404 in remote mode. Stored paths go through `confine_path`.
+- A new worker route states its decision in its `route()` call (`remote=REMOTE_OK` or `remote=REFUSED_...` with a reason, `route_registry.py`); `remote_allowlist.py` reads it. A registered route without a declaration is refused, an unknown path is a 404 in remote mode. Stored paths go through `confine_path`.
 - The gateway owns `/login`, `/gateway/*`, `/api/auth/*`. CSRF is the gateway's: requests carrying the worker token skip the worker's Origin check.
 - Never put a provider key on a command line or in `--worker-env`; use the gateway's environment and `--pass-env`.
 - Isolation tests that start workers are slow-tier and Windows-flaky; run them once per change. The elevated per-account tests are run by the owner.
@@ -361,7 +361,7 @@ indistinguishable from a right one. Verify one representative delta by hand
 first. See `documentation/OPERATIONS_RUNBOOK.md`.
 
 ### System Architecture Diagram — regenerate on every structural change
-After adding, moving, renaming or deleting any file under `src/` or `frontend/`, changing imports between modules, or editing `module_catalog.py` / `route_manifest.py`, run `python tools/generate_system_diagram.py` and commit `documentation/reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` in the same PR. CI (`tests/test_system_architecture_diagram_freshness_regression.py`) fails otherwise.
+After adding, moving, renaming or deleting any file under `src/` or `frontend/`, changing imports between modules, or editing `module_catalog.py` or regenerating `route_manifest.py`, run `python tools/generate_system_diagram.py` and commit `documentation/reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` in the same PR. CI (`tests/test_system_architecture_diagram_freshness_regression.py`) fails otherwise.
 
 ### Recurring CI failures — run `python tools/fast_gates.py` before every push
 A review of 40 failed CI runs (2026-10-22 to 11-05) found the same few cheap checks failing again and again. A PreToolUse hook (`.claude/hooks/pre_push_fast_gates.py`) now blocks `git push` when `tools/fast_gates.py` fails; run it yourself after any structural edit. Per-failure rules:

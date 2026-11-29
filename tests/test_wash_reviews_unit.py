@@ -9,6 +9,7 @@ from src import active_plan, sales_service, sales_tax_year
 from src.sales_ledger import ValidationError
 from src.server import app, plan_routes
 from src.stores import plan_store
+from tests.route_modules import patch_route_modules
 
 KEY = "Matt_Trust|VTI|2026-06-10"
 
@@ -85,7 +86,7 @@ def test_migration_adds_table_on_existing_plan(input_dir):
 
 
 def test_routes(input_dir, monkeypatch):
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: input_dir)
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: input_dir)
     c = app.test_client()
     bad = c.post("/api/sales/wash/review", json={"sale_key": KEY, "outcome": "not_wash"})
     assert bad.status_code == 400 and "reason" in bad.get_json()["error"]

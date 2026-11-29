@@ -8,6 +8,7 @@ import pytest
 import broker_1099b_synthetic as syn
 from src import active_plan
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 BASE = dict(symbol="ABCD", account="Trust", tax_class="taxable", shares=10.0, fees=0.0, source="manual",
             sale_date="2025-09-10", purchase_date="2025-03-04", holding_period="short", proceeds=1490.0, basis=1400.0, gain=90.0)
@@ -19,7 +20,7 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "input").mkdir()
     with active_plan.workspace_store(tmp_path, write=True) as store:
         store.sales.insert_sale(**BASE)
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     from src import broker_1099b
     monkeypatch.setattr(broker_1099b, "_master_symbols", lambda: set(SYMBOLS))
     return app.test_client()

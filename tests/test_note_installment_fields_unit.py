@@ -95,14 +95,14 @@ def test_backfill_entry_is_registered_for_the_active_plan():
 
 
 def test_add_note_writes_the_four_rows(tmp_path, monkeypatch):
-    from src.server import plan_routes
+    from src.server import route_helpers
     from tests.plan_fixture import make_plan
 
     plan = make_plan(tmp_path / "ws")
     monkeypatch.setenv("RETIREMENT_SYSTEM_WORKSPACE_ROOT", str(plan.root))
     monkeypatch.delenv("RETIREMENT_SYSTEM_PLAN_DB", raising=False)
     monkeypatch.delenv("RETIREMENT_SYSTEM_CONFIG_FILE", raising=False)
-    payload, status = plan_routes._strategy_asset_feature_service().add_note_receivable_payload({"name": "X"})
+    payload, status = route_helpers._strategy_asset_feature_service().add_note_receivable_payload({"name": "X"})
     assert status == 200
     with plan.store(readonly=True) as store:
         labels = {r["label"] for r in store.rows("Note Receivable") if r["subsection"] == payload["section"]}

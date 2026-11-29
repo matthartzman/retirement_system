@@ -5,6 +5,7 @@ import pytest
 
 from src import active_plan
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 LOTS = [{"account": "Trust", "symbol": "VTI", "purchase_date": "2023-01-10", "shares": "10", "purchase_price": "100", "lot_type": "buy", "note": ""}]
 
@@ -16,7 +17,7 @@ def client(tmp_path, monkeypatch):
         store.dataset("holdings").replace_all(LOTS)
         store.sales.add_candidate(source="monarch", sale_date="2026-07-06", account="Trust", symbol="VTI",
                                   shares=4.0, price=250.0, amount=1000.0, monarch_id="m-1")
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     return app.test_client()
 
 

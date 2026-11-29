@@ -7,6 +7,7 @@ import pytest
 
 from src import plan_limits, plan_registry, platform_runtime, remote_mode
 from src.server import app_core, create_app, remote_allowlist
+from tests.route_modules import patch_route_modules
 
 TOKEN = "test-worker-token-0123456789"
 
@@ -92,7 +93,7 @@ def test_duplicate_keeps_the_current_plan_active(remote):
 def test_rename_and_delete_with_typed_name(remote, monkeypatch):
     from src.server import plan_routes
 
-    monkeypatch.setattr(plan_routes, "_build_running", lambda: False)  # another test may leave a build job behind
+    patch_route_modules(monkeypatch, "_build_running", lambda: False)  # another test may leave a build job behind
     _, made = _post(remote, "/api/plans/create", {"name": "Temp", "from": "blank"})
     pid = made["plan"]["plan_id"]
     try:
@@ -160,7 +161,7 @@ def test_delete_is_refused_while_a_build_runs(remote, monkeypatch):
     try:
         base = next(p for p in plan_registry.list_plans() if p["plan_id"] != pid and p["kind"] != "demo" and p["exists"])
         _post(remote, "/api/plans/switch", {"plan_id": base["plan_id"]})
-        monkeypatch.setattr(plan_routes, "_build_running", lambda: True)
+        patch_route_modules(monkeypatch, "_build_running", lambda: True)
         status, body = _post(remote, "/api/plans/delete", {"plan_id": pid, "confirm_name": "Busy"})
         assert status == 400 and "build" in body["error"]
         assert plan_registry.get_plan(pid)

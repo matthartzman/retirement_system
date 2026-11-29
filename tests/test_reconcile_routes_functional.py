@@ -11,6 +11,7 @@ from src import active_plan
 from src import monarch_balances_import as mbi
 from src import ytd_tracking as ytd
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 TODAY = date(2026, 10, 14)
 NOW = datetime(2026, 10, 14, 4, 0, tzinfo=timezone.utc)
@@ -35,7 +36,7 @@ def client(tmp_path, monkeypatch):
                                ("house", "114 Main St", 1279500.0)):
             w.writerow(["2026-10-14", key, name, bal])
     assert mbi.import_balances(base, today=TODAY, now=NOW)["success"]
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: base / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: base / "input")
     return app.test_client()
 
 

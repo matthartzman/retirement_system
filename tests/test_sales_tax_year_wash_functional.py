@@ -5,6 +5,7 @@ import pytest
 
 from src import active_plan, sales_service, sales_tax_year
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 LOSS_ACCT = "Matt_Trust"
 
@@ -56,7 +57,7 @@ def test_review_not_wash_restores_the_whole_loss_and_estimated_tax_moves_only_wh
 
 def test_wash_cards_name_both_sides_and_where_the_loss_goes(input_dir, monkeypatch):
     _loss(input_dir)
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: input_dir)
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: input_dir)
     out = app.test_client().get("/api/sales/wash?year=2026").get_json()
     assert out["success"] and len(out["cards"]) == 1
     c = out["cards"][0]

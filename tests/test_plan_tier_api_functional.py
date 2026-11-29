@@ -13,6 +13,7 @@ from src.api_contracts import validate_payload
 from src.server import app, plan_routes
 from src.server_services.plan_tier_service import entered_value
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 
@@ -37,7 +38,7 @@ def client(ws):
 @pytest.fixture
 def events(monkeypatch):
     out: list = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda event, details=None: out.append((event, details)))
+    patch_route_modules(monkeypatch, "_audit", lambda event, details=None: out.append((event, details)))
     return out
 
 

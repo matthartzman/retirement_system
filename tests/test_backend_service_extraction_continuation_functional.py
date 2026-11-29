@@ -2,6 +2,7 @@ from pathlib import Path
 
 from src.active_plan import read_build_results, write_build_results
 from src.build_snapshot import make_build_snapshot
+from tests.route_modules import route_source
 
 
 def test_ytd_and_plan_file_services_exist_and_are_runtime_independent():
@@ -16,7 +17,7 @@ def test_ytd_and_plan_file_services_exist_and_are_runtime_independent():
 
 
 def test_plan_routes_delegate_ytd_and_plan_file_logic_to_services():
-    routes = Path("src/server/plan_routes.py").read_text(encoding="utf-8")
+    routes = route_source()
     assert "def _ytd_feature_service()" in routes
     assert "YtdServiceContext" in routes
     assert ".status_payload(period=period)" in routes
@@ -104,7 +105,7 @@ def test_build_job_service_owns_async_build_orchestration_contract():
 
 
 def test_workbook_routes_keep_thin_build_job_adapter():
-    routes = Path("src/server/workbook_routes.py").read_text(encoding="utf-8")
+    routes = route_source()
     assert "_BUILD_JOBS = build_job_service.BuildJobRegistry()" in routes
     assert "build_job_service.run_build_progress_job(" in routes
     assert "_BUILD_JOBS.create(job_id" in routes

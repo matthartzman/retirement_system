@@ -29,6 +29,9 @@ try:
     from ..server_services import admin_service
 except Exception:
     from src.server_services import admin_service
+from .route_registry import READ, REFUSED_OPERATOR, REFUSED_PROCESS, REMOTE_OK, UNGATED, route
+
+ROUTE_DOMAIN = "admin"
 
 
 ADMIN_APP_URL = "http://127.0.0.1:5056/"
@@ -56,8 +59,8 @@ def _admin_app_running() -> bool:
         return False
 
 
-@app.route("/admin")
-@app.route("/system-configuration")
+@route("/admin", remote=REMOTE_OK, writes=READ)
+@route("/system-configuration", remote=REFUSED_OPERATOR, writes=READ)
 def admin_index():
     denied = _require("manage_clients")
     if denied:
@@ -72,7 +75,7 @@ def admin_index():
     return Response(_HAND_OFF_PAGE, status=200, content_type="text/html; charset=utf-8")
 
 
-@app.route("/api/admin/tax-law-dashboard", methods=["GET"])
+@route("/api/admin/tax-law-dashboard", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def admin_tax_law_dashboard():
     denied = _require("manage_clients")
     if denied:
@@ -90,7 +93,7 @@ def admin_tax_law_dashboard():
     return jsonify({"success": True, "version": VERSION if 'VERSION' in globals() else "9", "rows": rows, "max_lag_years": max_lag})
 
 
-@app.route("/plan-assumptions")
+@route("/plan-assumptions", remote=REFUSED_OPERATOR, writes=READ)
 def plan_assumptions_page():
     denied = _require("manage_clients")
     if denied:
@@ -98,8 +101,8 @@ def plan_assumptions_page():
     return redirect("/frontend/plan_assumptions.html", code=302)
 
 
-@app.route("/api/workspace/diagnostics", methods=["GET"])
-@app.route("/api/admin/diagnostics", methods=["GET"])
+@route("/api/workspace/diagnostics", methods=["GET"], remote=REFUSED_OPERATOR, writes=READ)
+@route("/api/admin/diagnostics", methods=["GET"], remote=REFUSED_OPERATOR, writes=READ)
 def admin_diagnostics():
     denied = _require("manage_clients")
     if denied:
@@ -107,7 +110,7 @@ def admin_diagnostics():
     return jsonify(admin_service.diagnostics_payload(workspace_output_dir(_workspace_id(), BASE_DIR)))
 
 
-@app.route("/api/admin/server/shutdown", methods=["POST"])
+@route("/api/admin/server/shutdown", methods=["POST"], remote=REFUSED_PROCESS, writes=UNGATED)
 def admin_shutdown_server():
     denied = _require("manage_clients")
     if denied:
@@ -121,7 +124,7 @@ def admin_shutdown_server():
     return jsonify({"success": True, "status": "shutting down"})
 
 
-@app.route("/api/plan/engine-assumptions", methods=["GET"])
+@route("/api/plan/engine-assumptions", methods=["GET"], remote=REFUSED_OPERATOR, writes=READ)
 def plan_engine_assumptions():
     denied = _require("manage_clients")
     if denied:
@@ -129,7 +132,7 @@ def plan_engine_assumptions():
     return jsonify(admin_service.engine_assumptions_payload())
 
 
-@app.route("/api/plan/engine-assumptions", methods=["POST"])
+@route("/api/plan/engine-assumptions", methods=["POST"], remote=REFUSED_OPERATOR, writes=UNGATED)
 def save_plan_engine_assumptions():
     denied = _require("manage_clients")
     if denied:
@@ -143,8 +146,8 @@ def save_plan_engine_assumptions():
     return jsonify(payload)
 
 
-@app.route("/api/workspace/csv-backup", methods=["GET"])
-@app.route("/api/admin/csv-backup", methods=["GET"])
+@route("/api/workspace/csv-backup", methods=["GET"], remote=REMOTE_OK, writes=READ)
+@route("/api/admin/csv-backup", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def admin_csv_backup():
     denied = _require("manage_clients")
     if denied:

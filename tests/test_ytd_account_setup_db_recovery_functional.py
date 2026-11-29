@@ -1,11 +1,12 @@
 from pathlib import Path
 from tests._decomp_dashboard import dashboard_js_text
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_ytd_account_setup_save_mirrors_to_sqlite_and_recovery_endpoint_exists():
-    text = Path('src/server/plan_routes.py').read_text(encoding='utf-8')
+    text = route_source()
     assert 'account-setup/recover' in text
     assert '_mirror_ytd_file_to_sqlite("ytd_account_setup.csv")' in text
     assert 'get_client_file("ytd_account_setup.csv"' in text

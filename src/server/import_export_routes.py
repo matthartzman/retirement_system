@@ -22,6 +22,9 @@ except ImportError:  # direct file loading fallback
     from src import csv_exchange as _cx  # type: ignore
     from src.active_plan import _PLAN_LOCK, active_plan_store  # type: ignore
     from src.server.app_core import _require, _runtime_config, app, jsonify, make_response, request  # type: ignore
+from .route_registry import READ, REMOTE_OK, UNGATED, route
+
+ROUTE_DOMAIN = "import_export"
 
 PLAN_SET = "plan-set"
 
@@ -75,7 +78,7 @@ def _run(dry_run: bool):
         return _err(f"unknown dataset: {exc.args[0] if exc.args else dataset}", 404)
 
 
-@app.route("/api/import/preview", methods=["POST"])
+@route("/api/import/preview", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def import_preview_route():
     denied = _require("read_config")
     if denied:
@@ -83,7 +86,7 @@ def import_preview_route():
     return _run(True)
 
 
-@app.route("/api/import/commit", methods=["POST"])
+@route("/api/import/commit", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def import_commit_route():
     denied = _require("write_config")
     if denied:
@@ -93,7 +96,7 @@ def import_commit_route():
     return _run(False)
 
 
-@app.route("/api/export/plan-set", methods=["GET"])
+@route("/api/export/plan-set", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def export_plan_set_route():
     denied = _require("read_config")
     if denied:
@@ -108,7 +111,7 @@ def export_plan_set_route():
     return resp
 
 
-@app.route("/api/export/<dataset>", methods=["GET"])
+@route("/api/export/<dataset>", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def export_dataset_route(dataset: str):
     denied = _require("read_config")
     if denied:

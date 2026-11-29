@@ -287,7 +287,7 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "config (the CSV rows are kept), so the plan stays in the current "
         "home and state. See INPUT_GATE_SOFT for the two modules this shapes.",
     ),
-    ("src/server/plan_routes.py", "_housing_search_config_or_disabled",
+    ("src/server/housing_routes.py", "_housing_search_config_or_disabled",
      "housing_location_search"): (
         OWN_GATE, None, (),
         "The server half of #330 \u00a73.2's off-semantics for Housing "

@@ -24,6 +24,7 @@ import pytest
 from openpyxl import load_workbook
 
 from src.server import app
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 BUILD_TIMEOUT_SECONDS = 180
@@ -357,7 +358,7 @@ def test_real_build_keeps_policy_edits_after_a_grid_edit_and_a_csv_writer(monkey
     monkeypatch.delenv("RETIREMENT_SYSTEM_PLAN_DB", raising=False)
     monkeypatch.delenv("RETIREMENT_SYSTEM_CONFIG_FILE", raising=False)
     monkeypatch.setenv("RETIREMENT_SYSTEM_OUTPUT_DIR", str(tmp_path / "out"))
-    monkeypatch.setattr(plan_routes, "_pre_tax_account_options_from_holdings",
+    patch_route_modules(monkeypatch, "_pre_tax_account_options_from_holdings",
                         lambda: ["Member_1_401k", "Member_1_IRA", "Member_2_IRA"])
     client = app.test_client()
 

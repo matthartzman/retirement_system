@@ -220,12 +220,12 @@ def test_no_demo_file_swapping_code_is_left():
 
 
 def test_the_routes_wire_the_demo_service_and_the_plan_switch_hook():
-    from src.server import plan_routes
+    from src.server import app, plan_routes
 
     ctx = plan_routes._demo_plan_feature_service().context
     assert ctx.after_switch is plan_routes._after_plan_switch
     assert plan_routes._plan_file_feature_service().ctx.after_switch is plan_routes._after_plan_switch
-    rules = {r.rule for r in plan_routes.app.url_map.iter_rules()}
+    rules = {r.rule for r in app.url_map.iter_rules()}
     assert {"/api/plan/open-demo", "/api/plan/exit-demo", "/api/plan/reset-demo", "/api/plan/demo-status",
             "/api/plans", "/api/plans/switch", "/api/plans/rename", "/api/plans/forget"} <= rules
     assert "/api/plan/restore-current" not in rules

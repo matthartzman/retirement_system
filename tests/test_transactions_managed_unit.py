@@ -3,6 +3,7 @@ import pytest
 
 from src import active_plan, sales_confirm, transactions
 from src.sales_ledger import ValidationError
+from tests.route_modules import patch_route_modules
 
 IRA, HSA = "Member_1_IRA", "Member_1_HSA"
 HOLDINGS = [
@@ -180,7 +181,7 @@ def test_import_into_managed_account_queues_sales_and_materializes(tmp_path):
 
 def test_managed_routes(ws, monkeypatch):
     from src.server import app, plan_routes
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     c = app.test_client()
     assert c.get("/api/transactions/accounts").get_json()["managed"] == []
     assert c.post(f"/api/transactions/accounts/{IRA}/managed", json={"managed": "yes"}).status_code == 400

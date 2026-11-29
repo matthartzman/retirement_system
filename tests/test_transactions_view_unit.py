@@ -6,6 +6,7 @@ import pytest
 from src import active_plan, broker_import
 from src.server import app, plan_routes
 from tests.broker_activity_fixtures import ETRADE_FILE_NAME, FILE_NAME, etrade_csv, history_csv
+from tests.route_modules import patch_route_modules
 
 ACCT = "Member_1_HSA"
 IRA = "Member_1_IRA"
@@ -58,7 +59,7 @@ def test_filters_by_account_symbol_year(ws):
 
 
 def test_route_returns_rows_and_unknown_filter_is_empty(ws, monkeypatch):
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     c = app.test_client()
     body = c.get(f"/api/transactions?account={IRA}&type=sell").get_json()
     assert body["success"] and body["rows"] and {r["type"] for r in body["rows"]} == {"sell"}
@@ -68,7 +69,7 @@ def test_route_returns_rows_and_unknown_filter_is_empty(ws, monkeypatch):
 
 # ------------------------------------------------------------------------------------------------ log routes
 def test_log_routes_round_trip(ws, monkeypatch):
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     c = app.test_client()
     assert c.get("/api/transactions/log").get_json()["started"] is False
     out = c.post("/api/transactions/backfill").get_json()

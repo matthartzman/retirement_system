@@ -10,6 +10,7 @@ from src import active_plan, reconcile
 from src import monarch_balances_import as mbi
 from src import ytd_tracking as ytd
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 TODAY = date(2026, 10, 14)
 NOW = datetime(2026, 10, 14, 4, 0, tzinfo=timezone.utc)
@@ -30,7 +31,7 @@ def client(tmp_path, monkeypatch):
         w.writerow(["2026-10-14", "family checking", "Family Checking", 13894.27])
         w.writerow(["2026-10-14", "high yield savings", "High Yield Savings", 5000.0])
     assert mbi.import_balances(base, today=TODAY, now=NOW)["success"]
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: base / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: base / "input")
     c = app.test_client()
     c.base = base
     return c

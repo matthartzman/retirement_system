@@ -16,8 +16,9 @@ def test_manifest_contracts_and_packaging_include_new_services():
     contracts = read("src/api_contracts.py")
     package = read("tools/build_release_package.py")
     validator = read("tools/validate_clean_overlay.py")
-    assert '"portfolio": ["/api/portfolio/drift"]' in manifest
-    assert '"security": ["/api/secrets"]' in manifest
+    # route_manifest.py is generated from the route registry, grouped by each module's ROUTE_DOMAIN (R1128-ARC-02)
+    assert '"/api/portfolio/drift"' in manifest
+    assert '"/api/secrets"' in manifest
     assert "portfolio_drift_v1" in contracts
     assert "secret_set_v1" in contracts
     assert "runtime_status_v1" in contracts

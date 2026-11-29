@@ -20,7 +20,8 @@ Design: ``documentation/archive/multi-user/multi-user-server-monarch-secrets-des
 from __future__ import annotations
 
 from .app_core import _audit, _require, _runtime_config, app, jsonify, request
-from .plan_routes import _ytd_input_root
+from .route_helpers import _ytd_input_root
+from .route_registry import READ, REMOTE_OK, UNGATED, route
 
 try:
     from .. import monarch_connector as _connector
@@ -31,8 +32,10 @@ except ImportError:  # direct file loading fallback
     from src import monarch_upload as _upload  # type: ignore
     from src.secrets_store import SecretStoreUnavailable  # type: ignore
 
+ROUTE_DOMAIN = "monarch_upload"
 
-@app.route("/api/monarch/upload", methods=["POST"])
+
+@route("/api/monarch/upload", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def monarch_upload():
     denied = _require("write_config")
     if denied:
@@ -59,7 +62,7 @@ def _connector_call(fn, event: str | None = None, details=None):
     return jsonify({"success": True, **payload} if ok else payload), (200 if ok else 400)
 
 
-@app.route("/api/monarch/connector", methods=["GET"])
+@route("/api/monarch/connector", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def monarch_connector_status():
     denied = _require("read_config")
     if denied:
@@ -67,7 +70,7 @@ def monarch_connector_status():
     return jsonify({"success": True, **_connector.status()})
 
 
-@app.route("/api/monarch/connector/start", methods=["POST"])
+@route("/api/monarch/connector/start", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def monarch_connector_start():
     denied = _require("write_config")
     if denied:
@@ -75,7 +78,7 @@ def monarch_connector_start():
     return _connector_call(_connector.start)
 
 
-@app.route("/api/monarch/connector/complete", methods=["POST"])
+@route("/api/monarch/connector/complete", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def monarch_connector_complete():
     denied = _require("write_config")
     if denied:
@@ -85,7 +88,7 @@ def monarch_connector_complete():
     return _connector_call(lambda: _connector.complete(str(pasted or "")), "monarch_connected")
 
 
-@app.route("/api/monarch/connector/sync", methods=["POST"])
+@route("/api/monarch/connector/sync", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def monarch_connector_sync():
     denied = _require("write_config")
     if denied:
@@ -101,7 +104,7 @@ def monarch_connector_sync():
                    "balance_rows": (p.get("balances") or {}).get("rows"), "accounts": p.get("accounts_seen")})
 
 
-@app.route("/api/monarch/connector/disconnect", methods=["POST"])
+@route("/api/monarch/connector/disconnect", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def monarch_connector_disconnect():
     denied = _require("write_config")
     if denied:

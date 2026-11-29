@@ -8,6 +8,7 @@ import pytest
 from src import active_plan, sales_service, transactions
 from src.sales_ledger import ValidationError
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 ACCT = "Matt_Trust"
 HOLDINGS = [
@@ -113,7 +114,7 @@ def test_voiding_the_last_linked_lot_returns_the_shares(ws):
 
 @pytest.fixture()
 def client(ws, monkeypatch):
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     return app.test_client()
 
 

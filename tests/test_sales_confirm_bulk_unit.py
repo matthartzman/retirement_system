@@ -6,6 +6,7 @@ import pytest
 from src import active_plan, sales_confirm, sales_confirm_bulk as bulk
 from src.sales_ledger import ValidationError
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 LOTS = [
     {"account": "Trust", "symbol": "VTI", "purchase_date": "2023-01-10", "shares": "10", "purchase_price": "100", "lot_type": "buy", "note": "first"},
@@ -160,7 +161,7 @@ def test_bad_item_shapes_are_refused_or_reported(input_dir):
 
 @pytest.fixture()
 def client(input_dir, monkeypatch):
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: input_dir)
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: input_dir)
     return app.test_client()
 
 

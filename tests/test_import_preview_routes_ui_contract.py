@@ -1,18 +1,19 @@
 from pathlib import Path
 
 from _decomp_dashboard import dashboard_js_text
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_import_preview_routes_are_documented_and_side_effect_named():
-    plan_routes = (ROOT / "src" / "server" / "plan_routes.py").read_text(encoding="utf-8")
-    workbook_routes = (ROOT / "src" / "server" / "workbook_routes.py").read_text(encoding="utf-8")
+    plan_routes = route_source()
+    workbook_routes = route_source()
     docs = (ROOT / "documentation" / "DESIGN.md").read_text(encoding="utf-8")
 
-    assert '@app.route("/api/ytd/transactions/preview", methods=["POST"])' in plan_routes
+    assert '@route("/api/ytd/transactions/preview", methods=["POST"]' in plan_routes
     assert "preview_ytd_transactions_import" in plan_routes
-    assert '@app.route("/api/holdings/preview", methods=["POST"])' in workbook_routes
+    assert '@route("/api/holdings/preview", methods=["POST"]' in workbook_routes
     assert "preview_holdings_import" in workbook_routes
     assert "import_preview_v1" in docs
     assert "will_write" in docs

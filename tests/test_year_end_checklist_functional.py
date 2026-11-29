@@ -6,12 +6,13 @@ import pytest
 from src import cash_view, cash_year_close as cyc, year_end
 from src.server import app, plan_routes
 from tests.test_cash_view_unit import make
+from tests.route_modules import patch_route_modules
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     ws = make(tmp_path / "ws")
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     for mod in (year_end, cyc, cash_view):
         monkeypatch.setattr(mod, "today", lambda: date(2027, 1, 8))
     return app.test_client()
@@ -30,7 +31,7 @@ def test_checklist_defaults_to_the_year_that_just_ended_and_validates_year(clien
 
 def test_closing_the_year_flips_the_close_step_and_confirmation_round_trips(client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda e, d=None: events.append((e, d)))
+    patch_route_modules(monkeypatch, "_audit", lambda e, d=None: events.append((e, d)))
     assert by_id(client.get("/api/year-end?year=2026"))["close_cash_year"]["state"] == "open"
     assert client.post("/api/cash/year-close", json={"year": 2026, "action": "close", "straddles_seen": True}).status_code == 200
     assert by_id(client.get("/api/year-end?year=2026"))["close_cash_year"]["state"] == "done"
@@ -85,7 +86,7 @@ def test_derived_steps_cannot_be_confirmed_by_hand(client):
 
 def test_tie_1099b_confirmation_round_trips_through_the_route(client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda name, detail=None: events.append((name, detail)))
+    patch_route_modules(monkeypatch, "_audit", lambda name, detail=None: events.append((name, detail)))
     r = client.post("/api/year-end/confirm", json={"year": 2026, "step": "tie_1099b", "confirmed": True})
     assert r.status_code == 200
     s = by_id(r)["tie_1099b"]

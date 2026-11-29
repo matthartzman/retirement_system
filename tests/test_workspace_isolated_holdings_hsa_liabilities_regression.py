@@ -40,7 +40,7 @@ from pathlib import Path
 
 import pytest
 
-ROUTES_FILE = Path("src/server/workbook_routes.py")
+ROUTES_FILE = Path("src/server/holdings_routes.py")
 
 
 def _route_source() -> str:
