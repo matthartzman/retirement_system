@@ -194,7 +194,7 @@ describe("wiring", () => {
     const { HELP_PAGES } = await import("../../frontend/js/help_registry.js");
     assert.ok(HELP_PAGES.monarch_reconciliation.whatFor);
     const html = fs.readFileSync(path.join(JS, "..", "index.html"), "utf8");
-    assert.match(html, /js\/dashboard_decomp_monarch_reconciliation\.js\?v=1/);
+    assert.match(html, /js\/dashboard_decomp_monarch_reconciliation\.js"/);
   });
 
   test("every action the markup calls is registered with the action dispatcher", () => {

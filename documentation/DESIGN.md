@@ -781,7 +781,10 @@ with a get+set `window` accessor only as a node-test stubbing seam
 assigns them.
 
 **Bundling decision: not now.** `frontend/index.html` loads 87 module scripts
-with hand-bumped `?v=` queries and window-global coupling. A bundler (for example
+with window-global coupling. Script and style URLs carry no hand-bumped `?v=`: the planner server sends
+`/frontend/` files with `Cache-Control: no-store`, and the PyInstaller spec bundles copies of the pages whose
+local references end in `?v=<content hash>` (`tools/stamp_asset_urls.py`, W3-04) for the desktop exe, which
+loads `index.html` from disk. Rows `ETag`: not added; nothing shows remote use is slow (W3-04). A bundler (for example
 esbuild) would add a Node build step to the PyInstaller release, and the node
 tests and several Python harnesses evaluate `dashboard.js` and the
 `dashboard_decomp_*` files as concatenated classic scripts. Load time and request

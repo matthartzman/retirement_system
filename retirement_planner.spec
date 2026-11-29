@@ -40,9 +40,20 @@ for _meta_pkg in ("numpy", "scipy", "lxml", "openpyxl", "pywebview", "keyring", 
 # Application source tree and static assets
 # ---------------------------------------------------------------------------
 # fmt: off
-app_datas = [
-    # Frontend (HTML, JS, CSS served by the stdlib local HTTP runtime)
-    ("frontend",        "frontend"),
+# Frontend pages with content-hashed script and style URLs (tools/stamp_asset_urls.py, system review 2026-11-28
+# W3-04): the desktop exe loads frontend/index.html from disk in WebView2, so a changed file must get a new URL.
+# The source pages carry no ?v= query; the stamped copies replace them in the bundle, everything else is copied as is.
+sys.path.insert(0, SPECPATH)
+from pathlib import Path as _Path
+from tools.stamp_asset_urls import write_stamped as _write_stamped
+_frontend_datas = [(str(p), "frontend") for p in _write_stamped(_Path(SPECPATH) / "build" / "stamped_html")]
+for _p in sorted((_Path(SPECPATH) / "frontend").iterdir()):
+    if _p.is_dir():
+        _frontend_datas.append((str(_p), f"frontend/{_p.name}"))
+    elif _p.suffix.lower() != ".html":
+        _frontend_datas.append((str(_p), "frontend"))
+
+app_datas = _frontend_datas + [
     # Tool scripts called via subprocess.Popen([sys.executable, script, ...])
     # main.py's script-runner mode executes these inside the frozen interpreter
     ("tools",           "tools"),

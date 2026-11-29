@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,9 +37,12 @@ def test_build_never_silently_reloads_selected_folder_over_loaded_plan():
 
 
 def test_frontend_assets_are_cache_busted_and_no_cache_headers_are_set():
-    html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    assert "js/dashboard.js?v=" in html
-    assert "css/dashboard.css?v=" in html
+    # W3-04: the build stamps content hashes (tools/stamp_asset_urls.py); the source page carries none.
+    from tools.stamp_asset_urls import stamp_html
+
+    html = stamp_html((ROOT / "frontend/index.html").read_text(encoding="utf-8"))
+    assert re.search(r'js/dashboard\.js\?v=[0-9a-f]{12}"', html)
+    assert re.search(r'css/dashboard\.css\?v=[0-9a-f]{12}"', html)
     routes = (ROOT / "src/server/base_routes.py").read_text(encoding="utf-8")
     assert "Cache-Control" in routes and "no-store" in routes
 
