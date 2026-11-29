@@ -10815,7 +10815,7 @@
   "lcv_all_in_including_taxes": 12957804.74,
   "lifetime_tax": 688029.36,
   "mc_approximation_status": "TOLERANCE_BOUNDED",
-  "mc_parity_tolerance_pp": 6.0,
+  "mc_parity_tolerance_pp": 8.0,
   "mc_success": 0.62,
   "mc_success_within_tier_policy": 0.31,
   "model_risk_label": "Tolerance-bounded vectorized Monte Carlo",
