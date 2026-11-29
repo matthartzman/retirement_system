@@ -546,11 +546,16 @@ clear focus and state colours, colour never the only signal), a modern app look,
 (restrained palette, system font stack, no trend-dependent effects). The owner approves the result before
 W2-04 changes any stylesheet.
 
-Navigation and screen layout (owner, 2026-11-28): the design pass also compares navigation structures for
-the four UIs (today's step nav, a grouped sidebar, top tabs, a hub) at wide and narrow widths, and screen
-layouts per screen type (single-column guided flow, form and help, list and detail, dashboard of cards),
-with mock-ups in the artifact, and recommends one of each. A navigation change that adds, removes or
-renames steps re-records `wi015-navigation-baseline` and regenerates `FEATURE_CATALOG.md`.
+Navigation and screen layout (owner addition, 2026-11-28): the same design pass also compares navigation
+structures and screen layouts; it is not only a palette exercise. For navigation it shows a few options
+across the four UIs (for example the current step navigation, a grouped sidebar and top tabs), each at
+desktop and narrow widths, and recommends one with reasons. For screen layout it compares options for the
+key screen types (for example a guided single-column flow, a list beside a detail panel and a dashboard of
+cards), including where the plain-language help sits, and recommends one per screen type. The artifact
+shows mock-ups of the recommended navigation and layouts. The owner approves them with the palette, before
+W2-04, W2-01 or W2-05 changes anything. Constraints the pass states up front: a navigation change
+re-records the `wi015-navigation-baseline` e2e and regenerates `FEATURE_CATALOG.md`, and the `frontend/js`
+line ceiling is not raised to fit a new layout.
 
 Outcome (W2-00, 2026-11-29): the owner said not to wait for their approval, so the pass chose and recorded
 its reasons in the Design System artifact (private to the owner;
@@ -627,7 +632,7 @@ normal suite and each was shown failing on a deliberate one-line break (reverted
 
 | Item | Work | Model / effort | Usage | Context drivers |
 |---|---|---|---|---|
-| W2-00 ∥ | Claude design pass: one Design System artifact (palette light and dark, type scale, components, compared navigation structures and screen layouts with mock-ups) for all four UIs to the brief in 8.4; owner approval gate (decision D2; waived by the owner on 2026-11-28, see 8.4) | Opus / medium, design tools | Moderate | Current CSS token lists and screenshots only, not whole stylesheets |
+| W2-00 ∥ | Claude design pass: one Design System artifact (palette light and dark, type scale, components) for all four UIs to the brief in 8.4, plus compared navigation structures and screen layouts with a recommendation and mock-ups (owner addition, 2026-11-28); owner approval gate (decision D2; waived by the owner on 2026-11-28, see the 8.4 outcome) | Opus / medium, design tools | Moderate to heavy (the navigation and layout comparison adds mock-ups). Scope it: three options for each, key screens only | Current CSS token lists, `STEPS` and screenshots only, not whole stylesheets or `dashboard.js` |
 | W2-01a ∥ | Minimal action dispatcher (`data-action`, one delegated listener) used by all new Wave 2 UI | Opus / medium | Light to moderate | `dashboard_shared_helpers.js`, `render_hooks.js` |
 | W2-02 ∥ | Field help: move the curated entries (477 + 4, about 479 distinct keys) into `reference_src/field_help.json` served by the API; migrate the tests that read them from JS; write entries for the uncovered fields; remove the generic text; lower the W1-07 ratchet; owner (and CPA where gated) review of rule-stating entries | Opus / high for the copy, Sonnet for the plumbing | **Heavy**: about 300 new entries plus review. Scope it: move first (one PR), then copy batched by section (Annuity Death Benefits and Insurance first), one PR per two or three sections, reuse the glossary | Field list from the catalog, not from reading `module_catalog.py`; `dashboard.js:3102-5576` read in chunks once |
 | W2-04 | After W2-00 is approved: `tokens.css` delivered to all four UIs (routes or copy step, PyInstaller spec); replace hex literals in CSS and JS and inline styles behind falling ceilings; dark mode; fix the 2.29:1 label and sub-11 px text | Sonnet / medium | Moderate to heavy. Scope it: mechanical replacement script with `newline=''`, then visual check at three widths | `dashboard.css` is 131 KB on few lines: edit by script, not by Read |
