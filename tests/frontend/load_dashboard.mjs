@@ -138,6 +138,8 @@ export function loadDashboardSandbox() {
       removeEventListener: noop,
       location: { href: "", search: "" },
       RPDashboardUtils: {},
+      // The curated field help the server sends with the rows (cfg.field_help).
+      FIELD_HELP: JSON.parse(fs.readFileSync(path.join(JS_DIR, "..", "..", "reference_src", "field_help.json"), "utf8")),
       history: { pushState: noop, replaceState: noop },
     },
     document: {

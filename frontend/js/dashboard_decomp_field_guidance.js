@@ -4,7 +4,8 @@ export function fieldGuidance(row) {
   const l = norm(row.label),
     s = norm(row.section),
     sub = norm(row.subsection);
-  if (FIELD_GUIDANCE_OVERRIDES[l]) return FIELD_GUIDANCE_OVERRIDES[l];
+  const curated = window.RPHelp?.fieldEntry(row.label) || (window.FIELD_HELP || {})[l];
+  if (curated) return curated;
   if (l === "net_monthly_payment")
     return {
       purpose: "The monthly amount that actually lands in your bank account from this pension or annuity, after the payer withholds income tax. Withholding = gross payment minus this amount.",
@@ -78,7 +79,7 @@ export function fieldGuidance(row) {
   ) {
     // #219/#220: per-member QCD (Qualified Charitable Distribution) amount/
     // start/end fields all share the same underlying concept -- one shared
-    // explanation instead of six near-duplicate FIELD_GUIDANCE_OVERRIDES entries.
+    // explanation instead of six near-duplicate field_help.json entries.
     if (l.includes("start_year")) {
       purpose =
         "QCDs (Qualified Charitable Distributions) let an IRA owner age 70½+ send money straight from their IRA to charity, tax-free. This optional override sets the first plan year this member's QCD giving begins.";

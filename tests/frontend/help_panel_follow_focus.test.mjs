@@ -154,7 +154,9 @@ test("explicit openers (i, ?, section ?) open the panel; the sheet toggle is lef
 test("the registry wires follow-focus listeners and field lookups drop the person number", () => {
   for (const t of ["focusin", "toggle", "click", "keydown"]) assert.equal(typeof listeners[t], "function", t);
   assert.ok(window.RPHelp && typeof window.RPHelp.arrive === "function");
-  assert.equal(reg.fieldHelpEntry("member_2_mortality_age"), reg.HELP_FIELDS.member_mortality_age);
+  const entry = { purpose: "How long the plan runs for this person." };
+  window.FIELD_HELP = { member_mortality_age: entry };
+  assert.equal(reg.fieldHelpEntry("member_2_mortality_age"), entry);
   assert.equal(reg.fieldHelpEntry("residence_state"), null);
 });
 

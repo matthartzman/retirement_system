@@ -3,8 +3,7 @@
 // checked in tests/test_help_registry_length_and_abbreviations_regression.py.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
-import { loadDashboardSandbox } from "./load_dashboard.mjs";
+import fs from "node:fs";
 
 const reg = await import("../../frontend/js/help_registry.js");
 const everything = JSON.stringify([reg.HELP_PAGES, reg.HELP_SECTIONS, reg.GLOSSARY]);
@@ -25,8 +24,8 @@ test("the glossary defines the headline measures a page uses", () => {
 });
 
 test("the 80-90% success-rate guidance is presented as a planning convention", () => {
-  const dash = loadDashboardSandbox();
-  const text = vm.runInContext("FIELD_GUIDANCE_OVERRIDES.market_luck_stress_test.consider", dash);
+  const help = JSON.parse(fs.readFileSync(new URL("../../reference_src/field_help.json", import.meta.url), "utf8"));
+  const text = help.market_luck_stress_test.consider;
   assert.match(text, /common planning convention, not a recommendation for your household/);
   assert.doesNotMatch(text, /^Aim for/);
 });

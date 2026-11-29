@@ -1,7 +1,7 @@
 """Copy lint for user-visible help and notice text (system review 2026-11-28, section 8.3 item 6; W1-07).
 
 Extends ``test_help_registry_length_and_abbreviations_regression.py`` (help pages only) to the curated
-field help (``FIELD_GUIDANCE_OVERRIDES``) and the limitation notices. Three counts, each a ceiling
+field help (``reference_src/field_help.json``) and the limitation notices. Three counts, each a ceiling
 measured on 2026-11-28 that can only fall (lower it in the change that improves the text):
 
 * snake_case identifiers shown to people;
@@ -27,12 +27,15 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is needed to read the help registry")
 
-SNAKE_CEILING = 3
-ABBREVIATION_CEILING = 62
-GRADE_8_CEILING = 1156
+# 2026-11-28 W2-02: field help is now read from reference_src/field_help.json. The old line-by-line regex
+# over dashboard.js missed every entry whose text began on the next line, so the true counts were always
+# higher; the abbreviation and grade ceilings were re-measured on the full set (62 -> 70, 1156 -> 1264).
+# Snake case fell 3 -> 1 (three field entries fixed). From here they only fall.
+SNAKE_CEILING = 1
+ABBREVIATION_CEILING = 70
+GRADE_8_CEILING = 1264
 SLOTS = ("summary", "whatFor", "connections", "options", "impact")
 _SNAKE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
-_FIELD_TEXT = re.compile(r'(purpose|impact|consider):\s*"((?:[^"\\]|\\.)*)"')
 
 
 def reading_grade(text: str) -> float:
@@ -50,16 +53,10 @@ def texts() -> dict[str, str]:
     import page_help_ledger as ledger
 
     out = {f"page:{pid}.{s}": str(rec.get(s, "")) for pid, rec in ledger.registry_records(ROOT).items() for s in SLOTS}
-    from tests._decomp_dashboard import dashboard_js_text
+    from src.field_help import field_help_entries
 
-    js = dashboard_js_text()
-    start = js.index("const FIELD_GUIDANCE_OVERRIDES = {")
-    key = None
-    for line in js[start:js.index("\n};", start)].split("\n"):
-        m = re.match(r'^  "?(\w+)"?: \{', line)
-        if m:
-            key = m.group(1)
-        for slot, value in _FIELD_TEXT.findall(line):
+    for key, entry in field_help_entries().items():
+        for slot, value in entry.items():
             out[f"field:{key}.{slot}"] = value
     notices = importlib.import_module("src.limitation_notices")
     out.update({f"notice:{nid}": n.text for nid, n in notices.NOTICE_BY_ID.items()})

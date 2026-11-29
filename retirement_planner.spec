@@ -51,6 +51,8 @@ app_datas = [
     # (includes src/reference/reference.db, the read-only shipped reference data, and
     # src/reference/demo_seed.rpx, the seed demo plan; the input/demo CSV folder is not bundled)
     ("src",             "src"),
+    # Curated field help, served with the plan rows (src/field_help.py)
+    ("reference_src/field_help.json", "reference_src"),
 ]
 # fmt: on
 

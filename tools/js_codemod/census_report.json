@@ -183,7 +183,6 @@
     "BUILD_HISTORY_SCHEMA_VERSION",
     "BUILD_IMPACT_SOURCE_STEP_IDS",
     "DEFAULT_TRAVEL_TYPES",
-    "FIELD_GUIDANCE_OVERRIDES",
     "FIELD_TOOLTIPS",
     "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION",
     "GROUP_KEY_LABELS",
@@ -331,7 +330,6 @@
     "BUILD_HISTORY_SCHEMA_VERSION",
     "BUILD_IMPACT_SOURCE_STEP_IDS",
     "DEFAULT_TRAVEL_TYPES",
-    "FIELD_GUIDANCE_OVERRIDES",
     "FIELD_TOOLTIPS",
     "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION",
     "GROUP_KEY_LABELS",
@@ -3397,18 +3395,6 @@
     {
       "name": "activeStep",
       "file": "frontend/js/dashboard_decomp_field_choice_help.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "FIELD_GUIDANCE_OVERRIDES",
-      "file": "frontend/js/dashboard_decomp_field_guidance.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "FIELD_GUIDANCE_OVERRIDES",
-      "file": "frontend/js/dashboard_decomp_field_guidance.js",
       "kind": "read",
       "scope": "inside-function"
     },
@@ -10191,7 +10177,6 @@
     "BUILD_HISTORY_SCHEMA_VERSION",
     "BUILD_IMPACT_SOURCE_STEP_IDS",
     "DEFAULT_TRAVEL_TYPES",
-    "FIELD_GUIDANCE_OVERRIDES",
     "IRMAA_OFF_MODES",
     "LIABILITY_HEADER",
     "PERSON_VALUE_TOKEN_RE",

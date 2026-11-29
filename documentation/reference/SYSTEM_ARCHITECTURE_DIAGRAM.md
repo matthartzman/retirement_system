@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 395 Python files under `src/`, 92 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 396 Python files under `src/`, 92 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (289 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (290 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -339,7 +339,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 4. `js/remote_mode.js?v=1`
 5. `js/remote_files.js?v=1`
 6. `js/text_size.js?v=1`
-7. `js/help_registry.js?v=2`
+7. `js/help_registry.js?v=3`
 8. `js/api_client.js?v=2`
 9. `js/app_store.js?v=2`
 10. `js/navigation.js?v=4`
@@ -350,7 +350,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 15. `js/dashboard_decomp_supplemental_tables.js?v=2`
 16. `js/dashboard_decomp_local_backups.js?v=1`
 17. `js/dashboard_decomp_monarch_autoupdate.js?v=1`
-18. `js/dashboard_decomp_row_model.js?v=3`
+18. `js/dashboard_decomp_row_model.js?v=4`
 19. `js/dashboard_decomp_ytd_edit.js?v=1`
 20. `js/dashboard_decomp_inapp_modals.js?v=1`
 21. `js/dashboard_decomp_labels.js?v=1`
@@ -360,7 +360,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 25. `js/dashboard_decomp_save_errors.js?v=1`
 26. `js/dashboard_decomp_row_routing.js?v=1`
 27. `js/dashboard_decomp_field_render.js?v=1`
-28. `js/dashboard_decomp_field_guidance.js?v=1`
+28. `js/dashboard_decomp_field_guidance.js?v=2`
 29. `js/dashboard_decomp_allocation_policy.js?v=1`
 30. `js/dashboard_decomp_nav_context.js?v=1`
 31. `js/dashboard_decomp_detailed_results.js?v=1`
@@ -389,7 +389,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 54. `js/dashboard_plan_folder_io.js?v=1`
 55. `js/dashboard_decomp_focus_restore.js?v=1`
 56. `js/dashboard_decomp_field_choice_help.js?v=1`
-57. `js/dashboard.js?v=63`
+57. `js/dashboard.js?v=64`
 58. `js/dashboard_decomp_workbook_formatting.js?v=2`
 59. `js/dashboard_decomp_plan_features.js?v=2`
 60. `js/dashboard_decomp_plan_tiers.js?v=1`
@@ -554,7 +554,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/blank_plan_service.py` | — | — |
 | `src/server_services/build_job_service.py` | `platform_runtime` | — |
 | `src/server_services/build_service.py` | `schema_registry`, `server_services` | — |
-| `src/server_services/config_service.py` | `daf_optimizer`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
+| `src/server_services/config_service.py` | `daf_optimizer`, `field_help`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
 | `src/server_services/conversion_service.py` | `app_state`, `legacy_conversion`, `legacy_conversion.result` | — |
 | `src/server_services/demo_plan_service.py` | `active_plan`, `plan_db_replace` | — |
 | `src/server_services/holdings_service.py` | `active_plan`, `import_preview`, `plan_datasets` | — |
@@ -649,6 +649,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/equity_comp.py` | — | — |
 | `src/fallback_log.py` | — | — |
 | `src/feature_entry_counts.py` | — | — |
+| `src/field_help.py` | — | — |
 | `src/funnel_guard.py` | — | — |
 | `src/gain_harvest.py` | `tlh` | — |
 | `src/gateway/__init__.py` | — | — |

@@ -527,13 +527,12 @@ export async function loadAll(opts = {}) {
       demoModeActive = false;
     }
     const cfg = await api("/api/config/rows");
-    rows = cfg.rows || [];
+    rows = cfg.rows || []; window.FIELD_HELP = cfg.field_help || {};
     moduleStatus = cfg.module_status || {};
     moduleGates = cfg.module_gates || { step_gates: {}, section_gates: {}, flag_gates: {} };
     // #330 phase 2 + §3.4: both classification axes and the soft-dependency
-    // relation, for the Plan Features switch UI. Module-private on purpose --
-    // moduleOffImpactWarning() below is the only reader, so unlike
-    // moduleStatus/moduleGates this needs no window accessor.
+    // relation, for the Plan Features switch UI. Module-private: only
+    // moduleOffImpactWarning() below reads it, so it needs no window accessor.
     moduleTaxonomy = cfg.module_taxonomy || { modules: {} };
     // WP5.1: the plan profile and tier presets for the Plan Features picker.
     if (typeof setPlanTierPayload === "function") setPlanTierPayload(cfg);
