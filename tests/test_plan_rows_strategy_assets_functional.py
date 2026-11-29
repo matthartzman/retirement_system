@@ -201,11 +201,11 @@ def test_delete_insurance_policy_validates_and_removes_the_section(ws, client):
     assert _post(client, "/api/insurance-policy/delete", {})[0] == 400
     status, out = _post(client, "/api/insurance-policy/delete", {"subsection": "Nope"})
     assert status == 404 and out["error"] == "No insurance policy section named 'Nope' was found."
-    count = len(_rows(ws, "Insurance In Force", "Life_Term_Matthew"))
-    status, out = _post(client, "/api/insurance-policy/delete", {"subsection": "Life_Term_Matthew"})
+    count = len(_rows(ws, "Insurance In Force", "Life_Term_Daniel"))
+    status, out = _post(client, "/api/insurance-policy/delete", {"subsection": "Life_Term_Daniel"})
     assert status == 200 and out["rows_removed"] >= count > 0
-    assert out["message"] == "Deleted insurance policy Life_Term_Matthew."
-    assert "Life_Term_Matthew" not in load_active_config()[0]["Insurance In Force"]
+    assert out["message"] == "Deleted insurance policy Life_Term_Daniel."
+    assert "Life_Term_Daniel" not in load_active_config()[0]["Insurance In Force"]
 
 
 # ------------------------------------------------------------------------- seed rows

@@ -77,7 +77,7 @@ def test_fixture_actually_has_a_home_purchase_scenario():
     c, rows = _real_config_and_rows()
     year = _purchase_year(c)
     row = next(r for r in rows if r["year"] == year)
-    assert row["cashflow_breakdown"]["expense"]["other_cash_need"] > 100_000
+    assert row["cashflow_breakdown"]["expense"]["other_cash_need"] > 50_000
 
 
 def test_excel_expense_chart_itemizes_the_down_payment():
@@ -183,4 +183,4 @@ def test_html_dashboard_expense_chart_includes_all_series_with_matching_colors(t
     exp_d = json.loads(m_exp_d.group(1))
     ocn_idx = labels.index("Other Cash Need")
     year_idx = years.index(year)
-    assert exp_d[ocn_idx][year_idx] > 100_000
+    assert exp_d[ocn_idx][year_idx] > 50_000

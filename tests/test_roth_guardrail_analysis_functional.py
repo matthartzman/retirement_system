@@ -68,7 +68,7 @@ def test_forced_conversion_year_is_listed_even_with_no_caps():
     out = roth_guardrail_analysis(c, project(c))
     first = out["years"][0]
     assert first["forced"] is True
-    assert first["amount"] == 125000.0
+    assert first["amount"] == 103750.0
 
 
 def test_bracket_guardrail_off_removes_the_bracket_cap_and_sizes_the_rest():

@@ -69,18 +69,18 @@ class InsuranceDeleteAndSaveValidationTests(unittest.TestCase):
 
     def test_insurance_policy_delete_route_removes_entire_policy_section(self):
         with _isolated_workspace() as plan:
-            self.assertIn("Life_Term_Matthew", plan.store_data()["Insurance In Force"])
+            self.assertIn("Life_Term_Daniel", plan.store_data()["Insurance In Force"])
             client = app.test_client()
             response = client.post(
                 "/api/insurance-policy/delete",
-                json={"subsection": "Life_Term_Matthew"},
+                json={"subsection": "Life_Term_Daniel"},
                 headers={"X-User-Role": "admin"},
             )
             self.assertEqual(200, response.status_code, response.get_data(as_text=True))
             payload = response.get_json()
             self.assertTrue(payload.get("success"))
             self.assertGreater(payload.get("rows_removed", 0), 0)
-            self.assertNotIn("Life_Term_Matthew", plan.store_data()["Insurance In Force"])
+            self.assertNotIn("Life_Term_Daniel", plan.store_data()["Insurance In Force"])
 
 
 if __name__ == "__main__":

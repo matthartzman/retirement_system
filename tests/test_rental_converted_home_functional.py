@@ -69,8 +69,8 @@ def test_carrying_costs_move_from_spending_to_schedule_e(runs):
 
 def test_depreciation_uses_the_lesser_basis_from_the_conversion_month(runs):
     r = _y(runs["converted_passes"])[2027]
-    value = 1_313_000 * 1.03 ** 1.5  # projected to 1 July 2027
-    basis = min(value, 800_000) * (1 - 0.25)  # adjusted basis is lower; land 25%
+    value = 1_089_790 * 1.03 ** 1.5  # projected to 1 July 2027
+    basis = min(value, 664_000) * (1 - 0.25)  # adjusted basis is lower; land 25%
     assert r["rental_depreciation"] == pytest.approx(basis * macrs_mid_month_percentages(7, 27.5)[0] / 100)
     assert r["rental_gross_rent"] == pytest.approx(5500 * 12 * 1.025 * 6 / 12)
 

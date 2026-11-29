@@ -13,7 +13,7 @@ def test_net_worth_reads_plan_file_when_csvs_absent(tmp_path):
     for f in ws.input_dir.glob("*.csv"):
         f.unlink()
     nw = compute_snapshot(ws.root, today=date(2026, 9, 30))["net_worth"]
-    assert nw["home"] == 1313000.0
+    assert nw["home"] == 1089790.0
     assert nw["other_assets"] > 0
     assert nw["mortgage"] > 0
     assert nw["liabilities"] >= nw["mortgage"] + 10000.0
