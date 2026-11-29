@@ -4,7 +4,7 @@ from src.version import VERSION
 
 def test_v11_version_surfaces_are_v11():
     index = Path('frontend/index.html').read_text(encoding='utf-8')
-    assert 'Version' in index
+    assert 'App version' in index
     assert f'<span>{VERSION}</span>' in index
     assert 'Log out' not in index
 
