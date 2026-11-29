@@ -17,7 +17,7 @@ from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
 from src.reporting.sheets_current_vs_proposed import build_sheet_current_vs_proposed
-from src.reporting.sheets_strategy import build_sheet10
+from src.reporting.sheets_strategy import build_sheet_social_security
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
 from conftest import TEST_INPUT_DIR
@@ -93,7 +93,7 @@ class SsTimingSweepLcvConversionTests(unittest.TestCase):
         c = _fast_ss_sweep_config()
         rows = project(c)
         ws = Workbook().active
-        result = build_sheet10(ws, c, rows)
+        result = build_sheet_social_security(ws, c, rows)
         texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
         assert any(t == "Lifetime Consumption-and-Transfer Value (LCV)" for t in texts)
         assert any(t == "Δ Lifetime Value (LCV)" for t in texts)

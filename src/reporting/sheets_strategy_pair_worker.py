@@ -1,7 +1,7 @@
 """Module-level, picklable evaluator for one Social Security claim-age pair.
 
 Extracted verbatim from the ``_safe_project_pair`` closure that used to live
-inside ``sheets_strategy.build_sheet10``. A closure captures its enclosing
+inside ``sheets_strategy.build_sheet_social_security``. A closure captures its enclosing
 frame and cannot be pickled, so it could never cross a process boundary --
 and Windows spawns (rather than forks) worker processes, so every argument
 must pickle. Keeping this as a module-level function taking only plain data

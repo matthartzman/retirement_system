@@ -1,6 +1,6 @@
 from openpyxl import Workbook
 
-from src.reporting.sheets_projection_facade import build_sheet5, build_sheet6
+from src.reporting.sheets_projection_facade import build_sheet_net_worth_projection, build_sheet_cash_flow_projection
 
 
 def _config():
@@ -110,7 +110,7 @@ def _row():
 def test_cash_flow_has_explicit_cash_bridge_columns():
     wb = Workbook()
     ws = wb.active
-    build_sheet6(ws, _config(), [_row()])
+    build_sheet_cash_flow_projection(ws, _config(), [_row()])
     headers = [ws.cell(2, col).value for col in range(1, ws.max_column + 1)]
     for header in [
         'Total Taxes', 'Total Cash Need', 'Income Funding',
@@ -123,6 +123,6 @@ def test_cash_flow_has_explicit_cash_bridge_columns():
 def test_net_worth_exposes_next_housing_equity():
     wb = Workbook()
     ws = wb.active
-    build_sheet5(ws, _config(), [_row()])
+    build_sheet_net_worth_projection(ws, _config(), [_row()])
     headers = [ws.cell(2, col).value for col in range(1, ws.max_column + 1)]
     assert 'Next Housing Equity' in headers

@@ -24,7 +24,7 @@ class FullChecklistRemainingTests(unittest.TestCase):
         return cfg
 
     def test_social_security_sheet_uses_a_genuine_coarse_then_refine_projection_sweep(self):
-        src = inspect.getsource(sheets_strategy.build_sheet10)
+        src = inspect.getsource(sheets_strategy.build_sheet_social_security)
         # #230, updated for item 2.3 (A4): the sheet no longer runs a flat
         # h_floor..70 x w_floor..70 double loop (up to 81 pairs) -- it scores
         # a coarse every-other-age grid first, then exhaustively refines the

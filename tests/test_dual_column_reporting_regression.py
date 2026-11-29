@@ -12,10 +12,10 @@ from src.core import deflate_to_present
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_summary_builder import build_sheet1
-from src.reporting.sheets_projection_net_worth import build_sheet5
-from src.reporting.sheets_projection_cashflow import build_sheet6
-from src.reporting.sheets_projection_tax import build_sheet7
+from src.reporting.sheets_summary_builder import build_sheet_executive_summary
+from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
+from src.reporting.sheets_projection_cashflow import build_sheet_cash_flow_projection
+from src.reporting.sheets_projection_tax import build_sheet_lifetime_tax
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
 from conftest import TEST_INPUT_DIR
@@ -59,7 +59,7 @@ def test_sheet1_shows_a_today_referenced_companion_section():
     wb = Workbook()
     ws = wb.active
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
-        build_sheet1(ws, c, rows, {}, ss_sweep=None)
+        build_sheet_executive_summary(ws, c, rows, {}, ss_sweep=None)
     text = _sheet_text(ws)
     assert any("From Today" in t for t in text)
     assert any("from today" in t for t in text)
@@ -69,7 +69,7 @@ def test_sheet5_summary_has_todays_dollars_column_header():
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet5(ws, c, rows)
+    build_sheet_net_worth_projection(ws, c, rows)
     assert any("Today's $" in t for t in _sheet_text(ws))
 
 
@@ -77,7 +77,7 @@ def test_sheet6_has_lifetime_totals_todays_dollars_block():
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet6(ws, c, rows)
+    build_sheet_cash_flow_projection(ws, c, rows)
     assert any("Today's $" in t for t in _sheet_text(ws))
 
 
@@ -85,5 +85,5 @@ def test_sheet7_has_todays_dollars_lifetime_total_rows():
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet7(ws, c, rows)
+    build_sheet_lifetime_tax(ws, c, rows)
     assert any("Today's $" in t for t in _sheet_text(ws))

@@ -90,7 +90,7 @@ class CoveredAllocationTargetsTests(unittest.TestCase):
         self.assertAlmostEqual(sum((out.get('liquid_targets') or {}).values()), 1.0, places=8)
 
     def test_workbook_summary_explains_covered_initial_targets_and_no_under_for_no_target_home_equity(self):
-        # Wave 4.10 (system review 2026-08-04): build_sheet4's content moved
+        # Wave 4.10 (system review 2026-08-04): build_sheet_asset_allocation's content moved
         # from sheets_summary.py (deleted) into sheets_allocation_helpers.py.
         source = (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
         self.assertIn('Orange italic percentages show the initial target', source)

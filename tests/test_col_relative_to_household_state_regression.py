@@ -2,7 +2,7 @@
 household's own resident state, not present Illinois as a neutral/implicit
 baseline.
 
-The underlying computation (tgt_col[key] / cur_col[key] in build_sheet13)
+The underlying computation (tgt_col[key] / cur_col[key] in build_sheet_state_residency)
 was already state-relative before this ticket -- the defect was the
 DISCLOSURE text unconditionally saying "indexed to Illinois = 1.00"
 regardless of which state the household actually lives in. For a Florida
@@ -22,7 +22,7 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet13
+from src.reporting.sheets_strategy import build_sheet_state_residency
 
 from conftest import TEST_INPUT_DIR
 
@@ -43,7 +43,7 @@ def _sheet13_text(state):
     rows = project(c)
     wb = Workbook()
     ws = wb.active
-    build_sheet13(ws, c, rows)
+    build_sheet_state_residency(ws, c, rows)
     return "\n".join(
         str(cell) for row in ws.iter_rows(values_only=True) for cell in row if cell is not None
     )
@@ -92,7 +92,7 @@ def test_illinois_household_still_reads_correctly_unchanged_claim():
 
 def test_new_york_estate_tax_uses_the_real_computed_mechanism_not_the_stale_not_modeled_flag():
     """New York's estate tax was genuinely 'not_modeled' when this table's
-    local gate (build_sheet13, sheets_strategy.py) was first written, and
+    local gate (build_sheet_state_residency, sheets_strategy.py) was first written, and
     that gate correctly refused to apply the Illinois-only 8%-of-excess
     heuristic to it. But item 3.6 later gave New York a real
     'ny_graduated_cliff' computation via the shared state_estate_tax()
@@ -113,7 +113,7 @@ def test_new_york_estate_tax_uses_the_real_computed_mechanism_not_the_stale_not_
     # today (Illinois's il_credit_table, New York's ny_graduated_cliff --
     # see reference_data/state_tax.csv), both are now routed through a real
     # computation here; no currently-supported state still exercises the
-    # not-modeled fallback below it in build_sheet13, so that branch is
+    # not-modeled fallback below it in build_sheet_state_residency, so that branch is
     # currently dead code in practice (kept for the next state added with a
     # real levy this engine hasn't modeled yet, per state_estate_tax's own
     # documented 'not_modeled' contract in src/core.py).

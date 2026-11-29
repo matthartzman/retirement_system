@@ -1,7 +1,7 @@
 """#253/#254: the Balance Sheet, Net Worth, and Asset Allocation sheets must
 all agree on "today's" (plan-start) pre-tax/roth/trust/hsa/cash balances.
 
-#253 root cause: Balance Sheet (build_sheet3) summed each account's
+#253 root cause: Balance Sheet (build_sheet_balance_sheet) summed each account's
 END-OF-YEAR Y0 balance (rows[0][acct_id], after that year's growth/
 withdrawals/CST funding), while the Net Worth sheet's Plan-Start column
 deliberately uses the PRE-activity opening balance
@@ -22,8 +22,8 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_projection_facade import build_sheet5
-from src.reporting.sheets_tax_reporter import build_sheet3
+from src.reporting.sheets_projection_facade import build_sheet_net_worth_projection
+from src.reporting.sheets_tax_reporter import build_sheet_balance_sheet
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 from conftest import TEST_INPUT_DIR
 
@@ -47,11 +47,11 @@ def test_balance_sheet_and_net_worth_sheet_agree_on_today_account_groups():
     c, rows = _real_config_and_rows()
 
     wb3 = Workbook()
-    build_sheet3(wb3.active, c, rows)
+    build_sheet_balance_sheet(wb3.active, c, rows)
     ws3 = wb3.active
 
     wb5 = Workbook()
-    build_sheet5(wb5.active, c, rows)
+    build_sheet_net_worth_projection(wb5.active, c, rows)
     ws5 = wb5.active
 
     bs_pretax = ws3.cell(_find_row(ws3, 'Total Pre-Tax (Tax-Deferred)'), 2).value
@@ -82,11 +82,11 @@ def test_net_worth_sheet_cash_column_uses_live_per_year_balance():
     row content (i.e. actually populated) for at least one non-zero year."""
     c, rows = _real_config_and_rows()
     wb = Workbook()
-    build_sheet5(wb.active, c, rows)
+    build_sheet_net_worth_projection(wb.active, c, rows)
     ws = wb.active
 
     plan_start_row = next(r for r in range(1, ws.max_row + 1) if isinstance(ws.cell(r, 1).value, int))
-    displayed_cash = ws.cell(plan_start_row, 26).value  # col 26 = Cash (see build_sheet5's vals list)
+    displayed_cash = ws.cell(plan_start_row, 26).value  # col 26 = Cash (see build_sheet_net_worth_projection's vals list)
     engine_cash_nw = rows[0].get('cash_nw', 0)
     assert engine_cash_nw > 0, 'sanity: this household must have a nonzero checking balance'
     assert abs(displayed_cash - engine_cash_nw) < 1.0, (
@@ -104,7 +104,7 @@ def test_net_worth_sheet_never_reads_the_nonexistent_cash_other_row_key():
 
 def test_results_model_balance_sheet_page_reconciles_with_excel_balance_sheet():
     """Ticket 3.12: results_model's "1D. Balance Sheet" page must reproduce
-    build_sheet3's Net Worth (and group totals) exactly, not approximately --
+    build_sheet_balance_sheet's Net Worth (and group totals) exactly, not approximately --
     a semantic page that disagrees with the Excel sheet would be a worse
     regression than not modeling the page at all."""
     from src.results_model import _balance_sheet_page
@@ -112,7 +112,7 @@ def test_results_model_balance_sheet_page_reconciles_with_excel_balance_sheet():
     c, rows = _real_config_and_rows()
 
     wb3 = Workbook()
-    build_sheet3(wb3.active, c, rows)
+    build_sheet_balance_sheet(wb3.active, c, rows)
     ws3 = wb3.active
     bs_net_worth = ws3.cell(_find_row(ws3, 'NET WORTH'), 2).value
     bs_pretax = ws3.cell(_find_row(ws3, 'Total Pre-Tax (Tax-Deferred)'), 2).value
@@ -141,7 +141,7 @@ def test_results_model_balance_sheet_page_reconciles_with_excel_balance_sheet():
     assert abs(model_hsa - bs_hsa) < 1.0
 
     # Also reconciles with the projection's own Y0 target -- the same value
-    # build_sheet3's internal QC check (_nw_reconciled) verifies against.
+    # build_sheet_balance_sheet's internal QC check (_nw_reconciled) verifies against.
     yr0 = rows[0]
     ye_invest_y0 = sum(yr0.get(k, 0) for k in ('pretax_nw', 'roth_nw', 'trust_nw', 'hsa_nw'))
     open_invest_y0 = model_pretax + model_roth + model_trust + model_hsa

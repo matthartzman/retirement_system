@@ -31,7 +31,7 @@ from .workbook_common import (
 )
 
 
-def build_sheet6(ws, c, rows):
+def build_sheet_cash_flow_projection(ws, c, rows):
     """Cash Flow Projection — account-level withdrawals, collapsible groups, auto-fit."""
     ws.sheet_view.showGridLines = False
     ws.freeze_panes = 'D3'
@@ -245,7 +245,7 @@ def build_sheet6(ws, c, rows):
 
         # Cash-bridge figures come from the engine's canonical
         # row['cashflow_breakdown'] (single source of truth shared with
-        # build_sheet8 and the UI's _cashflow_page/_chart_page), so this sheet
+        # build_sheet_charts_dashboard and the UI's _cashflow_page/_chart_page), so this sheet
         # can never re-derive divergent income/spend/tax/surplus numbers again.
         # RMDs are counted as income (income sub-dict includes rmd_total) so only
         # elective IRA draws appear in required_portfolio_draws. Reconciliation:

@@ -7,7 +7,7 @@ master-plan.md` §4, W10c (#329 P6). Notes:
 Social Security is #329 §4.3's *scalar adoption* case: the whole
 recommendation is one claim age per person, so applying it is a two-row patch
 on rows that already exist. The one thing missing was a path from the sweep to
-the browser. `build_sheet10()` already computes it and hands it to Sheet 1;
+the browser. `build_sheet_social_security()` already computes it and hands it to Sheet 1;
 this projects that same dict onto `plan_summary.json` beside W10a's
 `roth_strategy_result`, which is the artifact `/api/summary` already serves.
 
@@ -39,7 +39,7 @@ SHEET_SUFFIX = "Social Security"
 
 
 def _sweep(**over):
-    """A build_sheet10() return value, trimmed to the keys this reads."""
+    """A build_sheet_social_security() return value, trimmed to the keys this reads."""
     best = {
         "h_age": 70, "w_age": 67, "rank_score": 100, "objective_value": 4_100_000.0,
         "after_tax_terminal_nw": 3_900_000.0, "survivor_period_ss_income": 200_000.0,
@@ -171,7 +171,7 @@ def test_no_applied_flag_is_ever_written_server_side():
 
 
 def test_the_builder_returns_the_configured_pair_for_this_projection():
-    """`h_current`/`w_current` exist on build_sheet10's return value because
+    """`h_current`/`w_current` exist on build_sheet_social_security's return value because
     this payload needs them; a test pins that so the keys are not dropped as
     unused."""
     src = (ROOT / "src" / "reporting" / "sheets_strategy.py").read_text(encoding="utf-8")

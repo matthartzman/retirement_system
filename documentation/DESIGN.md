@@ -646,7 +646,7 @@ statistics identically.
   so tests can pin it) and excludes rows before that year. Both are wired
   into the build's KPI summary (`build_results`, `lcv`/`eltr`/`fcv`/`eftr`) by
   `workbook_builder.py`, and the future variant is also called directly by
-  `sheets_summary_builder.py::build_sheet1` for the Executive Summary's
+  `sheets_summary_builder.py::build_sheet_executive_summary` for the Executive Summary's
   Forward-Looking Metrics rows.
 
 #### 6.5 Stress scenarios
@@ -865,7 +865,7 @@ Executive Summary read headline figures from: `terminal_nw`/`lifetime_tax`
 (nominal, whole-lifetime), `lcv`/`eltr` (whole-lifetime, plan-start PV,
 comparable to the Roth optimizer's and Monte Carlo's own figures), and
 `fcv`/`eftr` (forward-looking, PV to today, excluding elapsed years). The
-Executive Summary sheet (`sheets_summary_builder.py::build_sheet1`) renders
+Executive Summary sheet (`sheets_summary_builder.py::build_sheet_executive_summary`) renders
 the first two groups as "Headline Numbers" and the third as its own
 "Forward-Looking Metrics (From Today)" sub-section, rather than mixing them,
 since they answer different questions ("over the whole plan" vs. "from here

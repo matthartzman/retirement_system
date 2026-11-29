@@ -12,7 +12,7 @@ import pytest
 from openpyxl import Workbook
 
 from src.core import state_income_tax, supported_states, STATE_TAX_RULES
-from src.reporting.sheets_strategy import build_sheet13
+from src.reporting.sheets_strategy import build_sheet_state_residency
 
 SUPPORTED = (
     'Arizona', 'California', 'Colorado', 'Florida', 'Illinois', 'Indiana',
@@ -103,7 +103,7 @@ def _sheet13_rows():
 
 def test_state_residency_sheet_caveats_unmodeled_client_state():
     ws = Workbook().active
-    build_sheet13(ws, _sheet13_config('Minnesota'), _sheet13_rows())
+    build_sheet_state_residency(ws, _sheet13_config('Minnesota'), _sheet13_rows())
     caveat = ws.cell(row=3, column=1).value
     assert 'Minnesota' in caveat
     assert 'no modeled state-tax rules' in caveat
@@ -119,7 +119,7 @@ def test_state_residency_sheet_caveats_unmodeled_client_state():
 
 def test_state_residency_sheet_no_caveat_for_supported_state():
     ws = Workbook().active
-    build_sheet13(ws, _sheet13_config('Illinois'), _sheet13_rows())
+    build_sheet_state_residency(ws, _sheet13_config('Illinois'), _sheet13_rows())
     # No caveat inserted: Section A header is the very first content row.
     assert ws.cell(row=3, column=1).value == 'Lifetime Income Components (State Tax Basis)'
 
@@ -129,7 +129,7 @@ def test_state_residency_sheet_does_not_crash_building_full_comparison_table():
     # eleven STATE_TAX_RULES keys (never the client's own unmodeled state
     # string), so it must not raise.
     ws = Workbook().active
-    build_sheet13(ws, _sheet13_config('Minnesota'), _sheet13_rows())
+    build_sheet_state_residency(ws, _sheet13_config('Minnesota'), _sheet13_rows())
     # #255: the tax-burden table was merged with the cost-of-living-delta
     # table into a single 'Lifetime Tax and Expenses by State' table.
     values = [ws.cell(row=r, column=1).value for r in range(1, 20)]

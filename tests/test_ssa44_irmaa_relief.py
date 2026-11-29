@@ -71,7 +71,7 @@ class Ssa44IrmaaReliefTests(unittest.TestCase):
 
     def test_qc_sheet_caveats_an_active_relief_flag_as_granted_not_guaranteed(self):
         import openpyxl
-        from src.reporting.sheets_qc_reference import build_sheet21
+        from src.reporting.sheets_qc_reference import build_sheet_quality_control
 
         c = _config()
         irmaa_years = sorted(y for y, v in _irmaa_by_year(project(c)).items() if v > 0)
@@ -80,14 +80,14 @@ class Ssa44IrmaaReliefTests(unittest.TestCase):
 
         wb = openpyxl.Workbook()
         ws = wb.active
-        build_sheet21(ws, [], rows, c)
+        build_sheet_quality_control(ws, [], rows, c)
         text = "\n".join(str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None)
         self.assertIn("SSA-44", text)
         self.assertIn("never guaranteed", text)
 
         wb2 = openpyxl.Workbook()
         ws2 = wb2.active
-        build_sheet21(ws2, [], project(_config()), _config())
+        build_sheet_quality_control(ws2, [], project(_config()), _config())
         text2 = "\n".join(str(cell.value) for row in ws2.iter_rows() for cell in row if cell.value is not None)
         self.assertNotIn("SSA-44", text2)
 

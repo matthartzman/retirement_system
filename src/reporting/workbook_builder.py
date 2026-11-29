@@ -48,19 +48,19 @@ from .workbook_common import (
     write_hdr,
     report_pricing_diagnostics,
 )
-from .sheets_summary_builder import build_sheet1, build_sheet2
-from .sheets_tax_reporter import build_sheet3
-from .sheets_allocation_helpers import build_sheet4
-from .sheets_projection_facade import build_sheet5, build_sheet6, build_sheet7, build_sheet8
+from .sheets_summary_builder import build_sheet_executive_summary, build_sheet_assumptions
+from .sheets_tax_reporter import build_sheet_balance_sheet
+from .sheets_allocation_helpers import build_sheet_asset_allocation
+from .sheets_projection_facade import build_sheet_net_worth_projection, build_sheet_cash_flow_projection, build_sheet_lifetime_tax, build_sheet_charts_dashboard
 from .projection_tables import read_projection_tables, write_or_clear_projection_tables
 from datetime import UTC as _UTC, datetime as _dt
-from .sheets_strategy import build_sheet9, build_sheet10, build_sheet11, build_sheet_hsa_drawdown, build_sheet12, build_sheet_tlh, build_sheet_gain_harvest, build_sheet13, build_sheet14, build_sheet_housing_comparison
+from .sheets_strategy import build_sheet_retirement_strategy, build_sheet_social_security, build_sheet_roth_conversion, build_sheet_hsa_drawdown, build_sheet_charitable_giving, build_sheet_tlh, build_sheet_gain_harvest, build_sheet_state_residency, build_sheet_estate_plan, build_sheet_housing_comparison
 from .sheets_tax_capacity import build_sheet_tax_capacity
-from .sheets_stress import (build_sheet15, build_sheet16, build_sheet17, build_sheet18,
-                             build_sheet19, build_sheet20, build_sheet39)
+from .sheets_stress import (build_sheet_market_luck_stress, build_sheet_scenario_analysis, build_sheet_ltc_stress, build_sheet_survivor_stress,
+                             build_sheet_life_insurance, build_sheet_rmd_audit, build_sheet_divorce_qdro_stress)
 from .sheets_protection import build_existing_life, build_disability, build_pc_umbrella
 from .sheets_wealth import build_education_funding, build_equity_comp, build_special_needs, build_business_succession
-from .sheets_qc_reference import validate_all, build_sheet21, build_sheet22, build_sheet23, build_sheet24, account_reconciliation_rows, build_sheet25
+from .sheets_qc_reference import validate_all, build_sheet_quality_control, build_sheet_glossary, build_sheet_methodology, build_sheet_asset_location, account_reconciliation_rows, build_sheet_account_reconciliation
 from .sheets_current_vs_proposed import build_sheet_current_vs_proposed
 from .sheets_rental import build_sheet_rental
 from .dashboard import post_save_patch, build_html_dashboard
@@ -375,7 +375,7 @@ def build_sheet_spending_summary(ws, c):
        f'${grand_actual:,.0f} actual  |  ${grand_ann:,.0f} annualized  |  {len(unmapped)} unmapped')
 
 
-def build_sheet26_workbook_warnings(ws, c, rows):
+def build_sheet_workbook_warnings(ws, c, rows):
     ws.sheet_view.showGridLines = False
     section_title(ws, 1, 'WORKBOOK WARNINGS — Consistency, Staleness, and Advisor Review', 8, bg=ORANGE)
     warnings = workbook_consistency_warnings(c, rows)
@@ -424,7 +424,7 @@ def build_sheet26_workbook_warnings(ws, c, rows):
 
 
 
-def build_sheet27_planning_levers(ws, c, rows, mc_data):
+def build_sheet_planning_levers(ws, c, rows, mc_data):
     """Interactive planning levers / sensitivity dashboard.
 
     This is a screening worksheet, not a replacement for rebuilding the model.
@@ -1092,34 +1092,34 @@ def _main(plan_read):
     ss_sweep = None
     if '10. Social Security' in sheets:
         print('  Sheet 10 — Social Security')
-        ss_sweep = build_sheet10(sheets['10. Social Security'], c, rows)
+        ss_sweep = build_sheet_social_security(sheets['10. Social Security'], c, rows)
     print('  Sheet 1 — Executive Summary')
-    build_sheet1(sheets['1. Executive Summary'], c, rows, mc_data, ss_sweep=ss_sweep)
+    build_sheet_executive_summary(sheets['1. Executive Summary'], c, rows, mc_data, ss_sweep=ss_sweep)
     print('  Sheet 2 — Assumptions')
-    build_sheet2(sheets['2. Assumptions'], c, rows)
+    build_sheet_assumptions(sheets['2. Assumptions'], c, rows)
     print('  Sheet 3 — Balance Sheet')
-    build_sheet3(sheets['3. Balance Sheet'], c, rows)
+    build_sheet_balance_sheet(sheets['3. Balance Sheet'], c, rows)
     print('  Sheet 4 — Asset Allocation')
-    build_sheet4(sheets['4. Asset Allocation'], c, rows)
+    build_sheet_asset_allocation(sheets['4. Asset Allocation'], c, rows)
     print('  Sheet 5 — Net Worth Projection')
-    nw_cols = build_sheet5(sheets['5. Net Worth Projection'], c, rows)
+    nw_cols = build_sheet_net_worth_projection(sheets['5. Net Worth Projection'], c, rows)
     print('  Sheet 6 — Cash Flow Projection')
-    cf_cols = build_sheet6(sheets['6. Cash Flow Projection'], c, rows)
+    cf_cols = build_sheet_cash_flow_projection(sheets['6. Cash Flow Projection'], c, rows)
     # Recent Projections (Financial Insight) reads these two tables back from the sheets just written.
     projection_tables = read_projection_tables(sheets['5. Net Worth Projection'], nw_cols,
                                                sheets['6. Cash Flow Projection'], cf_cols, rows)
     if '7. Lifetime Tax' in sheets:
         print('  Sheet 7 — Lifetime Tax')
-        build_sheet7(sheets['7. Lifetime Tax'], c, rows)
+        build_sheet_lifetime_tax(sheets['7. Lifetime Tax'], c, rows)
     if '8. Charts Dashboard' in sheets:
         print('  Sheet 8 — Charts Dashboard')
-        build_sheet8(sheets['8. Charts Dashboard'], c, rows, mc_data)
+        build_sheet_charts_dashboard(sheets['8. Charts Dashboard'], c, rows, mc_data)
     if '9. Retirement Strategy' in sheets:
         print('  Sheet 9 — Retirement Strategy')
-        build_sheet9(sheets['9. Retirement Strategy'], c, rows)
+        build_sheet_retirement_strategy(sheets['9. Retirement Strategy'], c, rows)
     if '11. Roth Conversion' in sheets:
         print('  Sheet 11 — Roth Conversion')
-        build_sheet11(sheets['11. Roth Conversion'], c, rows)
+        build_sheet_roth_conversion(sheets['11. Roth Conversion'], c, rows)
     if '11C. HSA Drawdown' in sheets:
         print('  Sheet 11C — HSA Drawdown')
         build_sheet_hsa_drawdown(sheets['11C. HSA Drawdown'], c, rows)
@@ -1128,7 +1128,7 @@ def _main(plan_read):
         build_sheet_tax_capacity(sheets['11B. Tax Capacity'], c, rows)
     if '12. Charitable Giving' in sheets:
         print('  Sheet 12 — Charitable Giving')
-        build_sheet12(sheets['12. Charitable Giving'], c, rows)
+        build_sheet_charitable_giving(sheets['12. Charitable Giving'], c, rows)
     if '12B. Tax-Loss Harvesting' in sheets:
         print('  Sheet 12B — Tax-Loss Harvesting')
         build_sheet_tlh(sheets['12B. Tax-Loss Harvesting'], c, rows)
@@ -1137,44 +1137,44 @@ def _main(plan_read):
         build_sheet_gain_harvest(sheets['12C. Gain Harvesting'], c, rows)
     if '13. State Residency' in sheets:
         print('  Sheet 13 — State Residency')
-        build_sheet13(sheets['13. State Residency'], c, rows)
+        build_sheet_state_residency(sheets['13. State Residency'], c, rows)
     if '14. Estate Plan' in sheets:
         print('  Sheet 14 — Estate Plan')
-        build_sheet14(sheets['14. Estate Plan'], c, rows)
+        build_sheet_estate_plan(sheets['14. Estate Plan'], c, rows)
     print('  Sheet 27 — Planning Levers')
-    build_sheet27_planning_levers(sheets['27. Planning Levers'], c, rows, mc_data)
+    build_sheet_planning_levers(sheets['27. Planning Levers'], c, rows, mc_data)
     if '15. Market-Luck Stress Test' in sheets:
         print('  Sheet 15 — Monte Carlo')
-        build_sheet15(sheets['15. Market-Luck Stress Test'], c, rows, mc_data)
+        build_sheet_market_luck_stress(sheets['15. Market-Luck Stress Test'], c, rows, mc_data)
     if '16. Scenario Analysis' in sheets:
         print('  Sheet 16 — Scenario Analysis')
-        build_sheet16(sheets['16. Scenario Analysis'], c, rows)
+        build_sheet_scenario_analysis(sheets['16. Scenario Analysis'], c, rows)
     if '17. LTC Stress Test' in sheets:
         print('  Sheet 17 — LTC Stress Test')
-        build_sheet17(sheets['17. LTC Stress Test'], c, rows)
+        build_sheet_ltc_stress(sheets['17. LTC Stress Test'], c, rows)
     if '18. Survivor Stress Test' in sheets:
         print('  Sheet 18 — Survivor Stress Test')
-        build_sheet18(sheets['18. Survivor Stress Test'], c, rows)
+        build_sheet_survivor_stress(sheets['18. Survivor Stress Test'], c, rows)
     if '19. Life Insurance' in sheets:
         print('  Sheet 19 — Life Insurance')
-        build_sheet19(sheets['19. Life Insurance'], c, rows)
+        build_sheet_life_insurance(sheets['19. Life Insurance'], c, rows)
     # #329 §1.2/§3.3 (W9): new sheet -- Divorce/QDRO gains a workbook
     # counterpart, reusing Sheet 16's own re-projection.
     if '39. Divorce QDRO Stress Test' in sheets:
         print('  Sheet 39 — Divorce / QDRO Stress Test')
-        build_sheet39(sheets['39. Divorce QDRO Stress Test'], c, rows)
+        build_sheet_divorce_qdro_stress(sheets['39. Divorce QDRO Stress Test'], c, rows)
     if '20. RMD Audit' in sheets:
         print('  Sheet 20 — RMD Audit')
-        build_sheet20(sheets['20. RMD Audit'], c, rows)
+        build_sheet_rmd_audit(sheets['20. RMD Audit'], c, rows)
     if '22. Glossary' in sheets:
         print('  Sheet 22 — Glossary')
-        build_sheet22(sheets['22. Glossary'])
+        build_sheet_glossary(sheets['22. Glossary'])
     if '23. Methodology' in sheets:
         print('  Sheet 23 — Methodology')
-        build_sheet23(sheets['23. Methodology'], c)
+        build_sheet_methodology(sheets['23. Methodology'], c)
     if '24. Asset Location' in sheets:
         print('  Sheet 24 — Asset Location')
-        build_sheet24(sheets['24. Asset Location'], c, rows)
+        build_sheet_asset_location(sheets['24. Asset Location'], c, rows)
     # W8b: both were unconditional -- the same W8a found on '24. Asset
     # Location' and '37. Current vs Proposed'. Once `module_key` is set on
     # their SHEET_REGISTRY entries, `disabled_sheets` prunes them out of
@@ -1183,7 +1183,7 @@ def _main(plan_read):
     # guard every other optional sheet in this function already uses.
     if '25. Account Reconciliation' in sheets:
         print('  Sheet 25 — Account Reconciliation')
-        build_sheet25(sheets['25. Account Reconciliation'], c, rows)
+        build_sheet_account_reconciliation(sheets['25. Account Reconciliation'], c, rows)
     if '29. Spending Summary' in sheets:
         print('  Sheet 29 — Spending Summary (taxonomy)')
         build_sheet_spending_summary(sheets['29. Spending Summary'], c)
@@ -1192,7 +1192,7 @@ def _main(plan_read):
         build_sheet_current_vs_proposed(sheets['37. Current vs Proposed'], c, rows)
     if '26. Workbook Warnings' in sheets:
         print('  Sheet 26 — Workbook Warnings')
-        build_sheet26_workbook_warnings(sheets['26. Workbook Warnings'], c, rows)
+        build_sheet_workbook_warnings(sheets['26. Workbook Warnings'], c, rows)
 
     # ── Optional advanced planning modules ────────────────────────────────────
     # Built under legacy names like every other sheet. The OPTIONAL_MODULE_SHEETS
@@ -1231,7 +1231,7 @@ def _main(plan_read):
     # QC last
     print('  Sheet 21 — Quality Control')
     qc('21. Quality Control', 'QC sheet itself has checks', True, f'{len(QC_CHECKS)} checks')
-    build_sheet21(sheets['21. Quality Control'], QC_CHECKS, rows, c)
+    build_sheet_quality_control(sheets['21. Quality Control'], QC_CHECKS, rows, c)
 
     # ── Final user-facing workbook layout ───────────────────────────────────
     # Build-time sheets use legacy stable names.  After all formulas/charts/QC

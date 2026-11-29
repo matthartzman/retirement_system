@@ -103,14 +103,14 @@ def test_sustainable_spending_solve_results_carry_essential_protected_field():
 def test_sheet15_renders_essential_floor_annotations():
     from openpyxl import Workbook
 
-    from src.reporting.sheets_stress import build_sheet15
+    from src.reporting.sheets_stress import build_sheet_market_luck_stress
 
     c, rows = sample_config_and_rows(mc_sims=150, mc_sensitivity_sims=2)
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
         mc = monte_carlo(c, base_rows=rows)
     wb = Workbook()
     ws = wb.active
-    build_sheet15(ws, c, rows, mc)
+    build_sheet_market_luck_stress(ws, c, rows, mc)
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("Discretionary-only" in t or "Reaches essential" in t for t in texts) or \
         any("Sustainable spending solve not available" in t for t in texts) or \

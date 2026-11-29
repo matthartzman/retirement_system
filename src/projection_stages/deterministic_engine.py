@@ -94,6 +94,351 @@ from .roth_conversion_and_agi_tax import rental_passive_magi as _rental_passive_
 # and that no linter or refactoring tool could see were the same target.
 
 
+def _year_deaths_rollover_and_appreciation(
+        bal, bal_basis_free, c, cst_balance, cst_funded_total, emit, filing, first_death_done, row, startup,
+        year):
+    """Deaths and filing status, spousal rollover and CST funding, appreciation, divorce and QLAC for one year."""
+    # ── Deaths / filing status (extracted stage) ─────────────────────────
+    # filing/first_death_done are multi-year state: seeded once before
+    # the loop from year_state, then carried and reassigned across every
+    # iteration. Python does not mutate a caller's local through a
+    # function parameter, so the updated values must come back via the
+    # return value and be reassigned here -- NOT dropped, or every later
+    # year silently keeps the pre-death filing status. See
+    # deaths_and_spousal_rollover.py's Stage1Result docstring.
+    _stage1 = _apply_deaths_and_filing_status(
+        c,
+        year=year,
+        filing=filing,
+        first_death_done=first_death_done,
+    )
+    h_alive = _stage1.h_alive
+    w_alive = _stage1.w_alive
+    n_alive = _stage1.n_alive
+    filing = _stage1.filing
+    first_death_done = _stage1.first_death_done
+    row['h_alive'] = h_alive
+    row['w_alive'] = w_alive
+    row['filing'] = filing
+
+    # ── Spousal rollover & CST funding (extracted stage) ─────────────────
+    # cst_balance/cst_funded_total are multi-year state, same care as
+    # filing/first_death_done above -- see Stage2Result's docstring.
+    _stage2 = _apply_spousal_rollover_and_cst_funding(
+        c,
+        year=year,
+        h_alive=h_alive,
+        w_alive=w_alive,
+        bal=bal,
+        bal_basis_free=bal_basis_free,
+        cst_balance=cst_balance,
+        cst_funded_total=cst_funded_total,
+        account_transfers_in=row['_account_transfers_in'],
+        account_transfers_out=row['_account_transfers_out'],
+        emit=emit,
+    )
+    cst_balance = _stage2.cst_balance
+    cst_funded_total = _stage2.cst_funded_total
+    spousal_rollover = _stage2.spousal_rollover
+    estate_trust = _stage2.estate_trust
+    cst_funded_yr = _stage2.cst_funded_yr
+    row['spousal_rollover'] = spousal_rollover
+    row['estate_trust'] = estate_trust
+    row['cst_funded_yr'] = cst_funded_yr
+    row['cst_excluded_from_survivor_estate'] = cst_funded_total
+
+    # ── Appreciation / Divorce / QLAC (extracted stage) ──────────────────
+    # Grow CST/startup equity, depreciate autos, apply the year's
+    # one-time divorce split and QLAC premium withdrawal. See
+    # appreciation_divorce_qlac.py for the full per-event breakdown.
+    # cst_balance/startup/autos_val are plain floats: Python does not
+    # mutate a caller's local through a function parameter, so the
+    # updated values must come back via the return value and be
+    # reassigned here -- NOT dropped. bal and the account-flow dicts
+    # mutate in place through the reference, same as any dict.
+    _stage3 = _apply_appreciation_divorce_qlac(
+        c,
+        year=year,
+        h_alive=h_alive,
+        w_alive=w_alive,
+        bal=bal,
+        cst_balance=cst_balance,
+        startup=startup,
+        account_deposits=row['_account_deposits'],
+        account_deposit_sources=row['_account_deposit_sources'],
+        account_transfers_out=row['_account_transfers_out'],
+        account_withdrawals=row['_account_withdrawals'],
+    )
+    cst_balance = _stage3.cst_balance
+    startup = _stage3.startup
+    autos_val = _stage3.autos_val
+    row['cst_balance'] = _stage3.cst_balance
+    row['startup_sale_proceeds'] = _stage3.startup_sale_proceeds
+    row['divorce_split_amount'] = _stage3.divorce_split_amount
+    row['qlac_purchase_yr'] = _stage3.qlac_purchase_yr
+    return (autos_val, cst_balance, cst_funded_total, filing, first_death_done, h_alive, n_alive, startup,
+            w_alive)
+
+
+def _year_rental_sale_and_gain_stack_tax(
+        _compute_fed_tax_path, _fed_brackets_path, _note_paid, _ordinary_fed_tax_path, _rental_book,
+        _rental_year, _seed_yr, agi, c, earned_net, filing, h_over_65, home_sale_ltcg_gain,
+        home_sale_ltcg_tax, irmaa_magi_current, nonqual_ann, note_int_yr, portfolio_ordinary,
+        portfolio_qualified, retirement_dist, roth_conv, row, ss_taxable, state_tax, taxable_inc, total_tax,
+        total_tax_pre_niit, year):
+    """Rental sale tax and the stacked capital-gain tax on note, other-asset and rental gains for one year."""
+    # ── Rental sale tax (WP12.2) ─────────────────────────────────────────
+    # The long-term part of a rental sale gain joins the home-sale gain in
+    # the LTCG channel the cascade's LTCG/NIIT fixed point starts from. Two
+    # fixed adjustments go into every later total_tax_pre_niit
+    # recombination as other_fixed_tax: the 25% cap on unrecaptured 1250
+    # gain (already in ordinary income above; trued up after Priority 4b)
+    # and state tax on the long-term part (the design taxes all of the gain
+    # as ordinary for state purposes).
+    _rental_fixed_tax = 0.0
+    _state_investment_inc = note_int_yr + portfolio_ordinary + portfolio_qualified
+
+    def _state_tax_at(investment_inc, _earned=earned_net, _ret=retirement_dist, _ss=ss_taxable,
+                      _nq=nonqual_ann, _conv=roth_conv, _over65=h_over_65):
+        return _gain_stacking.state_tax_at(c, year, filing, investment_inc, _earned, _ret, _ss, _nq, _conv, _over65)
+
+    _rental_state_taxed_gain = 0.0
+    if _rental_year is not None:
+        _rental_tax = _rental.apply_sale_tax(
+            c, row, _rental_year, _rental_book, year=year, filing=filing,
+            taxable_inc=taxable_inc, home_sale_ltcg_gain=home_sale_ltcg_gain,
+            home_sale_ltcg_tax=home_sale_ltcg_tax,
+            fed_brackets=_fed_brackets_path(year, filing), compute_fed_tax_fn=_ordinary_fed_tax_path,
+            qualified_dividends=portfolio_qualified,
+            state_tax=state_tax, state_tax_fn=_state_tax_at,
+            investment_inc=_state_investment_inc)
+        _rental_state_taxed_gain = max(0.0, _rental_tax.ltcg_gain - float(home_sale_ltcg_gain or 0.0))
+        home_sale_ltcg_gain = _rental_tax.ltcg_gain
+        total_tax += _rental_tax.ltcg_tax - home_sale_ltcg_tax + _rental_tax.fixed_adjustment
+        home_sale_ltcg_tax = _rental_tax.ltcg_tax
+        total_tax_pre_niit += _rental_tax.fixed_adjustment
+        _rental_fixed_tax = _rental_tax.fixed_adjustment
+        row['total_tax'] = total_tax
+        row['net_income'] = row['gross_income'] - total_tax
+
+    # H1: the taxable gain of a home or rental sale (after any section 121
+    # exclusion; unrecaptured 1250 gain is already ordinary income above) is part
+    # of AGI, of MAGI for NIIT and of IRMAA MAGI. ``agi`` stays the ordinary
+    # income the bracket maths run on (the gain is taxed separately as LTCG).
+    if _seed_yr is not None and float(_seed_yr.get('gain_ltcg') or 0.0) > 0:
+        # Net long-term gain already realized this year (ledger): rides the same line as home and rental sale
+        # gains, so it is in AGI/NIIT/IRMAA MAGI and the cascade taxes it (and nets losses against it) as LTCG.
+        home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + float(_seed_yr['gain_ltcg'])
+        row['realized_ledger_ltcg_gain'] = float(_seed_yr['gain_ltcg'])
+    # Other Asset sale (start-up equity, art ...): the long-term gain rides the same LTCG line; collectible
+    # and short-term gains are taxed as a fixed amount below (projection_stages/other_asset_sale_tax.py).
+    _oa_gains = _other_asset_sale.sale_gains(c, year)
+    if _oa_gains.ltcg_gain > 0:
+        home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + _oa_gains.ltcg_gain
+    # Note Receivable installment gain (projection_stages/note_installment_gain.py): long-term on the same
+    # LTCG line; short-term stacked on ordinary income together with the Other Asset ordinary gains.
+    _note_gains = _note_installment.year_gains(_note_paid)
+    if _note_gains.lt > 0:
+        home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + _note_gains.lt
+    _stack_gains = _oa_gains._replace(ordinary_gain=_oa_gains.ordinary_gain + _note_gains.st)
+    _note_stack_share = (_note_gains.st / _stack_gains.stacked_gain) if _stack_gains.stacked_gain > 0 else 0.0
+    sale_gain_in_agi = max(0.0, float(home_sale_ltcg_gain or 0.0))
+    if sale_gain_in_agi > 0:
+        irmaa_magi_current += sale_gain_in_agi
+        row['irmaa_magi_current'] = irmaa_magi_current
+        row['sale_cap_gain_in_agi'] = sale_gain_in_agi
+    def _oa_stacked_tax(_taxable, _agi, _g=_stack_gains, _sg=sale_gain_in_agi,
+                        _sb=_state_investment_inc + _rental_state_taxed_gain):
+        return _gain_stacking.other_asset_stacked_tax(
+            c, year, filing, _compute_fed_tax_path, _state_tax_at, _taxable, _agi, _g, _sg, _sb,
+            note_int_yr + portfolio_ordinary + portfolio_qualified,
+            row.get('_niit_ws_taxable', 0), row.get('_niit_hs_taxable', 0))
+
+    _stack_tax_total = 0.0  # federal + state + NIIT on the stacked (collectible / short-term) gains
+    if _oa_gains.items or _note_gains.st > 0:
+        _oa_tax = _oa_stacked_tax(taxable_inc, agi)
+        _stack_tax_total = _oa_tax.total
+        if _oa_tax.total > 0:
+            total_tax += _oa_tax.total
+            total_tax_pre_niit += _oa_tax.total
+            _rental_fixed_tax += _oa_tax.total
+            row['total_tax'] = total_tax
+            row['net_income'] = row['gross_income'] - total_tax
+        if _stack_gains.stacked_gain > 0:
+            irmaa_magi_current += _stack_gains.stacked_gain
+            row['irmaa_magi_current'] = irmaa_magi_current
+    if _oa_gains.items:
+        row['other_asset_sale_ltcg_gain'] = _oa_gains.ltcg_gain
+        row['other_asset_sale_collectible_gain'] = _oa_gains.collectible_gain
+        row['other_asset_sale_ordinary_gain'] = _oa_gains.ordinary_gain
+        row['other_asset_sale_stacked_tax'] = _stack_tax_total * (1.0 - _note_stack_share)
+    if _note_gains.total > 0:
+        row['note_gain_st'] = _note_gains.st
+        row['note_gain_lt'] = _note_gains.lt
+        row['note_gain_stacked_tax'] = _stack_tax_total * _note_stack_share
+    return (_note_gains, _note_stack_share, _oa_gains, _oa_stacked_tax, _rental_fixed_tax,
+            _rental_state_taxed_gain, _stack_gains, _stack_tax_total, _state_investment_inc, _state_tax_at,
+            home_sale_ltcg_gain, home_sale_ltcg_tax, irmaa_magi_current, sale_gain_in_agi, total_tax,
+            total_tax_pre_niit)
+
+
+def _year_daf_makeup_and_final_sweep(
+        _compute_fed_tax_path, agi, bal, c, char, daf_agi_limit, daf_agi_limit_pct,
+        daf_deduction_carryforward, daf_deduction_yr, ded, emit, fed_tax, filing, gap, hsa_bank_balance,
+        hsa_wd, item_ded, other_cash_need_yr, qbi_ded, row, spend, std_ded, taxable_inc, total_spend_need,
+        total_tax, year):
+    """DAF carryforward make-up, then Priority 4c, Priority 5 and the unfunded-gap or surplus sweep."""
+    # ── DAF carryforward make-up (design doc Stage 10, sub-stage #8) ─────
+    # `agi` above is a first-pass estimate computed before the elective-
+    # withdrawal sizing loop (Priority 3/4b) ran; by this point in the
+    # cascade it has converged (Priority 3/4b are the only places agi is
+    # still mutated). See withdrawal_cascade_daf_makeup.py's
+    # apply_daf_carryforward_makeup docstring for the full rationale.
+    _daf_makeup = _apply_daf_carryforward_makeup(
+        row, year=year, agi=agi, daf_agi_limit_pct=daf_agi_limit_pct,
+        daf_agi_limit=daf_agi_limit, daf_deduction_carryforward=daf_deduction_carryforward,
+        item_ded=item_ded, std_ded=std_ded, qbi_ded=qbi_ded, qbi_elig=c['qbi_elig'],
+        fed_tax=fed_tax, taxable_inc=taxable_inc, total_tax=total_tax, gap=gap,
+        char=char, ded=ded, daf_deduction_yr=daf_deduction_yr,
+        total_spend_need=total_spend_need, other_cash_need_yr=other_cash_need_yr,
+        filing=filing, brk_inf=c['brk_inf'], compute_fed_tax_fn=_compute_fed_tax_path,
+    )
+    gap = _daf_makeup.gap
+    fed_tax = _daf_makeup.fed_tax
+    taxable_inc = _daf_makeup.taxable_inc
+    total_tax = _daf_makeup.total_tax
+    char = _daf_makeup.char
+    item_ded = _daf_makeup.item_ded
+    ded = _daf_makeup.ded
+    daf_deduction_yr = _daf_makeup.daf_deduction_yr
+    daf_deduction_carryforward = _daf_makeup.daf_deduction_carryforward
+
+    # ── Priority 4c, Priority 5, and unfunded-gap/surplus sweep ──────────
+    # (design doc Stage 10, sub-stages #9, #10, #11)
+    _final_draws = _apply_final_draws(
+        c, bal, row, year=year, gap=gap, hsa_bank_balance=hsa_bank_balance,
+        hsa_wd=hsa_wd, spend=spend, emit=emit,
+    )
+    gap = _final_draws.gap
+    hsa_bank_balance = _final_draws.hsa_bank_balance
+    hsa_wd = _final_draws.hsa_wd
+    roth_wd = _final_draws.roth_wd
+    h_roth_wd = _final_draws.h_roth_wd
+    w_roth_wd = _final_draws.w_roth_wd
+    surplus = _final_draws.surplus
+    return (char, daf_deduction_carryforward, daf_deduction_yr, ded, fed_tax, gap, hsa_bank_balance,
+            hsa_wd, item_ded, taxable_inc, total_tax)
+
+
+def _year_post_pass_and_net_worth(
+        _compute_fed_tax_path, _equity_events, _equity_on, _irmaa_tier_path, agi, amt_credit_carry,
+        autos_val, bal, c, cst_balance, ded, earned_net, emit, fed_tax, filing, h_alive, h_over_65,
+        home_equity, home_val, ira_wd, irmaa_magi_current, mort_bal_yr, n_medicare, nonqual_ann, note_bal,
+        note_int_yr, portfolio_ordinary, portfolio_qualified, portfolio_tax_exempt, retirement_dist,
+        roth_conv, row, rows, ss_taxable, ss_total, startup, taxable_inc, total_tax, w_alive, year):
+    """AMT and equity-comp true-up, effective marginal rate, cash-flow breakdown, portfolio growth and net worth."""
+    # ── Advanced modules: equity-comp long-term-gain and AMT post-pass ───
+    # Extracted to amt_equity_comp_true_up.apply_amt_and_equity_comp_true_up
+    # (ticket 3.10 step 6). See that module's docstring for why
+    # total_tax/amt_credit_carry come back via Stage11Result rather than
+    # propagating through the function boundary on their own, and why
+    # the report fields are Optional.
+    _stage11 = _apply_amt_and_equity_comp_true_up(
+        c,
+        year=year,
+        filing=filing,
+        equity_on=_equity_on,
+        equity_events=_equity_events,
+        taxable_inc=taxable_inc,
+        fed_tax=fed_tax,
+        total_tax=total_tax,
+        amt_credit_carry=amt_credit_carry,
+        bal=bal,
+    )
+    total_tax = _stage11.total_tax
+    amt_credit_carry = _stage11.amt_credit_carry
+    if _stage11.equity_comp_ltcg_gain is not None:
+        row['equity_comp_ltcg_gain'] = _stage11.equity_comp_ltcg_gain
+        row['equity_comp_ltcg_tax'] = _stage11.equity_comp_ltcg_tax
+    if _stage11.amt_tax is not None:
+        row['amt_tax'] = _stage11.amt_tax
+        row['amt_credit_used'] = _stage11.amt_credit_used
+        row['amt_credit_carryforward'] = _stage11.amt_credit_carryforward
+
+    # total_tax already includes current-year LTCG and NIIT from the fixed-point pass above.
+    row['total_tax'] = total_tax
+
+    # ── Effective marginal rate ─────────────────────────────────────────
+    # See `compute_effective_marginal_rate` in effective_marginal_rate.py
+    # for the full rationale (SS torpedo, why IRMAA is/isn't perturbed,
+    # why both sides of the delta are recomputed through the same calls).
+    row['effective_marginal_rate'], row['effective_marginal_rate_irmaa_cliff'] = (
+        _compute_effective_marginal_rate(
+            c,
+            year=year,
+            filing=filing,
+            agi=agi,
+            ded=ded,
+            ss_taxable=ss_taxable,
+            ss_total=ss_total,
+            portfolio_tax_exempt=portfolio_tax_exempt,
+            earned_net=earned_net,
+            retirement_dist=retirement_dist,
+            ira_wd=ira_wd,
+            note_int_yr=note_int_yr,
+            portfolio_ordinary=portfolio_ordinary,
+            portfolio_qualified=portfolio_qualified,
+            nonqual_ann=nonqual_ann,
+            roth_conv=roth_conv,
+            nii=row.get('nii', 0.0),
+            n_medicare=n_medicare,
+            irmaa_magi_current=irmaa_magi_current,
+            h_over_65=h_over_65,
+            compute_fed_tax=_compute_fed_tax_path,
+            irmaa_tier=_irmaa_tier_path,
+        )
+    )
+
+    row['net_income'] = row.get('gross_income', agi) - total_tax
+
+    # ── Canonical cash-flow breakdown (single source of truth) ───────────
+    # Extracted to cashflow_breakdown.compute_cashflow_breakdown (ticket
+    # 3.10 step 4): read-only reshape of fields already finalized on
+    # `row` by this point in the cascade. See that module's docstring
+    # for the reconciliation guarantees (verified exact in
+    # tests/test_cashflow_breakdown_single_source_of_truth.py) and why
+    # it takes the whole `row` dict rather than an enumerated param list.
+    row['cashflow_breakdown'], row['gross_cash_flow_yr'] = _compute_cashflow_breakdown(row)
+
+    # ── Portfolio growth (EOY) + annuity PV + Net Worth ──────────────────
+    # Extracted to portfolio_growth_and_net_worth.apply_portfolio_growth_
+    # and_net_worth (ticket 3.10 step: Stage 14, last stage in the loop).
+    # Mutates `bal` (growth) and `row` (balances, PVs, net-worth/liability
+    # breakdown) in place; nothing it computes is read again this year or
+    # carried into the next, so it returns None. See that module's
+    # docstring for the full rationale.
+    _apply_portfolio_growth_and_net_worth(
+        c,
+        year=year,
+        h_alive=h_alive,
+        w_alive=w_alive,
+        bal=bal,
+        row=row,
+        emit=emit,
+        home_equity=home_equity,
+        home_val=home_val,
+        autos_val=autos_val,
+        startup=startup,
+        note_bal=note_bal,
+        cst_balance=cst_balance,
+        mort_bal_yr=mort_bal_yr,
+        rental_equity=row.get('rental_equity'),
+        rental_mortgage_balance=float(row.get('rental_mortgage_balance', 0.0) or 0.0),
+    )
+    rows.append(row)
+    return amt_credit_carry, total_tax
+
+
 def run_deterministic_projection_stage(c):
     """Primary year-by-year projection implementation.
 
@@ -200,7 +545,7 @@ def run_deterministic_projection_stage(c):
     # Item 4.8 (P11): cumulative federal lifetime-exemption dollars consumed
     # by taxable gifts (amounts above the per-donee annual exclusion) made
     # during the plan so far. Reduces the exemption still available at
-    # death (see sheets_strategy.py's build_sheet14 federal estate tax calc)
+    # death (see sheets_strategy.py's build_sheet_estate_plan federal estate tax calc)
     # -- using exemption during life is the "unified credit" being unified.
     lifetime_exemption_used = 0.0
 
@@ -335,85 +680,11 @@ def run_deterministic_projection_stage(c):
         row['_account_withdrawals'] = {}
         row['_account_growth'] = {}
 
-        # ── Deaths / filing status (extracted stage) ─────────────────────────
-        # filing/first_death_done are multi-year state: seeded once before
-        # the loop from year_state, then carried and reassigned across every
-        # iteration. Python does not mutate a caller's local through a
-        # function parameter, so the updated values must come back via the
-        # return value and be reassigned here -- NOT dropped, or every later
-        # year silently keeps the pre-death filing status. See
-        # deaths_and_spousal_rollover.py's Stage1Result docstring.
-        _stage1 = _apply_deaths_and_filing_status(
-            c,
-            year=year,
-            filing=filing,
-            first_death_done=first_death_done,
-        )
-        h_alive = _stage1.h_alive
-        w_alive = _stage1.w_alive
-        n_alive = _stage1.n_alive
-        filing = _stage1.filing
-        first_death_done = _stage1.first_death_done
-        row['h_alive'] = h_alive
-        row['w_alive'] = w_alive
-        row['filing'] = filing
-
-        # ── Spousal rollover & CST funding (extracted stage) ─────────────────
-        # cst_balance/cst_funded_total are multi-year state, same care as
-        # filing/first_death_done above -- see Stage2Result's docstring.
-        _stage2 = _apply_spousal_rollover_and_cst_funding(
-            c,
-            year=year,
-            h_alive=h_alive,
-            w_alive=w_alive,
-            bal=bal,
-            bal_basis_free=bal_basis_free,
-            cst_balance=cst_balance,
-            cst_funded_total=cst_funded_total,
-            account_transfers_in=row['_account_transfers_in'],
-            account_transfers_out=row['_account_transfers_out'],
-            emit=emit,
-        )
-        cst_balance = _stage2.cst_balance
-        cst_funded_total = _stage2.cst_funded_total
-        spousal_rollover = _stage2.spousal_rollover
-        estate_trust = _stage2.estate_trust
-        cst_funded_yr = _stage2.cst_funded_yr
-        row['spousal_rollover'] = spousal_rollover
-        row['estate_trust'] = estate_trust
-        row['cst_funded_yr'] = cst_funded_yr
-        row['cst_excluded_from_survivor_estate'] = cst_funded_total
-
-        # ── Appreciation / Divorce / QLAC (extracted stage) ──────────────────
-        # Grow CST/startup equity, depreciate autos, apply the year's
-        # one-time divorce split and QLAC premium withdrawal. See
-        # appreciation_divorce_qlac.py for the full per-event breakdown.
-        # cst_balance/startup/autos_val are plain floats: Python does not
-        # mutate a caller's local through a function parameter, so the
-        # updated values must come back via the return value and be
-        # reassigned here -- NOT dropped. bal and the account-flow dicts
-        # mutate in place through the reference, same as any dict.
-        _stage3 = _apply_appreciation_divorce_qlac(
-            c,
-            year=year,
-            h_alive=h_alive,
-            w_alive=w_alive,
-            bal=bal,
-            cst_balance=cst_balance,
-            startup=startup,
-            account_deposits=row['_account_deposits'],
-            account_deposit_sources=row['_account_deposit_sources'],
-            account_transfers_out=row['_account_transfers_out'],
-            account_withdrawals=row['_account_withdrawals'],
-        )
-        cst_balance = _stage3.cst_balance
-        startup = _stage3.startup
-        autos_val = _stage3.autos_val
-        row['cst_balance'] = _stage3.cst_balance
-        row['startup_sale_proceeds'] = _stage3.startup_sale_proceeds
-        row['divorce_split_amount'] = _stage3.divorce_split_amount
-        row['qlac_purchase_yr'] = _stage3.qlac_purchase_yr
-
+        (autos_val, cst_balance, cst_funded_total, filing, first_death_done, h_alive, n_alive, startup,
+         w_alive) = _year_deaths_rollover_and_appreciation(
+            bal=bal, bal_basis_free=bal_basis_free, c=c, cst_balance=cst_balance,
+            cst_funded_total=cst_funded_total, emit=emit, filing=filing, first_death_done=first_death_done,
+            row=row, startup=startup, year=year)
         # ── Home value appreciation & planned sale (extracted stage) ─────────
         # Appreciate or sell the home, pay off HELOC/mortgage at sale, and
         # route sale proceeds. See home_sale.py for the full step-by-step
@@ -841,96 +1112,19 @@ def run_deterministic_projection_stage(c):
         gross_income = _stage9.gross_income
         net_income = _stage9.net_income
 
-        # ── Rental sale tax (WP12.2) ─────────────────────────────────────────
-        # The long-term part of a rental sale gain joins the home-sale gain in
-        # the LTCG channel the cascade's LTCG/NIIT fixed point starts from. Two
-        # fixed adjustments go into every later total_tax_pre_niit
-        # recombination as other_fixed_tax: the 25% cap on unrecaptured 1250
-        # gain (already in ordinary income above; trued up after Priority 4b)
-        # and state tax on the long-term part (the design taxes all of the gain
-        # as ordinary for state purposes).
-        _rental_fixed_tax = 0.0
-        _state_investment_inc = note_int_yr + portfolio_ordinary + portfolio_qualified
-
-        def _state_tax_at(investment_inc, _earned=earned_net, _ret=retirement_dist, _ss=ss_taxable,
-                          _nq=nonqual_ann, _conv=roth_conv, _over65=h_over_65):
-            return _gain_stacking.state_tax_at(c, year, filing, investment_inc, _earned, _ret, _ss, _nq, _conv, _over65)
-
-        _rental_state_taxed_gain = 0.0
-        if _rental_year is not None:
-            _rental_tax = _rental.apply_sale_tax(
-                c, row, _rental_year, _rental_book, year=year, filing=filing,
-                taxable_inc=taxable_inc, home_sale_ltcg_gain=home_sale_ltcg_gain,
-                home_sale_ltcg_tax=home_sale_ltcg_tax,
-                fed_brackets=_fed_brackets_path(year, filing), compute_fed_tax_fn=_ordinary_fed_tax_path,
-                qualified_dividends=portfolio_qualified,
-                state_tax=state_tax, state_tax_fn=_state_tax_at,
-                investment_inc=_state_investment_inc)
-            _rental_state_taxed_gain = max(0.0, _rental_tax.ltcg_gain - float(home_sale_ltcg_gain or 0.0))
-            home_sale_ltcg_gain = _rental_tax.ltcg_gain
-            total_tax += _rental_tax.ltcg_tax - home_sale_ltcg_tax + _rental_tax.fixed_adjustment
-            home_sale_ltcg_tax = _rental_tax.ltcg_tax
-            total_tax_pre_niit += _rental_tax.fixed_adjustment
-            _rental_fixed_tax = _rental_tax.fixed_adjustment
-            row['total_tax'] = total_tax
-            row['net_income'] = row['gross_income'] - total_tax
-
-        # H1: the taxable gain of a home or rental sale (after any section 121
-        # exclusion; unrecaptured 1250 gain is already ordinary income above) is part
-        # of AGI, of MAGI for NIIT and of IRMAA MAGI. ``agi`` stays the ordinary
-        # income the bracket maths run on (the gain is taxed separately as LTCG).
-        if _seed_yr is not None and float(_seed_yr.get('gain_ltcg') or 0.0) > 0:
-            # Net long-term gain already realized this year (ledger): rides the same line as home and rental sale
-            # gains, so it is in AGI/NIIT/IRMAA MAGI and the cascade taxes it (and nets losses against it) as LTCG.
-            home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + float(_seed_yr['gain_ltcg'])
-            row['realized_ledger_ltcg_gain'] = float(_seed_yr['gain_ltcg'])
-        # Other Asset sale (start-up equity, art ...): the long-term gain rides the same LTCG line; collectible
-        # and short-term gains are taxed as a fixed amount below (projection_stages/other_asset_sale_tax.py).
-        _oa_gains = _other_asset_sale.sale_gains(c, year)
-        if _oa_gains.ltcg_gain > 0:
-            home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + _oa_gains.ltcg_gain
-        # Note Receivable installment gain (projection_stages/note_installment_gain.py): long-term on the same
-        # LTCG line; short-term stacked on ordinary income together with the Other Asset ordinary gains.
-        _note_gains = _note_installment.year_gains(_note_paid)
-        if _note_gains.lt > 0:
-            home_sale_ltcg_gain = float(home_sale_ltcg_gain or 0.0) + _note_gains.lt
-        _stack_gains = _oa_gains._replace(ordinary_gain=_oa_gains.ordinary_gain + _note_gains.st)
-        _note_stack_share = (_note_gains.st / _stack_gains.stacked_gain) if _stack_gains.stacked_gain > 0 else 0.0
-        sale_gain_in_agi = max(0.0, float(home_sale_ltcg_gain or 0.0))
-        if sale_gain_in_agi > 0:
-            irmaa_magi_current += sale_gain_in_agi
-            row['irmaa_magi_current'] = irmaa_magi_current
-            row['sale_cap_gain_in_agi'] = sale_gain_in_agi
-        def _oa_stacked_tax(_taxable, _agi, _g=_stack_gains, _sg=sale_gain_in_agi,
-                            _sb=_state_investment_inc + _rental_state_taxed_gain):
-            return _gain_stacking.other_asset_stacked_tax(
-                c, year, filing, _compute_fed_tax_path, _state_tax_at, _taxable, _agi, _g, _sg, _sb,
-                note_int_yr + portfolio_ordinary + portfolio_qualified,
-                row.get('_niit_ws_taxable', 0), row.get('_niit_hs_taxable', 0))
-
-        _stack_tax_total = 0.0  # federal + state + NIIT on the stacked (collectible / short-term) gains
-        if _oa_gains.items or _note_gains.st > 0:
-            _oa_tax = _oa_stacked_tax(taxable_inc, agi)
-            _stack_tax_total = _oa_tax.total
-            if _oa_tax.total > 0:
-                total_tax += _oa_tax.total
-                total_tax_pre_niit += _oa_tax.total
-                _rental_fixed_tax += _oa_tax.total
-                row['total_tax'] = total_tax
-                row['net_income'] = row['gross_income'] - total_tax
-            if _stack_gains.stacked_gain > 0:
-                irmaa_magi_current += _stack_gains.stacked_gain
-                row['irmaa_magi_current'] = irmaa_magi_current
-        if _oa_gains.items:
-            row['other_asset_sale_ltcg_gain'] = _oa_gains.ltcg_gain
-            row['other_asset_sale_collectible_gain'] = _oa_gains.collectible_gain
-            row['other_asset_sale_ordinary_gain'] = _oa_gains.ordinary_gain
-            row['other_asset_sale_stacked_tax'] = _stack_tax_total * (1.0 - _note_stack_share)
-        if _note_gains.total > 0:
-            row['note_gain_st'] = _note_gains.st
-            row['note_gain_lt'] = _note_gains.lt
-            row['note_gain_stacked_tax'] = _stack_tax_total * _note_stack_share
-
+        (_note_gains, _note_stack_share, _oa_gains, _oa_stacked_tax, _rental_fixed_tax,
+         _rental_state_taxed_gain, _stack_gains, _stack_tax_total, _state_investment_inc, _state_tax_at,
+         home_sale_ltcg_gain, home_sale_ltcg_tax, irmaa_magi_current, sale_gain_in_agi, total_tax,
+         total_tax_pre_niit) = _year_rental_sale_and_gain_stack_tax(
+            _compute_fed_tax_path=_compute_fed_tax_path, _fed_brackets_path=_fed_brackets_path,
+            _note_paid=_note_paid, _ordinary_fed_tax_path=_ordinary_fed_tax_path, _rental_book=_rental_book,
+            _rental_year=_rental_year, _seed_yr=_seed_yr, agi=agi, c=c, earned_net=earned_net, filing=filing,
+            h_over_65=h_over_65, home_sale_ltcg_gain=home_sale_ltcg_gain,
+            home_sale_ltcg_tax=home_sale_ltcg_tax, irmaa_magi_current=irmaa_magi_current,
+            nonqual_ann=nonqual_ann, note_int_yr=note_int_yr, portfolio_ordinary=portfolio_ordinary,
+            portfolio_qualified=portfolio_qualified, retirement_dist=retirement_dist, roth_conv=roth_conv,
+            row=row, ss_taxable=ss_taxable, state_tax=state_tax, taxable_inc=taxable_inc,
+            total_tax=total_tax, total_tax_pre_niit=total_tax_pre_niit, year=year)
         # ── Apply Trust portfolio growth BEFORE withdrawal cascade ────────────
         # (Trust growth is now applied at end-of-year with all other accounts below)
 
@@ -1220,142 +1414,25 @@ def run_deterministic_projection_stage(c):
             row.setdefault('agi_ordinary', row['agi'])
             row['agi'] = row['agi'] + _stack_gains.stacked_gain
 
-        # ── DAF carryforward make-up (design doc Stage 10, sub-stage #8) ─────
-        # `agi` above is a first-pass estimate computed before the elective-
-        # withdrawal sizing loop (Priority 3/4b) ran; by this point in the
-        # cascade it has converged (Priority 3/4b are the only places agi is
-        # still mutated). See withdrawal_cascade_daf_makeup.py's
-        # apply_daf_carryforward_makeup docstring for the full rationale.
-        _daf_makeup = _apply_daf_carryforward_makeup(
-            row, year=year, agi=agi, daf_agi_limit_pct=daf_agi_limit_pct,
-            daf_agi_limit=daf_agi_limit, daf_deduction_carryforward=daf_deduction_carryforward,
-            item_ded=item_ded, std_ded=std_ded, qbi_ded=qbi_ded, qbi_elig=c['qbi_elig'],
-            fed_tax=fed_tax, taxable_inc=taxable_inc, total_tax=total_tax, gap=gap,
-            char=char, ded=ded, daf_deduction_yr=daf_deduction_yr,
-            total_spend_need=total_spend_need, other_cash_need_yr=other_cash_need_yr,
-            filing=filing, brk_inf=c['brk_inf'], compute_fed_tax_fn=_compute_fed_tax_path,
-        )
-        gap = _daf_makeup.gap
-        fed_tax = _daf_makeup.fed_tax
-        taxable_inc = _daf_makeup.taxable_inc
-        total_tax = _daf_makeup.total_tax
-        char = _daf_makeup.char
-        item_ded = _daf_makeup.item_ded
-        ded = _daf_makeup.ded
-        daf_deduction_yr = _daf_makeup.daf_deduction_yr
-        daf_deduction_carryforward = _daf_makeup.daf_deduction_carryforward
-
-        # ── Priority 4c, Priority 5, and unfunded-gap/surplus sweep ──────────
-        # (design doc Stage 10, sub-stages #9, #10, #11)
-        _final_draws = _apply_final_draws(
-            c, bal, row, year=year, gap=gap, hsa_bank_balance=hsa_bank_balance,
-            hsa_wd=hsa_wd, spend=spend, emit=emit,
-        )
-        gap = _final_draws.gap
-        hsa_bank_balance = _final_draws.hsa_bank_balance
-        hsa_wd = _final_draws.hsa_wd
-        roth_wd = _final_draws.roth_wd
-        h_roth_wd = _final_draws.h_roth_wd
-        w_roth_wd = _final_draws.w_roth_wd
-        surplus = _final_draws.surplus
-
-        # ── Advanced modules: equity-comp long-term-gain and AMT post-pass ───
-        # Extracted to amt_equity_comp_true_up.apply_amt_and_equity_comp_true_up
-        # (ticket 3.10 step 6). See that module's docstring for why
-        # total_tax/amt_credit_carry come back via Stage11Result rather than
-        # propagating through the function boundary on their own, and why
-        # the report fields are Optional.
-        _stage11 = _apply_amt_and_equity_comp_true_up(
-            c,
-            year=year,
-            filing=filing,
-            equity_on=_equity_on,
-            equity_events=_equity_events,
-            taxable_inc=taxable_inc,
-            fed_tax=fed_tax,
-            total_tax=total_tax,
-            amt_credit_carry=amt_credit_carry,
-            bal=bal,
-        )
-        total_tax = _stage11.total_tax
-        amt_credit_carry = _stage11.amt_credit_carry
-        if _stage11.equity_comp_ltcg_gain is not None:
-            row['equity_comp_ltcg_gain'] = _stage11.equity_comp_ltcg_gain
-            row['equity_comp_ltcg_tax'] = _stage11.equity_comp_ltcg_tax
-        if _stage11.amt_tax is not None:
-            row['amt_tax'] = _stage11.amt_tax
-            row['amt_credit_used'] = _stage11.amt_credit_used
-            row['amt_credit_carryforward'] = _stage11.amt_credit_carryforward
-
-        # total_tax already includes current-year LTCG and NIIT from the fixed-point pass above.
-        row['total_tax'] = total_tax
-
-        # ── Effective marginal rate ─────────────────────────────────────────
-        # See `compute_effective_marginal_rate` in effective_marginal_rate.py
-        # for the full rationale (SS torpedo, why IRMAA is/isn't perturbed,
-        # why both sides of the delta are recomputed through the same calls).
-        row['effective_marginal_rate'], row['effective_marginal_rate_irmaa_cliff'] = (
-            _compute_effective_marginal_rate(
-                c,
-                year=year,
-                filing=filing,
-                agi=agi,
-                ded=ded,
-                ss_taxable=ss_taxable,
-                ss_total=ss_total,
-                portfolio_tax_exempt=portfolio_tax_exempt,
-                earned_net=earned_net,
-                retirement_dist=retirement_dist,
-                ira_wd=ira_wd,
-                note_int_yr=note_int_yr,
-                portfolio_ordinary=portfolio_ordinary,
-                portfolio_qualified=portfolio_qualified,
-                nonqual_ann=nonqual_ann,
-                roth_conv=roth_conv,
-                nii=row.get('nii', 0.0),
-                n_medicare=n_medicare,
-                irmaa_magi_current=irmaa_magi_current,
-                h_over_65=h_over_65,
-                compute_fed_tax=_compute_fed_tax_path,
-                irmaa_tier=_irmaa_tier_path,
-            )
-        )
-
-        row['net_income'] = row.get('gross_income', agi) - total_tax
-
-        # ── Canonical cash-flow breakdown (single source of truth) ───────────
-        # Extracted to cashflow_breakdown.compute_cashflow_breakdown (ticket
-        # 3.10 step 4): read-only reshape of fields already finalized on
-        # `row` by this point in the cascade. See that module's docstring
-        # for the reconciliation guarantees (verified exact in
-        # tests/test_cashflow_breakdown_single_source_of_truth.py) and why
-        # it takes the whole `row` dict rather than an enumerated param list.
-        row['cashflow_breakdown'], row['gross_cash_flow_yr'] = _compute_cashflow_breakdown(row)
-
-        # ── Portfolio growth (EOY) + annuity PV + Net Worth ──────────────────
-        # Extracted to portfolio_growth_and_net_worth.apply_portfolio_growth_
-        # and_net_worth (ticket 3.10 step: Stage 14, last stage in the loop).
-        # Mutates `bal` (growth) and `row` (balances, PVs, net-worth/liability
-        # breakdown) in place; nothing it computes is read again this year or
-        # carried into the next, so it returns None. See that module's
-        # docstring for the full rationale.
-        _apply_portfolio_growth_and_net_worth(
-            c,
-            year=year,
-            h_alive=h_alive,
-            w_alive=w_alive,
-            bal=bal,
-            row=row,
-            emit=emit,
-            home_equity=home_equity,
-            home_val=home_val,
-            autos_val=autos_val,
-            startup=startup,
-            note_bal=note_bal,
-            cst_balance=cst_balance,
-            mort_bal_yr=mort_bal_yr,
-            rental_equity=row.get('rental_equity'),
-            rental_mortgage_balance=float(row.get('rental_mortgage_balance', 0.0) or 0.0),
-        )
-        rows.append(row)
+        (char, daf_deduction_carryforward, daf_deduction_yr, ded, fed_tax, gap, hsa_bank_balance, hsa_wd,
+         item_ded, taxable_inc, total_tax) = _year_daf_makeup_and_final_sweep(
+            _compute_fed_tax_path=_compute_fed_tax_path, agi=agi, bal=bal, c=c, char=char,
+            daf_agi_limit=daf_agi_limit, daf_agi_limit_pct=daf_agi_limit_pct,
+            daf_deduction_carryforward=daf_deduction_carryforward, daf_deduction_yr=daf_deduction_yr,
+            ded=ded, emit=emit, fed_tax=fed_tax, filing=filing, gap=gap, hsa_bank_balance=hsa_bank_balance,
+            hsa_wd=hsa_wd, item_ded=item_ded, other_cash_need_yr=other_cash_need_yr, qbi_ded=qbi_ded,
+            row=row, spend=spend, std_ded=std_ded, taxable_inc=taxable_inc,
+            total_spend_need=total_spend_need, total_tax=total_tax, year=year)
+        amt_credit_carry, total_tax = _year_post_pass_and_net_worth(
+            _compute_fed_tax_path=_compute_fed_tax_path, _equity_events=_equity_events,
+            _equity_on=_equity_on, _irmaa_tier_path=_irmaa_tier_path, agi=agi,
+            amt_credit_carry=amt_credit_carry, autos_val=autos_val, bal=bal, c=c, cst_balance=cst_balance,
+            ded=ded, earned_net=earned_net, emit=emit, fed_tax=fed_tax, filing=filing, h_alive=h_alive,
+            h_over_65=h_over_65, home_equity=home_equity, home_val=home_val, ira_wd=ira_wd,
+            irmaa_magi_current=irmaa_magi_current, mort_bal_yr=mort_bal_yr, n_medicare=n_medicare,
+            nonqual_ann=nonqual_ann, note_bal=note_bal, note_int_yr=note_int_yr,
+            portfolio_ordinary=portfolio_ordinary, portfolio_qualified=portfolio_qualified,
+            portfolio_tax_exempt=portfolio_tax_exempt, retirement_dist=retirement_dist, roth_conv=roth_conv,
+            row=row, rows=rows, ss_taxable=ss_taxable, ss_total=ss_total, startup=startup,
+            taxable_inc=taxable_inc, total_tax=total_tax, w_alive=w_alive, year=year)
     return rows

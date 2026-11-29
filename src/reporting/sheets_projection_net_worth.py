@@ -35,7 +35,7 @@ from .workbook_common import (
 )
 
 
-def build_sheet5(ws, c, rows):
+def build_sheet_net_worth_projection(ws, c, rows):
     """Net Worth Projection"""
     ws.sheet_view.showGridLines = False
     ws.freeze_panes = 'D3'

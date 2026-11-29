@@ -1,6 +1,6 @@
 """Integration tests for Phase D Tier 1C extracted projection sheet modules.
 
-Verifies that the extraction of build_sheet5-8 into separate concern-specific
+Verifies that the extraction of build_sheet_net_worth_projection-8 into separate concern-specific
 modules maintains correct functionality and avoids circular imports.
 """
 
@@ -12,28 +12,28 @@ import pytest
 def test_all_sheet_builders_importable_from_facade():
     """Verify all 4 projection sheet builders can be imported from facade."""
     from src.reporting.sheets_projection_facade import (
-        build_sheet5, build_sheet6, build_sheet7, build_sheet8
+        build_sheet_net_worth_projection, build_sheet_cash_flow_projection, build_sheet_lifetime_tax, build_sheet_charts_dashboard
     )
-    assert callable(build_sheet5)
-    assert callable(build_sheet6)
-    assert callable(build_sheet7)
-    assert callable(build_sheet8)
+    assert callable(build_sheet_net_worth_projection)
+    assert callable(build_sheet_cash_flow_projection)
+    assert callable(build_sheet_lifetime_tax)
+    assert callable(build_sheet_charts_dashboard)
 
 
 def test_all_sheet_builders_importable_from_package():
     """Verify all sheet builders are exported from reporting package __init__."""
     from src.reporting import (
-        build_sheet1, build_sheet2, build_sheet3, build_sheet4,
-        build_sheet5, build_sheet6, build_sheet7, build_sheet8
+        build_sheet_executive_summary, build_sheet_assumptions, build_sheet_balance_sheet, build_sheet_asset_allocation,
+        build_sheet_net_worth_projection, build_sheet_cash_flow_projection, build_sheet_lifetime_tax, build_sheet_charts_dashboard
     )
-    assert callable(build_sheet1)
-    assert callable(build_sheet2)
-    assert callable(build_sheet3)
-    assert callable(build_sheet4)
-    assert callable(build_sheet5)
-    assert callable(build_sheet6)
-    assert callable(build_sheet7)
-    assert callable(build_sheet8)
+    assert callable(build_sheet_executive_summary)
+    assert callable(build_sheet_assumptions)
+    assert callable(build_sheet_balance_sheet)
+    assert callable(build_sheet_asset_allocation)
+    assert callable(build_sheet_net_worth_projection)
+    assert callable(build_sheet_cash_flow_projection)
+    assert callable(build_sheet_lifetime_tax)
+    assert callable(build_sheet_charts_dashboard)
 
 
 def test_facade_routes_to_correct_modules():
@@ -44,23 +44,23 @@ def test_facade_routes_to_correct_modules():
     from src.reporting import sheets_projection_tax
     from src.reporting import sheets_projection_charts
 
-    assert sheets_projection_facade.build_sheet5 is sheets_projection_net_worth.build_sheet5
-    assert sheets_projection_facade.build_sheet6 is sheets_projection_cashflow.build_sheet6
-    assert sheets_projection_facade.build_sheet7 is sheets_projection_tax.build_sheet7
-    assert sheets_projection_facade.build_sheet8 is sheets_projection_charts.build_sheet8
+    assert sheets_projection_facade.build_sheet_net_worth_projection is sheets_projection_net_worth.build_sheet_net_worth_projection
+    assert sheets_projection_facade.build_sheet_cash_flow_projection is sheets_projection_cashflow.build_sheet_cash_flow_projection
+    assert sheets_projection_facade.build_sheet_lifetime_tax is sheets_projection_tax.build_sheet_lifetime_tax
+    assert sheets_projection_facade.build_sheet_charts_dashboard is sheets_projection_charts.build_sheet_charts_dashboard
 
 
 def test_extracted_modules_have_correct_signatures():
     """Verify each extracted build_sheet function has correct parameters."""
-    from src.reporting.sheets_projection_net_worth import build_sheet5
-    from src.reporting.sheets_projection_cashflow import build_sheet6
-    from src.reporting.sheets_projection_tax import build_sheet7
-    from src.reporting.sheets_projection_charts import build_sheet8
+    from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
+    from src.reporting.sheets_projection_cashflow import build_sheet_cash_flow_projection
+    from src.reporting.sheets_projection_tax import build_sheet_lifetime_tax
+    from src.reporting.sheets_projection_charts import build_sheet_charts_dashboard
 
-    sig5 = inspect.signature(build_sheet5)
-    sig6 = inspect.signature(build_sheet6)
-    sig7 = inspect.signature(build_sheet7)
-    sig8 = inspect.signature(build_sheet8)
+    sig5 = inspect.signature(build_sheet_net_worth_projection)
+    sig6 = inspect.signature(build_sheet_cash_flow_projection)
+    sig7 = inspect.signature(build_sheet_lifetime_tax)
+    sig8 = inspect.signature(build_sheet_charts_dashboard)
 
     assert 'ws' in sig5.parameters
     assert 'c' in sig5.parameters

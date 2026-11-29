@@ -1161,6 +1161,373 @@ def _holding_period_diagnostics(c, projection_rows):
         return {'holding_period_source': 'error', 'holding_period_error': str(_ex)}
 
 
+def _optimizer_override_allocation(
+        age, base_equity_pct, c, capital_market_diagnostics, concentration, coverage, equity_boost,
+        fixed_income_coverage_pv, funded_ratio, glide_mode, human_capital, liquid_nw, optimizer_override_sum,
+        projection_rows, raw_optimizer_override, risk_score, selected_mode, stability,
+        total_portfolio_for_coverage, withdrawal_rate, years_to_ret):
+    """Optimizer mode with explicit per-class override percentages."""
+    canonical_override = {}
+    for _k, _v in raw_optimizer_override.items():
+        _cls = _ap.canonical_asset_class(_k)
+        if _cls in ASSET_CLASSES:
+            try:
+                _val = float(_v or 0.0)
+            except Exception:
+                _val = 0.0
+            canonical_override[_cls] = max(0.0, _val)
+    _sum = sum(canonical_override.values())
+    if _sum > 0:
+        explicit_targets = {cls: canonical_override.get(cls, 0.0) / _sum for cls in ASSET_CLASSES}
+    else:
+        explicit_targets = {}
+    explicit_targets, alternate_map = _apply_alternate_first_targets(c, explicit_targets)
+    original_explicit_targets = dict(explicit_targets)
+    # Existing-asset coverage must affect the active liquid recommendation,
+    # not just the side-by-side report view.  If guaranteed income / note
+    # receivable PV fully covers the fixed-income sleeve, all fixed-income
+    # sub-sleeves are removed before liquid targets are normalized so the
+    # workbook does not recommend unnecessary bond purchases.
+    explicit_targets, coverage_adjustments = _adjust_liquid_targets_for_existing_coverage(
+        c, explicit_targets, coverage, liquid_nw, total_portfolio_for_coverage
+    )
+    total_targets = dict(original_explicit_targets)
+    total_targets['Bonds/Fixed Income'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
+    total_targets['REITs/Real Estate'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
+    disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
+    equity_pct = sum(explicit_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
+    return {
+        'total_targets': total_targets,
+        'liquid_targets': dict(explicit_targets),
+        'equity_pct': equity_pct,
+        'risk_score': risk_score,
+        'human_capital': human_capital,
+        'bond_pv': fixed_income_coverage_pv,
+        'funded_ratio': funded_ratio,
+        'home_equity': coverage['home_equity_allocation_value'],
+        'allocation_coverage': coverage,
+        'disabled_asset_classes': disabled_classes,
+        'diagnostics': {
+            'age': age,
+            'withdrawal_rate': withdrawal_rate,
+            'base_equity_pct': base_equity_pct,
+            'equity_boost_from_bonds': equity_boost,
+            'glide_path_mode': glide_mode,
+            'years_to_retirement': years_to_ret,
+            'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
+            'concentration': concentration,
+            'stability_factor': stability,
+            'fixed_income_coverage_sources': coverage['fixed_income_included_sources'],
+            'fixed_income_excluded_sources': coverage['fixed_income_excluded_sources'],
+            'home_equity_counts_toward_reit': coverage['home_equity_counts_toward_reit'],
+            'disabled_asset_classes': disabled_classes,
+            'alternate_first_map': alternate_map,
+            'coverage_adjustments': coverage_adjustments,
+            'asset_class_selection_action': c.get('asset_class_selection_action', {}),
+            'asset_class_constraints': c.get('asset_class_overrides', {}),
+            'capital_market_assumptions': capital_market_diagnostics,
+            'allocation_policy_mode': 'optimizer_override_pct',
+            'allocation_selection_mode': selected_mode,
+            'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
+            'optimizer_override_sum': optimizer_override_sum,
+            'optimizer_override_normalized': abs(optimizer_override_sum - 1.0) > 0.0001,
+            'optimizer_recommendation_comment': getattr(_ap, 'OPTIMIZER_RECOMMENDATION_COMMENT', ''),
+            **_holding_period_diagnostics(c, projection_rows),
+        },
+    }
+
+
+def _explicit_target_allocation(
+        age, base_equity_pct, c, capital_market_diagnostics, concentration, coverage, equity_boost,
+        fixed_income_coverage_pv, force_mode, funded_ratio, glide_mode, human_capital, liquid_nw,
+        projection_rows, raw_target_sum, raw_targets, risk_score, selected_mode, stability,
+        total_portfolio_for_coverage, withdrawal_rate, years_to_ret):
+    """Simple target-mix mode: the user's per-class target percentages."""
+    explicit_targets = _ap.normalize_targets(raw_targets)
+    explicit_targets, alternate_map = _apply_alternate_first_targets(c, explicit_targets)
+    original_explicit_targets = dict(explicit_targets)
+    # Existing-asset coverage must affect the active liquid recommendation,
+    # not just the side-by-side report view.  If guaranteed income / note
+    # receivable PV fully covers the fixed-income sleeve, all fixed-income
+    # sub-sleeves are removed before liquid targets are normalized so the
+    # workbook does not recommend unnecessary bond purchases.
+    explicit_targets, coverage_adjustments = _adjust_liquid_targets_for_existing_coverage(
+        c, explicit_targets, coverage, liquid_nw, total_portfolio_for_coverage
+    )
+    total_targets = dict(original_explicit_targets)
+    total_targets['Bonds/Fixed Income'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
+    total_targets['REITs/Real Estate'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
+    disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
+    equity_pct = sum(explicit_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
+    optimizer_peer = None
+    if force_mode is None:
+        try:
+            optimizer_peer = compute_optimal_allocation(
+                c, force_mode=_ap.ALLOCATION_MODE_OPTIMIZER, projection_rows=projection_rows
+            )
+        except Exception as _ex:
+            optimizer_peer = {'error': str(_ex)}
+    return {
+        'total_targets': total_targets,
+        'liquid_targets': dict(explicit_targets),
+        'equity_pct': equity_pct,
+        'risk_score': risk_score,
+        'human_capital': human_capital,
+        'bond_pv': fixed_income_coverage_pv,
+        'funded_ratio': funded_ratio,
+        'home_equity': coverage['home_equity_allocation_value'],
+        'allocation_coverage': coverage,
+        'disabled_asset_classes': disabled_classes,
+        'diagnostics': {
+            'age': age,
+            'withdrawal_rate': withdrawal_rate,
+            'base_equity_pct': base_equity_pct,
+            'equity_boost_from_bonds': equity_boost,
+            'glide_path_mode': glide_mode,
+            'years_to_retirement': years_to_ret,
+            'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
+            'concentration': concentration,
+            'stability_factor': stability,
+            'fixed_income_coverage_sources': coverage['fixed_income_included_sources'],
+            'fixed_income_excluded_sources': coverage['fixed_income_excluded_sources'],
+            'home_equity_counts_toward_reit': coverage['home_equity_counts_toward_reit'],
+            'disabled_asset_classes': disabled_classes,
+            'alternate_first_map': alternate_map,
+            'coverage_adjustments': coverage_adjustments,
+            'asset_class_selection_action': c.get('asset_class_selection_action', {}),
+            'asset_class_constraints': c.get('asset_class_overrides', {}),
+            'capital_market_assumptions': capital_market_diagnostics,
+            'allocation_policy_mode': 'user_target_pct',
+            'allocation_selection_mode': selected_mode,
+            'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
+            'allocation_target_sum': raw_target_sum,
+            'allocation_target_normalized': abs(raw_target_sum - 1.0) > 0.0001,
+            'optimizer_recommendation': optimizer_peer,
+            'optimizer_recommendation_comment': getattr(_ap, 'OPTIMIZER_RECOMMENDATION_COMMENT', ''),
+            **_holding_period_diagnostics(c, projection_rows),
+        },
+    }
+
+
+def _tangency_allocation(
+        age, c, capital_market_diagnostics, coverage, fixed_income_coverage_pv, funded_ratio, glide_mode,
+        human_capital, projection_rows, risk_score, selected_mode, stability, total_portfolio_for_coverage,
+        withdrawal_rate, years_to_ret):
+    """Pure tangency (long-only max-Sharpe) portfolio mode."""
+    # Pure tangency portfolio: the single long-only, max-Sharpe portfolio
+    # across the enabled, uncovered asset classes, with no risk-tolerance
+    # ceiling or glide path applied -- unlike every other mode above,
+    # this is a textbook mean-variance solve, not a household-risk-aware
+    # recommendation. It still respects each class's Include/Exclude/
+    # Consider-alternate-first choice on the Asset-Class Allocation
+    # Policy page: a class marked "consider alternate first" and mapped
+    # to a non-liquid source (guaranteed income, home equity, ...) with
+    # real coverage value is excluded here too, via the same
+    # _covered_existing_asset_classes() used by the other modes -- if
+    # this household's annuities/home equity already fill the
+    # fixed-income/real-estate role, tangency is scoped to the liquid
+    # growth dollars it doesn't otherwise decide, driven entirely by
+    # that input screen rather than a hardcoded class list.
+    _tangency_covered_classes = _covered_existing_asset_classes(
+        c, coverage, c.get('allocation_target_pct') or {}, total_portfolio_for_coverage
+    )
+    tangency_classes = [
+        cls for cls in ASSET_CLASSES
+        if allocation_class_enabled(c, cls) and cls not in _tangency_covered_classes
+    ]
+    disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
+    if not tangency_classes:
+        tangency_classes = ['US Large Cap']
+    rf = risk_free_rate(c)
+    n_tan = len(tangency_classes)
+    if n_tan == 1:
+        liquid_targets = {tangency_classes[0]: 1.0}
+    else:
+        mu_tan = np.array([float(ASSET_CLASSES[cls].get('ret', 0.0) or 0.0) for cls in tangency_classes], dtype=float)
+        cov_tan = build_covariance_matrix(tangency_classes) + np.eye(n_tan) * 1e-6
+        min_w_tan, max_w_tan = _asset_class_bounds(
+            tangency_classes, c.get('asset_class_overrides', {}), TANGENCY_CLASS_CAPS, default_cap=1.0
+        )
+        bounds_tan = [(float(min_w_tan[i]), float(max_w_tan[i])) for i in range(n_tan)]
+        w_tan = _max_sharpe_weights(mu_tan, cov_tan, rf, bounds_tan)
+        liquid_targets = {tangency_classes[i]: float(w_tan[i]) for i in range(n_tan)}
+    total_targets = dict(liquid_targets)
+    total_targets['Bonds/Fixed Income'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
+    total_targets['REITs/Real Estate'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
+    equity_pct_tan = sum(liquid_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
+    return {
+        'total_targets': total_targets,
+        'liquid_targets': liquid_targets,
+        'equity_pct': equity_pct_tan,
+        'risk_score': risk_score,
+        'human_capital': human_capital,
+        'bond_pv': fixed_income_coverage_pv,
+        'funded_ratio': funded_ratio,
+        'home_equity': coverage['home_equity_allocation_value'],
+        'allocation_coverage': coverage,
+        'disabled_asset_classes': disabled_classes,
+        'diagnostics': {
+            'age': age,
+            'withdrawal_rate': withdrawal_rate,
+            'risk_free_rate': rf,
+            'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
+            'disabled_asset_classes': disabled_classes,
+            'asset_class_selection_action': c.get('asset_class_selection_action', {}),
+            'asset_class_constraints': c.get('asset_class_overrides', {}),
+            'capital_market_assumptions': capital_market_diagnostics,
+            'allocation_policy_mode': 'tangency_portfolio',
+            'allocation_selection_mode': selected_mode,
+            'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
+            'optimizer_recommendation_comment': getattr(_ap, 'TANGENCY_RECOMMENDATION_COMMENT', ''),
+            # Not used by tangency's own solve (no risk-tolerance ceiling
+            # or glide path is applied here), but human_capital above is
+            # still computed from these inputs, so surface them for
+            # report consistency with the other modes rather than
+            # omitting them (see sheets_allocation_helpers.py's Allocation Policy
+            # Inputs section, which reads these from every mode).
+            'years_to_retirement': years_to_ret,
+            'stability_factor': stability,
+            'glide_path_mode': glide_mode,
+            **_holding_period_diagnostics(c, projection_rows),
+        },
+    }
+
+
+def _real_loss_aware_allocation(
+        age, c, capital_market_diagnostics, coverage, fixed_income_coverage_pv, funded_ratio, glide_mode,
+        human_capital, projection_rows, risk_score, selected_mode, stability, total_portfolio_for_coverage,
+        withdrawal_rate, years_to_ret):
+    """Holding-period real-loss-aware portfolio mode."""
+    # Holding-period real-loss-aware portfolio: like tangency, this is a
+    # full-universe solve across the enabled/uncovered asset classes with
+    # no risk-tolerance ceiling or glide path -- but instead of a single
+    # Sharpe-maximizing solve, it splits today's liquid balance into
+    # holding-period buckets (src/holding_period.py) and solves each
+    # bucket's own mean-variance-plus-real-loss-penalty portfolio
+    # (_real_loss_aware_weights, src/real_loss_curves.py) at that
+    # bucket's representative holding period, then blends the bucket
+    # solutions by dollar share. Same Include/Exclude/Consider-alternate-
+    # first eligibility as tangency, via the same
+    # _covered_existing_asset_classes() helper.
+    try:
+        from . import holding_period as _hp
+        from . import real_loss_curves as _rlc
+    except ImportError:  # pragma: no cover - direct script-style imports
+        import holding_period as _hp
+        import real_loss_curves as _rlc
+
+    _rl_covered_classes = _covered_existing_asset_classes(
+        c, coverage, c.get('allocation_target_pct') or {}, total_portfolio_for_coverage
+    )
+    rl_classes = [
+        cls for cls in ASSET_CLASSES
+        if allocation_class_enabled(c, cls) and cls not in _rl_covered_classes
+    ]
+    disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
+    if not rl_classes:
+        rl_classes = ['US Large Cap']
+    rf = risk_free_rate(c)
+    risk_aversion = float(c.get('real_loss_aware_risk_aversion', 3.0) or 3.0)
+    real_loss_weight = float(c.get('real_loss_aware_weight', 1.0) or 1.0)
+
+    _rl_buckets = c.get('_holding_period_buckets') or {}
+    _rl_curves = _rlc.load_real_loss_curves(c)
+    if _rl_buckets:
+        bucket_shares = {label: float(info.get('share', 0.0) or 0.0) for label, info in _rl_buckets.items()}
+    else:
+        # No computed holding-period profile (this mode wasn't reached
+        # through the two-pass discovery path -- e.g. a peer/preview
+        # call). Fall back to a single bucket at the plan's remaining
+        # horizon so the mode still returns a sensible portfolio.
+        _fallback_years = _hp.withdrawal_weighted_horizon([], c)
+        bucket_shares = {'plan_horizon': 1.0}
+        _rl_bucket_years = {'plan_horizon': _fallback_years}
+    if _rl_buckets:
+        _rl_bucket_years = {
+            label: _hp.DEFAULT_BUCKET_MIDPOINTS.get(label, 10) for label in bucket_shares
+        }
+
+    n_rl = len(rl_classes)
+    mu_rl = np.array([float(ASSET_CLASSES[cls].get('ret', 0.0) or 0.0) for cls in rl_classes], dtype=float)
+    min_w_rl, max_w_rl = _asset_class_bounds(
+        rl_classes, c.get('asset_class_overrides', {}), TANGENCY_CLASS_CAPS, default_cap=1.0
+    )
+    bounds_rl = [(float(min_w_rl[i]), float(max_w_rl[i])) for i in range(n_rl)]
+    cov_rl = build_covariance_matrix(rl_classes) + np.eye(n_rl) * 1e-6 if n_rl > 1 else None
+
+    blended = np.zeros(n_rl)
+    bucket_solutions = {}
+    _bshare_sum = sum(max(0.0, s) for s in bucket_shares.values())
+    for label, share in bucket_shares.items():
+        if share <= 0:
+            continue
+        years = _rl_bucket_years.get(label, 10)
+        real_loss_vec = np.array(
+            [_rlc.real_loss_prob(cls, years, curves=_rl_curves) for cls in rl_classes], dtype=float
+        )
+        if n_rl == 1:
+            w_bucket = np.array([1.0])
+        else:
+            w_bucket = _real_loss_aware_weights(
+                mu_rl, cov_rl, real_loss_vec, bounds_rl,
+                risk_aversion=risk_aversion, real_loss_weight=real_loss_weight,
+            )
+        bucket_solutions[label] = {rl_classes[i]: float(w_bucket[i]) for i in range(n_rl)}
+        blended += share * w_bucket
+    if _bshare_sum > 0:
+        blended = blended / _bshare_sum
+    else:
+        blended = np.ones(n_rl) / n_rl
+
+    liquid_targets = {rl_classes[i]: float(blended[i]) for i in range(n_rl)}
+    total_targets = dict(liquid_targets)
+    total_targets['Bonds/Fixed Income'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
+    total_targets['REITs/Real Estate'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
+    equity_pct_rl = sum(liquid_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
+    return {
+        'total_targets': total_targets,
+        'liquid_targets': liquid_targets,
+        'equity_pct': equity_pct_rl,
+        'risk_score': risk_score,
+        'human_capital': human_capital,
+        'bond_pv': fixed_income_coverage_pv,
+        'funded_ratio': funded_ratio,
+        'home_equity': coverage['home_equity_allocation_value'],
+        'allocation_coverage': coverage,
+        'disabled_asset_classes': disabled_classes,
+        'diagnostics': {
+            'age': age,
+            'withdrawal_rate': withdrawal_rate,
+            'risk_free_rate': rf,
+            'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
+            'disabled_asset_classes': disabled_classes,
+            'asset_class_selection_action': c.get('asset_class_selection_action', {}),
+            'asset_class_constraints': c.get('asset_class_overrides', {}),
+            'capital_market_assumptions': capital_market_diagnostics,
+            'allocation_policy_mode': 'real_loss_aware_portfolio',
+            'allocation_selection_mode': selected_mode,
+            'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
+            'real_loss_aware_bucket_shares': bucket_shares,
+            'real_loss_aware_bucket_solutions': bucket_solutions,
+            'real_loss_aware_bucket_years': _rl_bucket_years,
+            'real_loss_aware_risk_aversion': risk_aversion,
+            'real_loss_aware_weight': real_loss_weight,
+            'optimizer_recommendation_comment': getattr(_ap, 'REAL_LOSS_AWARE_RECOMMENDATION_COMMENT', ''),
+            # Not used by this mode's own per-bucket solve (no risk-
+            # tolerance ceiling or glide path is applied here), but
+            # human_capital above is still computed from these inputs,
+            # so surface them for report consistency with the other
+            # modes rather than omitting them (see sheets_allocation_helpers.py's
+            # Allocation Policy Inputs section, which reads these from
+            # every mode).
+            'years_to_retirement': years_to_ret,
+            'stability_factor': stability,
+            'glide_path_mode': glide_mode,
+            **_holding_period_diagnostics(c, projection_rows),
+        },
+    }
+
+
 def compute_optimal_allocation(c, force_mode=None, projection_rows=None):
     """Compute target allocation using either user targets or optimizer recommendation.
 
@@ -1259,74 +1626,16 @@ def compute_optimal_allocation(c, force_mode=None, projection_rows=None):
             raw_optimizer_override[_ap.canonical_asset_class(_cls)] = 0.0
     optimizer_override_sum = _ap.target_total(raw_optimizer_override) if raw_optimizer_override else 0.0
     if selected_mode == _ap.ALLOCATION_MODE_OPTIMIZER and optimizer_override_sum > 0:
-        canonical_override = {}
-        for _k, _v in raw_optimizer_override.items():
-            _cls = _ap.canonical_asset_class(_k)
-            if _cls in ASSET_CLASSES:
-                try:
-                    _val = float(_v or 0.0)
-                except Exception:
-                    _val = 0.0
-                canonical_override[_cls] = max(0.0, _val)
-        _sum = sum(canonical_override.values())
-        if _sum > 0:
-            explicit_targets = {cls: canonical_override.get(cls, 0.0) / _sum for cls in ASSET_CLASSES}
-        else:
-            explicit_targets = {}
-        explicit_targets, alternate_map = _apply_alternate_first_targets(c, explicit_targets)
-        original_explicit_targets = dict(explicit_targets)
-        # Existing-asset coverage must affect the active liquid recommendation,
-        # not just the side-by-side report view.  If guaranteed income / note
-        # receivable PV fully covers the fixed-income sleeve, all fixed-income
-        # sub-sleeves are removed before liquid targets are normalized so the
-        # workbook does not recommend unnecessary bond purchases.
-        explicit_targets, coverage_adjustments = _adjust_liquid_targets_for_existing_coverage(
-            c, explicit_targets, coverage, liquid_nw, total_portfolio_for_coverage
-        )
-        total_targets = dict(original_explicit_targets)
-        total_targets['Bonds/Fixed Income'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
-        total_targets['REITs/Real Estate'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
-        disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
-        equity_pct = sum(explicit_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
-        return {
-            'total_targets': total_targets,
-            'liquid_targets': dict(explicit_targets),
-            'equity_pct': equity_pct,
-            'risk_score': risk_score,
-            'human_capital': human_capital,
-            'bond_pv': fixed_income_coverage_pv,
-            'funded_ratio': funded_ratio,
-            'home_equity': coverage['home_equity_allocation_value'],
-            'allocation_coverage': coverage,
-            'disabled_asset_classes': disabled_classes,
-            'diagnostics': {
-                'age': age,
-                'withdrawal_rate': withdrawal_rate,
-                'base_equity_pct': base_equity_pct,
-                'equity_boost_from_bonds': equity_boost,
-                'glide_path_mode': glide_mode,
-                'years_to_retirement': years_to_ret,
-                'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
-                'concentration': concentration,
-                'stability_factor': stability,
-                'fixed_income_coverage_sources': coverage['fixed_income_included_sources'],
-                'fixed_income_excluded_sources': coverage['fixed_income_excluded_sources'],
-                'home_equity_counts_toward_reit': coverage['home_equity_counts_toward_reit'],
-                'disabled_asset_classes': disabled_classes,
-                'alternate_first_map': alternate_map,
-                'coverage_adjustments': coverage_adjustments,
-                'asset_class_selection_action': c.get('asset_class_selection_action', {}),
-                'asset_class_constraints': c.get('asset_class_overrides', {}),
-                'capital_market_assumptions': capital_market_diagnostics,
-                'allocation_policy_mode': 'optimizer_override_pct',
-                'allocation_selection_mode': selected_mode,
-                'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
-                'optimizer_override_sum': optimizer_override_sum,
-                'optimizer_override_normalized': abs(optimizer_override_sum - 1.0) > 0.0001,
-                'optimizer_recommendation_comment': getattr(_ap, 'OPTIMIZER_RECOMMENDATION_COMMENT', ''),
-                **_holding_period_diagnostics(c, projection_rows),
-            },
-        }
+        return _optimizer_override_allocation(
+            age=age, base_equity_pct=base_equity_pct, c=c,
+            capital_market_diagnostics=capital_market_diagnostics, concentration=concentration,
+            coverage=coverage, equity_boost=equity_boost, fixed_income_coverage_pv=fixed_income_coverage_pv,
+            funded_ratio=funded_ratio, glide_mode=glide_mode, human_capital=human_capital,
+            liquid_nw=liquid_nw, optimizer_override_sum=optimizer_override_sum,
+            projection_rows=projection_rows, raw_optimizer_override=raw_optimizer_override,
+            risk_score=risk_score, selected_mode=selected_mode, stability=stability,
+            total_portfolio_for_coverage=total_portfolio_for_coverage, withdrawal_rate=withdrawal_rate,
+            years_to_ret=years_to_ret)
 
     # Simple/default target mix mode.  The user-facing allocation policy is one
     # target percentage per asset class, unless the UI toggle selects the
@@ -1344,279 +1653,34 @@ def compute_optimal_allocation(c, force_mode=None, projection_rows=None):
         _ap.ALLOCATION_MODE_TANGENCY, _ap.ALLOCATION_MODE_REAL_LOSS_AWARE,
     )
     if selected_mode not in _optimizer_family_modes and raw_targets and raw_target_sum > 0:
-        explicit_targets = _ap.normalize_targets(raw_targets)
-        explicit_targets, alternate_map = _apply_alternate_first_targets(c, explicit_targets)
-        original_explicit_targets = dict(explicit_targets)
-        # Existing-asset coverage must affect the active liquid recommendation,
-        # not just the side-by-side report view.  If guaranteed income / note
-        # receivable PV fully covers the fixed-income sleeve, all fixed-income
-        # sub-sleeves are removed before liquid targets are normalized so the
-        # workbook does not recommend unnecessary bond purchases.
-        explicit_targets, coverage_adjustments = _adjust_liquid_targets_for_existing_coverage(
-            c, explicit_targets, coverage, liquid_nw, total_portfolio_for_coverage
-        )
-        total_targets = dict(original_explicit_targets)
-        total_targets['Bonds/Fixed Income'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
-        total_targets['REITs/Real Estate'] = sum(original_explicit_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
-        disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
-        equity_pct = sum(explicit_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
-        optimizer_peer = None
-        if force_mode is None:
-            try:
-                optimizer_peer = compute_optimal_allocation(
-                    c, force_mode=_ap.ALLOCATION_MODE_OPTIMIZER, projection_rows=projection_rows
-                )
-            except Exception as _ex:
-                optimizer_peer = {'error': str(_ex)}
-        return {
-            'total_targets': total_targets,
-            'liquid_targets': dict(explicit_targets),
-            'equity_pct': equity_pct,
-            'risk_score': risk_score,
-            'human_capital': human_capital,
-            'bond_pv': fixed_income_coverage_pv,
-            'funded_ratio': funded_ratio,
-            'home_equity': coverage['home_equity_allocation_value'],
-            'allocation_coverage': coverage,
-            'disabled_asset_classes': disabled_classes,
-            'diagnostics': {
-                'age': age,
-                'withdrawal_rate': withdrawal_rate,
-                'base_equity_pct': base_equity_pct,
-                'equity_boost_from_bonds': equity_boost,
-                'glide_path_mode': glide_mode,
-                'years_to_retirement': years_to_ret,
-                'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
-                'concentration': concentration,
-                'stability_factor': stability,
-                'fixed_income_coverage_sources': coverage['fixed_income_included_sources'],
-                'fixed_income_excluded_sources': coverage['fixed_income_excluded_sources'],
-                'home_equity_counts_toward_reit': coverage['home_equity_counts_toward_reit'],
-                'disabled_asset_classes': disabled_classes,
-                'alternate_first_map': alternate_map,
-                'coverage_adjustments': coverage_adjustments,
-                'asset_class_selection_action': c.get('asset_class_selection_action', {}),
-                'asset_class_constraints': c.get('asset_class_overrides', {}),
-                'capital_market_assumptions': capital_market_diagnostics,
-                'allocation_policy_mode': 'user_target_pct',
-                'allocation_selection_mode': selected_mode,
-                'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
-                'allocation_target_sum': raw_target_sum,
-                'allocation_target_normalized': abs(raw_target_sum - 1.0) > 0.0001,
-                'optimizer_recommendation': optimizer_peer,
-                'optimizer_recommendation_comment': getattr(_ap, 'OPTIMIZER_RECOMMENDATION_COMMENT', ''),
-                **_holding_period_diagnostics(c, projection_rows),
-            },
-        }
+        return _explicit_target_allocation(
+            age=age, base_equity_pct=base_equity_pct, c=c,
+            capital_market_diagnostics=capital_market_diagnostics, concentration=concentration,
+            coverage=coverage, equity_boost=equity_boost, fixed_income_coverage_pv=fixed_income_coverage_pv,
+            force_mode=force_mode, funded_ratio=funded_ratio, glide_mode=glide_mode,
+            human_capital=human_capital, liquid_nw=liquid_nw, projection_rows=projection_rows,
+            raw_target_sum=raw_target_sum, raw_targets=raw_targets, risk_score=risk_score,
+            selected_mode=selected_mode, stability=stability,
+            total_portfolio_for_coverage=total_portfolio_for_coverage, withdrawal_rate=withdrawal_rate,
+            years_to_ret=years_to_ret)
 
     if selected_mode == _ap.ALLOCATION_MODE_TANGENCY:
-        # Pure tangency portfolio: the single long-only, max-Sharpe portfolio
-        # across the enabled, uncovered asset classes, with no risk-tolerance
-        # ceiling or glide path applied -- unlike every other mode above,
-        # this is a textbook mean-variance solve, not a household-risk-aware
-        # recommendation. It still respects each class's Include/Exclude/
-        # Consider-alternate-first choice on the Asset-Class Allocation
-        # Policy page: a class marked "consider alternate first" and mapped
-        # to a non-liquid source (guaranteed income, home equity, ...) with
-        # real coverage value is excluded here too, via the same
-        # _covered_existing_asset_classes() used by the other modes -- if
-        # this household's annuities/home equity already fill the
-        # fixed-income/real-estate role, tangency is scoped to the liquid
-        # growth dollars it doesn't otherwise decide, driven entirely by
-        # that input screen rather than a hardcoded class list.
-        _tangency_covered_classes = _covered_existing_asset_classes(
-            c, coverage, c.get('allocation_target_pct') or {}, total_portfolio_for_coverage
-        )
-        tangency_classes = [
-            cls for cls in ASSET_CLASSES
-            if allocation_class_enabled(c, cls) and cls not in _tangency_covered_classes
-        ]
-        disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
-        if not tangency_classes:
-            tangency_classes = ['US Large Cap']
-        rf = risk_free_rate(c)
-        n_tan = len(tangency_classes)
-        if n_tan == 1:
-            liquid_targets = {tangency_classes[0]: 1.0}
-        else:
-            mu_tan = np.array([float(ASSET_CLASSES[cls].get('ret', 0.0) or 0.0) for cls in tangency_classes], dtype=float)
-            cov_tan = build_covariance_matrix(tangency_classes) + np.eye(n_tan) * 1e-6
-            min_w_tan, max_w_tan = _asset_class_bounds(
-                tangency_classes, c.get('asset_class_overrides', {}), TANGENCY_CLASS_CAPS, default_cap=1.0
-            )
-            bounds_tan = [(float(min_w_tan[i]), float(max_w_tan[i])) for i in range(n_tan)]
-            w_tan = _max_sharpe_weights(mu_tan, cov_tan, rf, bounds_tan)
-            liquid_targets = {tangency_classes[i]: float(w_tan[i]) for i in range(n_tan)}
-        total_targets = dict(liquid_targets)
-        total_targets['Bonds/Fixed Income'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
-        total_targets['REITs/Real Estate'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
-        equity_pct_tan = sum(liquid_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
-        return {
-            'total_targets': total_targets,
-            'liquid_targets': liquid_targets,
-            'equity_pct': equity_pct_tan,
-            'risk_score': risk_score,
-            'human_capital': human_capital,
-            'bond_pv': fixed_income_coverage_pv,
-            'funded_ratio': funded_ratio,
-            'home_equity': coverage['home_equity_allocation_value'],
-            'allocation_coverage': coverage,
-            'disabled_asset_classes': disabled_classes,
-            'diagnostics': {
-                'age': age,
-                'withdrawal_rate': withdrawal_rate,
-                'risk_free_rate': rf,
-                'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
-                'disabled_asset_classes': disabled_classes,
-                'asset_class_selection_action': c.get('asset_class_selection_action', {}),
-                'asset_class_constraints': c.get('asset_class_overrides', {}),
-                'capital_market_assumptions': capital_market_diagnostics,
-                'allocation_policy_mode': 'tangency_portfolio',
-                'allocation_selection_mode': selected_mode,
-                'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
-                'optimizer_recommendation_comment': getattr(_ap, 'TANGENCY_RECOMMENDATION_COMMENT', ''),
-                # Not used by tangency's own solve (no risk-tolerance ceiling
-                # or glide path is applied here), but human_capital above is
-                # still computed from these inputs, so surface them for
-                # report consistency with the other modes rather than
-                # omitting them (see sheets_allocation_helpers.py's Allocation Policy
-                # Inputs section, which reads these from every mode).
-                'years_to_retirement': years_to_ret,
-                'stability_factor': stability,
-                'glide_path_mode': glide_mode,
-                **_holding_period_diagnostics(c, projection_rows),
-            },
-        }
+        return _tangency_allocation(
+            age=age, c=c, capital_market_diagnostics=capital_market_diagnostics, coverage=coverage,
+            fixed_income_coverage_pv=fixed_income_coverage_pv, funded_ratio=funded_ratio,
+            glide_mode=glide_mode, human_capital=human_capital, projection_rows=projection_rows,
+            risk_score=risk_score, selected_mode=selected_mode, stability=stability,
+            total_portfolio_for_coverage=total_portfolio_for_coverage, withdrawal_rate=withdrawal_rate,
+            years_to_ret=years_to_ret)
 
     if selected_mode == _ap.ALLOCATION_MODE_REAL_LOSS_AWARE:
-        # Holding-period real-loss-aware portfolio: like tangency, this is a
-        # full-universe solve across the enabled/uncovered asset classes with
-        # no risk-tolerance ceiling or glide path -- but instead of a single
-        # Sharpe-maximizing solve, it splits today's liquid balance into
-        # holding-period buckets (src/holding_period.py) and solves each
-        # bucket's own mean-variance-plus-real-loss-penalty portfolio
-        # (_real_loss_aware_weights, src/real_loss_curves.py) at that
-        # bucket's representative holding period, then blends the bucket
-        # solutions by dollar share. Same Include/Exclude/Consider-alternate-
-        # first eligibility as tangency, via the same
-        # _covered_existing_asset_classes() helper.
-        try:
-            from . import holding_period as _hp
-            from . import real_loss_curves as _rlc
-        except ImportError:  # pragma: no cover - direct script-style imports
-            import holding_period as _hp
-            import real_loss_curves as _rlc
-
-        _rl_covered_classes = _covered_existing_asset_classes(
-            c, coverage, c.get('allocation_target_pct') or {}, total_portfolio_for_coverage
-        )
-        rl_classes = [
-            cls for cls in ASSET_CLASSES
-            if allocation_class_enabled(c, cls) and cls not in _rl_covered_classes
-        ]
-        disabled_classes = [cls for cls in ASSET_CLASSES if not allocation_class_enabled(c, cls)]
-        if not rl_classes:
-            rl_classes = ['US Large Cap']
-        rf = risk_free_rate(c)
-        risk_aversion = float(c.get('real_loss_aware_risk_aversion', 3.0) or 3.0)
-        real_loss_weight = float(c.get('real_loss_aware_weight', 1.0) or 1.0)
-
-        _rl_buckets = c.get('_holding_period_buckets') or {}
-        _rl_curves = _rlc.load_real_loss_curves(c)
-        if _rl_buckets:
-            bucket_shares = {label: float(info.get('share', 0.0) or 0.0) for label, info in _rl_buckets.items()}
-        else:
-            # No computed holding-period profile (this mode wasn't reached
-            # through the two-pass discovery path -- e.g. a peer/preview
-            # call). Fall back to a single bucket at the plan's remaining
-            # horizon so the mode still returns a sensible portfolio.
-            _fallback_years = _hp.withdrawal_weighted_horizon([], c)
-            bucket_shares = {'plan_horizon': 1.0}
-            _rl_bucket_years = {'plan_horizon': _fallback_years}
-        if _rl_buckets:
-            _rl_bucket_years = {
-                label: _hp.DEFAULT_BUCKET_MIDPOINTS.get(label, 10) for label in bucket_shares
-            }
-
-        n_rl = len(rl_classes)
-        mu_rl = np.array([float(ASSET_CLASSES[cls].get('ret', 0.0) or 0.0) for cls in rl_classes], dtype=float)
-        min_w_rl, max_w_rl = _asset_class_bounds(
-            rl_classes, c.get('asset_class_overrides', {}), TANGENCY_CLASS_CAPS, default_cap=1.0
-        )
-        bounds_rl = [(float(min_w_rl[i]), float(max_w_rl[i])) for i in range(n_rl)]
-        cov_rl = build_covariance_matrix(rl_classes) + np.eye(n_rl) * 1e-6 if n_rl > 1 else None
-
-        blended = np.zeros(n_rl)
-        bucket_solutions = {}
-        _bshare_sum = sum(max(0.0, s) for s in bucket_shares.values())
-        for label, share in bucket_shares.items():
-            if share <= 0:
-                continue
-            years = _rl_bucket_years.get(label, 10)
-            real_loss_vec = np.array(
-                [_rlc.real_loss_prob(cls, years, curves=_rl_curves) for cls in rl_classes], dtype=float
-            )
-            if n_rl == 1:
-                w_bucket = np.array([1.0])
-            else:
-                w_bucket = _real_loss_aware_weights(
-                    mu_rl, cov_rl, real_loss_vec, bounds_rl,
-                    risk_aversion=risk_aversion, real_loss_weight=real_loss_weight,
-                )
-            bucket_solutions[label] = {rl_classes[i]: float(w_bucket[i]) for i in range(n_rl)}
-            blended += share * w_bucket
-        if _bshare_sum > 0:
-            blended = blended / _bshare_sum
-        else:
-            blended = np.ones(n_rl) / n_rl
-
-        liquid_targets = {rl_classes[i]: float(blended[i]) for i in range(n_rl)}
-        total_targets = dict(liquid_targets)
-        total_targets['Bonds/Fixed Income'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.FIXED_INCOME_CLASSES)
-        total_targets['REITs/Real Estate'] = sum(liquid_targets.get(cls, 0.0) for cls in _ap.REAL_ESTATE_CLASSES)
-        equity_pct_rl = sum(liquid_targets.get(cls, 0.0) for cls in _ap.GROWTH_CLASSES)
-        return {
-            'total_targets': total_targets,
-            'liquid_targets': liquid_targets,
-            'equity_pct': equity_pct_rl,
-            'risk_score': risk_score,
-            'human_capital': human_capital,
-            'bond_pv': fixed_income_coverage_pv,
-            'funded_ratio': funded_ratio,
-            'home_equity': coverage['home_equity_allocation_value'],
-            'allocation_coverage': coverage,
-            'disabled_asset_classes': disabled_classes,
-            'diagnostics': {
-                'age': age,
-                'withdrawal_rate': withdrawal_rate,
-                'risk_free_rate': rf,
-                'inflation_sensitive_pct': c.get('inflation_sensitive_spending_pct', 0),
-                'disabled_asset_classes': disabled_classes,
-                'asset_class_selection_action': c.get('asset_class_selection_action', {}),
-                'asset_class_constraints': c.get('asset_class_overrides', {}),
-                'capital_market_assumptions': capital_market_diagnostics,
-                'allocation_policy_mode': 'real_loss_aware_portfolio',
-                'allocation_selection_mode': selected_mode,
-                'allocation_selection_label': _ap.allocation_mode_label(selected_mode),
-                'real_loss_aware_bucket_shares': bucket_shares,
-                'real_loss_aware_bucket_solutions': bucket_solutions,
-                'real_loss_aware_bucket_years': _rl_bucket_years,
-                'real_loss_aware_risk_aversion': risk_aversion,
-                'real_loss_aware_weight': real_loss_weight,
-                'optimizer_recommendation_comment': getattr(_ap, 'REAL_LOSS_AWARE_RECOMMENDATION_COMMENT', ''),
-                # Not used by this mode's own per-bucket solve (no risk-
-                # tolerance ceiling or glide path is applied here), but
-                # human_capital above is still computed from these inputs,
-                # so surface them for report consistency with the other
-                # modes rather than omitting them (see sheets_allocation_helpers.py's
-                # Allocation Policy Inputs section, which reads these from
-                # every mode).
-                'years_to_retirement': years_to_ret,
-                'stability_factor': stability,
-                'glide_path_mode': glide_mode,
-                **_holding_period_diagnostics(c, projection_rows),
-            },
-        }
+        return _real_loss_aware_allocation(
+            age=age, c=c, capital_market_diagnostics=capital_market_diagnostics, coverage=coverage,
+            fixed_income_coverage_pv=fixed_income_coverage_pv, funded_ratio=funded_ratio,
+            glide_mode=glide_mode, human_capital=human_capital, projection_rows=projection_rows,
+            risk_score=risk_score, selected_mode=selected_mode, stability=stability,
+            total_portfolio_for_coverage=total_portfolio_for_coverage, withdrawal_rate=withdrawal_rate,
+            years_to_ret=years_to_ret)
 
     inflation_pct = c.get('inflation_sensitive_spending_pct', 0)
     candidate_growth_classes = [

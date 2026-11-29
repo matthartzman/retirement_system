@@ -13,7 +13,7 @@ W8b is where they stop being the same thing:
 * the `hsa_drawdown` module toggle — new in W8b. It decides whether that sheet
   is in the workbook at all.
 
-Before W8b the second did not exist, so `build_sheet11` (Roth Conversion) could
+Before W8b the second did not exist, so `build_sheet_roth_conversion` (Roth Conversion) could
 render one sentence pointing the reader at `'11C. HSA Drawdown'` gated on the
 mode alone and be certain the sheet was there. With the toggle, mode can say
 `optimize` on a workbook that does not contain that sheet — a cross-reference
@@ -34,7 +34,7 @@ from src.data_io import load_csv, parse_client
 from src.module_catalog import CATALOG, OPTIONAL_MODULE_SHEETS, module_enabled
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet11
+from src.reporting.sheets_strategy import build_sheet_roth_conversion
 from src.reporting.workbook_common import SHEET_LETTER_ORDER, compute_final_sheet_renames
 
 from conftest import TEST_INPUT_DIR
@@ -104,7 +104,7 @@ def _sheet11_text(c, rows, *, mode, toggle):
     trial['opt'] = dict(trial.get('opt') or {})
     trial['opt'][TOGGLE] = toggle
     ws = Workbook().create_sheet("t")
-    build_sheet11(ws, trial, rows)
+    build_sheet_roth_conversion(ws, trial, rows)
     return " ".join(
         str(cell.value) for row in ws.iter_rows()
         for cell in row if cell.value is not None

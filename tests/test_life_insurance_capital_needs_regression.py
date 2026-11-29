@@ -55,12 +55,12 @@ def test_sheet19_needs_are_not_each_credited_the_full_shared_pool():
     # existing DB / liquid NW pool once, not once per need row.
     from openpyxl import Workbook
 
-    from src.reporting.sheets_stress import build_sheet19
+    from src.reporting.sheets_stress import build_sheet_life_insurance
 
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet19(ws, c, rows)
+    build_sheet_life_insurance(ws, c, rows)
 
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("TOTAL (shared pool applied once)" in t for t in texts)
@@ -106,12 +106,12 @@ def test_combined_gap_never_exceeds_sum_of_individual_naive_gaps():
 def test_sheet18_still_renders_with_extracted_helper():
     from openpyxl import Workbook
 
-    from src.reporting.sheets_stress import build_sheet18
+    from src.reporting.sheets_stress import build_sheet_survivor_stress
 
     c, rows = sample_config_and_rows()
     wb = Workbook()
     ws = wb.active
-    build_sheet18(ws, c, rows)
+    build_sheet_survivor_stress(ws, c, rows)
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("SURVIVOR / EARLY-DEATH STRESS TEST" in t for t in texts)
     assert any("BASE PLAN" in t for t in texts)

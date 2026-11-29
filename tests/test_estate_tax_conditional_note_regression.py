@@ -10,7 +10,7 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet14
+from src.reporting.sheets_strategy import build_sheet_estate_plan
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,7 +52,7 @@ class EstateNoteConditionalTests(unittest.TestCase):
         c['fed_exempt'] = 1_000_000_000.0  # dwarfs any projected estate
         wb = Workbook()
         ws = wb.active
-        build_sheet14(ws, c, rows)
+        build_sheet_estate_plan(ws, c, rows)
         texts = federal_estate_section_texts(ws)
         self.assertTrue(any('below' in t and 'exemption' in t and 'no federal tax likely' in t for t in texts))
         self.assertFalse(any('ACTION REQUIRED' in t for t in texts))
@@ -63,7 +63,7 @@ class EstateNoteConditionalTests(unittest.TestCase):
         c['fed_exempt'] = 1.0  # forces a positive computed federal estate tax
         wb = Workbook()
         ws = wb.active
-        build_sheet14(ws, c, rows)
+        build_sheet_estate_plan(ws, c, rows)
         texts = federal_estate_section_texts(ws)
         self.assertTrue(any('ACTION REQUIRED' in t for t in texts))
         self.assertFalse(any('no federal tax likely' in t for t in texts))

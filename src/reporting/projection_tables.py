@@ -1,7 +1,7 @@
 """projection_tables.json: the Net Worth and Cash Flow projection tables as JSON, for the Financial
 Trends reporter's Recent Projections view.
 
-Read back from the worksheets build_sheet5/6 just wrote (never recomputed), so the JSON and the
+Read back from the worksheets build_sheet_net_worth_projection/6 just wrote (never recomputed), so the JSON and the
 workbook can't disagree. Columns carry the builders' semantic keys (``PreTax_1``, ``Σ_Inc``), which
 never contain an owner's name, so the reporter's grouping survives renames and new accounts.
 """

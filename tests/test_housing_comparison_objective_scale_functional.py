@@ -27,7 +27,7 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet10, build_sheet_housing_comparison
+from src.reporting.sheets_strategy import build_sheet_social_security, build_sheet_housing_comparison
 
 from conftest import TEST_INPUT_DIR
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
@@ -49,7 +49,7 @@ def both_sheets():
     c['housing_sweep_mc_sims'] = _FAST_MC_SIMS
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
         rows = project(c)
-        ss = build_sheet10(Workbook().create_sheet('ss'), c, rows)
+        ss = build_sheet_social_security(Workbook().create_sheet('ss'), c, rows)
         housing = build_sheet_housing_comparison(Workbook().create_sheet('housing'), c, rows)
     return ss, housing
 
@@ -88,7 +88,7 @@ def test_objective_values_are_on_the_same_scale(both_sheets):
 def test_housing_objective_is_the_lcv_score_without_a_survivor_term(both_sheets):
     _ss, housing = both_sheets
     # §4.4: no survivor-income term, so objective_value IS lcv_score here --
-    # the one deliberate divergence from build_sheet10's objective.
+    # the one deliberate divergence from build_sheet_social_security's objective.
     for cand in housing['refine_candidates']:
         assert cand['objective_value'] == cand['lcv_score']
 

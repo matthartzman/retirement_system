@@ -13,12 +13,12 @@ from openpyxl import Workbook, load_workbook
 
 from src.reporting import rental_report_data as rrd
 from src.reporting import workbook_common as wc
-from src.reporting.sheets_projection_cashflow import build_sheet6
-from src.reporting.sheets_projection_charts import build_sheet8
-from src.reporting.sheets_projection_net_worth import build_sheet5
-from src.reporting.sheets_projection_tax import build_sheet7
-from src.reporting.sheets_summary_builder import build_sheet1
-from src.reporting.sheets_tax_reporter import build_sheet3
+from src.reporting.sheets_projection_cashflow import build_sheet_cash_flow_projection
+from src.reporting.sheets_projection_charts import build_sheet_charts_dashboard
+from src.reporting.sheets_projection_net_worth import build_sheet_net_worth_projection
+from src.reporting.sheets_projection_tax import build_sheet_lifetime_tax
+from src.reporting.sheets_summary_builder import build_sheet_executive_summary
+from src.reporting.sheets_tax_reporter import build_sheet_balance_sheet
 from tests.golden_pricing import frozen_holdings_prices
 from tests.rental_sheet_helpers import ALL_CASES, ROOT, built_workbooks, case, header_col, row_labeled, texts
 
@@ -26,24 +26,24 @@ def test_off_adds_no_rental_sheet_columns_or_lines():
     c, rows = case("off")
     assert not rrd.rental_active(rows) and rrd.build_report(c, rows) is None
     ws6 = Workbook().active
-    build_sheet6(ws6, c, rows)
+    build_sheet_cash_flow_projection(ws6, c, rows)
     assert "Rental Cash (net)" not in texts(ws6) and "Rental Sale Tax" not in texts(ws6)
     ws5 = Workbook().active
-    build_sheet5(ws5, c, rows)
+    build_sheet_net_worth_projection(ws5, c, rows)
     assert "Rental Equity" not in texts(ws5)
     ws7 = Workbook().active
-    build_sheet7(ws7, c, rows)
+    build_sheet_lifetime_tax(ws7, c, rows)
     assert "Rental Schedule E in AGI" not in texts(ws7)
     with frozen_holdings_prices():
         ws3 = Workbook().active
-        build_sheet3(ws3, c, rows)
+        build_sheet_balance_sheet(ws3, c, rows)
         ws1 = Workbook().active
-        build_sheet1(ws1, c, rows, {}, ss_sweep=None)
+        build_sheet_executive_summary(ws1, c, rows, {}, ss_sweep=None)
     assert not any("Rental" in t for t in texts(ws3) + texts(ws1))
     wb8 = Workbook()
     ws8 = wb8.active
     ws8.title = "1E. Charts"
-    build_sheet8(ws8, c, rows)
+    build_sheet_charts_dashboard(ws8, c, rows)
     data = wb8["_Chart Dashboard Data"]
     assert [data.cell(row=4, column=col).value for col in (27, 29)] == ["Σ Income", "Year"]
     assert not any("Rental" in str(data.cell(row=4, column=col).value) for col in range(1, data.max_column + 1))
@@ -54,7 +54,7 @@ def test_off_adds_no_rental_sheet_columns_or_lines():
 def test_cash_flow_sheet_foots_with_rental_cash(name):
     c, rows = case(name)
     ws = Workbook().active
-    build_sheet6(ws, c, rows)
+    build_sheet_cash_flow_projection(ws, c, rows)
     c_rent = header_col(ws, 2, "Rental Cash (net)")
     c_rsale = header_col(ws, 2, "Rental Sale Tax")
     c_inc = header_col(ws, 2, "Σ Income")
@@ -84,8 +84,8 @@ def test_cash_flow_fallback_without_breakdown_counts_rental_cash():
     c, rows = case("profitable")
     stripped = [{k: v for k, v in r.items() if k != "cashflow_breakdown"} for r in rows]
     ws_full, ws_fallback = Workbook().active, Workbook().active
-    build_sheet6(ws_full, c, rows)
-    build_sheet6(ws_fallback, c, stripped)
+    build_sheet_cash_flow_projection(ws_full, c, rows)
+    build_sheet_cash_flow_projection(ws_fallback, c, stripped)
     col = header_col(ws_full, 2, "Σ Income")
     for line in range(3, 3 + len(rows)):
         assert ws_fallback.cell(row=line, column=col).value == pytest.approx(ws_full.cell(row=line, column=col).value, abs=1.0)
@@ -96,7 +96,7 @@ def test_cash_flow_fallback_without_breakdown_counts_rental_cash():
 def test_net_worth_sheet_shows_rental_equity_and_still_foots(name):
     c, rows = case(name)
     ws = Workbook().active
-    build_sheet5(ws, c, rows)
+    build_sheet_net_worth_projection(ws, c, rows)
     c_eq = header_col(ws, 2, "Rental Equity")
     c_other = header_col(ws, 2, "Σ Other")
     c_total = header_col(ws, 2, "TOTAL NW")
@@ -115,7 +115,7 @@ def test_balance_sheet_lists_rental_value_and_mortgage_and_reconciles():
     wc.QC_CHECKS.clear()
     with frozen_holdings_prices():
         ws = Workbook().active
-        build_sheet3(ws, c, rows)
+        build_sheet_balance_sheet(ws, c, rows)
     labels = texts(ws)
     assert "  Rental Properties" in labels and "  Rental Property Mortgages" in labels
     y0 = rows[0]
@@ -128,7 +128,7 @@ def test_balance_sheet_lists_rental_value_and_mortgage_and_reconciles():
 def test_lifetime_tax_sheet_adds_rental_columns_and_totals():
     c, rows = case("sale_with_recapture")
     ws = Workbook().active
-    build_sheet7(ws, c, rows)
+    build_sheet_lifetime_tax(ws, c, rows)
     col_agi = header_col(ws, 4, "Rental Schedule E in AGI")
     col_sale = header_col(ws, 4, "Rental Sale Tax")
     assert col_sale == col_agi + 1 == 18
@@ -145,7 +145,7 @@ def test_executive_summary_has_a_rental_block_only_when_on():
     c, rows = case("profitable")
     with frozen_holdings_prices():
         ws = Workbook().active
-        build_sheet1(ws, c, rows, {}, ss_sweep=None)
+        build_sheet_executive_summary(ws, c, rows, {}, ss_sweep=None)
     body = texts(ws)
     assert "Rental Properties" in body
     line = row_labeled(ws, "Rental net cash flow, lifetime (after expenses and debt service)")
@@ -167,7 +167,7 @@ def test_charts_have_rental_series_and_the_income_expense_bars_still_reconcile()
     wb = Workbook()
     ws = wb.active
     ws.title = "1E. Charts"
-    build_sheet8(ws, c, rows)
+    build_sheet_charts_dashboard(ws, c, rows)
     data = wb["_Chart Dashboard Data"]
     heads: dict[str, int] = {}
     for col in range(1, data.max_column + 1):
@@ -204,7 +204,7 @@ def test_html_dashboard_reads_the_shifted_chart_columns_when_rental_is_on(tmp_pa
     ws = wb.active
     ws.title = "8. Charts Dashboard"
     with frozen_holdings_prices():
-        build_sheet8(ws, c, rows)
+        build_sheet_charts_dashboard(ws, c, rows)
     xlsx, html_path = tmp_path / "wb.xlsx", tmp_path / "dashboard.out"  # (not a frontend asset)
     wb.save(xlsx)
     with frozen_holdings_prices():

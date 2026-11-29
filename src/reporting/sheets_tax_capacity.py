@@ -4,9 +4,9 @@ System review 2026-08-31, Wave 1 item 1.17 / finding F12 ("No consolidated
 bracket-capacity view"). Before this sheet, "how much room is left this
 year" was scattered across four places:
 
-  - Sheet 11 (Roth Conversion, sheets_strategy.py build_sheet11) shows
+  - Sheet 11 (Roth Conversion, sheets_strategy.py build_sheet_roth_conversion) shows
     bracket headroom sized to the configured Roth target bracket only.
-  - Sheet 7 (Lifetime Tax, sheets_projection_tax.py build_sheet7) shows
+  - Sheet 7 (Lifetime Tax, sheets_projection_tax.py build_sheet_lifetime_tax) shows
     realized tax and effective marginal rate, but its own header note says
     it EXCLUDES IRMAA (set from income two years prior) and the ACA
     premium-tax-credit cliff.

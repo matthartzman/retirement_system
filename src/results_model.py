@@ -39,7 +39,7 @@ def _row_cashflow_breakdown(r: dict[str, Any]) -> dict[str, Any]:
     """Return the engine's canonical cash-flow breakdown for a projection row.
 
     The deterministic engine attaches ``row['cashflow_breakdown']`` (the single
-    source of truth shared by build_sheet6, build_sheet8 and this module's
+    source of truth shared by build_sheet_cash_flow_projection, build_sheet_charts_dashboard and this module's
     cash-flow page + chart page). This accessor returns it verbatim, and only
     reconstructs an equivalent dict for the rare row that was not produced by
     the full engine (e.g. a hand-built synthetic row in a test), so the UI never
@@ -301,7 +301,7 @@ def _chart_page(c: dict[str, Any], rows: list[dict[str, Any]], mc_data: dict[str
 
     # Every series below is sourced from the engine's canonical
     # row['cashflow_breakdown'] (single source of truth shared with the Excel
-    # cash-flow sheet build_sheet6 and charts dashboard build_sheet8), so the
+    # cash-flow sheet build_sheet_cash_flow_projection and charts dashboard build_sheet_charts_dashboard), so the
     # chart can never itemize a year differently from the worksheet again.
     bds = [_row_cashflow_breakdown(r) for r in rows]
 
@@ -335,7 +335,7 @@ def _chart_page(c: dict[str, Any], rows: list[dict[str, Any]], mc_data: dict[str
     # labeled series rather than being silently dropped.
     inc_values["Unfunded Shortfall"] = [round(max(0, _n(bd['unfunded_gap']))) for bd in bds]
     # WP12.7: Rental Properties (feature on): positive net rental cash is income, a net cost is
-    # spending, so the two bars still reconcile; mirrors build_sheet8's Rental Cash / Rental Net
+    # spending, so the two bars still reconcile; mirrors build_sheet_charts_dashboard's Rental Cash / Rental Net
     # Cost / Rental Sale Tax series.
     rental_on = any('rental' in bd['income'] for bd in bds)
     if rental_on:
@@ -507,7 +507,7 @@ def _cashflow_page(c: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, A
         # Σ Income, HELOC P&I, Σ Spend (this page's narrower spend definition:
         # only the columns actually displayed here) and the Surplus column all
         # come from the engine's canonical row['cashflow_breakdown'], so this
-        # page and build_sheet6 can never disagree on income or surplus again.
+        # page and build_sheet_cash_flow_projection can never disagree on income or surplus again.
         bd = _row_cashflow_breakdown(r)
         _bi = bd['income']; _be = bd['expense']
         inc_total = sum(_bi.values())
@@ -598,7 +598,7 @@ def _net_worth_page(c: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, 
 def _balance_sheet_page(c: dict[str, Any], rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Snapshot-as-of-today (Y0) balance sheet.
 
-    Mirrors ``build_sheet3`` (src/reporting/sheets_tax_reporter.py) exactly so
+    Mirrors ``build_sheet_balance_sheet`` (src/reporting/sheets_tax_reporter.py) exactly so
     this page's Net Worth reconciles with the Excel "3. Balance Sheet" sheet
     and with the Net Worth page's Plan Start (Y0) column. Do not re-derive the
     opening-balance / gross-vs-net-home-value logic here — copy it faithfully.
@@ -666,7 +666,7 @@ def _balance_sheet_page(c: dict[str, Any], rows: list[dict[str, Any]]) -> dict[s
     _next_home = _n(yr0.get('next_housing_home_value'))
     if _next_home:
         other_items.append(('Next Housing', _next_home, 'Gross value of the next home; its mortgage is in Liabilities'))
-    # WP12.7: Rental Properties (feature on) as in build_sheet3: gross value in assets, mortgages in liabilities.
+    # WP12.7: Rental Properties (feature on) as in build_sheet_balance_sheet: gross value in assets, mortgages in liabilities.
     rental_on = 'rental_net_cash_flow' in yr0
     rental_value = _n(yr0.get('rental_property_value')) if rental_on else 0.0
     rental_loans = _n(yr0.get('rental_mortgage_balance')) if rental_on else 0.0

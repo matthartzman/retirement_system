@@ -118,7 +118,7 @@ def test_ui_disclosure_is_gated_on_the_features_absence():
 
 def _build_minimal_sheet11():
     from openpyxl import Workbook
-    from src.reporting.sheets_strategy import build_sheet11
+    from src.reporting.sheets_strategy import build_sheet_roth_conversion
 
     wb = Workbook()
     ws = wb.active
@@ -128,7 +128,7 @@ def _build_minimal_sheet11():
         "roth_max_annual_conversion_pct_of_traditional_ira": 0.20,
         "roth_heir_filing_status": "Single",
     }
-    build_sheet11(ws, c, [])
+    build_sheet_roth_conversion(ws, c, [])
     return ws
 
 
@@ -154,7 +154,7 @@ def test_workbook_disclosure_is_gated_on_the_features_absence():
     """Setting either future plan-data key must remove its disclosure --
     proves the gate is live, not decorative."""
     from openpyxl import Workbook
-    from src.reporting.sheets_strategy import build_sheet11
+    from src.reporting.sheets_strategy import build_sheet_roth_conversion
 
     wb = Workbook()
     ws = wb.active
@@ -166,7 +166,7 @@ def test_workbook_disclosure_is_gated_on_the_features_absence():
         "roth_conversion_tax_source": "taxable_cash",
         "roth_conversion_asset_location_aware": True,
     }
-    build_sheet11(ws, c, [])
+    build_sheet_roth_conversion(ws, c, [])
     text = _sheet_text(ws)
     assert "does not choose HOW" not in text
     assert "asset-location-aware selection" not in text

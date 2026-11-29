@@ -1,5 +1,5 @@
 """Wave 3 item 3.6, full-pipeline companion to test_ny_estate_tax_unit.py:
-drives the real project()/build_sheet14() pipeline to confirm the 3-year
+drives the real project()/build_sheet_estate_plan() pipeline to confirm the 3-year
 gift add-back reaches the estate-tax figure through the real gifting
 schedule (not just the pure new_york_estate_tax function in isolation),
 and that the reporting layer renders a NY household without error.
@@ -9,7 +9,7 @@ from openpyxl import Workbook
 
 from src.data_io import load_csv, parse_client
 from src.planning_engines import project
-from src.reporting.sheets_strategy import build_sheet9, build_sheet14
+from src.reporting.sheets_strategy import build_sheet_retirement_strategy, build_sheet_estate_plan
 from src.after_tax import estimate_terminal_estate_tax
 
 from conftest import TEST_INPUT_DIR
@@ -62,9 +62,9 @@ def test_ny_household_at_the_shipped_exemption_default_builds_sheets_without_err
     c = _ny_config()
     rows = project(c)
     ws9 = Workbook().active
-    build_sheet9(ws9, c, rows)
+    build_sheet_retirement_strategy(ws9, c, rows)
     ws14 = Workbook().active
-    build_sheet14(ws14, c, rows)
+    build_sheet_estate_plan(ws14, c, rows)
 
 
 def test_illinois_household_estate_tax_is_unaffected_by_the_ny_addition():

@@ -75,7 +75,7 @@ def _frozen_config_and_rows():
 
 def test_qtip_row_suppressed_when_estate_not_material():
     from openpyxl import Workbook
-    from src.reporting.sheets_summary_builder import build_sheet1
+    from src.reporting.sheets_summary_builder import build_sheet_executive_summary
 
     c, rows = _frozen_config_and_rows()
     c = dict(c)
@@ -84,14 +84,14 @@ def test_qtip_row_suppressed_when_estate_not_material():
     rows[-1]["total_nw"] = 200_000.0  # well under any federal exemption
     wb = Workbook()
     ws = wb.active
-    build_sheet1(ws, c, rows, {})
+    build_sheet_executive_summary(ws, c, rows, {})
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert not any("QTIP Trust to Manage Annuity Post-First-Death" in t for t in texts)
 
 
 def test_qtip_row_shown_when_estate_is_material():
     from openpyxl import Workbook
-    from src.reporting.sheets_summary_builder import build_sheet1
+    from src.reporting.sheets_summary_builder import build_sheet_executive_summary
 
     c, rows = _frozen_config_and_rows()
     c = dict(c)
@@ -102,6 +102,6 @@ def test_qtip_row_shown_when_estate_is_material():
     rows[-1]["total_nw"] = 30_000_000.0  # comfortably above the federal exemption
     wb = Workbook()
     ws = wb.active
-    build_sheet1(ws, c, rows, {})
+    build_sheet_executive_summary(ws, c, rows, {})
     texts = [str(cell.value) for row in ws.iter_rows() for cell in row if cell.value is not None]
     assert any("QTIP Trust to Manage Annuity Post-First-Death" in t for t in texts)
