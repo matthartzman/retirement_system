@@ -75,7 +75,7 @@ function housingOptValuationNoticeHtml() {
   return (
     '<div class="housing-opt-notice" id="housingOptValuationNotice">' +
     "<p class=\"small\" data-kind=\"warn\">Move costs are now in the dollars of the year you move, not today's dollars.</p>" +
-    '<button class="btn tiny" type="button" onclick="dismissHousingOptValuationNotice()">Dismiss</button>' +
+    '<button class="btn tiny" type="button" data-on-click="dismissHousingOptValuationNotice()">Dismiss</button>' +
     "</div>"
   );
 }
@@ -595,7 +595,7 @@ Object.assign(HOUSING_OPT_FIELD_HELP, {
 // `key` is both the control's id and its help-registry key, so the DOM, the
 // help registry and the persistence snapshot (Task 15) all agree on one name.
 function housingOptField(key, labelText, controlHtml, hint) {
-  return `<div class="housing-opt-field" onclick="showHousingOptFieldHelp('${key}')"><label for="${key}">${esc(labelText)}<button type="button" class="field-info-i" title="${esc(hint || labelText)}" aria-label="More info: ${esc(hint || labelText)}">i</button></label>${controlHtml}</div>`;
+  return `<div class="housing-opt-field" data-on-click="showHousingOptFieldHelp('${key}')"><label for="${key}">${esc(labelText)}<button type="button" class="field-info-i" title="${esc(hint || labelText)}" aria-label="More info: ${esc(hint || labelText)}">i</button></label>${controlHtml}</div>`;
 }
 
 function housingOptRow(title, fieldsHtml) {
@@ -709,13 +709,13 @@ export function housingOptAnchorEntryHtml(moveIndex, i) {
       { value: "city", label: "City", selected: true },
       { value: "zip", label: "ZIP" },
     ],
-    `onchange="toggleHousingOptAnchorMode(${moveIndex}, ${i}); debouncedRefreshHousingOptValidation()"`,
+    `data-on-change="toggleHousingOptAnchorMode(${moveIndex}, ${i}); debouncedRefreshHousingOptValidation()"`,
   );
-  const city = `<select id="${cityId}" class="housing-opt-anchor-city" onchange="debouncedRefreshHousingOptValidation()">${housingOptAnchorCityOptionsHtml()}</select>`;
-  const zip = `<input type="text" id="${zipId}" class="zip housing-opt-anchor-zip" maxlength="5" inputmode="numeric" placeholder="60521" hidden oninput="debouncedRefreshHousingOptValidation()">`;
+  const city = `<select id="${cityId}" class="housing-opt-anchor-city" data-on-change="debouncedRefreshHousingOptValidation()">${housingOptAnchorCityOptionsHtml()}</select>`;
+  const zip = `<input type="text" id="${zipId}" class="zip housing-opt-anchor-zip" maxlength="5" inputmode="numeric" placeholder="60521" hidden data-on-input="debouncedRefreshHousingOptValidation()">`;
   const remove =
     i >= HOUSING_OPT_MIN_ANCHORS
-      ? `<button class="btn small housing-opt-anchor-remove" type="button" onclick="removeHousingOptAnchor(${moveIndex}, ${i})" aria-label="Remove anchor ${i + 1}">&times;</button>`
+      ? `<button class="btn small housing-opt-anchor-remove" type="button" data-on-click="removeHousingOptAnchor(${moveIndex}, ${i})" aria-label="Remove anchor ${i + 1}">&times;</button>`
       : "";
   const control = `<div class="housing-opt-anchor-controls">${mode}${city}${zip}${remove}</div>`;
   return housingOptField(
@@ -731,7 +731,7 @@ export function renderHousingOptAnchorsHtml(moveIndex) {
   const entries = Array.from({ length: n }, (_, i) =>
     housingOptAnchorEntryHtml(moveIndex, i),
   ).join("");
-  return `<div class="housing-opt-anchors" id="housingOptMove${moveIndex}Anchors">${entries}</div><div class="housing-opt-anchor-actions"><button class="btn small" type="button" id="housingOptMove${moveIndex}AddAnchor" onclick="addHousingOptAnchor(${moveIndex})">+ Add anchor</button></div>`;
+  return `<div class="housing-opt-anchors" id="housingOptMove${moveIndex}Anchors">${entries}</div><div class="housing-opt-anchor-actions"><button class="btn small" type="button" id="housingOptMove${moveIndex}AddAnchor" data-on-click="addHousingOptAnchor(${moveIndex})">+ Add anchor</button></div>`;
 }
 
 export function toggleHousingOptAnchorMode(moveIndex, i) {
@@ -1132,13 +1132,13 @@ function housingOptMoveWhereRowHtml(n) {
       housingOptField(
         `${p}AreaType`,
         "Area type",
-        housingOptSelect(`${p}AreaType`, HOUSING_OPT_AREA_TYPES, 'onchange="debouncedRefreshHousingOptValidation()"'),
+        housingOptSelect(`${p}AreaType`, HOUSING_OPT_AREA_TYPES, 'data-on-change="debouncedRefreshHousingOptValidation()"'),
         "Compared against the ZIP's density-derived area type. Any skips the filter.",
       ) +
       housingOptField(
         `${p}Radius`,
         "Within",
-        housingOptSelect(`${p}Radius`, HOUSING_OPT_MOVE_RADII, 'onchange="debouncedRefreshHousingOptValidation()"'),
+        housingOptSelect(`${p}Radius`, HOUSING_OPT_MOVE_RADII, 'data-on-change="debouncedRefreshHousingOptValidation()"'),
         "How far from each anchor a candidate ZIP may be.",
       ) +
       housingOptField(
@@ -1199,7 +1199,7 @@ function housingOptMoveWhatRowHtml(n) {
       housingOptField(
         `${p}PriceMax`,
         "Price max",
-        `<input type="number" id="${p}PriceMax" class="money" min="0" placeholder="e.g. 700000" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="${p}PriceMax" class="money" min="0" placeholder="e.g. 700000" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "The only dwelling input that filters the funnel: ZIPs whose estimated price falls outside the range are dropped.",
       ) +
       "",
@@ -1227,7 +1227,7 @@ function housingOptMoveWhatRowHtml(n) {
 function housingOptMoveSelectionHtml(n) {
   const p = `housingOptMove${n}`;
   return (
-    `<div class="housing-opt-selection" onclick="showHousingOptFieldHelp('${p}SelectedZips')">` +
+    `<div class="housing-opt-selection" data-on-click="showHousingOptFieldHelp('${p}SelectedZips')">` +
     `<div class="housing-opt-row-label">Move ${n} — candidate locations` +
     `<button type="button" class="field-info-i" aria-label="More info: candidate locations">i</button></div>` +
     `<div class="housing-opt-shortlist" id="${p}Shortlist"><p class="small" data-kind="state">Press <em>Find candidate locations</em> to screen ZIPs around this move's anchors.</p></div>` +
@@ -1242,19 +1242,19 @@ function housingOptMoveWhenRowHtml(n) {
     housingOptField(
       `${p}Earliest`,
       "Earliest year",
-      `<input type="number" id="${p}Earliest" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+      `<input type="number" id="${p}Earliest" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
       "The first year this move may be acquired -- the closing year for a purchase, the lease start year for a rental.",
     ) +
       housingOptField(
         `${p}Latest`,
         "Latest year",
-        `<input type="number" id="${p}Latest" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="${p}Latest" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "The last year this move may be acquired. Must not be earlier than the earliest year.",
       ) +
       housingOptField(
         `${p}Action`,
         "Action",
-        housingOptSelect(`${p}Action`, HOUSING_OPT_MOVE_ACTIONS, 'onchange="debouncedRefreshHousingOptValidation()"'),
+        housingOptSelect(`${p}Action`, HOUSING_OPT_MOVE_ACTIONS, 'data-on-change="debouncedRefreshHousingOptValidation()"'),
         "Auto searches both buying and renting and lets the objective decide.",
       ),
   );
@@ -1322,7 +1322,7 @@ export function renderHousingOptimizePanelHtml() {
               label: "Narrowed (faster, may miss the best candidate)",
             },
           ],
-          'onchange="toggleHousingOptMove2ConcurrentAvailability(); debouncedRefreshHousingOptValidation()"',
+          'data-on-change="toggleHousingOptMove2ConcurrentAvailability(); debouncedRefreshHousingOptValidation()"',
         ),
         "Full evaluates the whole grid; narrowed runs coordinate descent per axis.",
       ) +
@@ -1338,7 +1338,7 @@ export function renderHousingOptimizePanelHtml() {
       housingOptField(
         "housingOptNoDualOwnership",
         "Never own two homes at once",
-        `<input type="checkbox" id="housingOptNoDualOwnership" checked onchange="debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptNoDualOwnershipConcurrentNote" data-kind="state" hidden>Not applicable in concurrent mode -- both homes are always kept.</span>`,
+        `<input type="checkbox" id="housingOptNoDualOwnership" checked data-on-change="debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptNoDualOwnershipConcurrentNote" data-kind="state" hidden>Not applicable in concurrent mode -- both homes are always kept.</span>`,
         "Constrains ownership only. Renting a residence while still owning the previous home is always permitted.",
       ),
   );
@@ -1348,31 +1348,31 @@ export function renderHousingOptimizePanelHtml() {
     housingOptField(
       "housingOptPresenceEnabled",
       "Enable",
-      `<input type="checkbox" id="housingOptPresenceEnabled" onchange="debouncedRefreshHousingOptValidation()">`,
+      `<input type="checkbox" id="housingOptPresenceEnabled" data-on-change="debouncedRefreshHousingOptValidation()">`,
       "When on, a candidate is dropped if the household lives farther than the radius from the family ZIP in any year of the window.",
     ) +
       housingOptField(
         "housingOptPresenceZip",
         "Family ZIP",
-        `<input type="text" id="housingOptPresenceZip" class="zip" maxlength="5" inputmode="numeric" placeholder="60521" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="text" id="housingOptPresenceZip" class="zip" maxlength="5" inputmode="numeric" placeholder="60521" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "The 5-digit ZIP proximity is measured from.",
       ) +
       housingOptField(
         "housingOptPresenceRadius",
         "Within",
-        housingOptSelect("housingOptPresenceRadius", HOUSING_OPT_PRESENCE_RADII, 'onchange="debouncedRefreshHousingOptValidation()"'),
+        housingOptSelect("housingOptPresenceRadius", HOUSING_OPT_PRESENCE_RADII, 'data-on-change="debouncedRefreshHousingOptValidation()"'),
         "How far from the family ZIP the household may live during the presence window.",
       ) +
       housingOptField(
         "housingOptPresenceFrom",
         "From year",
-        `<input type="number" id="housingOptPresenceFrom" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptPresenceFrom" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "First year of the presence window. Must not be later than the through year.",
       ) +
       housingOptField(
         "housingOptPresenceThrough",
         "Through year",
-        `<input type="number" id="housingOptPresenceThrough" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptPresenceThrough" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "Last year of the presence window.",
       ),
   );
@@ -1390,7 +1390,7 @@ export function renderHousingOptimizePanelHtml() {
           { value: "sell", label: "Sell" },
           { value: "keep", label: "Keep" },
         ].concat(rentOut ? [{ value: "rent_out", label: "Keep and rent out" }, { value: "rent_then_sell", label: "Rent out, then sell" }] : []),
-        'onchange="toggleHousingOptDispositionFields(); debouncedRefreshHousingOptValidation()"',
+        'data-on-change="toggleHousingOptDispositionFields(); debouncedRefreshHousingOptValidation()"',
       ),
       rentOut
         ? "Auto searches selling, keeping and (when a rent is known) renting out, and lets the objective decide."
@@ -1400,20 +1400,20 @@ export function renderHousingOptimizePanelHtml() {
         ? housingOptField(
           "housingOptRentOutRent",
           "Monthly rent if rented out",
-          `<input type="number" id="housingOptRentOutRent" class="money" min="0" placeholder="from Rental Properties" oninput="debouncedRefreshHousingOptValidation()">`,
+          `<input type="number" id="housingOptRentOutRent" class="money" min="0" placeholder="from Rental Properties" data-on-input="debouncedRefreshHousingOptValidation()">`,
           "Today's dollars. Blank uses your Rental Properties converted home's rent.",
         )
         : "") +
       housingOptField(
         "housingOptEarliestSale",
         "Earliest sale year",
-        `<input type="number" id="housingOptEarliestSale" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptEarliestSale" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "First year the current home may be sold. Ignored when the disposition is Keep.",
       ) +
       housingOptField(
         "housingOptLatestSale",
         "Latest sale year",
-        `<input type="number" id="housingOptLatestSale" class="year" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptLatestSale" class="year" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "Last year the current home may be sold. Must not be earlier than the earliest sale year.",
       ) +
       `<div class="housing-opt-note small" id="housingOptKeepNote" hidden>${rentOut
@@ -1426,13 +1426,13 @@ export function renderHousingOptimizePanelHtml() {
     housingOptField(
       "housingOptDownPaymentPct",
       "Down payment %",
-      `<input type="number" id="housingOptDownPaymentPct" class="count" value="20" min="0" max="100" oninput="debouncedRefreshHousingOptValidation()">`,
+      `<input type="number" id="housingOptDownPaymentPct" class="count" value="20" min="0" max="100" data-on-input="debouncedRefreshHousingOptValidation()">`,
       "Share of the purchase price paid up front. Applies to every move that ends up buying.",
     ) +
       housingOptField(
         "housingOptMortgageRatePct",
         "Mortgage rate %",
-        `<input type="number" id="housingOptMortgageRatePct" class="count" value="6.85" min="0" max="100" step="0.01" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptMortgageRatePct" class="count" value="6.85" min="0" max="100" step="0.01" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "Fixed annual rate for every buy move. Clear this field to use each candidate's own location-based rate instead.",
       ),
   );
@@ -1446,7 +1446,7 @@ export function renderHousingOptimizePanelHtml() {
     housingOptField(
       "housingOptMove2Enabled",
       "Consider a second move",
-      `<input type="checkbox" id="housingOptMove2Enabled" onchange="toggleHousingOptMove2Fields(); debouncedRefreshHousingOptValidation()">`,
+      `<input type="checkbox" id="housingOptMove2Enabled" data-on-change="toggleHousingOptMove2Fields(); debouncedRefreshHousingOptValidation()">`,
       "Adds a second acquisition with its own anchors, window and dwelling spec.",
     ) +
       `<div class="housing-opt-move2" id="housingOptMove2Fields" hidden>${housingOptMoveWhereRowHtml(2)}${housingOptMoveWhenRowHtml(2)}${housingOptMoveWhatRowHtml(2)}${housingOptMoveSelectionHtml(2)}</div>`,
@@ -1457,13 +1457,13 @@ export function renderHousingOptimizePanelHtml() {
     housingOptField(
       "housingOptMove2Concurrent",
       "Concurrent with move 1",
-      `<input type="checkbox" id="housingOptMove2Concurrent" onchange="toggleHousingOptMove2ConcurrentAvailability(); debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptMove2ConcurrentNarrowedNote" data-kind="warn" hidden>Concurrent mode is only available with Full grid search mode.</span>`,
+      `<input type="checkbox" id="housingOptMove2Concurrent" data-on-change="toggleHousingOptMove2ConcurrentAvailability(); debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptMove2ConcurrentNarrowedNote" data-kind="warn" hidden>Concurrent mode is only available with Full grid search mode.</span>`,
       "Keeps the move-1 home and adds this as a second residence rather than replacing it.",
     ) +
       housingOptField(
         "housingOptMove2AnchorCount",
         "Anchor count",
-        `<input type="number" id="housingOptMove2AnchorCount" class="count" value="5" min="1" max="10" oninput="debouncedRefreshHousingOptValidation()">`,
+        `<input type="number" id="housingOptMove2AnchorCount" class="count" value="5" min="1" max="10" data-on-input="debouncedRefreshHousingOptValidation()">`,
         "How many move-1 winners the anchored move-2 strategy branches from.",
       ),
   );
@@ -1473,17 +1473,17 @@ export function renderHousingOptimizePanelHtml() {
   // "Where to live" and "When to move" stop reading as two spellings of the
   // same tool.
 
-  const html = `<details class="housing-optimize-panel" data-help-section="spending_core.where_to_live" id="${HOUSING_OPT_PANEL_ID}" oninput="debouncedSaveHousingOptInputs()" onchange="debouncedSaveHousingOptInputs()" ontoggle="debouncedSaveHousingOptInputs()"><summary>Where to live — optimize next housing move<span class="housing-opt-step-indicator" id="housingOptStepIndicator">Step 1 of 2 — Where and when</span></summary><div class="housing-opt-body">
-    <div class="housing-opt-head"><button class="btn small" type="button" id="housingOptPanelHelp" onclick="showHousingOptFieldHelp('_panel')">Help</button></div>
+  const html = `<details class="housing-optimize-panel" data-help-section="spending_core.where_to_live" id="${HOUSING_OPT_PANEL_ID}" data-on-input="debouncedSaveHousingOptInputs()" data-on-change="debouncedSaveHousingOptInputs()" data-on-toggle="debouncedSaveHousingOptInputs()"><summary>Where to live — optimize next housing move<span class="housing-opt-step-indicator" id="housingOptStepIndicator">Step 1 of 2 — Where and when</span></summary><div class="housing-opt-body">
+    <div class="housing-opt-head"><button class="btn small" type="button" id="housingOptPanelHelp" data-on-click="showHousingOptFieldHelp('_panel')">Help</button></div>
     ${housingOptValuationNoticeHtml()}
     <div class="housing-opt-step" id="housingOptStep1">
       <div class="housing-opt-step-title">Step 1 of 2 — Where and when could you go?</div>
       ${housingOptMoveWhereRowHtml(1)}${housingOptMoveWhenRowHtml(1)}${housingOptMoveWhatRowHtml(1)}${housingOptMoveSelectionHtml(1)}
       ${move2Row}
       <div class="housing-opt-step-actions">
-        <button class="btn small" type="button" id="housingOptFind" onclick="findHousingOptCandidates()">Find candidate locations</button>
+        <button class="btn small" type="button" id="housingOptFind" data-on-click="findHousingOptCandidates()">Find candidate locations</button>
         <div class="housing-opt-validation" id="housingOptStep1Validation" hidden></div>
-        <button class="btn primary" type="button" id="housingOptContinue" onclick="goToHousingOptStep(2)" disabled>Continue</button>
+        <button class="btn primary" type="button" id="housingOptContinue" data-on-click="goToHousingOptStep(2)" disabled>Continue</button>
       </div>
     </div>
     <div class="housing-opt-step" id="housingOptStep2" hidden>
@@ -1494,7 +1494,7 @@ export function renderHousingOptimizePanelHtml() {
       ${presenceRow}
       ${currentHomeRow}
       <div id="housingOptMove2ModeFields" hidden>${move2ModeRow}</div>
-      <div class="housing-opt-run"><button class="btn small" type="button" id="housingOptBack" onclick="goToHousingOptStep(1)">Back</button><div class="housing-opt-validation" id="housingOptValidation" hidden></div><button class="btn primary" type="button" id="housingOptRun" onclick="startHousingOptimization()">Run optimization</button></div>
+      <div class="housing-opt-run"><button class="btn small" type="button" id="housingOptBack" data-on-click="goToHousingOptStep(1)">Back</button><div class="housing-opt-validation" id="housingOptValidation" hidden></div><button class="btn primary" type="button" id="housingOptRun" data-on-click="startHousingOptimization()">Run optimization</button></div>
     </div>
     <div id="${HOUSING_OPT_RESULTS_ID}"></div>
   </div></details>`;
@@ -1850,7 +1850,7 @@ function housingZipRowHtml(z, familyPresence, moveIndex, checked) {
     ? `<td>${z.family_distance_miles != null ? `${z.family_distance_miles} mi` : "—"}</td>`
     : "";
   const pickCell = moveIndex
-    ? `<td><input type="checkbox" id="housingOptMove${moveIndex}Pick${esc(z.zip)}"${checked ? " checked" : ""} onchange="toggleHousingOptZipSelection(${moveIndex}, '${esc(z.zip)}')" aria-label="Search ${esc(z.zip)}"></td>`
+    ? `<td><input type="checkbox" id="housingOptMove${moveIndex}Pick${esc(z.zip)}"${checked ? " checked" : ""} data-on-change="toggleHousingOptZipSelection(${moveIndex}, '${esc(z.zip)}')" aria-label="Search ${esc(z.zip)}"></td>`
     : "";
   const badge = z.quota_reserved
     ? ` <span class="small">covers ${esc(z.nearest_anchor_zip)}</span>`
@@ -2072,7 +2072,7 @@ function housingOptResultRowHtml(c, objective, baselineValue) {
   // WP12.8: a rent-out row links to Rental Properties' Convert my home dialog, pre-filled.
   const orig = c.original_home || {};
   if (orig.disposition === "rent_out" || orig.disposition === "rent_then_sell") {
-    notes += ` <button class="btn btn-sm" type="button" onclick="rpConvertFromHousing(${Number(orig.conversion_year) || 0}, ${Number(orig.monthly_rent) || 0})">Convert my home</button>`;
+    notes += ` <button class="btn btn-sm" type="button" data-on-click="rpConvertFromHousing(${Number(orig.conversion_year) || 0}, ${Number(orig.monthly_rent) || 0})">Convert my home</button>`;
   }
   return `<tr class="housing-opt-result ${shade}${topClass}">
     <td>${rankCell}</td>
@@ -2654,7 +2654,7 @@ export function housingOptSelectedLocationsSummaryHtml() {
   });
   return (
     parts.join("") +
-    '<button class="btn tiny" type="button" onclick="goToHousingOptStep(1)">Edit</button>'
+    '<button class="btn tiny" type="button" data-on-click="goToHousingOptStep(1)">Edit</button>'
   );
 }
 
@@ -2802,3 +2802,7 @@ Object.assign(window, {
   startHousingOptimization,
   dismissHousingOptValuationNotice,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addHousingOptAnchor, debouncedRefreshHousingOptValidation,
+  debouncedSaveHousingOptInputs, dismissHousingOptValuationNotice, findHousingOptCandidates, goToHousingOptStep, removeHousingOptAnchor,
+  showHousingOptFieldHelp, startHousingOptimization, toggleHousingOptAnchorMode, toggleHousingOptDispositionFields,
+  toggleHousingOptMove2ConcurrentAvailability, toggleHousingOptMove2Fields, toggleHousingOptZipSelection });

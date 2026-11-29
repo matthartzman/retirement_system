@@ -242,7 +242,7 @@ export function resetWorkbookColAlign(sheet, col) {
 
 export function _wfDetails(key, cls, summary, body) {
   const open = wfOpen.has(key) ? " open" : "";
-  return `<details class="${cls}"${open} data-wfkey="${esc(key)}" ontoggle="wfToggle('${escJs(key)}',this.open)"><summary>${summary}</summary>${body}</details>`;
+  return `<details class="${cls}"${open} data-wfkey="${esc(key)}" data-on-toggle="wfToggle('${escJs(key)}',this.open)"><summary>${summary}</summary>${body}</details>`;
 }
 
 const _WF_ALIGN_OPTIONS = [
@@ -256,10 +256,10 @@ export function _wfAlignHtml(sheet, col, colNode) {
   const overridden = _wfIsAlignOverridden(sheet, col);
   const btns = _WF_ALIGN_OPTIONS.map(
     ([val, label, hint]) =>
-      `<button type="button" class="wf-align-btn${val === eff ? " active" : ""}" title="${hint}" onclick="setWorkbookColAlign('${escJs(sheet)}','${escJs(col)}','${val}')">${label}</button>`,
+      `<button type="button" class="wf-align-btn${val === eff ? " active" : ""}" title="${hint}" data-on-click="setWorkbookColAlign('${escJs(sheet)}','${escJs(col)}','${val}')">${label}</button>`,
   ).join("");
   const resetBtn = overridden
-    ? `<button class="btn tiny" type="button" onclick="resetWorkbookColAlign('${escJs(sheet)}','${escJs(col)}')">Reset</button>`
+    ? `<button class="btn tiny" type="button" data-on-click="resetWorkbookColAlign('${escJs(sheet)}','${escJs(col)}')">Reset</button>`
     : "";
   return `<span class="wf-col-align${overridden ? " wf-align-overridden" : ""}"><span class="small wf-col-align-label">Align</span><span class="wf-align-group">${btns}</span>${resetBtn}</span>`;
 }
@@ -270,9 +270,9 @@ export function _wfColumnHtml(sheet, colNode) {
   const overridden = _wfIsOverridden(sheet, col);
   const title = esc(colNode.title || col);
   const resetBtn = overridden
-    ? `<button class="btn tiny" type="button" onclick="resetWorkbookCol('${escJs(sheet)}','${escJs(col)}')">Reset</button>`
+    ? `<button class="btn tiny" type="button" data-on-click="resetWorkbookCol('${escJs(sheet)}','${escJs(col)}')">Reset</button>`
     : "";
-  return `<div class="wf-col-row${overridden ? " wf-col-overridden" : ""}"><span class="wf-col-title" title="${title}">${title}</span><span class="wf-col-meta">col ${esc(col)}</span><label class="wf-col-width">Width <input type="number" min="1" max="255" step="0.5" value="${esc(String(eff))}" data-focus-key="${esc("wf:" + sheet + ":" + col)}" onchange="setWorkbookColWidth('${escJs(sheet)}','${escJs(col)}',this.value)" onkeydown="wfWidthInputKeydown(event)" /></label><span class="small wf-col-default">Last built: ${esc(String(colNode.width))}</span>${resetBtn}${_wfAlignHtml(sheet, col, colNode)}</div>`;
+  return `<div class="wf-col-row${overridden ? " wf-col-overridden" : ""}"><span class="wf-col-title" title="${title}">${title}</span><span class="wf-col-meta">col ${esc(col)}</span><label class="wf-col-width">Width <input type="number" min="1" max="255" step="0.5" value="${esc(String(eff))}" data-focus-key="${esc("wf:" + sheet + ":" + col)}" data-on-change="setWorkbookColWidth('${escJs(sheet)}','${escJs(col)}',this.value)" data-on-keydown="wfWidthInputKeydown(event)" /></label><span class="small wf-col-default">Last built: ${esc(String(colNode.width))}</span>${resetBtn}${_wfAlignHtml(sheet, col, colNode)}</div>`;
 }
 
 export function _wfTableHtml(sheet, tableNode, showTableLayer) {
@@ -313,7 +313,7 @@ export function renderWorkbookFormatting() {
     return `<div class="workbook-format-panel">${back}${header}<div class="section-note" data-kind="state">Loading workbook layout…</div></div>`;
   }
   if (workbookFormatError) {
-    return `<div class="workbook-format-panel">${back}${header}<div class="section-note warn" data-kind="warn">Could not load workbook layout: ${esc(workbookFormatError)} <button class="btn tiny" type="button" onclick="refreshWorkbookFormat()">Retry</button></div></div>`;
+    return `<div class="workbook-format-panel">${back}${header}<div class="section-note warn" data-kind="warn">Could not load workbook layout: ${esc(workbookFormatError)} <button class="btn tiny" type="button" data-on-click="refreshWorkbookFormat()">Retry</button></div></div>`;
   }
   if (!workbookFormatData || !workbookFormatData.available) {
     return `<div class="workbook-format-panel">${back}${header}<div class="section-note warn" data-kind="warn">No built workbook found yet. Build the workbook once (Reports &amp; Review → Build), then return here.</div></div>`;
@@ -329,7 +329,7 @@ export function renderWorkbookFormatting() {
   const sheets = sheetNodes
     .map((s) => _wfSheetHtml(s, maxSheetNameLen))
     .join("");
-  const toolbar = `<div class="wf-toolbar"><button class="btn" type="button" onclick="refreshWorkbookFormat()">Reload from last build</button> <span class="small" data-kind="state">Changes save automatically as you edit</span></div>`;
+  const toolbar = `<div class="wf-toolbar"><button class="btn" type="button" data-on-click="refreshWorkbookFormat()">Reload from last build</button> <span class="small" data-kind="state">Changes save automatically as you edit</span></div>`;
   return `<div class="workbook-format-panel">${back}${header}${staleNotice}${toolbar}<div class="wf-sheets">${sheets}</div></div>`;
 }
 
@@ -364,3 +364,5 @@ Object.assign(window, {
   _wfSheetHtml,
   renderWorkbookFormatting,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshWorkbookFormat, resetWorkbookCol, resetWorkbookColAlign, setWorkbookColAlign,
+  setWorkbookColWidth, wfToggle, wfWidthInputKeydown });

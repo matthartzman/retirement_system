@@ -90,14 +90,14 @@ describe("preview and control totals", () => {
     const html = m.bbPreviewHtml(PREVIEW());
     assert.match(html, /CORRECTED statement dated 2026-03-14/);
     assert.match(html, /Control totals tie/);
-    assert.doesNotMatch(html, /onclick="bbApply\(\)" disabled/);
+    assert.doesNotMatch(html, /data-on-click="bbApply\(\)" disabled/);
     assert.match(html, /Apply official numbers/);
   });
   test("a gap shows the difference and turns Apply off", () => {
     const gaps = [{ term: "long", covered: true, column: "proceeds", statement: 100, detail: 90, difference: 10 }];
     const html = m.bbPreviewHtml(PREVIEW({ can_apply: false, control_totals: { status: "mismatch", gaps }, errors: [{ line: 0, error: "Control totals do not match" }] }));
     assert.match(html, /long covered proceeds: statement \$100\.00, lines \$90\.00 \(difference \$10\.00\)/);
-    assert.match(html, /onclick="bbApply\(\)" disabled/);
+    assert.match(html, /data-on-click="bbApply\(\)" disabled/);
   });
   test("a superseded earlier import is announced with the changes since it", () => {
     const html = m.bbPreviewHtml(PREVIEW({ supersedes: { statement_id: 2, applied_at: "2026-02-01", corrected: false, line_count: 7 },
@@ -168,12 +168,12 @@ describe("apply gating (Task 15)", () => {
   test("Apply is disabled with a visible reason until the box is ticked, then enabled", () => {
     m.bbMarkViewed(false);
     let html = m.bbPreviewHtml(PREVIEW());
-    assert.match(html, /onclick="bbApply\(\)" disabled/);
+    assert.match(html, /data-on-click="bbApply\(\)" disabled/);
     assert.match(html, /Review the differences and tick the box; totals must tie\./);
-    assert.match(html, /<input type="checkbox"[^>]*onchange="bbMarkViewed\(this\.checked\)"[^>]*> I have reviewed this difference report/);
+    assert.match(html, /<input type="checkbox"[^>]*data-on-change="bbMarkViewed\(this\.checked\)"[^>]*> I have reviewed this difference report/);
     m.bbMarkViewed(true);
     html = m.bbPreviewHtml(PREVIEW());
-    assert.doesNotMatch(html, /onclick="bbApply\(\)" disabled/);
+    assert.doesNotMatch(html, /data-on-click="bbApply\(\)" disabled/);
     assert.doesNotMatch(html, /Review the differences and tick the box/);
     assert.match(html, /<input type="checkbox"[^>]*checked/);
   });
@@ -183,7 +183,7 @@ describe("apply gating (Task 15)", () => {
     m.bbMarkViewed(true);
     assert.equal(m.bbCanApply(PREVIEW(), true), true);
     await m.bbPreviewStatement();
-    assert.match(m.bbPreviewHtml(PREVIEW()), /onclick="bbApply\(\)" disabled/);
+    assert.match(m.bbPreviewHtml(PREVIEW()), /data-on-click="bbApply\(\)" disabled/);
   });
   test("the diff, changes and control totals sit in the panel body, never inside a details", async () => {
     m.bbSetStatement("statement text"); m.bbSetAccount("Brokerage");
@@ -265,7 +265,7 @@ describe("stale preview guard (final review I4)", () => {
       d.release(); await p;
       assert.equal(m.bbStateText(), ""); // no preview kept
       assert.doesNotMatch(m.renderSalesBroker1099b(), /Difference report|Previewing/);
-      assert.match(m.renderSalesBroker1099b(), /onclick="bbPreviewStatement\(\)" >Preview/); // not busy any more
+      assert.match(m.renderSalesBroker1099b(), /data-on-click="bbPreviewStatement\(\)" >Preview/); // not busy any more
       m.bbMarkViewed(true);
       calls.length = 0;
       await m.bbApply();

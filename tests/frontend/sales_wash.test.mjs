@@ -45,7 +45,7 @@ describe("wash cards", () => {
     await w.loadSalesWash();
     const h = w.swHtml();
     assert.match(h, /<summary>Reviewed \(1\)<\/summary>/);
-    assert.match(h, /onclick="swUndo\(0\)">Undo</);
+    assert.match(h, /data-on-click="swUndo\(0\)">Undo</);
     calls.length = 0;
     await w.swUndo(0);
     assert.deepEqual(calls.find((c) => c[1] === "POST"), ["/api/sales/wash/review/clear", "POST", { sale_key: "Matt_Trust|VTI|2026-03-01" }]);

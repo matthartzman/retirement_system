@@ -578,7 +578,7 @@
           section,
         );
       const nGroups = collapsible.length;
-      let html = `<div class="detail-single-table-wrap"><div class="detail-col-group-bar"><div class="detail-col-group-label"><b>Show / hide columns</b><span class="detail-col-group-status">${nGroups} group${nGroups !== 1 ? "s" : ""} · all collapsed</span></div><div class="detail-col-group-bar-btns"><button class="btn" type="button" onclick="expandAllDetailGroups(this)">Expand all</button><button class="btn" type="button" onclick="collapseAllDetailGroups(this)">Collapse all</button></div></div>`;
+      let html = `<div class="detail-single-table-wrap"><div class="detail-col-group-bar"><div class="detail-col-group-label"><b>Show / hide columns</b><span class="detail-col-group-status">${nGroups} group${nGroups !== 1 ? "s" : ""} · all collapsed</span></div><div class="detail-col-group-bar-btns"><button class="btn" type="button" data-on-click="expandAllDetailGroups(this)">Expand all</button><button class="btn" type="button" data-on-click="collapseAllDetailGroups(this)">Collapse all</button></div></div>`;
       html += `<div class="detail-table-wrap"><table class="detail-result-table has-col-groups"><thead>`;
       // Row 1: group headers — spacer for pinned + 2 cols per collapsible group (summary + detail)
       html += '<tr class="detail-col-group-header-row">';
@@ -587,7 +587,7 @@
       collapsible.forEach((g, gi) => {
         // Each group occupies: 1 always-visible summary col + (cols.length-1) hidden detail cols
         const totalColspan = g.cols.length;
-        html += `<th class="detail-col-group-th collapsed" data-group="${gi}" data-group-label="${esc(g.label)}" colspan="${totalColspan}" onclick="toggleDetailColGroup(this)"><span class="col-group-toggle-label">▶ ${esc(g.label)}</span></th>`;
+        html += `<th class="detail-col-group-th collapsed" data-group="${gi}" data-group-label="${esc(g.label)}" colspan="${totalColspan}" data-on-click="toggleDetailColGroup(this)"><span class="col-group-toggle-label">▶ ${esc(g.label)}</span></th>`;
       });
       html += "</tr>";
       // Row 2: column labels
@@ -655,7 +655,7 @@
     const pinnedArr = [...pinned].sort((a, b) => a - b);
     const nPinned = pinnedArr.length;
     const nGroups = groups.length;
-    let html = `<div class="detail-single-table-wrap"><div class="detail-col-group-bar"><div class="detail-col-group-label"><b>Show / hide columns</b><span class="detail-col-group-status">${nGroups} group${nGroups !== 1 ? "s" : ""} · all collapsed</span></div><div class="detail-col-group-bar-btns"><button class="btn" type="button" onclick="expandAllDetailGroups(this)">Expand all</button><button class="btn" type="button" onclick="collapseAllDetailGroups(this)">Collapse all</button></div></div>`;
+    let html = `<div class="detail-single-table-wrap"><div class="detail-col-group-bar"><div class="detail-col-group-label"><b>Show / hide columns</b><span class="detail-col-group-status">${nGroups} group${nGroups !== 1 ? "s" : ""} · all collapsed</span></div><div class="detail-col-group-bar-btns"><button class="btn" type="button" data-on-click="expandAllDetailGroups(this)">Expand all</button><button class="btn" type="button" data-on-click="collapseAllDetailGroups(this)">Collapse all</button></div></div>`;
     html += `<div class="detail-table-wrap"><table class="detail-result-table has-col-groups"><thead>`;
     html += '<tr class="detail-col-group-header-row">';
     if (nPinned)
@@ -663,7 +663,7 @@
     groups.forEach((g, gi) => {
       const sumIdx = _groupSummaryIdx(g.cols, labels);
       const detailCount = g.cols.length - 1;
-      html += `<th class="detail-col-group-th collapsed" data-group="${gi}" data-group-label="${esc(g.label)}" colspan="${g.cols.length}" onclick="toggleDetailColGroup(this)"><span class="col-group-toggle-label">▶ ${esc(g.label)}</span><small>${detailCount} col${detailCount !== 1 ? "s" : ""} + summary</small></th>`;
+      html += `<th class="detail-col-group-th collapsed" data-group="${gi}" data-group-label="${esc(g.label)}" colspan="${g.cols.length}" data-on-click="toggleDetailColGroup(this)"><span class="col-group-toggle-label">▶ ${esc(g.label)}</span><small>${detailCount} col${detailCount !== 1 ? "s" : ""} + summary</small></th>`;
     });
     html += "</tr>";
     html += '<tr class="detail-label-head">';
@@ -1318,12 +1318,12 @@
     // Tie the summary to the (first) svg so it is read with the chart's name.
     body = body.replace("<svg ", '<svg aria-describedby="' + sumId + '" ');
     return (
-      '<section class="detail-chart-card chart-expandable" onclick="openCachedChart(\'' +
+      '<section class="detail-chart-card chart-expandable" data-on-click="openCachedChart(\'' +
       cacheId +
       '\')" title="Click to expand">' +
       '<button class="chart-expand-hint" type="button" aria-label="Expand chart: ' +
       esc(chart.title || "Chart") +
-      '" onclick="event.stopPropagation();openCachedChart(\'' +
+      '" data-on-click="event.stopPropagation();openCachedChart(\'' +
       cacheId +
       '\')">&#x2922; Expand</button>' +
       "<h4>" +
@@ -1372,7 +1372,7 @@
     const navOpen =
       !!call(ctx.getDetailedResultsNavOpen) ||
       call(ctx.getActiveStep) === "detailed_results";
-    let html = `<details class="detailed-results-nav" ${navOpen ? "open" : ""} ontoggle="setDetailedResultsNavOpen(this.open)"><summary>Retirement Plan Workbook</summary><div class="detailed-results-nav-body">`;
+    let html = `<details class="detailed-results-nav" ${navOpen ? "open" : ""} data-on-toggle="setDetailedResultsNavOpen(this.open)"><summary>Retirement Plan Workbook</summary><div class="detailed-results-nav-body">`;
     const activeCls =
       call(ctx.getActiveStep) === "detailed_results" ? "active" : "";
     html += `<button class="stepbtn ${activeCls}" type="button" data-step-id="detailed_results"${activeCls ? ' aria-current="step"' : ""}><span class="num">↳</span><span><span class="step-title">Retirement Plan Workbook</span><div class="step-desc">${escCtx(ctx, (window.RPHelp && window.RPHelp.summary("detailed_results")) || "")}</div></span></button>`;
@@ -1451,19 +1451,19 @@
       // Kick off the async load, and show loading state immediately so there is no
       // "Build outputs first" flash while the setTimeout macro-task is pending.
       setTimeout(() => call(() => ctx.loadDetailedResults(false)), 0);
-      return `<div class="holdings detailed-results"><div class="detail-loading-card"><h3>Loading results index</h3><p class="small" data-kind="state">Opening the generated results…</p><div class="table-actions"><button class="btn" type="button" onclick="loadDetailedResults(true)" disabled>Refresh results</button></div></div></div>`;
+      return `<div class="holdings detailed-results"><div class="detail-loading-card"><h3>Loading results index</h3><p class="small" data-kind="state">Opening the generated results…</p><div class="table-actions"><button class="btn" type="button" data-on-click="loadDetailedResults(true)" disabled>Refresh results</button></div></div></div>`;
     }
     if (isLoading) {
-      return `<div class="holdings detailed-results"><div class="detail-loading-card"><h3>Loading results index</h3><p class="small" data-kind="state">Opening the generated results…</p>${detailedProgressHtml(ctx, false)}<div class="table-actions"><button class="btn" type="button" onclick="loadDetailedResults(true)" disabled>Refresh results</button></div></div></div>`;
+      return `<div class="holdings detailed-results"><div class="detail-loading-card"><h3>Loading results index</h3><p class="small" data-kind="state">Opening the generated results…</p>${detailedProgressHtml(ctx, false)}<div class="table-actions"><button class="btn" type="button" data-on-click="loadDetailedResults(true)" disabled>Refresh results</button></div></div></div>`;
     }
     const detailedResultsError = call(ctx.getDetailedResultsError) || "";
     const detailedResultsData = call(ctx.getDetailedResultsData);
     if (detailedResultsError && !detailedResultsData) {
-      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, detailedResultsError)}</p><p class="small" data-kind="warn">Rebuild outputs if the file is missing or corrupt, then refresh.</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" onclick="loadDetailedResults(true)">Refresh results</button></div></div>`;
+      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, detailedResultsError)}</p><p class="small" data-kind="warn">Rebuild outputs if the file is missing or corrupt, then refresh.</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button></div></div>`;
     }
     const data = detailedResultsData || {};
     if (!data.success) {
-      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, data.error || detailedResultsError || "Build outputs first. Another browser refresh is not enough if no workbook exists yet.")}</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" onclick="loadDetailedResults(true)">Refresh results</button></div></div>`;
+      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, data.error || detailedResultsError || "Build outputs first. Another browser refresh is not enough if no workbook exists yet.")}</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button></div></div>`;
     }
     call(ctx.chooseDefaultDetailedSheet);
     const activeSheet = call(ctx.getActiveDetailedSheet);
@@ -1473,8 +1473,8 @@
     const q = String(call(ctx.getDetailResultsSearchText) || "")
       .trim()
       .toLowerCase();
-    let html = `<div class="holdings detailed-results" data-help-section="detailed_results.workbook"><div class="detail-results-head"><div><h3 class="group-title">Retirement Plan Workbook</h3><p class="small" data-kind="state">${Number(data.sheet_count || 0)} result sheets from <b>${escCtx(ctx, data.workbook || "retirement_plan.xlsx")}</b>.</p></div><div class="table-actions"><button class="btn" type="button" onclick="loadDetailedResults(true)">Refresh results</button><button class="btn" data-requires-app="1" data-download="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
-    html += `<div class="detail-results-toolbar"><label><b>Search this result sheet</b><input class="search" value="${escCtx(ctx, call(ctx.getDetailResultsSearchText) || "")}" placeholder="Filter rows within the selected result page..." oninput="detailResultsSearchText=this.value;renderMain()"></label><label><b>Sheet</b><select onchange="setDetailedResultSheet(this.value)">${(
+    let html = `<div class="holdings detailed-results" data-help-section="detailed_results.workbook"><div class="detail-results-head"><div><h3 class="group-title">Retirement Plan Workbook</h3><p class="small" data-kind="state">${Number(data.sheet_count || 0)} result sheets from <b>${escCtx(ctx, data.workbook || "retirement_plan.xlsx")}</b>.</p></div><div class="table-actions"><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button><button class="btn" data-requires-app="1" data-download="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
+    html += `<div class="detail-results-toolbar"><label><b>Search this result sheet</b><input class="search" value="${escCtx(ctx, call(ctx.getDetailResultsSearchText) || "")}" placeholder="Filter rows within the selected result page..." data-on-input="setDetailResultsSearch(this.value)"></label><label><b>Sheet</b><select data-on-change="setDetailedResultSheet(this.value)">${(
       data.sheets || []
     )
       .filter((s) => isExcelTabSheet(s))
@@ -1483,7 +1483,7 @@
         (s) =>
           `<option value="${escCtx(ctx, s.name)}" ${sheet && s.name === sheet.name ? "selected" : ""}>${escCtx(ctx, s.name)}</option>`,
       )
-      .join("")}</select></label><button class="btn" type="button" onclick="expandAllDetailColumnsOnPage()">Expand all columns</button></div>`;
+      .join("")}</select></label><button class="btn" type="button" data-on-click="expandAllDetailColumnsOnPage()">Expand all columns</button></div>`;
     if (!sheet) {
       html += `<div class="section-note" data-kind="state">No workbook sheets were found.</div></div>`;
       return html;
@@ -1504,7 +1504,7 @@
         );
       html += `<div class="detail-sheet-title"><h3>${escCtx(ctx, call(() => resultDisplayName(sheet.name)) || sheet.name)}</h3><span>${sheet.kind === "chart_dashboard" ? "chart-only · loads on demand" : `${Number(sheet.row_count || 0)} rows · loads on demand`}</span></div>`;
       if (call(ctx.getDetailedResultSheetError)) {
-        html += `<div class="missing-list"><h3>Selected sheet unavailable</h3><p>${escCtx(ctx, call(ctx.getDetailedResultSheetError))}</p></div><div class="table-actions"><button class="btn" type="button" onclick="loadDetailedResultSheet(activeDetailedSheet,true)">Retry selected sheet</button><button class="btn" type="button" onclick="loadDetailedResults(true)">Refresh results</button></div></div>`;
+        html += `<div class="missing-list"><h3>Selected sheet unavailable</h3><p>${escCtx(ctx, call(ctx.getDetailedResultSheetError))}</p></div><div class="table-actions"><button class="btn" type="button" data-on-click="reloadActiveDetailedSheet()">Retry selected sheet</button><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button></div></div>`;
         return html;
       }
       html += `<div class="detail-loading-card"><h3>Loading selected sheet</h3><p class="small" data-kind="state">Loading <b>${escCtx(ctx, call(() => resultDisplayName(sheet.name)) || sheet.name)}</b>…</p>${detailedProgressHtml(ctx, false)}</div></div>`;
@@ -1548,3 +1548,8 @@
     renderDetailChartCard,
   };
 })();
+function setDetailResultsSearch(v) { detailResultsSearchText = v; renderMain(); }
+function reloadActiveDetailedSheet() { return loadDetailedResultSheet(window.activeDetailedSheet, true); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { reloadActiveDetailedSheet, setDetailResultsSearch,
+  loadDetailedResults: (...a) => window.loadDetailedResults(...a), setDetailedResultSheet: (...a) => window.setDetailedResultSheet(...a),
+  setDetailedResultsNavOpen: (...a) => window.setDetailedResultsNavOpen(...a) });

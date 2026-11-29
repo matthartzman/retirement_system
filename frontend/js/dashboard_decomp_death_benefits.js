@@ -29,13 +29,13 @@ export function renderYearMatrix(section, title, opts = {}) {
   const policies = matrixPolicies(rs);
   const frozen = opts.frozenLabel || "Policy";
   let html = `<div class="holdings"${opts.helpKey ? ` data-help-section="${opts.helpKey}"` : ""}><h3 class="group-title">${esc(title)}</h3>`;
-  html += `<div class="table-actions"><button class="btn" type="button" onclick="openStepHelp(activeStep)">How to use this table</button></div>`;
+  html += `<div class="table-actions"><button class="btn" type="button" data-on-click="openActiveStepHelp()">How to use this table</button></div>`;
   html += `<div class="matrix-wrap" role="region" aria-label="${esc(title)} matrix" tabindex="0"><table class="matrix-table"><thead><tr><th>${esc(frozen)}</th>${years.map((y) => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody>`;
   policies.forEach((pol) => {
     html += `<tr><td><span>${esc(humanLabel(pol))}</span></td>`;
     years.forEach((y) => {
       const r = findMatrixCell(rs, pol, y);
-      html += `<td>${r ? `<input type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="${esc(humanLabel(pol))} ${esc(y)}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">` : '<span class="small">—</span>'}</td>`;
+      html += `<td>${r ? `<input type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="${esc(humanLabel(pol))} ${esc(y)}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">` : '<span class="small">—</span>'}</td>`;
     });
     html += "</tr>";
   });
@@ -75,11 +75,8 @@ export function renderSpecialIncomeAnnuitiesInsurance() {
   );
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   matrixYears,
   matrixPolicies,

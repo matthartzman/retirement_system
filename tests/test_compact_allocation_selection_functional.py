@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from src import allocation_policy as ap
+from tests._decomp_dashboard import dashboard_js_text
 from src.data_io import load_csv, parse_client
 from src.optimization import compute_optimal_allocation
 
@@ -34,7 +35,7 @@ class CompactAllocationSelectionTests(unittest.TestCase):
         self.assertEqual(alternates, expected)
 
     def test_ui_renders_compact_asset_class_selection_table(self):
-        html = (ROOT / 'frontend' / 'index.html').read_text(encoding='utf-8')
+        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
         self.assertIn('renderAssetClassSelectionTable', html)
         self.assertIn('Asset-class allocation policy', html)
         self.assertIn('Consider alternate first', html)

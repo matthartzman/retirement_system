@@ -100,7 +100,7 @@ export function setBuildRunningChip(show) {
     chip.className = "build-running-chip";
     chip.setAttribute("role", "status");
     chip.innerHTML =
-      '<span>Build still running in the background.</span> <button class="btn" type="button" onclick="showBuildProgress()">Show progress</button>';
+      '<span>Build still running in the background.</span> <button class="btn" type="button" data-on-click="showBuildProgress()">Show progress</button>';
     document.body.appendChild(chip);
   }
   if (chip) chip.hidden = !show;
@@ -405,3 +405,5 @@ Object.assign(window, {
   
   renderBuildImpactAfterBuild,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { cancelActiveBuild, hideBuildInBackground, renderBuildImpactAfterBuild,
+  showBuildProgress });

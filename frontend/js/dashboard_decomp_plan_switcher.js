@@ -16,12 +16,12 @@ export function planSwitcherHtml(state) {
     })
     .join("");
   const demo = s.demo_active
-    ? '<span class="status plan-demo-badge" title="You are viewing the demo plan. Your own plan is unchanged.">Demo</span><button class="btn tiny" type="button" onclick="openCurrentPlan()">Exit demo</button>'
+    ? '<span class="status plan-demo-badge" title="You are viewing the demo plan. Your own plan is unchanged.">Demo</span><button class="btn tiny" type="button" data-on-click="openCurrentPlan()">Exit demo</button>'
     : "";
   const manage = s.manageable
-    ? '<button class="btn tiny" type="button" aria-haspopup="dialog" onclick="openManagePlans()">Manage plans</button>'
+    ? '<button class="btn tiny" type="button" aria-haspopup="dialog" data-on-click="openManagePlans()">Manage plans</button>'
     : "";
-  return `<label class="plan-switcher small" title="${esc(active.path || "")}">Plan <select id="planSwitcherSelect" class="btn tiny" aria-label="Active plan" onchange="switchPlanFromSelect(this.value)">${options}</select></label>${manage}${demo}`;
+  return `<label class="plan-switcher small" title="${esc(active.path || "")}">Plan <select id="planSwitcherSelect" class="btn tiny" aria-label="Active plan" data-on-change="switchPlanFromSelect(this.value)">${options}</select></label>${manage}${demo}`;
 }
 
 export function renderPlanSwitcher() {
@@ -158,3 +158,4 @@ Object.assign(window, {
   planManageChoices,
   planUsageText,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { openManagePlans, switchPlanFromSelect });

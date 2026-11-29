@@ -95,9 +95,9 @@ export function bbPreviewHtml(p) {
     `${meta.corrected ? ` <strong>(CORRECTED statement${meta.statement_date ? ` dated ${esc(meta.statement_date)}` : ""})</strong>` : ""}.</p>`;
   return `<div class="sl-preview bb-preview">${head}${errs ? `<ul class="field-error">${errs}</ul>` : ""}${warns ? `<ul class="field-warning">${warns}</ul>` : ""}` +
     `${bbControlHtml(p.control_totals)}${bbChangesHtml(p)}${bbReportHtml(p.report)}` +
-    `<label class="bb-viewed"><input type="checkbox" ${bbViewed ? "checked" : ""} onchange="bbMarkViewed(this.checked)"> I have reviewed this difference report</label>` +
-    `<div class="bb-actions"><button class="btn" type="button" onclick="bbExportCsv()">Export report CSV</button> ` +
-    `<button class="btn primary" type="button" id="bbApplyBtn" aria-describedby="bbApplyReason" onclick="bbApply()" ${bbCanApply(p, bbViewed) && !bbBusy ? "" : "disabled"}>${p.supersedes ? "Replace earlier import and apply" : "Apply official numbers"}</button>` +
+    `<label class="bb-viewed"><input type="checkbox" ${bbViewed ? "checked" : ""} data-on-change="bbMarkViewed(this.checked)"> I have reviewed this difference report</label>` +
+    `<div class="bb-actions"><button class="btn" type="button" data-on-click="bbExportCsv()">Export report CSV</button> ` +
+    `<button class="btn primary" type="button" id="bbApplyBtn" aria-describedby="bbApplyReason" data-on-click="bbApply()" ${bbCanApply(p, bbViewed) && !bbBusy ? "" : "disabled"}>${p.supersedes ? "Replace earlier import and apply" : "Apply official numbers"}</button>` +
     ` <span class="muted" id="bbApplyReason">${bbReason(p, bbViewed)}</span></div></div>`;
 }
 function bbBodyHtml() {
@@ -105,12 +105,12 @@ function bbBodyHtml() {
   const msg = panelMsgHtml("bb", bbMessage);
   return `<h3>Import a broker 1099-B</h3><p class="muted">Choose the statement file (text or PDF with a text layer). Preview never changes the ledger; ` +
     `applying writes the broker's official numbers and keeps the earlier values in an audit trail.</p>` +
-    `<div class="field-grid"><label>Broker<select aria-label="1099-B broker" onchange="bbSetBroker(this.value)">${BB_BROKERS.map(([v, l]) => `<option value="${v}" ${v === bbBroker ? "selected" : ""}>${l}</option>`).join("")}</select></label>` +
-    `<label>Planner account<select aria-label="1099-B Planner account" onchange="bbSetAccount(this.value)"><option value="">Choose…</option>` +
+    `<div class="field-grid"><label>Broker<select aria-label="1099-B broker" data-on-change="bbSetBroker(this.value)">${BB_BROKERS.map(([v, l]) => `<option value="${v}" ${v === bbBroker ? "selected" : ""}>${l}</option>`).join("")}</select></label>` +
+    `<label>Planner account<select aria-label="1099-B Planner account" data-on-change="bbSetAccount(this.value)"><option value="">Choose…</option>` +
     accounts.map((a) => `<option value="${esc(a)}" ${a === bbAccount ? "selected" : ""}>${esc(bbLabel(a))}</option>`).join("") + `</select></label>` +
-    `<label>Statement file<input type="file" accept=".txt,.csv,.pdf,text/plain,application/pdf" aria-label="1099-B statement file" onchange="bbFileChosen(this)"></label></div>` +
+    `<label>Statement file<input type="file" accept=".txt,.csv,.pdf,text/plain,application/pdf" aria-label="1099-B statement file" data-on-change="bbFileChosen(this)"></label></div>` +
     `${bbFile ? `<p class="muted">File: ${esc(bbFile)}</p>` : ""}` +
-    `<button class="btn" type="button" onclick="bbPreviewStatement()" ${bbBusy ? "disabled" : ""}>Preview</button>${msg}${bbPreview ? bbPreviewHtml(bbPreview) : ""}${bbDone && window.slNextStepHtml ? window.slNextStepHtml(bbDone) : ""}${bbDone ? bbWashHtml(bbTie) : ""}`;
+    `<button class="btn" type="button" data-on-click="bbPreviewStatement()" ${bbBusy ? "disabled" : ""}>Preview</button>${msg}${bbPreview ? bbPreviewHtml(bbPreview) : ""}${bbDone && window.slNextStepHtml ? window.slNextStepHtml(bbDone) : ""}${bbDone ? bbWashHtml(bbTie) : ""}`;
 }
 export function renderSalesBroker1099b() {
   if (bbAccounts === null) setTimeout(bbLoadAccounts, 0);
@@ -206,3 +206,5 @@ Object.assign(window, {
   bbSuggestionsHtml, bbReportRowHtml, bbTotalsHtml, bbReportHtml, bbWashHtml, bbControlHtml, bbChangesHtml, bbPreviewHtml, renderSalesBroker1099b, bbLoadAccounts,
   bbSetBroker, bbSetAccount, bbSetStatement, bbSetState, s1099bAutoOpen, bbFileChosen, bbPreviewStatement, bbApply, bbExportCsv,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { bbApply, bbExportCsv, bbFileChosen, bbMarkViewed, bbPreviewStatement, bbSetAccount,
+  bbSetBroker });

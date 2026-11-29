@@ -90,12 +90,12 @@ def test_dynamic_import_specifiers_match_script_tags():
             html,
         )
         assert m, f"{name}'s <script type=\"module\"> tag not found in index.html"
-        query = m.group(1) or ""
-        expected_specifier = f'import("./{name}{query}")'
+        # W3-04: the build stamps a content hash into the tag's URL, so the import reads the URL from the tag
+        # (script.src, query included) instead of repeating it as a literal.
+        expected_specifier = f'import(ownModuleUrl("{name}"))'
         assert expected_specifier in js, (
-            f"dashboard.js's dynamic import of {name} does not match its "
-            f"<script> tag's src (including query string). Expected to find "
-            f"{expected_specifier!r} in dashboard.js."
+            f"dashboard.js's dynamic import of {name} must take its URL from the module's own <script> tag. "
+            f"Expected to find {expected_specifier!r} in dashboard.js."
         )
 
 

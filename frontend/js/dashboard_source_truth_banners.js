@@ -267,7 +267,7 @@
     return (
       '<div class="first-run-closeout" data-roadmap11="first-run-closeout"><b>First-run closeout</b><span>Required sections should be complete before advisor-ready reports. Optional skips should include a reason.</span><label class="small">Optional skip reason <input id="firstRunSkipReason" value="' +
       escHtml(reason) +
-      '" placeholder="Example: LTC quote pending" oninput="window.RPDashboardRoadmap11.saveSkipReason(this.value)"></label><button type="button" class="btn primary" data-step-id="' +
+      '" placeholder="Example: LTC quote pending" data-on-input="saveSkipReason(this.value)"></label><button type="button" class="btn primary" data-step-id="' +
       escHtml(firstIncompleteStep) +
       '">' +
       escHtml(btnLabel) +
@@ -320,12 +320,12 @@
 
   function planDataPreviewHtml(step) {
     if (step !== "plan_data_report") return "";
-    return '<div class="plan-data-preview-tools" data-roadmap11="plan-data-preview"><b>Plan Data Summary preview</b><span>Print or save this input packet as PDF before sharing it.</span><button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button><button type="button" class="btn" onclick="window.RPDashboardRoadmap11.expandPrintableSections()">Expand all sections</button></div>';
+    return '<div class="plan-data-preview-tools" data-roadmap11="plan-data-preview"><b>Plan Data Summary preview</b><span>Print or save this input packet as PDF before sharing it.</span><button type="button" class="btn primary" data-on-click="printPage()">Print / Save PDF</button><button type="button" class="btn" data-on-click="expandPrintableSections()">Expand all sections</button></div>';
   }
 
   function detailedResultsEnhancements(step) {
     if (step !== "detailed_results") return "";
-    return '<div class="detail-readability-tools" data-roadmap11="detail-readability"><b>Workbook readability</b><span>Use sheet search, summaries, and quick jumps to inspect important rows before sending reports.</span><input id="roadmap11DetailJumpSearch" class="search" placeholder="Jump to row text…" oninput="window.RPDashboardRoadmap11.filterDetailJump(this.value)"><div id="roadmap11DetailJumps" class="detail-jump-list"></div></div>';
+    return '<div class="detail-readability-tools" data-roadmap11="detail-readability"><b>Workbook readability</b><span>Use sheet search, summaries, and quick jumps to inspect important rows before sending reports.</span><input id="roadmap11DetailJumpSearch" class="search" placeholder="Jump to row text…" data-on-input="filterDetailJump(this.value)"><div id="roadmap11DetailJumps" class="detail-jump-list"></div></div>';
   }
 
   // #329 §4.7 (W10b): row badge + section banner for values that are live
@@ -414,7 +414,7 @@
     const jump =
       rowIndex == null
         ? ""
-        : ' <button type="button" class="btn tiny" onclick="window.RPDashboardRoadmap11.jumpToLiveOptimizerRow(' +
+        : ' <button type="button" class="btn tiny" data-on-click="jumpToLiveOptimizerRow(' +
           rowIndex +
           ');return false">Change to a fixed strategy</button>';
     return (
@@ -673,6 +673,7 @@
 
   window.RPDashboardRoadmap11.saveSkipReason = saveSkipReason;
   window.RPDashboardRoadmap11.expandPrintableSections = expandPrintableSections;
+  Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { expandPrintableSections, filterDetailJump, jumpToLiveOptimizerRow, saveSkipReason });
   window.RPDashboardRoadmap11.filterDetailJump = filterDetailJump;
   window.RPDashboardRoadmap11.jumpToLiveOptimizerRow = jumpToLiveOptimizerRow;
   // Exposed for tests (tests/frontend/live_optimizer_disclosure.test.mjs):

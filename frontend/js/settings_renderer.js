@@ -410,13 +410,10 @@ function settingHelpDataAttrs(row) {
     : "";
   return ` data-help-title="${esc(titleCaseLabel(key))}" data-help-key="${esc(key)}" data-help-units="${esc(rowCell(row, 4))}" data-help-note="${esc(rowCell(row, 5))}" data-help-location="${esc(rowCell(row, 0) + (rowCell(row, 1) ? " / " + rowCell(row, 1) : ""))}"${choicesAttr}`;
 }
-// The literal "Help" column used to render an empty <td> -- a column header
-// with nothing under it in any row, i.e. a dormant help affordance. Every
-// setting row now gets a real "?" button here (matching the client UI's
-// per-field helpbtn convention), wired to the same showSettingHelp panel the
-// control's own onfocus/onclick already opens.
+// Every setting row gets a "?" button (the planner's per-field helpbtn convention), opening the same showSettingHelp
+// panel as focusing or clicking the control itself.
 function settingHelpButton(row, label) {
-  return `<button type="button" class="setting-help-btn" title="Help for ${esc(label)}" aria-label="Help for ${esc(label)}"${settingHelpDataAttrs(row)} onclick="showSettingHelpFromControl(this)">?</button>`;
+  return `<button type="button" class="setting-help-btn" title="Help for ${esc(label)}" aria-label="Help for ${esc(label)}"${settingHelpDataAttrs(row)} data-on-click="showSettingHelpFromControl(this)">?</button>`;
 }
 // UX-002 (system review 2026-09-25, WI-503): the setting-name cell is a
 // <label for> pointing at this id, so each .cfg-input/.cfg-select has a
@@ -430,7 +427,7 @@ function settingControl(row, i) {
   const choices = choicesFor(row);
   const units = rowCell(row, 4).toLowerCase();
   const helpDataAttrs = settingHelpDataAttrs(row);
-  const helpAttrs = ` onfocus="showSettingHelpFromControl(this)" onclick="showSettingHelpFromControl(this)"`;
+  const helpAttrs = ` data-on-focus="showSettingHelpFromControl(this)" data-on-click="showSettingHelpFromControl(this)"`;
   if (choices) {
     // Only append a trailing "custom value" option when the stored value
     // isn't already one of the known choices -- appending it unconditionally
@@ -439,13 +436,13 @@ function settingControl(row, i) {
     const customOption = choices.includes(value)
       ? ""
       : `<option value="${esc(value)}" selected>Custom: ${esc(value)}</option>`;
-    return `<select class="cfg-select" id="${settingControlId(i)}" data-row="${i}"${helpDataAttrs} onchange="markActiveChanged(this)"${helpAttrs}>${choices.map((c) => `<option value="${esc(c)}" ${String(c) === value ? "selected" : ""}>${esc(choiceDisplay(label, c))}</option>`).join("")}${customOption}</select>`;
+    return `<select class="cfg-select" id="${settingControlId(i)}" data-row="${i}"${helpDataAttrs} data-on-change="markActiveChanged(this)"${helpAttrs}>${choices.map((c) => `<option value="${esc(c)}" ${String(c) === value ? "selected" : ""}>${esc(choiceDisplay(label, c))}</option>`).join("")}${customOption}</select>`;
   }
   const type =
     units === "secret" || /token|secret|password|api_key/i.test(label)
       ? "password"
       : "text";
-  return `<input class="cfg-input" id="${settingControlId(i)}" type="${type}" data-row="${i}"${helpDataAttrs} value="${esc(value)}" oninput="markActiveChanged(this)"${helpAttrs}>`;
+  return `<input class="cfg-input" id="${settingControlId(i)}" type="${type}" data-row="${i}"${helpDataAttrs} value="${esc(value)}" data-on-input="markActiveChanged(this)"${helpAttrs}>`;
 }
 function impactNote(row) {
   const label = rowCell(row, 2).trim();
@@ -991,15 +988,15 @@ function gridControl(profile, h, row, ri, ci, head) {
     const customOption = choices.includes(val)
       ? ""
       : `<option value="${esc(val)}" selected>Custom: ${esc(val)}</option>`;
-    return `<select class="grid-input" aria-label="${gridAriaLabel(head, ci, ri)}" data-row="${ri + 1}" data-col="${ci}" onchange="markGridChanged(this)">${choices.map((c) => `<option value="${esc(c)}" ${String(c) === String(val) ? "selected" : ""}>${esc(c)}</option>`).join("")}${customOption}</select>`;
+    return `<select class="grid-input" aria-label="${gridAriaLabel(head, ci, ri)}" data-row="${ri + 1}" data-col="${ci}" data-on-change="markGridChanged(this)">${choices.map((c) => `<option value="${esc(c)}" ${String(c) === String(val) ? "selected" : ""}>${esc(c)}</option>`).join("")}${customOption}</select>`;
   }
-  return `<input class="grid-input" aria-label="${gridAriaLabel(head, ci, ri)}" data-row="${ri + 1}" data-col="${ci}" value="${esc(val)}" oninput="markGridChanged(this)">`;
+  return `<input class="grid-input" aria-label="${gridAriaLabel(head, ci, ri)}" data-row="${ri + 1}" data-col="${ci}" value="${esc(val)}" data-on-input="markGridChanged(this)">`;
 }
 function buildDataGrid(rows, profile = "generic") {
   if (!rows.length) return '<div class="no-results">No rows found.</div>';
   const head = rows[0];
   const body = rows.slice(1);
-  return `<div class="scroll"><table class="data-table"><thead><tr>${head.map((h, ci) => `<th>${esc(titleCaseLabel(h))} <button type="button" class="column-help-btn" title="Column help" aria-label="Help for ${esc(h)}" data-col="${esc(h)}" data-note="${esc(tableColumnNote(profile, h))}" onclick="showColumnHelp(event,this)">?</button></th>`).join("")}<th>Actions</th></tr></thead><tbody>${body.map((r, ri) => `<tr data-filter="${esc(r.join(" ").toLowerCase())}">${head.map((h, ci) => `<td>${gridControl(profile, h, r, ri, ci, head)}</td>`).join("")}<td>${deleteIconBtn(`deleteGridRow(${ri + 1})`)}</td></tr>`).join("")}</tbody></table></div><button onclick="addGridRow()">Add row</button>`;
+  return `<div class="scroll"><table class="data-table"><thead><tr>${head.map((h, ci) => `<th>${esc(titleCaseLabel(h))} <button type="button" class="column-help-btn" title="Column help" aria-label="Help for ${esc(h)}" data-col="${esc(h)}" data-note="${esc(tableColumnNote(profile, h))}" data-on-click="showColumnHelp(event,this)">?</button></th>`).join("")}<th>Actions</th></tr></thead><tbody>${body.map((r, ri) => `<tr data-filter="${esc(r.join(" ").toLowerCase())}">${head.map((h, ci) => `<td>${gridControl(profile, h, r, ri, ci, head)}</td>`).join("")}<td>${deleteIconBtn(`deleteGridRow(${ri + 1})`)}</td></tr>`).join("")}</tbody></table></div><button data-on-click="addGridRow()">Add row</button>`;
 }
 function summarizeRows(rows) {
   const settings = rows.filter(isSetting);
@@ -1172,7 +1169,7 @@ async function loadCsvEditor(def, backAction = "showAppSettings()") {
     ? buildSectionSettings(rows, def)
     : buildDataGrid(rows, def.profile);
   document.getElementById("main").innerHTML =
-    `<h2>${esc(activeEditor.title)}</h2><p class="muted">${esc(out.path)}</p>${def.note ? `<div class="note-box">${esc(def.note)}</div>` : ""}<div class="toolbar compact-toolbar"><input id="cfgSearch" class="cfg-input hidden" aria-label="Search rows, values, or helper notes" placeholder="Search rows, values, or helper notes..." oninput="filterActiveTable()"><span id="cfgResultCount" class="pill">${Math.max(0, rows.length - 1)} rows</span><span><button onclick="document.querySelectorAll('#editorBody details').forEach(d=>d.open=true)">Expand all</button><button onclick="document.querySelectorAll('#editorBody details').forEach(d=>d.open=false)">Collapse all</button><button onclick="toggleRawEditor()">Advanced raw CSV</button></span></div><div id="editorBody">${body}</div><div id="rawBox" class="advanced-box"><h3>Advanced CSV adapter editor</h3><textarea id="rawCsv" aria-label="Raw CSV adapter data">${esc(rowsToCsv(rows))}</textarea></div><div class="cfg-actions"><button class="primary" onclick="saveActiveEditor()">Save</button><button onclick="loadCsvEditor(activeEditor,activeEditor.backAction)">Reload from disk</button><span class="mini">Save stays visible. Use the left navigation to move between pages; raw CSV fallback is preserved.</span></div>`;
+    `<h2>${esc(activeEditor.title)}</h2><p class="muted">${esc(out.path)}</p>${def.note ? `<div class="note-box">${esc(def.note)}</div>` : ""}<div class="toolbar compact-toolbar"><input id="cfgSearch" class="cfg-input hidden" aria-label="Search rows, values, or helper notes" placeholder="Search rows, values, or helper notes..." data-on-input="filterActiveTable()"><span id="cfgResultCount" class="pill">${Math.max(0, rows.length - 1)} rows</span><span><button data-on-click="setEditorSectionsOpen(true)">Expand all</button><button data-on-click="setEditorSectionsOpen(false)">Collapse all</button><button data-on-click="toggleRawEditor()">Advanced raw CSV</button></span></div><div id="editorBody">${body}</div><div id="rawBox" class="advanced-box"><h3>Advanced CSV adapter editor</h3><textarea id="rawCsv" aria-label="Raw CSV adapter data">${esc(rowsToCsv(rows))}</textarea></div><div class="cfg-actions"><button class="primary" data-on-click="saveActiveEditor()">Save</button><button data-on-click="reloadActiveCsvEditor()">Reload from disk</button><span class="mini">Save stays visible. Use the left navigation to move between pages; raw CSV fallback is preserved.</span></div>`;
   initEditorInteractions();
   msg(activeEditor.title + " loaded");
 }
@@ -1188,8 +1185,10 @@ async function saveActiveEditor() {
     activeEditor.title +
       " saved. Restart the app if you changed startup-only settings.",
   );
-  await loadCsvEditor(activeEditor, activeEditor.backAction);
+  await reloadActiveCsvEditor();
 }
+const reloadActiveCsvEditor = () => loadCsvEditor(activeEditor, activeEditor.backAction);
+const setEditorSectionsOpen = (open) => document.querySelectorAll("#editorBody details").forEach((d) => { d.open = open; });
 function addGridRow() {
   const cols = activeEditor.rows[0]?.length || 1;
   activeEditor.rows.push(Array(cols).fill(""));
@@ -1274,7 +1273,7 @@ const TRASH_SVG_ICON =
 function deleteIconBtn(onclickExpr, opts) {
   opts = opts || {};
   const extraCls = opts.cls ? " " + opts.cls : "";
-  return `<button type="button" class="danger icon-btn${extraCls}" onclick="${onclickExpr}" title="Delete" aria-label="Delete">${TRASH_SVG_ICON}</button>`;
+  return `<button type="button" class="danger icon-btn${extraCls}" data-on-click="${onclickExpr}" title="Delete" aria-label="Delete">${TRASH_SVG_ICON}</button>`;
 }
 // UX-006: #msg is a live region (role=status, aria-live=polite in admin.html).
 // Errors switch it to role=alert / assertive and add the .error style.
@@ -1320,3 +1319,6 @@ let activeAdminStep = "",
   adminNavSearchText = "",
   adminSearchScope = "nav",
   adminPageSearchText = "";
+// The actions this renderer's markup names (data-on-*, frontend/js/action_dispatch.js; this is a classic script).
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addGridRow, deleteGridRow, filterActiveTable, markActiveChanged, markGridChanged,
+  reloadActiveCsvEditor, saveActiveEditor, setEditorSectionsOpen, showColumnHelp, showEditorHeadingPage, showSettingHelpFromControl, toggleRawEditor });

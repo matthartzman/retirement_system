@@ -2,7 +2,7 @@
 // full background). This is the SELECT half of the two fields the sweep in
 // "Fix round 1" measured as still falling back to <body>:
 // dashboard_decomp_ytd_and_plan_folder_io.js:655,
-// onchange="ytdCategoryFilter=this.value;resetYtdTxnPage();renderMain()".
+// data-on-change="setYtdTxFilter('ytdCategoryFilter',this.value)", which resets the page and calls renderMain().
 //
 // A <select> exercises a different path through renderMain()'s capture logic
 // than a text input: `typeof _prevActive.selectionStart === "number"` is

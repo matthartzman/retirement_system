@@ -16,7 +16,7 @@ def test_mortgage_re_tax_ui_and_reporting_labels_are_present():
     assert 'Top 20 YTD spending categories' not in js
 
     index = (ROOT / 'frontend/index.html').read_text(encoding='utf-8')
-    assert '?v=' in index
+    assert 'src="js/dashboard.js"' in index  # the build adds content hashes (tools/stamp_asset_urls.py)
 
     projection = (ROOT / 'src/reporting/sheets_projection_cashflow.py').read_text(encoding='utf-8')
     assert 'real_estate_tax' in projection

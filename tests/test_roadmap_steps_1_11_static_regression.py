@@ -42,6 +42,6 @@ def test_static_journey_guards_for_remaining_roadmap_items():
     assert "Open Build & Results" in js  # #338 W-C: hub renamed
     assert "Categories → Transactions → Spending Analysis" in js
     assert "Open source input" in js
-    assert "window.print" in js
+    assert "printPage()" in js
     assert "Advisor-ready disabled" in js
     assert "expandPrintableSections" in js

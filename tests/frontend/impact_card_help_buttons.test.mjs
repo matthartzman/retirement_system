@@ -15,7 +15,7 @@ describe("impact card help buttons", () => {
     assert.equal(buttons.length, 4);
     for (const b of buttons) {
       assert.match(b, /aria-controls="helpPanel"/);
-      assert.match(b, /onclick="openImpactHelp\(this\)"/);
+      assert.match(b, /data-on-click="openImpactHelp\(this\)"/);
     }
   });
 

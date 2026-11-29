@@ -140,15 +140,15 @@ export function closeoutChecklistHtml() {
     const autoNote = autoDone ? ' <span class="small">(auto)</span>' : "";
     const onChange = autoDone
       ? ""
-      : ` onchange="toggleCloseoutItem('${esc(item.key)}',this.checked)"`;
+      : ` data-on-change="toggleCloseoutItem('${esc(item.key)}',this.checked)"`;
     return `<label class="closeout-item${done ? " done" : ""}"><input type="checkbox"${done ? " checked" : ""}${autoDone ? " disabled" : ""}${onChange}> ${esc(item.label)}${autoNote}</label>`;
   }).join("");
   const finalBadge = finalized
-    ? `<div class="plan-final-badge">Plan marked as final &#10003; &nbsp;<button class="btn tiny" type="button" onclick="clearPlanFinal()">Clear</button></div>`
+    ? `<div class="plan-final-badge">Plan marked as final &#10003; &nbsp;<button class="btn tiny" type="button" data-on-click="clearPlanFinal()">Clear</button></div>`
     : "";
   const finalBtn =
     allDone && !finalized
-      ? `<div style="margin-top:10px"><button class="btn primary" type="button" onclick="markPlanFinal()">Mark plan as final</button></div>`
+      ? `<div style="margin-top:10px"><button class="btn primary" type="button" data-on-click="markPlanFinal()">Mark plan as final</button></div>`
       : "";
   return `<div class="closeout-checklist"><div class="closeout-head"><h3>Plan closeout checklist</h3><p class="small" data-kind="state">Check each item when done. Advisory only — does not lock editing.</p></div>${finalBadge}<div class="closeout-items">${itemsHtml}</div>${finalBtn}</div>`;
 }
@@ -198,3 +198,4 @@ Object.assign(window, {
   markPlanFinal,
   clearPlanFinal,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { clearPlanFinal, markPlanFinal, toggleCloseoutItem });

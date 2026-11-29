@@ -303,15 +303,15 @@ describe("collapsible section shell (Task 7)", () => {
   };
   const tick = () => new Promise((r) => setTimeout(r, 5));
 
-  test("slSecHtml: details shell, text badge, aria-hidden chevron, no ontoggle", () => {
+  test("slSecHtml: details shell, text badge, aria-hidden chevron, no data-on-toggle", () => {
     const h = m.slSecHtml({ key: "queue", title: "Sales waiting for lots", badges: [{ text: "3 waiting", tone: "warn" }], state: "Needs review", alertCount: 3, open: false, body: "<p>x</p>" });
     assert.match(h, /<details class="sl-sec" id="sl-sec-queue" data-key="queue"(?![^>]*\sopen)/);
-    assert.match(h, /<summary id="sl-sec-sum-queue" onclick="slOnSummaryClick\('queue'\)"/);
+    assert.match(h, /<summary id="sl-sec-sum-queue" data-on-click="slOnSummaryClick\('queue'\)"/);
     assert.match(h, /aria-hidden="true"/);
     assert.match(h, /<h3 class="sl-sec-title">Sales waiting for lots<\/h3>/);
     assert.match(h, /<span class="sl-sec-badge sl-tone-warn" id="sl-sec-badge-queue">3 waiting<\/span>/);
     assert.match(h, /<div class="sl-sec-body"><p>x<\/p><\/div>/);
-    assert.ok(!/ontoggle/.test(h));
+    assert.ok(!/data-on-toggle/.test(h));
     assert.match(m.slSecHtml({ key: "log", title: "T", open: true, body: "" }), /data-key="log" open/);
   });
   test("a programmatic open change does not write the store", () => {

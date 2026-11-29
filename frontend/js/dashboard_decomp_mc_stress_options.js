@@ -11,7 +11,7 @@ export function renderSurvivorStress() {
 
 export function renderLtcStress() {
   if (!optionalFunctionEnabled("long_term_care_stress"))
-    return '<div class="field-list"><p>Long-Term Care Stress inputs are hidden until the Long-Term-Care Stress optional workbook module is enabled on <a href="#" onclick="navigateTo(\'optional_functions\');return false">Plan Features</a>.</p></div>';
+    return '<div class="field-list"><p>Long-Term Care Stress inputs are hidden until the Long-Term-Care Stress optional workbook module is enabled on <a href="#" data-on-click="navigateTo(\'optional_functions\');return false">Plan Features</a>.</p></div>';
   const rs = rowsForStep("ltc_stress");
   return `<div data-help-section="strategy_stress.long_term_care">${
     rs.length
@@ -48,7 +48,7 @@ export function mcEngineToggleHtml(engine) {
   const mode = mcEngineModeValue();
   if (!engine)
     return '<p class="small" data-kind="warn">Monte Carlo engine row is missing from Plan Data; reload the current plan.</p>';
-  return `<div class="mc-mode-toggle" role="radiogroup" aria-label="Monte Carlo engine mode"><button type="button" class="mc-mode-option ${mode === "quick_vectorized" ? "active" : ""}" aria-pressed="${mode === "quick_vectorized" ? "true" : "false"}" onclick="setMcEngineMode('quick_vectorized')"><b>Simple</b><span>Runs in seconds. Good for testing changes during plan entry. Approximate — not for final outputs.</span></button><button type="button" class="mc-mode-option ${mode === "advanced_exact_scalar" ? "active" : ""}" aria-pressed="${mode === "advanced_exact_scalar" ? "true" : "false"}" onclick="setMcEngineMode('advanced_exact_scalar')"><b>Complex</b><span>Runs fuller paths per trial. Use for final and advisor-ready workbooks where precision matters.</span></button></div><div class="small mc-mode-current">Saved value: ${esc(valOf(engine) || "advanced_exact_scalar")}</div>`;
+  return `<div class="mc-mode-toggle" role="radiogroup" aria-label="Monte Carlo engine mode"><button type="button" class="mc-mode-option ${mode === "quick_vectorized" ? "active" : ""}" aria-pressed="${mode === "quick_vectorized" ? "true" : "false"}" data-on-click="setMcEngineMode('quick_vectorized')"><b>Simple</b><span>Runs in seconds. Good for testing changes during plan entry. Approximate — not for final outputs.</span></button><button type="button" class="mc-mode-option ${mode === "advanced_exact_scalar" ? "active" : ""}" aria-pressed="${mode === "advanced_exact_scalar" ? "true" : "false"}" data-on-click="setMcEngineMode('advanced_exact_scalar')"><b>Complex</b><span>Runs fuller paths per trial. Use for final and advisor-ready workbooks where precision matters.</span></button></div><div class="small mc-mode-current">Saved value: ${esc(valOf(engine) || "advanced_exact_scalar")}</div>`;
 }
 
 export function renderMonteCarloOptions() {
@@ -105,11 +105,8 @@ export function renderDivorceOptions() {
     : '<div class="field-list"><p>Divorce options are hidden until the Divorce/QDRO optional workbook module is enabled on Optional workbook modules.</p></div>';
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   renderSurvivorStress,
   renderLtcStress,
@@ -119,3 +116,4 @@ Object.assign(window, {
   renderMonteCarloOptions,
   renderDivorceOptions,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setMcEngineMode, navigateTo: (...a) => window.navigateTo(...a) });

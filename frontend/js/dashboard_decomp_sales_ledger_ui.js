@@ -112,7 +112,7 @@ const slIsAlert = (s) => !!s && (s.tone === "warn" || s.tone === "bad" || /^(sta
 const slAlertItems = (sums) => Object.keys(SL_KEY_TAB).filter((k) => slIsAlert(sums && sums[k])).map((k) => [k, SL_KEY_TAB[k], sums[k]]);
 export function slStripHtml(summaries) {
   const items = slAlertItems(summaries).map(([k, tab, s]) =>
-    `<a href="#sales_ledger?tab=${tab}&amp;sec=${k}" data-go="${tab}:${k}" class="sl-strip-item ${s.tone === "bad" ? "bad" : "warn"}" onclick="slGo('${tab}','${k}');return false">${slEsc(s.text || s.count)}</a>`);
+    `<a href="#sales_ledger?tab=${tab}&amp;sec=${k}" data-go="${tab}:${k}" class="sl-strip-item ${s.tone === "bad" ? "bad" : "warn"}" data-on-click="slGo('${tab}','${k}');return false">${slEsc(s.text || s.count)}</a>`);
   return `<nav aria-label="Needs attention" class="sl-strip">${items.length ? items.join(" ") : "<span>No open items</span>"}</nav>`;
 }
 // A tab's marker counts its alert ITEMS with a count (raw counts mix units: sales, accounts, cash rows); bad wins.
@@ -170,7 +170,7 @@ export function slSecHtml({ key, title, badges = [], state = "", alertCount = 0,
     `<span class="sl-sec-badge sl-tone-${slEsc(b.tone || "none")}"${i === 0 ? ` id="sl-sec-badge-${key}"` : ""}>${slEsc(b.text)}</span>`).join(" ");
   const badge = bs || `<span class="sl-sec-badge sl-tone-none" id="sl-sec-badge-${key}"></span>`;
   return `<details class="sl-sec" id="sl-sec-${key}" data-key="${key}"${open ? " open" : ""} data-alert="${Number(alertCount) || 0}">` +
-    `<summary id="sl-sec-sum-${key}" onclick="slOnSummaryClick('${key}')"><span class="sl-sec-chev" aria-hidden="true">&#9656;</span>` +
+    `<summary id="sl-sec-sum-${key}" data-on-click="slOnSummaryClick('${key}')"><span class="sl-sec-chev" aria-hidden="true">&#9656;</span>` +
     `<h3 class="sl-sec-title">${slEsc(title)}</h3> ${badge} <span class="sl-sec-state" id="sl-sec-state-${key}">${slEsc(state)}</span></summary>` +
     `<div class="sl-sec-body">${body}</div></details>`;
 }
@@ -237,8 +237,9 @@ slOnSummary((key, summary) => slSecUpdate(key, summary));
 export function slNextStepHtml(result) {
   if (!result) return "";
   const q = Number((slSums.queue || {}).count) || 0;
-  const link = (tab, sec, text) => `<a href="#sales_ledger?tab=${tab}&amp;sec=${sec}" onclick="slGo('${tab}','${sec}');return false">${text}</a>`;
+  const link = (tab, sec, text) => `<a href="#sales_ledger?tab=${tab}&amp;sec=${sec}" data-on-click="slGo('${tab}','${sec}');return false">${text}</a>`;
   const items = [result.wash ? link("tax", "wash", "Review changed lots / re-run wash check") : "", q > 0 ? link("fix", "queue", `${q} sale${q === 1 ? "" : "s"} waiting → Fix lots`) : ""].filter(Boolean);
   return items.length ? `<p class="sl-next">Next: ${items.join(" · ")}</p>` : "";
 }
 Object.assign(window, { slStripHtml, slMarkers, slLiveHtml, slAnnounce, slGo, slPublish, slOnSummary, slSummaries, SL_TABS, slUiLoad, slUiSave, slUiSetTab, slUiRecordToggle, slParseHash, slSecOpen, slSecHtml, slAlertCountOf, slSecAlert, slSecWantOpen, slOnSummaryClick, slSecUpdate, slSecSetState, slSecAll, slTabBarHtml, slTabPanelHtml, slSetTab, slCurrentTab, slSetCurrentTab, slHeadControlState, slHeadSync, slNextStepHtml });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { slGo, slOnSummaryClick, slSecAll });

@@ -403,7 +403,7 @@ let _autoLoadPref = null; // null = not yet loaded from server; bool after first
 
 function stepHelpLinkHtml(st) {
   if (!st || !st.helpLink) return "";
-  return ` <a href="#" onclick="navigateTo('${st.helpLink.id}');return false">${esc(st.helpLink.label)}</a>`;
+  return ` <a href="#" data-on-click="navigateTo('${st.helpLink.id}');return false">${esc(st.helpLink.label)}</a>`;
 }
 function pageHelp(title, meaning, connections, options, impact) {
   const acronyms = acronymDefinitionsHtml([
@@ -1693,7 +1693,7 @@ function renderFieldFinderGroups(rs) {
   const _ffQ = norm(searchText || "");
   const travelPointer =
     _ffQ && "travel".includes(_ffQ)
-      ? `<div class="section-note" data-kind="state">Travel is on <a href="#" onclick="navigateTo('lifestyle_spending');return false">Other Spending</a>, not indexed here yet.</div>`
+      ? `<div class="section-note" data-kind="state">Travel is on <a href="#" data-on-click="navigateTo('lifestyle_spending');return false">Other Spending</a>, not indexed here yet.</div>`
       : "";
   if (!rs.length)
     return (
@@ -1854,7 +1854,7 @@ function personCellInput(r, aria, placeholder) {
   const isDate = isDateField(r);
   const type = isDate ? "date" : "text";
   const val = isDate ? toIsoDateValue(valOf(r)) : String(valOf(r) || "");
-  return `<input class="person-input" type="${type}" value="${esc(val)}" placeholder="${esc(placeholder || "")}" aria-label="${esc(aria)}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">`;
+  return `<input class="person-input" type="${type}" value="${esc(val)}" placeholder="${esc(placeholder || "")}" aria-label="${esc(aria)}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
 }
 function renderHouseholdPeople() {
   const people = [1, 2]
@@ -1935,7 +1935,7 @@ function renderAssetsCashReserves() {
   if (searchText.trim())
     return renderFields("assets_home_cash") + renderLiquidityBuffers();
   let html =
-    '<div class="section-note" data-kind="state">Home value and mortgage are on <a href="#" onclick="navigateTo(\'assets_special\');return false">Other Assets & Debts</a>; home sale is in <a href="#" onclick="navigateTo(\'strategy_optimize\');return false">Optimize → Next Housing Move</a>.</div>';
+    '<div class="section-note" data-kind="state">Home value and mortgage are on <a href="#" data-on-click="navigateTo(\'assets_special\');return false">Other Assets & Debts</a>; home sale is in <a href="#" data-on-click="navigateTo(\'strategy_optimize\');return false">Optimize → Next Housing Move</a>.</div>';
   html += renderStandardCashBalances() + renderLiquidityBuffers();
   return html;
 }
@@ -2178,7 +2178,7 @@ function ytdRolloverBannerHtml() {
     Number(ytdData?.summary?.current_year) || new Date().getFullYear();
   const stale = ytdStaleGrowthAccounts();
   if (!stale.length) return "";
-  return `<div class="section-note warn" data-kind="warn"><b>Start ${currentYear} tracking:</b> ${stale.length} account${stale.length === 1 ? "" : "s"} still ${stale.length === 1 ? "has" : "have"} a Prior Year End Balance from an earlier year. <button class="btn" type="button" title="Copies each account's current value into Prior Year End Balance (dated 12/31/${currentYear - 1}) so growth tracking and the current-year Net Worth/Cash Flow blend start fresh for ${currentYear}." onclick="rollForwardYtdAccounts()">Start ${currentYear} tracking</button></div>`;
+  return `<div class="section-note warn" data-kind="warn"><b>Start ${currentYear} tracking:</b> ${stale.length} account${stale.length === 1 ? "" : "s"} still ${stale.length === 1 ? "has" : "have"} a Prior Year End Balance from an earlier year. <button class="btn" type="button" title="Copies each account's current value into Prior Year End Balance (dated 12/31/${currentYear - 1}) so growth tracking and the current-year Net Worth/Cash Flow blend start fresh for ${currentYear}." data-on-click="rollForwardYtdAccounts()">Start ${currentYear} tracking</button></div>`;
 }
 async function rollForwardYtdAccounts() {
   try {
@@ -2627,7 +2627,7 @@ function expandAllDetailColumnsOnPage() {
     .querySelectorAll(".detailed-results .detail-single-table-wrap")
     .forEach(function (wrap) {
       const expandBtn = wrap.querySelector(
-        '.detail-col-group-bar-btns button[onclick^="expandAllDetailGroups"]',
+        '.detail-col-group-bar-btns button[data-on-click^="expandAllDetailGroups"]',
       );
       if (expandBtn) expandAllDetailGroups(expandBtn);
     });
@@ -2829,7 +2829,7 @@ const STRATEGY_TABS = {
 // Shared left-nav sub-tab strip for any STRATEGY_TABS-registered workspace step.
 function renderWorkspaceSubtabsNav(stepId) {
   const activeTab = getStrategyTab(stepId);
-  return `<div class="nav-subtabs">${STRATEGY_TABS[stepId].map((tab) => `<button class="nav-subtab${activeStep === stepId && activeTab === tab ? " active" : ""}" type="button"${!planLoaded ? " disabled" : ""} onclick="goToStrategyTab('${escJs(stepId)}','${escJs(tab)}')">${esc(tab === "This year" ? String(selectedSpendingYear()) : tab)}</button>`).join("")}</div>`;
+  return `<div class="nav-subtabs">${STRATEGY_TABS[stepId].map((tab) => `<button class="nav-subtab${activeStep === stepId && activeTab === tab ? " active" : ""}" type="button"${!planLoaded ? " disabled" : ""} data-on-click="goToStrategyTab('${escJs(stepId)}','${escJs(tab)}')">${esc(tab === "This year" ? String(selectedSpendingYear()) : tab)}</button>`).join("")}</div>`;
 }
 function getStrategyTab(step) {
   const tabs = STRATEGY_TABS[step] || [];
@@ -2847,10 +2847,7 @@ function setStrategyTab(step, tab) {
   } catch (_e) {}
   renderMain();
 }
-// goToStrategyTab moved to dashboard_decomp_row_model.js (ticket 290, to fit
-// the size ratchet after its overlay-ordering fix) -- it is still reachable
-// as a bare global via that file's own window bridge, matching every other
-// cross-module onclick target in this codebase.
+// goToStrategyTab lives in dashboard_decomp_row_model.js (ticket 290); its window bridge reaches it.
 const SPENDING_WORKFLOW_STEPS = [
   { label: "Spending Model", stepId: "spending_core" },
   { label: "Import Transactions", stepId: "ytd_transactions" },
@@ -2910,15 +2907,15 @@ function primaryActionForStep(stepId) {
     // comment for why the plain ${cond ? "" : " disabled"} string alone
     // doesn't survive that call.
     return (
-      `<button class="btn primary" type="button" data-requires-app="1" data-requires-edit="1" onclick="runBuild(false)"${canBuild ? "" : " disabled"}>Build Reports</button>` +
+      `<button class="btn primary" type="button" data-requires-app="1" data-requires-edit="1" data-on-click="runBuild(false)"${canBuild ? "" : " disabled"}>Build Reports</button>` +
       `<button class="btn" type="button" data-step-id="detailed_results">View Workbook</button>` +
-      `<button class="btn" type="button" data-requires-app="1" data-requires-artifacts="1" onclick="reportsAndReviewDownloadWorkbook()"${artifactsReady ? "" : " disabled"}>Download Workbook</button>`
+      `<button class="btn" type="button" data-requires-app="1" data-requires-artifacts="1" data-on-click="reportsAndReviewDownloadWorkbook()"${artifactsReady ? "" : " disabled"}>Download Workbook</button>`
     );
   }
   if (stepId === "planning_workbench")
-    return `<button class="btn primary" type="button" onclick="planningCaseCreate('manual')">Save Case</button>`;
+    return `<button class="btn primary" type="button" data-on-click="planningCaseCreate('manual')">Save Case</button>`;
   if (hasUnsavedPlanChanges())
-    return '<button class="btn primary" type="button" onclick="saveAll(true)">Save Changes</button>';
+    return '<button class="btn primary" type="button" data-on-click="saveAll(true)">Save Changes</button>';
   return '<button class="btn" type="button" data-step-id="reports_and_review">Open Build & Results</button>';
 }
 // #285: preserve focus (and, when safe, selection) across the innerHTML
@@ -2956,7 +2953,7 @@ let renderMain = function() {
       : `Step ${_stIdx} of ${visibleSteps().length}`;
   let content = `<div class="pane-head"><div class="eyebrow">${_eyebrow}</div><div class="page-title-row"><h2>${esc(st.title)}</h2>${window.pageHelpButtonHtml ? window.pageHelpButtonHtml(st.id) : ""}${pageStatusHtml(st.id)}</div>${pageSaveModeHtml(st.id)}<div class="pane-actions"><button class="btn" type="button" data-step-id="planning_workbench">Compare & Decide</button>${primaryActionForStep(st.id)}`;
   if (st.id === "review")
-    content += `<button class="btn good" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button>`;
+    content += `<button class="btn good" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button>`;
   content += `</div></div>`;
   content += inactiveValuesPanel(activeStep);
   content += pageRecommendationsHtml(activeStep);
@@ -3546,13 +3543,14 @@ checkAppStatus(true).then(function (ok) {
     })
     .catch(function () {});
   // Dynamic import, not a bare global call: the local-backups and monarch-autoupdate modules install their
-  // window bridges at evaluation time, and re-importing the same specifier (byte-identical to the <script src>
-  // in index.html, ?v= included) awaits that evaluation without re-running the file. See
+  // window bridges at evaluation time, and re-importing the exact URL of their <script> tag (read from the tag,
+  // so the build's content-hashed ?v= matches too) awaits that evaluation without re-running the file. See
   // test_dashboard_startup_race_and_script_order.py (test_dynamic_import_specifiers_match_script_tags).
-  import("./dashboard_decomp_local_backups.js?v=1").then(function () {
+  const ownModuleUrl = (name) => (document.querySelector(`script[type="module"][src^="js/${name}"]`) || { src: `./${name}` }).src;
+  import(ownModuleUrl("dashboard_decomp_local_backups.js")).then(function () {
     return refreshLocalBackupStatus(true);
   }).catch(function () {});
-  import("./dashboard_decomp_monarch_autoupdate.js?v=1").then(function () {
+  import(ownModuleUrl("dashboard_decomp_monarch_autoupdate.js")).then(function () {
     return refreshMonarchAutoUpdateStatus(true);
   }).catch(function () {});
   refreshWorkbookDownloadSettings(true);

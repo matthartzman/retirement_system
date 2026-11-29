@@ -177,14 +177,14 @@ function rgSelect(label, id, current, options, ctx) {
   const opts = options
     .map(([v, t]) => `<option value="${rgEsc(v)}"${String(v).toLowerCase() === String(current).toLowerCase() ? " selected" : ""}>${rgEsc(t)}</option>`)
     .join("");
-  return `<label>${rgEsc(label)} <select aria-label="${rgEsc(label)}" onchange="editValue(${idx},this.value,this);renderMain()">${opts}</select></label>`;
+  return `<label>${rgEsc(label)} <select aria-label="${rgEsc(label)}" data-on-change="editValue(${idx},this.value,this);renderMain()">${opts}</select></label>`;
 }
 
 function rgSlider(label, id, ctx, capText) {
   const idx = ctx.idx(id);
   if (idx == null) return "";
   const v = Math.min(100, Math.max(5, rgPctNumber(ctx.val(id), 95)));
-  return `<label>${rgEsc(label)} <input type="range" min="5" max="100" step="5" value="${v}" aria-label="${rgEsc(label)}" oninput="this.nextElementSibling.textContent=this.value+'%'" onchange="editValue(${idx},this.value+'.00%',this);renderMain()"><output>${v}%</output>${capText ? ` <span class="rg-note">${rgEsc(capText)}</span>` : ""}</label>`;
+  return `<label>${rgEsc(label)} <input type="range" min="5" max="100" step="5" value="${v}" aria-label="${rgEsc(label)}" data-on-input="showRangePercent(this)" data-on-change="editSuffixed(${idx},this,'.00%');renderMain()"><output>${v}%</output>${capText ? ` <span class="rg-note">${rgEsc(capText)}</span>` : ""}</label>`;
 }
 
 function rgSwitch(id, ctx, on, aria) {
@@ -192,7 +192,7 @@ function rgSwitch(id, ctx, on, aria) {
   if (idx == null) return "";
   const off = id === "irmaa_guardrail_mode" ? "IGNORE" : "FALSE";
   const onVal = id === "irmaa_guardrail_mode" ? "AVOID_NEXT_TIER" : "TRUE";
-  return `<span class="rg-sw"><input type="checkbox" ${on ? "checked" : ""} aria-label="${rgEsc(aria)}" onchange="editValue(${idx},this.checked?'${onVal}':'${off}',this);renderMain()"><span></span></span>`;
+  return `<span class="rg-sw"><input type="checkbox" ${on ? "checked" : ""} aria-label="${rgEsc(aria)}" data-on-change="editChecked(${idx},this,'${onVal}','${off}');renderMain()"><span></span></span>`;
 }
 
 function rgControls(row, g, ctx) {
@@ -308,8 +308,8 @@ export function rothGuardrailPanelHtml(g, ctx) {
     .join("");
   return (
     `<div id="rothGuardrailPanel" class="rg-panel" data-help-section="roth_conversion.guardrails"><div class="group-title">Conversion guardrails — from the last build</div>` +
-    `<div class="rg-bar-top"><label>Plan year <select aria-label="Plan year" onchange="rothGuardrailSetYear(this.value)">${yearOpts}</select></label>` +
-    `<button class="btn" type="button" aria-pressed="${ctx.manual ? "false" : "true"}" onclick="rothGuardrailAuto()">Auto-sort by dollars</button>` +
+    `<div class="rg-bar-top"><label>Plan year <select aria-label="Plan year" data-on-change="rothGuardrailSetYear(this.value)">${yearOpts}</select></label>` +
+    `<button class="btn" type="button" aria-pressed="${ctx.manual ? "false" : "true"}" data-on-click="rothGuardrailAuto()">Auto-sort by dollars</button>` +
     `<span class="rg-note">${ctx.manual ? "Using your order." : "Sorted by dollars, lowest first."}</span></div>` +
     `<p class="rg-sum">${summary}</p><ol class="rg-list">${items}</ol>` +
     `</div>`
@@ -429,3 +429,6 @@ Object.assign(window, {
   rothGuardrailSetYear,
   rothGuardrailAuto,
 });
+export function showRangePercent(el) { el.nextElementSibling.textContent = el.value + "%"; }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { rothGuardrailAuto, rothGuardrailSetYear, showRangePercent,
+  renderMain: (...a) => window.renderMain(...a) });

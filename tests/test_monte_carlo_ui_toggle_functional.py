@@ -13,7 +13,7 @@ def test_user_ui_has_simple_complex_monte_carlo_toggle():
     assert "setMcEngineMode('advanced_exact_scalar')" in js
     assert "Simple" in js and "Complex" in js
     assert "mc-mode-toggle" in css
-    assert "js/dashboard.js?v=" in index
+    assert 'src="js/dashboard.js"' in index  # the build adds its content hash (tools/stamp_asset_urls.py)
 
 
 def test_monte_carlo_engine_row_is_backfilled_into_plan_data():

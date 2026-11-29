@@ -63,40 +63,40 @@ export const seRowsForTest = () => seRows;
 const sePaint = () => { const el = typeof document !== "undefined" && document.getElementById("seRoot"); if (el) el.innerHTML = seBodyHtml(); };
 export function seChooserHtml(r, d) {
   if (!d) return `<p class="muted">Looking up open lots…</p>`;
-  if (!d.log_started) return `<div class="se-blank">${r.picks.map((p, i) => `<div>Bought <input type="date" value="${esc(p.purchase_date || "")}" onchange="seBlankSet(${r.id},${i},'purchase_date',this.value)"> ` +
-    `Shares <input type="number" step="any" value="${esc(p.shares ?? "")}" onchange="seBlankSet(${r.id},${i},'shares',this.value)"> Basis $ <input type="number" step="any" value="${esc(p.basis ?? "")}" onchange="seBlankSet(${r.id},${i},'basis',this.value)"></div>`).join("")}` +
-    `${seEditSale ? "" : `<button class="btn" type="button" onclick="seAddBlankLot(${r.id})">＋ add lot</button>`}</div>`;
+  if (!d.log_started) return `<div class="se-blank">${r.picks.map((p, i) => `<div>Bought <input type="date" value="${esc(p.purchase_date || "")}" data-on-change="seBlankSet(${r.id},${i},'purchase_date',this.value)"> ` +
+    `Shares <input type="number" step="any" value="${esc(p.shares ?? "")}" data-on-change="seBlankSet(${r.id},${i},'shares',this.value)"> Basis $ <input type="number" step="any" value="${esc(p.basis ?? "")}" data-on-change="seBlankSet(${r.id},${i},'basis',this.value)"></div>`).join("")}` +
+    `${seEditSale ? "" : `<button class="btn" type="button" data-on-click="seAddBlankLot(${r.id})">＋ add lot</button>`}</div>`;
   if (!d.lots.length) return `<p class="muted">No open lots of ${esc(r.symbol)} in ${esc(accountDisplayLabel(r.account))} on that date. <a href="${esc(seActivityLink(r.account, r.symbol))}">Add the missing buy in Holdings › Activity</a></p>`;
   const price = seNum(r.shares) ? seNum(r.proceeds) / seNum(r.shares) : 0;
   const rows = d.lots.map((l) => {
     const p = r.picks.find((x) => x.txn_id === l.txn_id), sh = p ? seNum(p.shares) : 0;
-    return `<tr><td><input type="checkbox" aria-label="Sell lot bought ${esc(l.purchase_date)}" ${p ? "checked" : ""} onchange="seTick(${r.id},${l.txn_id},this.checked)"></td><td>${esc(l.purchase_date)}</td><td class="rc-num">${seFmt(l.open_shares)}</td>` +
-      `<td class="rc-num">${seMoney(l.unit_cost)}</td><td><input type="number" step="any" class="se-sell" value="${p ? seFmt(sh) : ""}" onchange="seSellShares(${r.id},${l.txn_id},this.value)"></td>` +
+    return `<tr><td><input type="checkbox" aria-label="Sell lot bought ${esc(l.purchase_date)}" ${p ? "checked" : ""} data-on-change="seTick(${r.id},${l.txn_id},this.checked)"></td><td>${esc(l.purchase_date)}</td><td class="rc-num">${seFmt(l.open_shares)}</td>` +
+      `<td class="rc-num">${seMoney(l.unit_cost)}</td><td><input type="number" step="any" class="se-sell" value="${p ? seFmt(sh) : ""}" data-on-change="seSellShares(${r.id},${l.txn_id},this.value)"></td>` +
       `<td class="rc-num">${p ? seMoney(sh * l.unit_cost) : ""}</td><td class="rc-num">${p ? seMoney(sh * (price - l.unit_cost)) : ""}</td><td>${esc(l.term)}</td></tr>`;
   }).join("");
   const s = seRowState(seView(r));
-  const fill = [["fifo", "FIFO"], ["hifo", "Highest cost"], ["losses", "Losses first"]].map(([m, t]) => `<button class="btn" type="button" onclick="seFillRow(${r.id},'${m}')">${t}</button>`).join(" ");
-  return `<div class="se-chooser"><div>${fill} <button class="btn" type="button" onclick="seFillRow(${r.id},'clear')">Clear</button></div><table class="rc-table"><thead><tr><th></th><th>Bought</th><th class="rc-num">Open shares</th><th class="rc-num">Cost / share</th><th>Sell shares</th><th class="rc-num">Basis</th><th class="rc-num">Gain</th><th>Term</th></tr></thead>` +
+  const fill = [["fifo", "FIFO"], ["hifo", "Highest cost"], ["losses", "Losses first"]].map(([m, t]) => `<button class="btn" type="button" data-on-click="seFillRow(${r.id},'${m}')">${t}</button>`).join(" ");
+  return `<div class="se-chooser"><div>${fill} <button class="btn" type="button" data-on-click="seFillRow(${r.id},'clear')">Clear</button></div><table class="rc-table"><thead><tr><th></th><th>Bought</th><th class="rc-num">Open shares</th><th class="rc-num">Cost / share</th><th>Sell shares</th><th class="rc-num">Basis</th><th class="rc-num">Gain</th><th>Term</th></tr></thead>` +
     `<tbody>${rows}<tr><th colspan="2">Selected</th><td class="rc-num" colspan="2">${s.label}</td><td></td><td class="rc-num">${seMoney(s.basis)}</td><td class="rc-num">${s.gain === null ? "not taxable" : seMoney(s.gain)}</td><td>${esc(s.term)}</td></tr></tbody></table></div>`;
 }
 function seRowHtml(r, i) {
   const s = seRowState(seView(r)), d = seLots[seKey(r)];
-  const inp = (f, type, extra = "") => `<td><input type="${type}" ${extra} value="${esc(r[f])}" aria-label="${f}" oninput="seSet(${r.id},'${f}',this.value)" onkeydown="seKeydown(event,${i},${SE_FIELDS.indexOf(f)})"></td>`;
+  const inp = (f, type, extra = "") => `<td><input type="${type}" ${extra} value="${esc(r[f])}" aria-label="${f}" data-on-input="seSet(${r.id},'${f}',this.value)" data-on-keydown="seKeydown(event,${i},${SE_FIELDS.indexOf(f)})"></td>`;
   const opts = `<option value=""></option>` + seAccounts.map((a) => `<option value="${esc(a)}"${a === r.account ? " selected" : ""}>${esc(accountDisplayLabel(a))} (${seTax[seClasses[a]] || "taxable"})</option>`).join("");
   const near = d && s.gain !== null && s.gain < 0 && (d.nearby_buys || []).some((b) => !r.picks.some((p) => p.txn_id === b.txn_id));
-  return `<tr><td><select aria-label="Account" onchange="seSet(${r.id},'account',this.value)" onkeydown="seKeydown(event,${i},0)">${opts}</select></td>${inp("symbol", "text")}${inp("date", "date")}${inp("shares", "number", 'step="any" min="0"')}${inp("proceeds", "number", 'step="any"')}${inp("fees", "number", 'step="any" min="0"')}` +
-    `<td><button class="btn se-lots" type="button" aria-expanded="${seOpenId === r.id}" onclick="seToggle(${r.id})">${seOpenId === r.id ? "▾" : "▸"} ${esc(s.label)}</button></td>` +
-    `<td class="rc-num">${s.gain === null ? (r.account && r.shares ? "not taxable" : "") : s.matched ? seMoney(s.gain) : "—"}${near ? ` <span class="sl-chip">wash?</span>` : ""}</td><td><button class="btn" type="button" aria-label="Remove row" onclick="seDel(${r.id})">✕</button></td></tr>` +
+  return `<tr><td><select aria-label="Account" data-on-change="seSet(${r.id},'account',this.value)" data-on-keydown="seKeydown(event,${i},0)">${opts}</select></td>${inp("symbol", "text")}${inp("date", "date")}${inp("shares", "number", 'step="any" min="0"')}${inp("proceeds", "number", 'step="any"')}${inp("fees", "number", 'step="any" min="0"')}` +
+    `<td><button class="btn se-lots" type="button" aria-expanded="${seOpenId === r.id}" data-on-click="seToggle(${r.id})">${seOpenId === r.id ? "▾" : "▸"} ${esc(s.label)}</button></td>` +
+    `<td class="rc-num">${s.gain === null ? (r.account && r.shares ? "not taxable" : "") : s.matched ? seMoney(s.gain) : "—"}${near ? ` <span class="sl-chip">wash?</span>` : ""}</td><td><button class="btn" type="button" aria-label="Remove row" data-on-click="seDel(${r.id})">✕</button></td></tr>` +
     (seOpenId === r.id ? `<tr><td colspan="9">${seChooserHtml(r, d)}</td></tr>` : "");
 }
 function seBodyHtml() {
   const n = seRows.length, ok = seCanSave(seRows.map(seView));
   const msg = panelMsgHtml("se", seMsg);
   return `${msg}<table class="rc-table se-grid"><thead><tr><th>Account</th><th>Symbol</th><th>Sale date</th><th class="rc-num">Shares</th><th class="rc-num">Proceeds</th><th class="rc-num">Fees</th><th>Lots</th><th class="rc-num">Gain</th><th></th></tr></thead><tbody>${seRows.map(seRowHtml).join("")}</tbody></table>` +
-    `<button class="btn" type="button" onclick="seAddRow()">＋ Add row</button> <button class="btn primary" id="seSave" type="button" ${ok ? "" : "disabled"} onclick="seSave()">${seEditSale ? "Save changes" : `Save ${n} sale${n === 1 ? "" : "s"}`}</button> <button class="btn" type="button" onclick="seClose()">Cancel</button>` +
+    `<button class="btn" type="button" data-on-click="seAddRow()">＋ Add row</button> <button class="btn primary" id="seSave" type="button" ${ok ? "" : "disabled"} data-on-click="seSave()">${seEditSale ? "Save changes" : `Save ${n} sale${n === 1 ? "" : "s"}`}</button> <button class="btn" type="button" data-on-click="seClose()">Cancel</button>` +
     `<p class="muted">One row per sale. Gain is proceeds − fees − basis; IRA, Roth and HSA sales are not taxable, so no gain is reported.</p>`;
 }
-export const renderSalesEntry = () => `<div class="se-card" id="seCard">${seShown ? `<h3>${seEditSale ? "Edit sale" : "Record sales"}</h3><div id="seRoot">${seBodyHtml()}</div>` : `<button class="btn" type="button" onclick="seOpen()">＋ Record sales</button>`}</div>`;
+export const renderSalesEntry = () => `<div class="se-card" id="seCard">${seShown ? `<h3>${seEditSale ? "Edit sale" : "Record sales"}</h3><div id="seRoot">${seBodyHtml()}</div>` : `<button class="btn" type="button" data-on-click="seOpen()">＋ Record sales</button>`}</div>`;
 const seRepaintCard = () => { const el = typeof document !== "undefined" && document.getElementById("seCard"); if (el) el.outerHTML = renderSalesEntry(); };
 export function seOpen() { seShown = true; seEditSale = null; seMsg = null; if (!seRows.length) seRows = [seBlank()]; seRepaintCard(); }
 export function seClose() { seShown = false; seEditSale = null; seRows = []; seOpenId = null; seRepaintCard(); }
@@ -170,3 +170,5 @@ export function seEdit(sale) {
   seRepaintCard();
 }
 Object.assign(window, { seFill, seRowState, seCanSave, seKeyAction, seBatchRows, seChooserHtml, renderSalesEntry, seSetAccounts, seOpen, seClose, seAddRow, seDel, seKeydown, seSet, seToggle, seTick, seSellShares, seFillRow, seBlankSet, seAddBlankLot, seSave, seEdit, seActivityLink });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { seAddBlankLot, seAddRow, seBlankSet, seClose, seDel, seFillRow, seKeydown, seOpen,
+  seSave, seSellShares, seSet, seTick, seToggle });

@@ -18,16 +18,16 @@ export function caHtml(data, draft = caDraft, message = caMessage) {
   const msg = panelMsgHtml("ca", message);
   const rows = accts.map((a) => `<tr><td>${esc(a.name)}</td><td class="rc-num">${caMoney(a.balance)}</td><td>${esc(a.as_of || "—")}</td>` +
     `<td>${a.import_account ? `Account import: ${esc(a.import_account)}` : "Entered by hand"}</td>` +
-    `<td><button class="btn" type="button" aria-label="Delete ${esc(a.name)}" onclick="caDelete('${esc(a.account)}')">Delete</button></td></tr>`).join("");
+    `<td><button class="btn" type="button" aria-label="Delete ${esc(a.name)}" data-on-click="caDelete('${esc(a.account)}')">Delete</button></td></tr>`).join("");
   const table = accts.length ? `<table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Balance</th><th>Last updated</th><th>Balance comes from</th><th></th></tr></thead><tbody>${rows}</tbody></table>` :
     `<p class="muted">${data ? "No checking or savings accounts yet." : "Loading…"}</p>`;
-  const pick = `<label>Account import<select aria-label="Account import" onchange="caSetDraft('import_account_key',this.value)"><option value="">None (I will enter it)</option>` +
+  const pick = `<label>Account import<select aria-label="Account import" data-on-change="caSetDraft('import_account_key',this.value)"><option value="">None (I will enter it)</option>` +
     imports.map((i) => `<option value="${esc(i.account_key)}"${i.account_key === draft.import_account_key ? " selected" : ""}>${esc(i.account)}</option>`).join("") + `</select></label>`;
   return `<h2>Checking &amp; Savings</h2><p class="muted">Cash accounts. When an account is linked to the account import, the import keeps its balance and last-updated date current.</p>${msg}${table}` +
-    `<h3>Add an account</h3><div class="field-grid"><label>Name<input aria-label="Account name" value="${esc(draft.name)}" onchange="caSetDraft('name',this.value)"></label>` +
-    `<label>Balance<input aria-label="Opening balance" inputmode="decimal" value="${esc(draft.balance)}" onchange="caSetDraft('balance',this.value)"></label>` +
-    `<label>As of<input aria-label="Balance date" type="date" value="${esc(draft.as_of)}" onchange="caSetDraft('as_of',this.value)"></label>${imports.length ? pick : ""}</div>` +
-    `<button class="btn" type="button" onclick="caAdd()">Add account</button>`;
+    `<h3>Add an account</h3><div class="field-grid"><label>Name<input aria-label="Account name" value="${esc(draft.name)}" data-on-change="caSetDraft('name',this.value)"></label>` +
+    `<label>Balance<input aria-label="Opening balance" inputmode="decimal" value="${esc(draft.balance)}" data-on-change="caSetDraft('balance',this.value)"></label>` +
+    `<label>As of<input aria-label="Balance date" type="date" value="${esc(draft.as_of)}" data-on-change="caSetDraft('as_of',this.value)"></label>${imports.length ? pick : ""}</div>` +
+    `<button class="btn" type="button" data-on-click="caAdd()">Add account</button>`;
 }
 
 export function renderCashAccounts() {
@@ -66,3 +66,4 @@ export async function caDelete(account) {
 }
 
 Object.assign(window, { renderCashAccounts, caHtml, caLoad, caSetDraft, caAdd, caDelete });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { caAdd, caDelete, caSetDraft });

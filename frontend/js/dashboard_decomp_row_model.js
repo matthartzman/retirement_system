@@ -79,11 +79,11 @@ export function showMessage(msg, kind = "info", opts) {
   if (!isError && el.classList.contains("bad") && el.classList.contains("persistent") && !el.classList.contains("hidden")) return;
   const actionHtml =
     opts && opts.action
-      ? `<button class="msg-action" onclick="${escJs(opts.action.fn)}">${esc(opts.action.label)}</button>`
+      ? `<button class="msg-action" data-on-click="${esc(opts.action.fn)}">${esc(opts.action.label)}</button>`
       : "";
   const dismissHtml =
     persistent || techDetail
-      ? `<button class="msg-dismiss" onclick="dismissMessage()" aria-label="Dismiss">&#215;</button>`
+      ? `<button class="msg-dismiss" data-on-click="dismissMessage()" aria-label="Dismiss">&#215;</button>`
       : "";
   const detailHtml = techDetail
     ? `<details class="msg-detail-wrap"><summary>Technical details</summary><pre class="msg-detail-pre">${esc(techDetail)}</pre></details>`
@@ -819,3 +819,4 @@ Object.assign(window, {
   updates,
   valOf,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { editValue, saveAll });

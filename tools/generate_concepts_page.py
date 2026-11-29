@@ -57,7 +57,7 @@ def render(reg: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Concepts Guide</title>
-<link rel="stylesheet" href="shared/tokens.css?v=1">
+<link rel="stylesheet" href="shared/tokens.css">
 <style>
 :root {{ --fg: var(--ink); }}  /* colors from the shared tokens (shared/tokens.css) */
 body {{ background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; margin:0; }}

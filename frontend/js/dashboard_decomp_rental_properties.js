@@ -161,8 +161,8 @@ export function rentalSummaryHtml(data, magi) {
   if (years.first !== undefined) {
     const opts = [];
     for (let y = years.first; y <= years.last; y += 1) opts.push(`<option value="${y}"${s && s.year === y ? " selected" : ""}>${y}</option>`);
-    html += `<label>Year <select id="rpYear" aria-label="Summary year" onchange="rpSetYear(this.value)">${opts.join("")}</select></label> ` +
-      `<label>Assumed other income (MAGI) <input id="rpMagi" aria-label="Assumed other income" type="text" inputmode="numeric" value="${esc(String(magi || 0))}" onchange="rpSetMagi(this.value)"></label>`;
+    html += `<label>Year <select id="rpYear" aria-label="Summary year" data-on-change="rpSetYear(this.value)">${opts.join("")}</select></label> ` +
+      `<label>Assumed other income (MAGI) <input id="rpMagi" aria-label="Assumed other income" type="text" inputmode="numeric" value="${esc(String(magi || 0))}" data-on-change="rpSetMagi(this.value)"></label>`;
   }
   html += ' <span class="rp-verified">Tax rules verified 2026-10-13 against 2025 law.</span></div>';
   if (!s) return html + '<div class="section-note" data-kind="state">' + esc(est.error || "Add a property to see the summary.") + "</div>";
@@ -181,11 +181,11 @@ export function rentalWarningsHtml(warnings, dismissed, why, readOnly) {
   const items = shown.map((w) => {
     let actions = "";
     if (!readOnly) {
-      if (w.action === "other_assets") actions += '<button class="btn warn" type="button" onclick="navigateTo(\'assets_special\')">Review Other Assets</button> ';
-      if (w.action === "why") actions += `<button class="btn" type="button" aria-expanded="${why === w.id}" onclick="rpWhy(${idArg(w)})">Why?</button> `;
-      if (w.action === "open_property") actions += `<button class="btn danger" type="button" onclick="rpOpen('${esc(escJs(w.property || ""))}')">Open property</button> `;
+      if (w.action === "other_assets") actions += '<button class="btn warn" type="button" data-on-click="navigateTo(\'assets_special\')">Review Other Assets</button> ';
+      if (w.action === "why") actions += `<button class="btn" type="button" aria-expanded="${why === w.id}" data-on-click="rpWhy(${idArg(w)})">Why?</button> `;
+      if (w.action === "open_property") actions += `<button class="btn danger" type="button" data-on-click="rpOpen('${esc(escJs(w.property || ""))}')">Open property</button> `;
     }
-    if (!readOnly) actions += `<button class="btn" type="button" onclick="rpDismiss(${idArg(w)})">Dismiss</button>`;
+    if (!readOnly) actions += `<button class="btn" type="button" data-on-click="rpDismiss(${idArg(w)})">Dismiss</button>`;
     const detail = why === w.id && w.detail ? `<div class="small rp-why">${esc(w.detail)}</div>` : "";
     return `<div class="rp-warn${w.level === "bad" ? " bad" : ""}" role="status" data-warning="${esc(w.kind)}"><span><b>${esc(w.title)}</b> ${esc(w.text)}</span><span>${actions}</span>${detail}</div>`;
   });
@@ -200,7 +200,7 @@ export function rentalTableHtml(data, readOnly) {
   const act = (name) => {
     if (readOnly) return "";
     const n = `'${esc(escJs(name))}'`;
-    return `<button class="btn" type="button" onclick="rpOpen(${n})">Open</button> <button class="btn" type="button" onclick="rpDuplicate(${n})">Duplicate</button> <button class="danger-link" type="button" onclick="rpRemove(${n})">Remove</button>`;
+    return `<button class="btn" type="button" data-on-click="rpOpen(${n})">Open</button> <button class="btn" type="button" data-on-click="rpDuplicate(${n})">Duplicate</button> <button class="danger-link" type="button" data-on-click="rpRemove(${n})">Remove</button>`;
   };
   const cell = (r) => ({
     value: r.value ? rentalMoney(r.value) : "—", rent: rentalMoney(r.annual_rent) + "/yr",
@@ -229,13 +229,13 @@ export function rentalConvertPanelHtml(state, home) {
   const row = (label, input, hint) => `<div class="field"><div><div class="field-label">${esc(label)}</div>${hint ? `<div class="unit" data-kind="warn">${esc(hint)}</div>` : ""}</div><div>${input}</div></div>`;
   return '<div class="rp-convert" role="group" aria-label="Convert my home to a rental" data-help-section="rental_properties.convert_home"><h3>Convert my home to a rental ' + (window.RPHelp?.sectionButtonHtml("rental_properties.convert_home") || "") + '</h3>' +
         row("Home", `<div class="field-readonly">${esc(h.label || "Your home")}</div>`) +
-    row("Conversion year", `<input id="rpConvYear" aria-label="Conversion year" data-focus-key="rpConvYear" value="${esc(state.year)}" onchange="rpConvertSet('year',this.value)">`) +
-    row("Value at conversion", `<input id="rpConvValue" aria-label="Value at conversion" data-focus-key="rpConvValue" value="${esc(state.value)}" onchange="rpConvertSet('value',this.value)">`) +
+    row("Conversion year", `<input id="rpConvYear" aria-label="Conversion year" data-focus-key="rpConvYear" value="${esc(state.year)}" data-on-change="rpConvertSet('year',this.value)">`) +
+    row("Value at conversion", `<input id="rpConvValue" aria-label="Value at conversion" data-focus-key="rpConvValue" value="${esc(state.value)}" data-on-change="rpConvertSet('value',this.value)">`) +
     row("Depreciation basis", `<div class="field-readonly" id="rpConvBasis">${rentalMoney(basis)}</div>`) +
-    row("Monthly rent", `<input id="rpConvRent" aria-label="Monthly rent" data-focus-key="rpConvRent" inputmode="numeric" value="${esc(state.rent)}" onchange="rpConvertSet('rent',this.value)">`) +
+    row("Monthly rent", `<input id="rpConvRent" aria-label="Monthly rent" data-focus-key="rpConvRent" inputmode="numeric" value="${esc(state.rent)}" data-on-change="rpConvertSet('rent',this.value)">`) +
     row("Carrying costs", '<div class="field-readonly">Move to Schedule E</div>', "Mortgage, property tax, insurance, utilities and maintenance stop counting as personal spending from the conversion date.") +
-    '<div class="rp-actions"><button class="btn" type="button" onclick="rpConvertCancel()">Cancel</button> ' +
-    '<button class="btn primary" type="button" data-requires-app="1" onclick="rpConvertCreate()">Create converted home</button></div></div>';
+    '<div class="rp-actions"><button class="btn" type="button" data-on-click="rpConvertCancel()">Cancel</button> ' +
+    '<button class="btn primary" type="button" data-requires-app="1" data-on-click="rpConvertCreate()">Create converted home</button></div></div>';
 }
 
 export function rentalOffHtml(data, preview) {
@@ -245,9 +245,9 @@ export function rentalOffHtml(data, preview) {
   const label = n ? offRowsLabel(n) : "Off";
   let html = '<div class="rp-offbox"><div class="rp-off-head"><span class="rp-switch" aria-hidden="true"></span> <b>Rental Properties: ' + esc(label) + "</b></div>" +
     `<p class="small" data-kind="${n ? "warn" : "state"}">${n ? `Your ${n} ${n === 1 ? "property is" : "properties are"} kept but not used: no rent, depreciation, taxes or sale in projections, and no rental lines in reports or the workbook.` : "Nothing is entered yet. Turn the feature on to add rental properties."} ${esc(ignored)}</p>` +
-    '<div class="rp-actions"><button class="btn primary" type="button" data-requires-app="1" onclick="rpTurnOn()">Turn on Rental Properties</button>' +
-    (n ? ` <button class="btn" type="button" aria-pressed="${!!preview}" onclick="rpPreviewToggle()">${preview ? "Hide preview" : "Preview what it would add"}</button>` : "") + "</div></div>";
-  html += `<div class="section-note" data-kind="state">${esc(meta.tier ? "Tier: " + meta.tier.charAt(0).toUpperCase() + meta.tier.slice(1) + ". " : "")}Change it in <a href="#" onclick="navigateTo('optional_functions');return false">Settings &gt; Plan Features</a>.</div>`;
+    '<div class="rp-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="rpTurnOn()">Turn on Rental Properties</button>' +
+    (n ? ` <button class="btn" type="button" aria-pressed="${!!preview}" data-on-click="rpPreviewToggle()">${preview ? "Hide preview" : "Preview what it would add"}</button>` : "") + "</div></div>";
+  html += `<div class="section-note" data-kind="state">${esc(meta.tier ? "Tier: " + meta.tier.charAt(0).toUpperCase() + meta.tier.slice(1) + ". " : "")}Change it in <a href="#" data-on-click="navigateTo('optional_functions');return false">Settings &gt; Plan Features</a>.</div>`;
   if (preview && n) {
     html += '<div class="section-note" data-kind="state"><b>Preview.</b> This is what turning it on would add (read only).</div>' +
       rentalSummaryHtml(data, (data.estimate || {}).magi) + rentalWarningsHtml(data.warnings, new Set(), "", true) + rentalTableHtml(data, true);
@@ -262,8 +262,8 @@ function rpListHtml(data) {
   const convertOff = !home.available || hasConverted;
   const convertWhy = !home.available ? "Your plan has no home value to convert." : hasConverted ? "Your plan's one home is already converted." : "";
   let html = '<div class="table-actions rp-head-actions">' +
-    `<button class="btn primary" type="button" onclick="rpAdd()"${full ? ' disabled title="At most ' + (data.max_properties || 20) + ' properties"' : ""}>+ Add property</button>` +
-    `<button class="btn good" type="button" onclick="rpConvertOpen()"${convertOff || full ? ` disabled title="${esc(convertWhy)}"` : ""}>Convert my home to a rental</button></div>`;
+    `<button class="btn primary" type="button" data-on-click="rpAdd()"${full ? ' disabled title="At most ' + (data.max_properties || 20) + ' properties"' : ""}>+ Add property</button>` +
+    `<button class="btn good" type="button" data-on-click="rpConvertOpen()"${convertOff || full ? ` disabled title="${esc(convertWhy)}"` : ""}>Convert my home to a rental</button></div>`;
   if (rpConvert) html += rentalConvertPanelHtml(rpConvert, home);
   html += rentalSummaryHtml(data, rpMagi) + rentalWarningsHtml(data.warnings, rpDismissed, rpWhyId, false);
   if (!data.count) html += '<div class="section-note" data-kind="state">No rental properties yet. Add one, or convert your home.</div>';
@@ -306,17 +306,17 @@ function rpFieldHtml(f, draft, tiers, planTier, data) {
   if (f.t === "calc") ctl = `<div class="field-readonly" data-rp-calc="${esc(f.k)}">${esc(rpCalcText(f.k, draft, data))}</div>`;
   else if (f.t === "select") {
     const cur = draft[f.k] || f.o[0][0];
-    ctl = `<select ${fk} aria-label="${esc(f.l)}" onchange="rpSet('${esc(f.k)}',this.value,'select')">` +
+    ctl = `<select ${fk} aria-label="${esc(f.l)}" data-on-change="rpSet('${esc(f.k)}',this.value,'select')">` +
       f.o.map((o) => `<option value="${esc(o[0])}"${o[0] === cur ? " selected" : ""}>${esc(o[1])}</option>`).join("") + "</select>";
   } else if (f.t === "bool") {
     const cur = (f.k === "moves_back_in" ? draft[f.k] === true : draft[f.k] !== false) ? "yes" : "no";
-    ctl = `<select ${fk} aria-label="${esc(f.l)}" onchange="rpSet('${esc(f.k)}',this.value,'bool')"><option value="yes"${cur === "yes" ? " selected" : ""}>Yes</option><option value="no"${cur === "no" ? " selected" : ""}>No</option></select>`;
+    ctl = `<select ${fk} aria-label="${esc(f.l)}" data-on-change="rpSet('${esc(f.k)}',this.value,'bool')"><option value="yes"${cur === "yes" ? " selected" : ""}>Yes</option><option value="no"${cur === "no" ? " selected" : ""}>No</option></select>`;
   } else if (f.t === "ym") {
     const yk = f.yk || f.k;
-    ctl = `<input type="month" ${fk} aria-label="${esc(f.l)}" value="${esc(rpMonthValue(draft[yk], draft[f.m]))}" onchange="rpSetYm('${esc(yk)}','${esc(f.m)}',this.value)">`;
+    ctl = `<input type="month" ${fk} aria-label="${esc(f.l)}" value="${esc(rpMonthValue(draft[yk], draft[f.m]))}" data-on-change="rpSetYm('${esc(yk)}','${esc(f.m)}',this.value)">`;
   } else {
     const unit = f.t === "pct" ? '<div class="unit">%</div>' : "";
-    ctl = `<input ${fk} aria-label="${esc(f.l)}" ${f.t === "text" ? "" : 'inputmode="decimal"'} value="${esc(rentalDisplayValue(f.t, draft[f.k]))}" onchange="rpSet('${esc(f.k)}',this.value,'${f.t}')">${unit}`;
+    ctl = `<input ${fk} aria-label="${esc(f.l)}" ${f.t === "text" ? "" : 'inputmode="decimal"'} value="${esc(rentalDisplayValue(f.t, draft[f.k]))}" data-on-change="rpSet('${esc(f.k)}',this.value,'${f.t}')">${unit}`;
   }
   return `<div class="field"><div><div class="field-label">${esc(f.l)}${badge}</div>${hint}</div><div>${ctl}</div></div>`;
 }
@@ -326,13 +326,13 @@ function rpImprovementsHtml(draft) {
   let html = '<div class="group-title">Capital improvements <span class="badge exp">Expert</span></div><div class="unit">Added to basis and depreciated over 27.5 years from the year placed in service.</div>';
   list.forEach((r, i) => {
     html += `<div class="field rp-row"><div><div class="field-label">Improvement ${i + 1}</div></div><div class="rp-inline">` +
-      `<input aria-label="Improvement ${i + 1} year" placeholder="Year" value="${esc(r.year ?? "")}" onchange="rpChildSet('improvements',${i},'year',this.value)"> ` +
-      `<input aria-label="Improvement ${i + 1} month" placeholder="Month" value="${esc(r.month ?? "")}" onchange="rpChildSet('improvements',${i},'month',this.value)"> ` +
-      `<input aria-label="Improvement ${i + 1} amount" placeholder="Amount" value="${esc(r.amount ?? "")}" onchange="rpChildSet('improvements',${i},'amount',this.value)"> ` +
-      `<input aria-label="Improvement ${i + 1} description" placeholder="What" value="${esc(r.description ?? "")}" onchange="rpChildSet('improvements',${i},'description',this.value)"> ` +
-      `<button class="danger-link" type="button" onclick="rpChildDel('improvements',${i})">Remove</button></div></div>`;
+      `<input aria-label="Improvement ${i + 1} year" placeholder="Year" value="${esc(r.year ?? "")}" data-on-change="rpChildSet('improvements',${i},'year',this.value)"> ` +
+      `<input aria-label="Improvement ${i + 1} month" placeholder="Month" value="${esc(r.month ?? "")}" data-on-change="rpChildSet('improvements',${i},'month',this.value)"> ` +
+      `<input aria-label="Improvement ${i + 1} amount" placeholder="Amount" value="${esc(r.amount ?? "")}" data-on-change="rpChildSet('improvements',${i},'amount',this.value)"> ` +
+      `<input aria-label="Improvement ${i + 1} description" placeholder="What" value="${esc(r.description ?? "")}" data-on-change="rpChildSet('improvements',${i},'description',this.value)"> ` +
+      `<button class="danger-link" type="button" data-on-click="rpChildDel('improvements',${i})">Remove</button></div></div>`;
   });
-  return html + '<button class="btn" type="button" onclick="rpChildAdd(\'improvements\')">+ Add improvement</button>';
+  return html + '<button class="btn" type="button" data-on-click="rpChildAdd(\'improvements\')">+ Add improvement</button>';
 }
 
 function rpOverridesHtml(draft) {
@@ -343,11 +343,11 @@ function rpOverridesHtml(draft) {
   let html = '<div class="group-title">Per-year overrides <span class="badge exp">Expert</span></div><div class="unit">A value replaces the formula for that year; leave a cell blank to keep the formula.</div>' +
     '<div class="lot-table-wrap"><table class="lot-table compact-table"><thead><tr><th>Year</th><th>Gross rent</th><th>Operating expenses</th><th>Note</th><th></th></tr></thead><tbody>';
   list.forEach((r, i) => {
-    const cell = (k, label) => `<td><input aria-label="Override ${i + 1} ${label}" value="${esc(r[k] ?? "")}" onchange="rpChildSet('overrides',${i},'${k}',this.value)"></td>`;
+    const cell = (k, label) => `<td><input aria-label="Override ${i + 1} ${label}" value="${esc(r[k] ?? "")}" data-on-change="rpChildSet('overrides',${i},'${k}',this.value)"></td>`;
     html += `<tr>${cell("year", "year")}${cell("gross_rent", "gross rent")}${cell("operating_expenses", "operating expenses")}${cell("notes", "note")}` +
-      `<td><button class="danger-link" type="button" onclick="rpChildDel('overrides',${i})">Remove</button></td></tr>`;
+      `<td><button class="danger-link" type="button" data-on-click="rpChildDel('overrides',${i})">Remove</button></td></tr>`;
   });
-  return html + '</tbody></table></div><button class="btn" type="button" onclick="rpChildAdd(\'overrides\')">+ Add year</button>';
+  return html + '</tbody></table></div><button class="btn" type="button" data-on-click="rpChildAdd(\'overrides\')">+ Add year</button>';
 }
 
 function rpResultsHtml(name, data) {
@@ -381,15 +381,15 @@ function rpTabBodyHtml(draft, data) {
 export function rentalDetailHtml(draft, data) {
   const isNew = !rpOrig;
   const owner = (RP_OWNERS.find((o) => o[0] === draft.owner) || RP_OWNERS[0])[1].toLowerCase();
-  const saved = !isNew ? `<button class="btn" type="button" onclick="rpDuplicate('${esc(escJs(rpOrig))}')">Duplicate</button><button class="btn danger" type="button" onclick="rpRemove('${esc(escJs(rpOrig))}')">Remove</button>` : "";
+  const saved = !isNew ? `<button class="btn" type="button" data-on-click="rpDuplicate('${esc(escJs(rpOrig))}')">Duplicate</button><button class="btn danger" type="button" data-on-click="rpRemove('${esc(escJs(rpOrig))}')">Remove</button>` : "";
   return '<div class="rp-detail" data-help-section="rental_properties.detail"><div class="rp-crumb small">Investments &amp; Property &gt; Rental Properties &gt; ' + esc(draft.name || "New property") + "</div>" +
     `<h3 class="rp-title">${esc(draft.name || "New property")} ${(window.RPHelp?.sectionButtonHtml("rental_properties.detail") || "")}</h3><div class="small">${rpKindLabel(draft.kind)} &middot; owned ${esc(owner)}</div>` +
-    '<div class="table-actions"><button class="btn" type="button" onclick="rpBack()">&larr; Back to list</button>' +
-    '<button class="btn primary" type="button" data-requires-app="1" onclick="rpSave()">Save property</button>' + saved +
+    '<div class="table-actions"><button class="btn" type="button" data-on-click="rpBack()">&larr; Back to list</button>' +
+    '<button class="btn primary" type="button" data-requires-app="1" data-on-click="rpSave()">Save property</button>' + saved +
     (rpDirty ? ' <span class="status unsaved" id="rpDirtyBadge">Unsaved changes</span>' : "") + "</div>" +
     window.tabBarHtml("rp", RP_TABS, rpTab, "rpTabSet", "Property sections", "rp-tabs", "rp-tab", "on") +
     '<div class="rp-advbar"><span class="small" data-kind="state">' + (rpAdvanced ? "Showing Standard + Expert fields." : "Showing Standard fields only.") + ' <span class="badge exp">Expert</span> = advanced field.</span>' +
-    `<label><input type="checkbox" id="rpAdvanced"${rpAdvanced ? " checked" : ""} onchange="rpToggleAdvanced()"> <b>Show advanced</b></label></div>` +
+    `<label><input type="checkbox" id="rpAdvanced"${rpAdvanced ? " checked" : ""} data-on-change="rpToggleAdvanced()"> <b>Show advanced</b></label></div>` +
     window.tabPanelHtml("rp", rpTab, rpTabBodyHtml(draft, data), "field-list rp-fields") + "</div>";
 }
 
@@ -397,7 +397,7 @@ export function rentalDetailHtml(draft, data) {
 export function renderRentalProperties() {
   if (rpData === null) {
     if (!rpLoading && !rpError) loadRentalProperties();
-    return `<div class="field-list">${rpError ? `<div class="section-note" data-kind="state">${esc(rpError)} <button class="btn" type="button" onclick="loadRentalProperties()">Retry</button></div>` : '<div class="section-note" data-kind="state">Loading rental properties…</div>'}</div>`;
+    return `<div class="field-list">${rpError ? `<div class="section-note" data-kind="state">${esc(rpError)} <button class="btn" type="button" data-on-click="loadRentalProperties()">Retry</button></div>` : '<div class="section-note" data-kind="state">Loading rental properties…</div>'}</div>`;
   }
   if (rpPrefill) rpPrefillApply();
   const body = !rpData.enabled ? rentalOffHtml(rpData, rpPreview) : rpView === "detail" && rpDraft ? rentalDetailHtml(rpDraft, rpData) : rpListHtml(rpData);
@@ -589,3 +589,6 @@ Object.assign(window, {
   rpSet, rpSetYm, rpChildSet, rpChildAdd, rpChildDel, rpBack, rpSave, rpDuplicate, rpRemove,
   rpConvertOpen, rpConvertSet, rpConvertCancel, rpConvertCreate, rpConvertFromHousing,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadRentalProperties, rpAdd, rpBack, rpChildAdd, rpChildDel, rpChildSet,
+  rpConvertCancel, rpConvertCreate, rpConvertFromHousing, rpConvertOpen, rpConvertSet, rpDismiss, rpDuplicate, rpOpen, rpPreviewToggle, rpRemove, rpSave,
+  rpSet, rpSetMagi, rpSetYear, rpSetYm, rpToggleAdvanced, rpTurnOn, rpWhy, navigateTo: (...a) => window.navigateTo(...a) });

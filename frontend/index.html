@@ -4,183 +4,122 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Retirement Planner</title>
-<link rel="stylesheet" href="shared/tokens.css?v=1" />
-<link rel="stylesheet" href="css/dashboard.css?v=37" />
-<!--
-Retirement Planner UI component manifest. The executable implementation lives in js/dashboard.js;
-these stable component markers keep packaging/regression checks independent of whether behavior is inline or static.
-allocationTargetsValid
-Active included/alternate target rows must total 100.00%
-Use allocation optimizer recommendation
-Use user-specified allocation
-allocationOptimizerRecommendationHtml
-Current inputs used by the optimizer
-User-specified allocation total
-title:'Scenarios'
-title:'Monte Carlo options'
-Simple — Quick Vectorized
-Complex — Advanced Exact Scalar
-mc-mode-toggle
-title:'Divorce options'
-case 'scenarios':return sec==='Scenarios'&&!rowIsDivorceScenario(r)
-case 'monte_carlo_options':return rowIsMonteCarlo(r)
-case 'divorce_options':return optionalFunctionEnabled('divorce_qdro')&&rowIsDivorceScenario(r)
-renderAllocationRecommendation
-function renderAllocationRecommendation(){let html='';return html}
-renderUserAllocationPanel
-renderOptimizerAllocationPanel
-Copy optimizer override to user-defined
-optimizer_override_pct
-Optional override percentages below replace the computed optimizer result
-else if(activeStep==='allocation_policy')content+=renderAllocationPolicy();else if(activeStep==='allocation_assets')content+=renderAllocationRecommendation()
-setAllocationSelectionMode
-setAllocationSelectionMode('user_target')
-setAllocationSelectionMode('optimizer_recommendation')
-targetPctInput
-Asset-class selection rows were not found
-asset_class_optimizer_controls.csv can be backfilled
-renderAssetClassSelectionTable
-Asset-class allocation policy
-Consider alternate first
-alternate_asset_class
-Existing asset/source credited to this class
-<th>Subcategory</th><th>Asset class</th><th>Selection</th><th>User Target %</th><th>Existing asset/source credited to this class</th>
-alternateAssetSourceOptions
-Guaranteed income + note receivable
-Home Equity
-Cash / checking
-assetCategory(asset)
-Import Plan Data CSV set
-Browse...
-/api/plan-data/load-from-path
-function renderAllocationPolicy
-Allocation policy settings
-Optimizer inputs
-case 'allocation_policy':return sec==='Asset Allocation Policy'&&sub==='global_support'
-case 'allocation_assets':return (sec==='Asset Allocation Policy'&&sub==='global'&&['allocation_selection_mode'
-id:'optional_functions'
-case 'optional_functions':return sec==='Optional Functions'
-pdia:'PDIA'
-PDIA:'Participating deferred income annuity'
-Acronym definitions
-function renderOptimizerOverrideTable
-allocation-override-table
-<th>Subcategory</th><th>Asset class</th><th>Override target %</th>
--->
+<link rel="stylesheet" href="shared/tokens.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
 </head>
 <body>
 <a href="#mainPane" class="skip-link">Skip to main content</a>
-<header><div class="head"><button id="navToggleBtn" class="btn nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="steps" onclick="toggleNavDrawer()">&#9776;</button><div class="brand"><div class="brand-row"><h1>Retirement Planner</h1><div id="appStatus" class="status">Starting...</div><button id="navBackBtn" class="btn tiny nav-history-btn" type="button" title="Back to the previous page" aria-label="Back" onclick="navigateHistoryBack()" disabled>&#8592;</button><button id="navForwardBtn" class="btn tiny nav-history-btn" type="button" title="Forward to the next page" aria-label="Forward" onclick="navigateHistoryForward()" disabled>&#8594;</button></div><p>Estimate, plan, and stress-test your retirement</p></div><div class="mobile-progress" id="mobileProgress"><div class="bar"><span id="mobileProgressBar"></span></div></div><div class="head-actions"><button id="headerHelpBtn" class="btn help-btn" type="button" data-action="toggleHelp" aria-controls="helpPane" aria-expanded="false">Help</button><button id="headMenuBtn" class="btn head-menu-btn" type="button" data-action="toggleHeaderMenu" aria-controls="headMore" aria-expanded="false">Menu</button><div id="saveModeBadge" class="status save-mode hidden" title=""></div><div id="unsavedStatus" class="status unsaved hidden">Unsaved changes</div><div id="actionMessage" class="message hidden"></div><div id="headMore" class="head-more"><div id="planSwitcher" class="plan-switcher-host" aria-live="polite"></div><label class="text-size-ctl small">Text size <select id="textSizeSelect" aria-label="Text size" class="btn tiny"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="saveChangesBtn" class="btn primary" data-requires-app="1" onclick="saveAll(true)">Save Changes</button><button class="btn good" data-requires-app="1" onclick="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn danger" onclick="exitApp()">Exit</button></div></div></div></header><div id="statusRegion" class="status-region"><div id="conversionNotice" aria-live="polite"></div>
+<header><div class="head"><button id="navToggleBtn" class="btn nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="steps" data-on-click="toggleNavDrawer()">&#9776;</button><div class="brand"><div class="brand-row"><h1>Retirement Planner</h1><div id="appStatus" class="status">Starting...</div><button id="navBackBtn" class="btn tiny nav-history-btn" type="button" title="Back to the previous page" aria-label="Back" data-on-click="navigateHistoryBack()" disabled>&#8592;</button><button id="navForwardBtn" class="btn tiny nav-history-btn" type="button" title="Forward to the next page" aria-label="Forward" data-on-click="navigateHistoryForward()" disabled>&#8594;</button></div><p>Estimate, plan, and stress-test your retirement</p></div><div class="mobile-progress" id="mobileProgress"><div class="bar"><span id="mobileProgressBar"></span></div></div><div class="head-actions"><button id="headerHelpBtn" class="btn help-btn" type="button" data-action="toggleHelp" aria-controls="helpPane" aria-expanded="false">Help</button><button id="headMenuBtn" class="btn head-menu-btn" type="button" data-action="toggleHeaderMenu" aria-controls="headMore" aria-expanded="false">Menu</button><div id="saveModeBadge" class="status save-mode hidden" title=""></div><div id="unsavedStatus" class="status unsaved hidden">Unsaved changes</div><div id="actionMessage" class="message hidden"></div><div id="headMore" class="head-more"><div id="planSwitcher" class="plan-switcher-host" aria-live="polite"></div><label class="text-size-ctl small">Text size <select id="textSizeSelect" aria-label="Text size" class="btn tiny"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="saveChangesBtn" class="btn primary" data-requires-app="1" data-on-click="saveAll(true)">Save Changes</button><button class="btn good" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn danger" data-on-click="exitApp()">Exit</button></div></div></div></header><div id="statusRegion" class="status-region"><div id="conversionNotice" aria-live="polite"></div>
 <div id="planStateBanner" class="plan-state-banner" aria-live="polite"></div></div>
 <div id="navAnnouncer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="rpLive" class="sr-only" aria-live="polite" aria-atomic="true"></div><div id="rpAlert" class="sr-only" role="alert" aria-atomic="true"></div>
-<div id="navBackdrop" class="nav-backdrop" onclick="closeNavDrawer()"></div>
+<div id="navBackdrop" class="nav-backdrop" data-on-click="closeNavDrawer()"></div>
 <div id="saveErrorSummary" class="error-summary" tabindex="-1" role="group" hidden></div>
 <main>
-<aside class="card side" id="sideNav" aria-label="Guided steps navigation"><button id="navCloseBtn" class="btn nav-close" type="button" aria-label="Close navigation" onclick="closeNavDrawer()">&#10005;</button><div class="progress-wrap"><div class="bar"><span id="progressBar"></span></div><div class="progress-text"><span id="progressLabel">Start a plan</span><span id="requiredLabel"></span></div></div><div class="runtime-grid"><div class="pill"><b>Plan</b><span id="planSource">Not loaded</span></div><div class="pill"><b>App version</b><span>12</span></div></div><div class="search-scope"><button type="button" class="btn primary" data-search-scope="nav" aria-pressed="true" onclick="setSearchScope('nav')">Navigation</button><button type="button" class="btn" data-search-scope="page" aria-pressed="false" onclick="setSearchScope('page')">Page</button></div><input id="combinedSearch" class="search" placeholder="Search navigation..." aria-label="Search navigation" oninput="setCombinedSearch(this.value)"><h2>Guided steps</h2><div class="nav-mode" role="group" aria-label="Menu mode"><button type="button" class="btn" data-nav-mode="setup" aria-pressed="true">Set up</button><button type="button" class="btn" data-nav-mode="maintain" aria-pressed="false">Maintain</button></div><div class="steps" id="steps"></div></aside>
+<aside class="card side" id="sideNav" aria-label="Guided steps navigation"><button id="navCloseBtn" class="btn nav-close" type="button" aria-label="Close navigation" data-on-click="closeNavDrawer()">&#10005;</button><div class="progress-wrap"><div class="bar"><span id="progressBar"></span></div><div class="progress-text"><span id="progressLabel">Start a plan</span><span id="requiredLabel"></span></div></div><div class="runtime-grid"><div class="pill"><b>Plan</b><span id="planSource">Not loaded</span></div><div class="pill"><b>App version</b><span>12</span></div></div><div class="search-scope"><button type="button" class="btn primary" data-search-scope="nav" aria-pressed="true" data-on-click="setSearchScope('nav')">Navigation</button><button type="button" class="btn" data-search-scope="page" aria-pressed="false" data-on-click="setSearchScope('page')">Page</button></div><input id="combinedSearch" class="search" placeholder="Search navigation..." aria-label="Search navigation" data-on-input="setCombinedSearch(this.value)"><h2>Guided steps</h2><div class="nav-mode" role="group" aria-label="Menu mode"><button type="button" class="btn" data-nav-mode="setup" aria-pressed="true">Set up</button><button type="button" class="btn" data-nav-mode="maintain" aria-pressed="false">Maintain</button></div><div class="steps" id="steps"></div></aside>
 <section class="card content" id="mainPane" tabindex="-1" aria-label="Main content"></section>
-<aside class="card help" id="helpPane" aria-label="Context help"><button class="help-toggle" type="button" aria-expanded="false" aria-controls="helpPanel" onclick="toggleHelpSheet()"><h2>Context Help</h2><span class="help-toggle-icon" aria-hidden="true">&#9650;</span></button><div id="helpPanel" role="region" aria-label="Help for the current page, section or field"></div></aside>
+<aside class="card help" id="helpPane" aria-label="Context help"><button class="help-toggle" type="button" aria-expanded="false" aria-controls="helpPanel" data-on-click="toggleHelpSheet()"><h2>Context Help</h2><span class="help-toggle-icon" aria-hidden="true">&#9650;</span></button><div id="helpPanel" role="region" aria-label="Help for the current page, section or field"></div></aside>
 </main>
-<div id="buildOverlay" class="build-overlay" aria-hidden="true" role="status" aria-live="polite"><div class="build-progress-card"><div class="build-spinner" aria-hidden="true"></div><div id="buildOverlayTitle" class="build-progress-title">Building workbook</div><div id="buildOverlayDetail" class="build-progress-detail">Saving Plan Data and generating outputs...</div><div class="build-overlay-bar"><span id="buildOverlayBar"></span></div><div id="buildOverlayPct" class="build-progress-pct">0%</div><div class="build-cancel-row"><button class="btn" type="button" onclick="cancelActiveBuild()" aria-label="Cancel build: stops the build process">Cancel build</button> <button class="btn" type="button" onclick="hideBuildInBackground()" aria-label="Hide this window; the build keeps running">Hide</button><div class="small" data-kind="state">The build keeps running if you hide this window.</div></div></div></div>
-<div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle"><div class="modal"><h2 id="exitModalTitle">Exit Retirement Planner?</h2><p>You have unsaved changes. Save Changes before exiting?</p><div class="modal-actions"><button class="btn exit-keep-editing" type="button" onclick="closeExitModal()">Keep Editing</button><button class="btn danger" onclick="discardAndExit()">Discard & Exit</button><button class="btn primary" onclick="saveAndExit()">Save & Exit</button></div></div></div>
-<div id="chartModal" class="chart-modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle" onclick="if(event.target===this)closeChartModal()">
+<div id="buildOverlay" class="build-overlay" aria-hidden="true" role="status" aria-live="polite"><div class="build-progress-card"><div class="build-spinner" aria-hidden="true"></div><div id="buildOverlayTitle" class="build-progress-title">Building workbook</div><div id="buildOverlayDetail" class="build-progress-detail">Saving Plan Data and generating outputs...</div><div class="build-overlay-bar"><span id="buildOverlayBar"></span></div><div id="buildOverlayPct" class="build-progress-pct">0%</div><div class="build-cancel-row"><button class="btn" type="button" data-on-click="cancelActiveBuild()" aria-label="Cancel build: stops the build process">Cancel build</button> <button class="btn" type="button" data-on-click="hideBuildInBackground()" aria-label="Hide this window; the build keeps running">Hide</button><div class="small" data-kind="state">The build keeps running if you hide this window.</div></div></div></div>
+<div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle"><div class="modal"><h2 id="exitModalTitle">Exit Retirement Planner?</h2><p>You have unsaved changes. Save Changes before exiting?</p><div class="modal-actions"><button class="btn exit-keep-editing" type="button" data-on-click="closeExitModal()">Keep Editing</button><button class="btn danger" data-on-click="discardAndExit()">Discard & Exit</button><button class="btn primary" data-on-click="saveAndExit()">Save & Exit</button></div></div></div>
+<div id="chartModal" class="chart-modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle" data-on-click="closeChartModalIfBackdrop(this,event)">
   <div class="chart-modal-inner">
     <div class="chart-modal-header">
       <h3 id="chartModalTitle" class="chart-modal-title"></h3>
-      <button class="chart-modal-close btn" type="button" aria-label="Close" onclick="closeChartModal()">&#x2715; Close</button>
+      <button class="chart-modal-close btn" type="button" aria-label="Close" data-on-click="closeChartModal()">&#x2715; Close</button>
     </div>
     <div id="chartModalBody" class="chart-modal-body"></div>
   </div>
 </div>
-<script type="module" src="js/pywebview_bridge.js?v=2"></script>
-<script type="module" src="js/dashboard_shared_helpers.js?v=3"></script>
-<script type="module" src="js/render_hooks.js?v=1"></script>
-<script type="module" src="js/remote_mode.js?v=1"></script>
-<script type="module" src="js/remote_files.js?v=1"></script>
-<script type="module" src="js/text_size.js?v=1"></script>
-<script type="module" src="js/help_registry.js?v=5"></script>
-<script type="module" src="js/api_client.js?v=2"></script>
-<script type="module" src="js/app_store.js?v=2"></script>
-<script type="module" src="js/navigation.js?v=4"></script>
-<script type="module" src="js/reports_ui.js?v=3"></script>
-<script type="module" src="js/planning_workbench_ui.js?v=3"></script>
-<script type="module" src="js/dashboard_decomp_estate_insurance.js?v=4"></script>
-<script type="module" src="js/dashboard_decomp_build_lifecycle.js?v=4"></script>
-<script type="module" src="js/dashboard_decomp_supplemental_tables.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_local_backups.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_monarch_autoupdate.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_row_model.js?v=4"></script>
-<script type="module" src="js/dashboard_decomp_ytd_edit.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_inapp_modals.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_labels.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_budget_edit.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_planning_levers.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_build_runner.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_save_errors.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_row_routing.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_field_render.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_field_guidance.js?v=3"></script>
-<script type="module" src="js/dashboard_decomp_allocation_policy.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_nav_context.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_detailed_results.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_row_helpers.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_step_stats.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_kpi_history.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_step_gating.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_assets_other.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_spending_taxonomy.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_spending_sources.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_spending_adjustments.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_housing_optimizer.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_housing_scenarios.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_build_history.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_page_recommendations.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_income_streams.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_large_discretionary.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_death_benefits.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_mc_stress_options.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_checklist_closeout.js?v=4"></script>
-<script type="module" src="js/dashboard_decomp_plan_switcher.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_conversion.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_allocation_optimizer.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_strategy_workspace.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_ytd_and_plan_folder_io.js?v=1"></script>
-<script type="module" src="js/dashboard_plan_folder_io.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_focus_restore.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_field_choice_help.js?v=1"></script>
-<script type="module" src="js/dashboard.js?v=66"></script>
-<script type="module" src="js/dashboard_decomp_workbook_formatting.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_plan_features.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_plan_tiers.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_nav_features.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_rental_properties.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_monarch_reconciliation.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_cash_accounts.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_holdings_tabs.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_sales_ledger_ui.js?v=14"></script>
-<script type="module" src="js/dashboard_decomp_sales_group.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_sales_entry.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_sales_ledger.js?v=20"></script>
-<script type="module" src="js/dashboard_decomp_sales_queue.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_sales_wash.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_sales_tax.js?v=6"></script>
-<script type="module" src="js/dashboard_decomp_broker_import.js?v=6"></script>
-<script type="module" src="js/dashboard_decomp_sales_1099b.js?v=6"></script>
-<script type="module" src="js/dashboard_decomp_cash_investment.js?v=5"></script>
-<script type="module" src="js/dashboard_decomp_year_end.js?v=4"></script>
-<script type="module" src="js/dashboard_decomp_holdings_tree.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_transactions_log.js?v=10"></script>
-<script type="module" src="js/dashboard_decomp_tax_assumptions.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_roth_guardrails.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_misc.js?v=1"></script>
-<script type="module" src="js/dashboard_decomp_state_inputs.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_home_panels.js?v=2"></script>
-<script type="module" src="js/modules/phase3_module_manifest.js?v=2"></script>
-<script type="module" src="js/dashboard_source_truth_banners.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_optimizer_apply.js?v=1"></script>
-<script type="module" src="js/dashboard_batch_assumption_edit.js?v=2"></script>
-<script type="module" src="js/dashboard_decomp_holdings.js?v=1"></script>
-<script type="module" src="js/spending_dashboard.js?v=12"></script>
+<script type="module" src="js/pywebview_bridge.js"></script>
+<script type="module" src="js/dashboard_shared_helpers.js"></script>
+<script type="module" src="js/render_hooks.js"></script>
+<script type="module" src="js/remote_mode.js"></script>
+<script type="module" src="js/remote_files.js"></script>
+<script type="module" src="js/text_size.js"></script>
+<script type="module" src="js/help_registry.js"></script>
+<script type="module" src="js/api_client.js"></script>
+<script type="module" src="js/app_store.js"></script>
+<script type="module" src="js/navigation.js"></script>
+<script type="module" src="js/reports_ui.js"></script>
+<script type="module" src="js/planning_workbench_ui.js"></script>
+<script type="module" src="js/dashboard_decomp_estate_insurance.js"></script>
+<script type="module" src="js/dashboard_decomp_build_lifecycle.js"></script>
+<script type="module" src="js/dashboard_decomp_supplemental_tables.js"></script>
+<script type="module" src="js/dashboard_decomp_local_backups.js"></script>
+<script type="module" src="js/dashboard_decomp_monarch_autoupdate.js"></script>
+<script type="module" src="js/dashboard_decomp_row_model.js"></script>
+<script type="module" src="js/dashboard_decomp_ytd_edit.js"></script>
+<script type="module" src="js/dashboard_decomp_inapp_modals.js"></script>
+<script type="module" src="js/dashboard_decomp_labels.js"></script>
+<script type="module" src="js/dashboard_decomp_budget_edit.js"></script>
+<script type="module" src="js/dashboard_decomp_planning_levers.js"></script>
+<script type="module" src="js/dashboard_decomp_build_runner.js"></script>
+<script type="module" src="js/dashboard_decomp_save_errors.js"></script>
+<script type="module" src="js/dashboard_decomp_row_routing.js"></script>
+<script type="module" src="js/dashboard_decomp_field_render.js"></script>
+<script type="module" src="js/dashboard_decomp_field_guidance.js"></script>
+<script type="module" src="js/dashboard_decomp_allocation_policy.js"></script>
+<script type="module" src="js/dashboard_decomp_nav_context.js"></script>
+<script type="module" src="js/dashboard_decomp_detailed_results.js"></script>
+<script type="module" src="js/dashboard_decomp_row_helpers.js"></script>
+<script type="module" src="js/dashboard_decomp_step_stats.js"></script>
+<script type="module" src="js/dashboard_decomp_kpi_history.js"></script>
+<script type="module" src="js/dashboard_decomp_step_gating.js"></script>
+<script type="module" src="js/dashboard_decomp_assets_other.js"></script>
+<script type="module" src="js/dashboard_decomp_spending_taxonomy.js"></script>
+<script type="module" src="js/dashboard_decomp_spending_sources.js"></script>
+<script type="module" src="js/dashboard_decomp_spending_adjustments.js"></script>
+<script type="module" src="js/dashboard_decomp_housing_optimizer.js"></script>
+<script type="module" src="js/dashboard_decomp_housing_scenarios.js"></script>
+<script type="module" src="js/dashboard_decomp_build_history.js"></script>
+<script type="module" src="js/dashboard_decomp_page_recommendations.js"></script>
+<script type="module" src="js/dashboard_decomp_income_streams.js"></script>
+<script type="module" src="js/dashboard_decomp_large_discretionary.js"></script>
+<script type="module" src="js/dashboard_decomp_death_benefits.js"></script>
+<script type="module" src="js/dashboard_decomp_mc_stress_options.js"></script>
+<script type="module" src="js/dashboard_decomp_checklist_closeout.js"></script>
+<script type="module" src="js/dashboard_decomp_plan_switcher.js"></script>
+<script type="module" src="js/dashboard_decomp_conversion.js"></script>
+<script type="module" src="js/dashboard_decomp_allocation_optimizer.js"></script>
+<script type="module" src="js/dashboard_decomp_strategy_workspace.js"></script>
+<script type="module" src="js/dashboard_decomp_ytd_and_plan_folder_io.js"></script>
+<script type="module" src="js/dashboard_plan_folder_io.js"></script>
+<script type="module" src="js/dashboard_decomp_focus_restore.js"></script>
+<script type="module" src="js/dashboard_decomp_field_choice_help.js"></script>
+<script type="module" src="js/dashboard.js"></script>
+<script type="module" src="js/dashboard_decomp_workbook_formatting.js"></script>
+<script type="module" src="js/dashboard_decomp_plan_features.js"></script>
+<script type="module" src="js/dashboard_decomp_plan_tiers.js"></script>
+<script type="module" src="js/dashboard_decomp_nav_features.js"></script>
+<script type="module" src="js/dashboard_decomp_rental_properties.js"></script>
+<script type="module" src="js/dashboard_decomp_monarch_reconciliation.js"></script>
+<script type="module" src="js/dashboard_decomp_cash_accounts.js"></script>
+<script type="module" src="js/dashboard_decomp_holdings_tabs.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_ledger_ui.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_group.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_entry.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_ledger.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_queue.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_wash.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_tax.js"></script>
+<script type="module" src="js/dashboard_decomp_broker_import.js"></script>
+<script type="module" src="js/dashboard_decomp_sales_1099b.js"></script>
+<script type="module" src="js/dashboard_decomp_cash_investment.js"></script>
+<script type="module" src="js/dashboard_decomp_year_end.js"></script>
+<script type="module" src="js/dashboard_decomp_holdings_tree.js"></script>
+<script type="module" src="js/dashboard_decomp_transactions_log.js"></script>
+<script type="module" src="js/dashboard_decomp_tax_assumptions.js"></script>
+<script type="module" src="js/dashboard_decomp_roth_guardrails.js"></script>
+<script type="module" src="js/dashboard_decomp_misc.js"></script>
+<script type="module" src="js/dashboard_decomp_state_inputs.js"></script>
+<script type="module" src="js/dashboard_decomp_home_panels.js"></script>
+<script type="module" src="js/modules/phase3_module_manifest.js"></script>
+<script type="module" src="js/dashboard_source_truth_banners.js"></script>
+<script type="module" src="js/dashboard_decomp_optimizer_apply.js"></script>
+<script type="module" src="js/dashboard_batch_assumption_edit.js"></script>
+<script type="module" src="js/dashboard_decomp_holdings.js"></script>
+<script type="module" src="js/spending_dashboard.js"></script>
 </body>
 </html>
 

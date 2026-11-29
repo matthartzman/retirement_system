@@ -46,7 +46,7 @@ const biBrokerName = (id) => esc((BI_BROKERS.find(([v]) => v === id) || [id, id]
 export function biHintPickersHtml(hints, accounts, chosen, force) {
   if (!hints || !hints.length || (hints.length < 2 && !force)) return "";
   return `<div class="field-grid">` + hints.map((h) => `<label>Plan account for ${esc(h.hint || "this file")} (${Number(h.rows)} rows)` +
-    `<select aria-label="Plan account for ${esc(h.hint || "this file")}" onchange="biSetHintAccount('${esc(h.hint)}', this.value)"><option value="">Choose…</option>` +
+    `<select aria-label="Plan account for ${esc(h.hint || "this file")}" data-on-change="biSetHintAccount('${esc(h.hint)}', this.value)"><option value="">Choose…</option>` +
     accounts.map((a) => `<option value="${esc(a)}" ${a === (chosen[h.hint] || h.account) ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("") +
     `</select></label>`).join("") + `</div>`;
 }
@@ -71,9 +71,9 @@ export function biPreviewHtml(p) {
     `<h4>Sales (${c.orders}, ${c.orders_ready} ready)</h4>${biOrdersHtml(p.orders, multi)}` +
     `<h4>Income</h4><p>${inc}</p>` +
     ((p.monarch_covered || []).length ? `<p class="muted">${p.monarch_covered.length} imported sale(s) in the queue are covered by this file and will be marked superseded.</p>` : "") +
-    (!errs && n ? `<label><input type="checkbox" ${biHistory ? "checked" : ""} onchange="biSetHistory(this.checked)"> Record only: my holdings already include this history (income and trades are stored; no lots change, no sales are queued)</label> ` +
-      (biHistory ? "" : `<label><input type="checkbox" ${biConfirm ? "checked" : ""} onchange="biSetConfirm(this.checked)"> Confirm the ${c.orders_ready} ready sale(s) with the lots shown</label> `) +
-      `<button class="btn primary" type="button" onclick="biCommit()">Import ${n} row${n === 1 ? "" : "s"}</button>` : "") + `</div>`;
+    (!errs && n ? `<label><input type="checkbox" ${biHistory ? "checked" : ""} data-on-change="biSetHistory(this.checked)"> Record only: my holdings already include this history (income and trades are stored; no lots change, no sales are queued)</label> ` +
+      (biHistory ? "" : `<label><input type="checkbox" ${biConfirm ? "checked" : ""} data-on-change="biSetConfirm(this.checked)"> Confirm the ${c.orders_ready} ready sale(s) with the lots shown</label> `) +
+      `<button class="btn primary" type="button" data-on-click="biCommit()">Import ${n} row${n === 1 ? "" : "s"}</button>` : "") + `</div>`;
 }
 const BI_COLS = [["import_id", "#"], ["account", "Account"], ["date_from", "Range"], ["rows_new", "New rows", "rc-num"], ["status", "Status"]];
 const biOverlaps = (i, y) => !y || (String(i.date_from || "0000").slice(0, 4) <= y && y <= String(i.date_to || "9999").slice(0, 4));
@@ -84,10 +84,10 @@ export function biImportsHtml(all, { year = "", showReverted = false } = {}) {
   const val = (i) => (key === "account" ? accountDisplayLabel(i.account) : i[key]);
   const rows = [...list].sort((x, y) => (val(x) > val(y) ? 1 : val(x) < val(y) ? -1 : 0) * dir);
   return `<div class="rc-scroll"><table class="rc-table"><thead><tr>` + BI_COLS.map(([k, l, c]) => `<th class="${c || ""}" aria-sort="${k === key ? (dir > 0 ? "ascending" : "descending") : "none"}">` +
-    `<button type="button" class="th-sort" onclick="biSortBy('${k}')">${l}${k === key ? (dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("") + `<th></th></tr></thead><tbody>` +
+    `<button type="button" class="th-sort" data-on-click="biSortBy('${k}')">${l}${k === key ? (dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("") + `<th></th></tr></thead><tbody>` +
     rows.map((i) => `<tr><td>${Number(i.import_id)}</td><td>${esc(accountDisplayLabel(i.account))}</td><td>${esc(i.date_from || "")} to ${esc(i.date_to || "")}</td>` +
       `<td class="rc-num">${Number(i.rows_new)}</td><td>${esc(i.status)}</td><td>${i.status === "applied" ?
-        `<button class="btn" type="button" onclick="biRevert(${Number(i.import_id)})">Revert</button>` : ""}</td></tr>`).join("") + `</tbody></table></div>`;
+        `<button class="btn" type="button" data-on-click="biRevert(${Number(i.import_id)})">Revert</button>` : ""}</td></tr>`).join("") + `</tbody></table></div>`;
 }
 export function biSortBy(k) { biSort = { key: k, dir: biSort.key === k ? -biSort.dir : 1 }; biPaint(); }
 export function biToggleImports(open) { biImportsOpen = !!open; }
@@ -97,22 +97,22 @@ function biHistoryHtml() {
   const all = (biImports && biImports.imports) || [];
   const years = [...new Set(all.flatMap((i) => [i.date_from, i.date_to]).map((d) => String(d || "").slice(0, 4)).filter(Boolean))].sort().reverse();
   const nRev = all.filter((i) => i.status === "reverted" && biOverlaps(i, biYear)).length;
-  return `<details ${biImportsOpen ? "open" : ""} ontoggle="biToggleImports(this.open)"><summary><strong>Import history</strong> (${all.length})</summary>` +
-    `<div class="sl-filters"><label>Year <select aria-label="Import history year" onchange="biSetYear(this.value)"><option value="">All years</option>${years.map((y) => `<option value="${y}"${y === biYear ? " selected" : ""}>${y}</option>`).join("")}</select></label> ` +
-    `<label><input type="checkbox" ${biShowReverted ? "checked" : ""} onchange="biSetShowReverted(this.checked)"> show reverted (${nRev})</label></div>${biImportsHtml(all, { year: biYear, showReverted: biShowReverted })}</details>`;
+  return `<details ${biImportsOpen ? "open" : ""} data-on-toggle="biToggleImports(this.open)"><summary><strong>Import history</strong> (${all.length})</summary>` +
+    `<div class="sl-filters"><label>Year <select aria-label="Import history year" data-on-change="biSetYear(this.value)"><option value="">All years</option>${years.map((y) => `<option value="${y}"${y === biYear ? " selected" : ""}>${y}</option>`).join("")}</select></label> ` +
+    `<label><input type="checkbox" ${biShowReverted ? "checked" : ""} data-on-change="biSetShowReverted(this.checked)"> show reverted (${nRev})</label></div>${biImportsHtml(all, { year: biYear, showReverted: biShowReverted })}</details>`;
 }
 function biBodyHtml() {
   const accounts = (biImports && biImports.accounts) || [];
   const multiHints = !!(biPreview && (biPreview.hints || []).length > 1);
   const msg = panelMsgHtml("bi", biMessage);
   return `<h3>Import brokerage activity</h3><p class="muted">Fidelity “History for Account”, E*Trade “Transaction History” or Vanguard “OfxDownload” CSV. Re-importing an overlapping file adds only new rows.</p>` +
-    `<div class="field-grid"><label>Broker<select aria-label="Broker" onchange="biSetBroker(this.value)">${BI_BROKERS.map(([v, l]) => `<option value="${v}" ${v === biBroker ? "selected" : ""}>${l}</option>`).join("")}</select></label>` +
-    `<label>Broker file<input type="file" accept=".csv,text/csv" aria-label="Brokerage history file" onchange="biFileChosen(this)"></label>` +
-    `<label>Plan account<select id="biAccount" onchange="biSetAccount(this.value)"><option value="">${biPreview && biPreview.account ? "" : "Choose…"}</option><option value="${BI_IN_FILE}" ${biAccount === BI_IN_FILE ? "selected" : ""}>Account in file (one per record)</option>` +
+    `<div class="field-grid"><label>Broker<select aria-label="Broker" data-on-change="biSetBroker(this.value)">${BI_BROKERS.map(([v, l]) => `<option value="${v}" ${v === biBroker ? "selected" : ""}>${l}</option>`).join("")}</select></label>` +
+    `<label>Broker file<input type="file" accept=".csv,text/csv" aria-label="Brokerage history file" data-on-change="biFileChosen(this)"></label>` +
+    `<label>Plan account<select id="biAccount" data-on-change="biSetAccount(this.value)"><option value="">${biPreview && biPreview.account ? "" : "Choose…"}</option><option value="${BI_IN_FILE}" ${biAccount === BI_IN_FILE ? "selected" : ""}>Account in file (one per record)</option>` +
     accounts.map((a) => `<option value="${esc(a)}" ${a === (biAccount || (biPreview && biPreview.account)) ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("") + `</select></label>` +
-    `<label>Lot method<select onchange="biSetMethod(this.value)">${BI_METHODS.map(([v, l]) => `<option value="${v}" ${v === biMethod ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>` +
+    `<label>Lot method<select data-on-change="biSetMethod(this.value)">${BI_METHODS.map(([v, l]) => `<option value="${v}" ${v === biMethod ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>` +
     `${multiHints || (biPreview && biPreview.needs_account) ? biHintPickersHtml(biPreview.hints, accounts, biAccounts, true) : ""}` +
-    `<button class="btn" type="button" onclick="biPreviewFile()" ${biText ? "" : "disabled"}>Preview</button>${msg}${biPreview ? biPreviewHtml(biPreview) : ""}${biDone && window.slNextStepHtml ? window.slNextStepHtml(biDone) : ""}${biHistoryHtml()}`;
+    `<button class="btn" type="button" data-on-click="biPreviewFile()" ${biText ? "" : "disabled"}>Preview</button>${msg}${biPreview ? biPreviewHtml(biPreview) : ""}${biDone && window.slNextStepHtml ? window.slNextStepHtml(biDone) : ""}${biHistoryHtml()}`;
 }
 export function renderBrokerImport() {
   if (biImports === null) setTimeout(biLoadImports, 0);
@@ -187,3 +187,5 @@ Object.assign(window, {
   biSetYear, biSetShowReverted, biLotsHtml, biOrdersHtml, biPreviewHtml, biImportsHtml, renderBrokerImport, biLoadImports, biFileChosen,
   biSetAccount, biSetBroker, biSetHintAccount, biHintPickersHtml, biSetMethod, biCurrentMethod, biSetConfirm, biSetHistory, biSortBy, biToggleImports, biPreviewFile, biCommit, biRevert,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { biCommit, biFileChosen, biPreviewFile, biRevert, biSetAccount, biSetBroker,
+  biSetConfirm, biSetHintAccount, biSetHistory, biSetMethod, biSetShowReverted, biSetYear, biSortBy, biToggleImports });

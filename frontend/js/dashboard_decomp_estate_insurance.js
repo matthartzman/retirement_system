@@ -61,7 +61,7 @@ export function renderEstateStatesTable() {
     .forEach((name) => {
       const opt = all.find((s) => s.state === name) || {};
       const has = existingSubs.includes(name);
-      html += `<tr><td><b>${esc(name)}</b></td><td>${esc(String(opt.estate || ""))}</td><td>${esc(opt.estate_exempt ? currencyDisplay(opt.estate_exempt) : "n/a")}</td><td>${has ? "Included in Plan Data" : "Reference only"}</td><td>${has ? '<span class="small">editable below</span>' : `<button class="btn" type="button" data-requires-app="1" onclick="addEstateState('${esc(name)}')">Add state</button>`}</td></tr>`;
+      html += `<tr><td><b>${esc(name)}</b></td><td>${esc(String(opt.estate || ""))}</td><td>${esc(opt.estate_exempt ? currencyDisplay(opt.estate_exempt) : "n/a")}</td><td>${has ? "Included in Plan Data" : "Reference only"}</td><td>${has ? '<span class="small">editable below</span>' : `<button class="btn" type="button" data-requires-app="1" data-on-click="addEstateState('${esc(name)}')">Add state</button>`}</td></tr>`;
     });
   html += `</tbody></table></div></div></details>`;
   return html;
@@ -121,7 +121,7 @@ export function renderTrustAccountsTable() {
   trustRows.forEach((r) => {
     (bySub[r.subsection] || (bySub[r.subsection] = [])).push(r);
   });
-  let html = `<details open data-help-section="estate.trusts"><summary>Trusts</summary><div class="field-list"><div class="table-actions"><button class="btn" type="button" data-requires-app="1" onclick="addTrustAccount()">Add trust account</button></div>`;
+  let html = `<details open data-help-section="estate.trusts"><summary>Trusts</summary><div class="field-list"><div class="table-actions"><button class="btn" type="button" data-requires-app="1" data-on-click="addTrustAccount()">Add trust account</button></div>`;
   const subs = Object.keys(bySub).sort();
   if (!subs.length) {
     html += `<p class="small" data-kind="state">No explicit trust-account rows yet.</p>`;
@@ -130,7 +130,7 @@ export function renderTrustAccountsTable() {
     const rs = bySub[sub];
     const name = rs.find((r) => norm(r.label) === "account_name");
     const typ = rs.find((r) => norm(r.label) === "trust_type");
-    html += `<details><summary>${esc(translatePersonPlaceholders(name ? valOf(name) : sub))} · ${typ ? `<select onclick="event.stopPropagation()" onchange="editValue(${typ.row_index},this.value,this)">${TRUST_TYPES.map((x) => `<option value="${esc(x)}" ${norm(valOf(typ)) === norm(x) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : esc(translatePersonPlaceholders(sub))}</summary><div class="field-list">${rs.map(fieldHtml).join("")}</div></details>`;
+    html += `<details><summary>${esc(translatePersonPlaceholders(name ? valOf(name) : sub))} · ${typ ? `<select data-on-click="event.stopPropagation()" data-on-change="editValue(${typ.row_index},this.value,this)">${TRUST_TYPES.map((x) => `<option value="${esc(x)}" ${norm(valOf(typ)) === norm(x) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : esc(translatePersonPlaceholders(sub))}</summary><div class="field-list">${rs.map(fieldHtml).join("")}</div></details>`;
   });
   html += `</div></details>`;
   return html;
@@ -182,12 +182,12 @@ export function accountTitlingCell(r) {
   const v = valOf(r);
   if (type === "bool" || type === "boolean" || /^(yes\/no|true\/false)$/i.test(units)) {
     const yes = /^(YES|TRUE)$/i.test(String(v).trim());
-    return `<td><label class="toggle-switch"><input type="checkbox" ${yes ? "checked" : ""} onchange="editValue(${r.row_index},this.checked?'TRUE':'FALSE',this)"><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text toggle-text-yes">YES</span><span class="toggle-text toggle-text-no">NO</span></label></td>`;
+    return `<td><label class="toggle-switch"><input type="checkbox" ${yes ? "checked" : ""} data-on-change="editChecked(${r.row_index},this,'TRUE','FALSE')"><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text toggle-text-yes">YES</span><span class="toggle-text toggle-text-no">NO</span></label></td>`;
   }
   const opts = choiceOptions(r);
   if (opts.length) {
     const cur = String(v || "").trim();
-    return `<td><select onchange="editValue(${r.row_index},this.value,this)"><option value="">(household default)</option>${opts
+    return `<td><select data-on-change="editValue(${r.row_index},this.value,this)"><option value="">(household default)</option>${opts
       .map((o) => {
         const ov = choiceValue(o);
         const ol = String(choiceLabel(o)).replace(/_/g, " ");
@@ -195,7 +195,7 @@ export function accountTitlingCell(r) {
       })
       .join("")}</select></td>`;
   }
-  return `<td><input type="text" value="${esc(displayValueForInput(r, v))}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)"></td>`;
+  return `<td><input type="text" value="${esc(displayValueForInput(r, v))}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)"></td>`;
 }
 export function renderToggleRows(title, description, rs, open = false) {
   if (!rs.length) return "";
@@ -255,7 +255,7 @@ export function renderQcdTable(rs) {
   const cell = (prefix, key, who, title) => {
     const r = rs.find((x) => norm(x.label) === `${prefix}_qcd_${key}`);
     return r
-      ? `<td><input class="year-cell" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="${esc(who)} ${esc(title)}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)"></td>`
+      ? `<td><input class="year-cell" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="${esc(who)} ${esc(title)}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)"></td>`
       : '<td><span class="small">—</span></td>';
   };
   const people = [["h", 1]];
@@ -460,7 +460,7 @@ export function policyTypeRow(rs) {
 export function policyTypeSelect(r, current, choices) {
   if (!r) return `<span class="small">${esc(current)}</span>`;
   const opts = choices || INSURANCE_POLICY_TYPES;
-  return `<select onclick="event.stopPropagation()" onchange="editValue(${r.row_index},this.value,this)">${opts.map((t) => `<option value="${esc(t)}" ${norm(current) === norm(t) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  return `<select data-on-click="event.stopPropagation()" data-on-change="editValue(${r.row_index},this.value,this)">${opts.map((t) => `<option value="${esc(t)}" ${norm(current) === norm(t) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 }
 export function renderInsurancePolicyGroup(opts) {
   const { stepId, rs, title, addLabel } = opts;
@@ -480,7 +480,7 @@ export function renderInsurancePolicyGroup(opts) {
   policyRows.forEach((r) => {
     (bySub[r.subsection] || (bySub[r.subsection] = [])).push(r);
   });
-  let html = `<div class="holdings" data-help-section="annuity_death_benefits.policies"><h3 class="group-title">${esc(title)} ${window.RPHelp?.sectionButtonHtml("annuity_death_benefits.policies") || ""}</h3><div class="table-actions"><select onchange="setNewInsurancePolicyType(this.value)">${types.map((t) => `<option value="${esc(t)}" ${t === newInsurancePolicyType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" onclick="addInsurancePolicy()">${esc(addLabel)}</button></div></div>`;
+  let html = `<div class="holdings" data-help-section="annuity_death_benefits.policies"><h3 class="group-title">${esc(title)} ${window.RPHelp?.sectionButtonHtml("annuity_death_benefits.policies") || ""}</h3><div class="table-actions"><select data-on-change="setNewInsurancePolicyType(this.value)">${types.map((t) => `<option value="${esc(t)}" ${t === newInsurancePolicyType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="addInsurancePolicy()">${esc(addLabel)}</button></div></div>`;
   let counters = {};
   Object.keys(bySub)
     .sort()
@@ -495,9 +495,9 @@ export function renderInsurancePolicyGroup(opts) {
       // isn't silently authoritative without explanation.
       const budgetNote =
         norm(typ) === "auto"
-          ? `<div class="section-note" data-kind="warn">Annual Premium overrides the "Auto Insurance" budget on <a href="#" onclick="navigateTo('spending_core');return false">Spending Categories</a>.</div>`
+          ? `<div class="section-note" data-kind="warn">Annual Premium overrides the "Auto Insurance" budget on <a href="#" data-on-click="navigateTo('spending_core');return false">Spending Categories</a>.</div>`
           : norm(typ) === "home"
-            ? `<div class="section-note" data-kind="warn">Annual Premium overrides the homeowners-insurance baseline entered on <a href="#" data-page="spending_mortgage_events" onclick="navigateTo(this.dataset.page);return false">Housing</a>.</div>`
+            ? `<div class="section-note" data-kind="warn">Annual Premium overrides the homeowners-insurance baseline entered on <a href="#" data-page="spending_mortgage_events" data-on-click="navigateTo(this.dataset.page);return false">Housing</a>.</div>`
             : "";
       const body = prs
         .filter((r) => r !== typeRow)
@@ -637,3 +637,5 @@ Object.assign(window, {
   addInsurancePolicy,
   deleteInsurancePolicy,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addEstateState, addInsurancePolicy, addTrustAccount, deleteInsurancePolicy,
+  setNewInsurancePolicyType, navigateTo: (...a) => window.navigateTo(...a) });

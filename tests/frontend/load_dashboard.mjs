@@ -127,7 +127,7 @@ export function loadDashboardSandbox() {
   // renderMain()/showStepHelp() and the hook registrants call window.RPHooks.
   const src = stripEsmImports(
     stripEsmExports(
-      [path.join(JS_DIR, "render_hooks.js"), path.join(JS_DIR, "runtime_history.js"), ...orderedDashboardScriptPaths()]
+      [path.join(JS_DIR, "render_hooks.js"), path.join(JS_DIR, "action_dispatch.js"), path.join(JS_DIR, "runtime_history.js"), ...orderedDashboardScriptPaths()]
         .map((p) => fs.readFileSync(p, "utf8"))
         .join("\n"),
     ),

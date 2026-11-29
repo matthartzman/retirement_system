@@ -13,15 +13,15 @@ def read(path):
 def test_mobile_shell_dom_hooks_present_in_index_html():
     html = read("frontend/index.html")
     assert 'id="navToggleBtn"' in html
-    assert 'onclick="toggleNavDrawer()"' in html
+    assert 'data-on-click="toggleNavDrawer()"' in html
     assert 'id="navBackdrop"' in html
-    assert 'onclick="closeNavDrawer()"' in html
+    assert 'data-on-click="closeNavDrawer()"' in html
     assert 'id="sideNav"' in html
     assert 'id="navCloseBtn"' in html
     assert 'id="mobileProgress"' in html
     assert 'id="mobileProgressBar"' in html
     assert 'id="helpPane"' in html
-    assert 'onclick="toggleHelpSheet()"' in html
+    assert 'data-on-click="toggleHelpSheet()"' in html
 
 
 def test_mobile_shell_toggle_functions_defined_in_dashboard_js():

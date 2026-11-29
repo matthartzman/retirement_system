@@ -29,7 +29,7 @@ export function sqQueueHtml(candidates, selectedId) {
   if (!candidates || !candidates.length) return `<p class="muted">No sales are waiting to be matched to lots.</p>`;
   const rows = candidates.map((c) => `<tr class="${c.candidate_id === selectedId ? "sq-selected" : ""}"><td>${esc(c.sale_date)}</td><td>${esc(accountDisplayLabel(c.account))}</td>` +
     `<td>${esc(c.symbol || "needs detail")}</td><td class="rc-num">${c.shares == null ? "—" : esc(String(c.shares))}</td><td class="rc-num">${sqMoney(c.amount)}</td>` +
-    `<td>${esc(c.source === "monarch" ? "Transaction feed" : "Holdings import")}</td><td><button class="btn" type="button" onclick="sqOpen(${Number(c.candidate_id)})">Review</button></td></tr>`).join("");
+    `<td>${esc(c.source === "monarch" ? "Transaction feed" : "Holdings import")}</td><td><button class="btn" type="button" data-on-click="sqOpen(${Number(c.candidate_id)})">Review</button></td></tr>`).join("");
   return `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Date</th><th>Account</th><th>Symbol</th><th class="rc-num">Shares</th><th class="rc-num">Amount</th><th>Source</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 export function sqSummaryHtml(panel, draft) {
@@ -45,10 +45,10 @@ export function sqPanelHtml(panel, draft) {
     `<td class="rc-num">${esc(String(l.remaining))}</td><td class="rc-num">${sqMoney(l.basis_per_share)}</td><td>${esc(l.holding_period)}</td>` +
     `<td class="rc-num">${sqMoney(l.implied_gain)}</td><td>${l.lot_id === panel.only_exact_fit ? `<span class="muted">only exact fit</span>` : ""}</td>` +
     `<td><input type="number" step="any" min="0" aria-label="Shares to sell from the ${esc(l.purchase_date || "undated")} lot" data-lot="${esc(l.lot_id)}" ` +
-    `value="${esc(String(draft.allocation[l.lot_id] ?? ""))}" oninput="sqSetAlloc(this.dataset.lot, this.value)"></td></tr>`).join("");
+    `value="${esc(String(draft.allocation[l.lot_id] ?? ""))}" data-on-input="sqSetAlloc(this.dataset.lot, this.value)"></td></tr>`).join("");
   const aids = SQ_AIDS.map(([k, label]) => {
     const a = panel.aids[k];
-    return a ? `<button class="btn" type="button" onclick="sqFill('${k}')">${label}${a.gain == null ? "" : ` (gain ${sqMoney(a.gain)})`}</button>` : "";
+    return a ? `<button class="btn" type="button" data-on-click="sqFill('${k}')">${label}${a.gain == null ? "" : ` (gain ${sqMoney(a.gain)})`}</button>` : "";
   }).join(" ");
   const classes = SQ_CLASSES.map(([v, l]) => `<option value="${v}" ${v === draft.taxClass ? "selected" : ""}>${l}</option>`).join("");
   return `<div class="sq-panel" id="sqPanel"><h3>${esc(panel.symbol || "Sale")} · ${esc(accountDisplayLabel(c.account))}</h3>` +
@@ -56,24 +56,24 @@ export function sqPanelHtml(panel, draft) {
     (panel.refusal ? `<p class="field-error">${esc(panel.refusal)}</p>` : "") +
     (bare ? `<div class="field-grid"><label>Symbol<input id="sqSymbol" value="${esc(panel.symbol || "")}"></label>` +
       `<label>Shares sold<input id="sqShares" type="number" step="any" value="${esc(String(panel.shares ?? ""))}"></label>` +
-      `<button class="btn" type="button" onclick="sqReload()">Show lots</button></div>` : "") +
+      `<button class="btn" type="button" data-on-click="sqReload()">Show lots</button></div>` : "") +
     `<div class="field-grid"><label>Trade date<input id="sqTrade" type="date" value="${esc(draft.tradeDate)}"></label>` +
-    `<label>Account type<select id="sqClass" onchange="sqSetClass(this.value)">${classes}</select></label></div>` +
+    `<label>Account type<select id="sqClass" data-on-change="sqSetClass(this.value)">${classes}</select></label></div>` +
     (panel.year_end_case ? `<p class="field-error" role="status">Year-end: this sale settled in ${esc(String(c.sale_date).slice(0, 4))} but the suggested trade date is in the prior tax year. Check the date.</p>` : "") +
     (panel.settle_date ? `<p class="muted">The feed shows the settlement date (${esc(panel.settle_date)}); the suggested trade date is the prior business day.</p>` : "") +
     `<p>Fill a draft: ${aids}</p>` +
     (panel.lots.length ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Bought</th><th class="rc-num">Remaining</th><th class="rc-num">Basis/share</th><th>Term</th><th class="rc-num">Gain if sold</th><th></th><th>Sell shares</th></tr></thead><tbody>${lots}</tbody></table></div>` : `<p class="muted">No lots found for this account and symbol.</p>`) +
     `<p id="sqSummary" role="status">${sqSummaryHtml(panel, draft)}</p>` +
-    `<button class="btn primary" id="sqConfirm" type="button" onclick="sqConfirm()" ${sqAllocationState(panel, draft.allocation).ok ? "" : "disabled"}>Confirm sale</button> ` +
-    `<button class="btn" type="button" onclick="sqDismiss('before_ledger_start')">Before ledger start</button> ` +
-    `<button class="btn" type="button" onclick="sqDismiss('not_a_sale')">Not a sale</button></div>`;
+    `<button class="btn primary" id="sqConfirm" type="button" data-on-click="sqConfirm()" ${sqAllocationState(panel, draft.allocation).ok ? "" : "disabled"}>Confirm sale</button> ` +
+    `<button class="btn" type="button" data-on-click="sqDismiss('before_ledger_start')">Before ledger start</button> ` +
+    `<button class="btn" type="button" data-on-click="sqDismiss('not_a_sale')">Not a sale</button></div>`;
 }
 let sqHistory = []; // sales (and matured bills) a history-only import left out of the ledger, hidden ones included (marked)
 let sqShowHidden = false;
 export function sqHistoryHtml(items, showHidden = sqShowHidden) {
   if (!items || !items.length) return "";
   const vis = items.filter((h) => !h.hidden), nHidden = items.length - vis.length;
-  const head = `<h3>Sales found in history imports (${vis.length})</h3>` + (nHidden ? `<label><input type="checkbox" ${showHidden ? "checked" : ""} onchange="sqToggleHidden(this.checked)"> show hidden (${nHidden})</label>` : "");
+  const head = `<h3>Sales found in history imports (${vis.length})</h3>` + (nHidden ? `<label><input type="checkbox" ${showHidden ? "checked" : ""} data-on-change="sqToggleHidden(this.checked)"> show hidden (${nHidden})</label>` : "");
   const shown = showHidden ? items : vis;
   if (!shown.length) return head;
   const rows = shown.map((h) => {
@@ -82,8 +82,8 @@ export function sqHistoryHtml(items, showHidden = sqShowHidden) {
       ? `<span class="muted">Treasury bill maturity: counted as interest income</span>`
       : h.complete ? `${sqMoney(h.gain)} gain from ${h.pieces.length} lot${h.pieces.length === 1 ? "" : "s"}`
         : `<span class="muted">lots not in the files: use Record sales</span>`;
-    const act = h.hidden ? `<span class="muted">hidden${h.hidden_on ? ` ${esc(h.hidden_on)}` : ""}</span> <button class="btn" type="button" onclick="sqHistoryUnhide(${i})">Unhide</button>`
-      : (h.kind === "sale" && h.complete ? `<button class="btn" type="button" onclick="sqHistoryRecord(${i})">Record</button> ` : "") + `<button class="btn" type="button" onclick="sqHistoryDismiss(${i})">Got it, hide</button>`;
+    const act = h.hidden ? `<span class="muted">hidden${h.hidden_on ? ` ${esc(h.hidden_on)}` : ""}</span> <button class="btn" type="button" data-on-click="sqHistoryUnhide(${i})">Unhide</button>`
+      : (h.kind === "sale" && h.complete ? `<button class="btn" type="button" data-on-click="sqHistoryRecord(${i})">Record</button> ` : "") + `<button class="btn" type="button" data-on-click="sqHistoryDismiss(${i})">Got it, hide</button>`;
     return `<tr class="${h.hidden ? "sq-hidden muted" : ""}"><td>${esc(h.sale_date)}</td><td>${esc(accountDisplayLabel(h.account))}</td><td>${esc(h.symbol)}</td><td class="rc-num">${esc(String(h.shares))}</td>` +
       `<td class="rc-num">${sqMoney(h.proceeds)}</td><td>${what}</td><td>${act}</td></tr>`;
   }).join("");
@@ -111,7 +111,7 @@ export const sqHistoryUnhide = (i) => sqHistoryPost("undismiss", i, "Back in the
 function sqBodyHtml() {
   panelAnnounce("sq", sqMessage);
   const msg = sqMessage ? `<p class="${sqMessage.error ? "field-error" : "muted"}">${esc(sqMessage.text)}` +
-    `${sqMessage.undoId ? ` <button class="btn" type="button" onclick="sqUndo(${Number(sqMessage.undoId)})">Undo</button>` : ""}</p>` : "";
+    `${sqMessage.undoId ? ` <button class="btn" type="button" data-on-click="sqUndo(${Number(sqMessage.undoId)})">Undo</button>` : ""}</p>` : "";
   const waiting = sqList ? sqList.counts.unmatched : 0;
   return `<h3>Sales waiting for lots${sqList ? ` (${waiting})` : ""}</h3>${msg}` +
     (sqList ? sqQueueHtml(sqInYear(sqList.candidates), sqPanel && sqPanel.candidate.candidate_id) : `<p class="muted">Loading…</p>`) + sqPanelHtml(sqPanel, sqDraft) + sqHistoryHtml(sqHistory);
@@ -204,3 +204,5 @@ Object.assign(window, {
   renderSalesQueue, loadSalesQueue, sqSummary, sqOpen, sqReload, sqSetAlloc, sqSetClass, sqFill, sqConfirm, sqUndo, sqDismiss,
   sqYearChanged, sqHistoryRecord, sqHistoryDismiss, sqHistoryUnhide, sqToggleHidden, sqLoadHistory, sqHistoryHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { sqConfirm, sqDismiss, sqFill, sqHistoryDismiss, sqHistoryRecord, sqHistoryUnhide,
+  sqOpen, sqReload, sqSetAlloc, sqSetClass, sqToggleHidden, sqUndo });

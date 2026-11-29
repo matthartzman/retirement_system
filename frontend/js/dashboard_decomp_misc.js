@@ -164,13 +164,13 @@ function withdrawalAccountOrderEditorHtml() {
   const rowsHtml = (withdrawalAccountOrder || [])
     .map(
       (r, i) =>
-        `<tr draggable="true" class="withdrawal-order-row" ondragstart="withdrawalOrderDragStart(event,${i})" ondragover="withdrawalOrderDragOver(event)" ondrop="withdrawalOrderDrop(event,${i})" ondragend="withdrawalOrderDragEnd()"><td class="drag-handle-cell" title="Drag to reorder">${dragHandle}</td><td>${esc(displayName(r.account_id))}</td></tr>`,
+        `<tr draggable="true" class="withdrawal-order-row" data-on-dragstart="withdrawalOrderDragStart(event,${i})" data-on-dragover="withdrawalOrderDragOver(event)" data-on-drop="withdrawalOrderDrop(event,${i})" data-on-dragend="withdrawalOrderDragEnd()"><td class="drag-handle-cell" title="Drag to reorder">${dragHandle}</td><td>${esc(displayName(r.account_id))}</td></tr>`,
     )
     .join("");
   if (!withdrawalAccountOrder) return '<p class="small">Loading accounts…</p>';
   if (!withdrawalAccountOrder.length)
     return '<p class="small" data-kind="state">No accounts found yet. Add accounts on Investment Holdings first.</p>';
-  return `<div data-help-section="strategy_optimize.withdrawal_account_order"><div class="table-actions">${window.RPHelp?.sectionButtonHtml("strategy_optimize.withdrawal_account_order") || ""}<button class="btn primary" type="button" ${withdrawalAccountOrderChanged ? "" : "disabled"} onclick="saveWithdrawalAccountOrder()">Save account order</button><button class="btn" type="button" onclick="resetWithdrawalAccountOrderToDefault()">Reset to default order</button><button class="btn" type="button" onclick="loadWithdrawalAccountOrder(true)">Reload</button></div><div class="lot-table-wrap"><table class="lot-table withdrawal-order-table"><thead><tr><th style="width:36px"></th><th>Account (drawn top to bottom)</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
+  return `<div data-help-section="strategy_optimize.withdrawal_account_order"><div class="table-actions">${window.RPHelp?.sectionButtonHtml("strategy_optimize.withdrawal_account_order") || ""}<button class="btn primary" type="button" ${withdrawalAccountOrderChanged ? "" : "disabled"} data-on-click="saveWithdrawalAccountOrder()">Save account order</button><button class="btn" type="button" data-on-click="resetWithdrawalAccountOrderToDefault()">Reset to default order</button><button class="btn" type="button" data-on-click="loadWithdrawalAccountOrder(true)">Reload</button></div><div class="lot-table-wrap"><table class="lot-table withdrawal-order-table"><thead><tr><th style="width:36px"></th><th>Account (drawn top to bottom)</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
 }
 
 // ── #274: unified Build Impact change summary ───────────────────────────────
@@ -268,3 +268,5 @@ Object.assign(window, {
   withdrawalOrderDragEnd,
   unifiedBuildChangeSummaryHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadWithdrawalAccountOrder, resetWithdrawalAccountOrderToDefault,
+  restoreHousingEstimateField, saveWithdrawalAccountOrder, withdrawalOrderDragEnd, withdrawalOrderDragOver, withdrawalOrderDragStart, withdrawalOrderDrop });

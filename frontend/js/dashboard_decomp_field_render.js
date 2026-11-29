@@ -310,12 +310,12 @@ export function fieldHtml(r, opts) {
     lblNorm === "allocation_mode"
   ) {
     const mode = allocationSelectionMode();
-    control = `<select${a11y} data-row="${r.row_index}" onchange="editValue(${r.row_index},this.value,this);renderMain()" onfocus="showFieldHelp(${r.row_index})"><option value="user_target" ${mode === "user_target" ? "selected" : ""}>Use user-specified allocation</option><option value="optimizer_recommendation" ${mode === "optimizer_recommendation" ? "selected" : ""}>Use allocation optimizer recommendation</option><option value="max_sharpe" ${mode === "max_sharpe" ? "selected" : ""}>Best risk-adjusted mix, staying within the risk limits you set (max-Sharpe)</option><option value="tangency" ${mode === "tangency" ? "selected" : ""}>Best risk-adjusted mix, ignoring your risk limits (tangency)</option><option value="real_loss_aware" ${mode === "real_loss_aware" ? "selected" : ""}>Match each dollar to when you’ll spend it, minimizing the chance of a loss after inflation</option></select>`;
+    control = `<select${a11y} data-row="${r.row_index}" data-on-change="editValue(${r.row_index},this.value,this);renderMain()" data-on-focus="showFieldHelp(${r.row_index})"><option value="user_target" ${mode === "user_target" ? "selected" : ""}>Use user-specified allocation</option><option value="optimizer_recommendation" ${mode === "optimizer_recommendation" ? "selected" : ""}>Use allocation optimizer recommendation</option><option value="max_sharpe" ${mode === "max_sharpe" ? "selected" : ""}>Best risk-adjusted mix, staying within the risk limits you set (max-Sharpe)</option><option value="tangency" ${mode === "tangency" ? "selected" : ""}>Best risk-adjusted mix, ignoring your risk limits (tangency)</option><option value="real_loss_aware" ${mode === "real_loss_aware" ? "selected" : ""}>Match each dollar to when you’ll spend it, minimizing the chance of a loss after inflation</option></select>`;
   } else if (boolish) {
     const yes =
       String(value).toUpperCase() === "YES" ||
       String(value).toUpperCase() === "TRUE";
-    control = `<label class="toggle-switch" data-row="${r.row_index}"><input type="checkbox"${a11y} aria-labelledby="${lblId}" ${yes ? "checked" : ""} onchange="editValue(${r.row_index},this.checked?'YES':'NO',this)" onfocus="showFieldHelp(${r.row_index})"><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text toggle-text-yes" aria-hidden="true">YES</span><span class="toggle-text toggle-text-no" aria-hidden="true">NO</span></label>`;
+    control = `<label class="toggle-switch" data-row="${r.row_index}"><input type="checkbox"${a11y} aria-labelledby="${lblId}" ${yes ? "checked" : ""} data-on-change="editChecked(${r.row_index},this,'YES','NO')" data-on-focus="showFieldHelp(${r.row_index})"><span class="toggle-track" aria-hidden="true"></span><span class="toggle-text toggle-text-yes" aria-hidden="true">YES</span><span class="toggle-text toggle-text-no" aria-hidden="true">NO</span></label>`;
   } else if (type === "choice" || norm(units) === "choice" || window.STATE_INPUT_LABELS.has(lblNorm)) {
     const opts = choiceOptions(r);
     if (opts.length) {
@@ -325,7 +325,7 @@ export function fieldHtml(r, opts) {
         lblNorm === "roth_conversion_policy" ||
         lblNorm === "irmaa_guardrail_mode" ||
         lblNorm === "hsa_withdrawal_mode";
-      control = `<select${a11y} data-row="${r.row_index}" onchange="editValue(${r.row_index},this.value,this);${rerender ? "renderMain()" : ""}" onfocus="showFieldHelp(${r.row_index})">${opts
+      control = `<select${a11y} data-row="${r.row_index}" data-on-change="editAndRender(${r.row_index},this,${rerender ? "true" : "false"})" data-on-focus="showFieldHelp(${r.row_index})">${opts
         .map((o) => {
           const ov = choiceValue(o),
             ol = choiceLabel(o);
@@ -337,12 +337,12 @@ export function fieldHtml(r, opts) {
       // captureMainPaneFocus/restoreMainPaneFocus revive this exact input
       // (and its caret) if something -- e.g. a Housing row's reestimate
       // ripple -- calls renderMain() synchronously while it's focused.
-      control = `<input type="text"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(String(value || ""))}" placeholder="${esc(r.schema?.default || "")}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">`;
+      control = `<input type="text"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(String(value || ""))}" placeholder="${esc(r.schema?.default || "")}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
     }
   } else {
     const inputType = isDateField(r) ? "date" : "text";
     const inputValue = displayValueForInput(r, value);
-    control = `<input type="${inputType}"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(inputValue)}" placeholder="${esc(r.schema?.default || "")}" oninput="editValue(${r.row_index},this.value,this)" onfocus="beginEdit(${r.row_index},this)" onblur="finishEdit(${r.row_index},this)">`;
+    control = `<input type="${inputType}"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(inputValue)}" placeholder="${esc(r.schema?.default || "")}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
   }
   const note = formatAcronyms(r.schema?.description || r.notes || "");
   const req = missing
@@ -371,7 +371,7 @@ export function fieldHtml(r, opts) {
   const sizeClass = fieldSizeClass(r);
   const flow = dependencyRank(r.label) > "01" && sizeClass !== "w-long";
   const saveErrHtml = saveErr ? saveFieldErrorHtml(r.row_index) : "";
-  return `<div class="field ${missing ? "missing" : ""} ${saveErr ? "invalid" : ""} ${dirtyHere ? "dirty" : ""} ${inactiveRevealed ? "inactive-edit" : ""}${paired ? " paired" : ""}${flow ? " flow" : ""}${sizeClass ? " " + sizeClass : ""}${negClass}" id="field-${r.row_index}" onclick="showFieldHelp(${r.row_index})"><div><div class="field-label"><label id="${lblId}"${boolish ? "" : ` for="${ctlId}"`}>${esc(opts && opts.dropRoth ? humanLabel(r.label, r).replace(/^Roth\s+/i, "") : humanLabel(r.label, r))}${fieldLabelNoteHtml(r)}</label>${fieldTooltipHtml(lblNorm, r)}</div><div class="field-meta">${req}${dirtyHere ? '<span class="badge dirty">Edited</span>' : ""}${inactiveBadge}</div></div><div>${control}${saveErrHtml}${unit}${inactiveRevealed ? `<div class="unit" id="${inactiveId}">${esc(formatAcronyms(inactiveState.activation || "Change this value or its controlling setting to make it active in the build."))}</div>` : ""}</div></div>`;
+  return `<div class="field ${missing ? "missing" : ""} ${saveErr ? "invalid" : ""} ${dirtyHere ? "dirty" : ""} ${inactiveRevealed ? "inactive-edit" : ""}${paired ? " paired" : ""}${flow ? " flow" : ""}${sizeClass ? " " + sizeClass : ""}${negClass}" id="field-${r.row_index}" data-on-click="showFieldHelp(${r.row_index})"><div><div class="field-label"><label id="${lblId}"${boolish ? "" : ` for="${ctlId}"`}>${esc(opts && opts.dropRoth ? humanLabel(r.label, r).replace(/^Roth\s+/i, "") : humanLabel(r.label, r))}${fieldLabelNoteHtml(r)}</label>${fieldTooltipHtml(lblNorm, r)}</div><div class="field-meta">${req}${dirtyHere ? '<span class="badge dirty">Edited</span>' : ""}${inactiveBadge}</div></div><div>${control}${saveErrHtml}${unit}${inactiveRevealed ? `<div class="unit" id="${inactiveId}">${esc(formatAcronyms(inactiveState.activation || "Change this value or its controlling setting to make it active in the build."))}</div>` : ""}</div></div>`;
 }
 
 export function sortRowsByDependency(rs) {
@@ -413,3 +413,11 @@ Object.assign(window, {
   renderFieldGroups, saveFieldErrorHtml, saveFieldErrorId, saveValidationErrors,
   saveValidationInvalidRows, sortRowsByDependency, storageValueForInput, toIsoDateValue, valueKind,
 });
+// Small pieces of logic the old inline handlers held: data-on-* lists only call registered actions.
+export function moneyInputFocus(el) { el.value = currencyRaw(el.value); if (el.select) el.select(); }
+export function moneyInputBlur(el) { el.value = currencyDisplay(el.value); }
+export function editChecked(idx, el, yes, no) { editValue(idx, el.checked ? yes : no, el); }
+export function editSuffixed(idx, el, suffix) { editValue(idx, el.value + suffix, el); }
+export function editAndRender(idx, el, rerender) { editValue(idx, el.value, el); if (rerender) renderMain(); }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { beginEdit, blurBudgetMoney, editAndRender, editChecked, editSuffixed, finishEdit,
+  focusBudgetMoney, moneyInputBlur, moneyInputFocus, renderMain: (...a) => window.renderMain(...a) });

@@ -12,8 +12,8 @@
   const rawFetch = global.fetch && global.fetch.bind(global);
   let lastTouch = R.now(), lastActivity = R.now(), lastPing = { success: true, remote_mode: true }, banner = null;
   const HIDE = ['.local-backup-card', '.monarch-autoupdate-card', '.conversion-notice', '#conversionNotice',
-    '.feature-card:has([onclick*="openSystemConfigurationConsole"])', '[onclick*="recoverYtdAccountSetup"]',
-    '[onclick*="clearAppCache"]', '[onclick*="shutdown()"]', 'a[href="/system-configuration"]'];
+    '.feature-card:has([data-on-click*="openSystemConfigurationConsole"])', '[data-on-click*="recoverYtdAccountSetup"]',
+    '[data-on-click*="clearAppCache"]', '[data-on-click*="shutdown()"]', 'a[href="/system-configuration"]'];
   const synthetic = (obj) => ({ ok: true, status: 200, statusText: 'OK', headers: { get: () => 'application/json' },
     json: async () => obj, text: async () => JSON.stringify(obj), clone() { return synthetic(obj); } });
 
@@ -28,7 +28,7 @@
     R.enabled = !!on;
     if (!on || !doc) return;
     doc.documentElement.classList.add('remote-mode');
-    const exit = doc.querySelector('button[onclick="exitApp()"]');
+    const exit = doc.querySelector('button[data-on-click="exitApp()"]');
     if (exit) exit.textContent = 'Sign out';
     if (!doc.getElementById('remoteModeCss')) {
       const st = doc.createElement('style');

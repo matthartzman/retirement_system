@@ -20,7 +20,7 @@ export function stNettingHtml(s) {
     stRow("Taxed as ordinary income", n.gain_to_tax_ordinary, "short-term gain left after netting") +
     stRow("Taxed at long-term rates", n.gain_to_tax_ltcg, "long-term gain left after netting") +
     stRow("Loss deducted against other income", n.ordinary_offset, `${esc(stMoney(s.limit))} limit (${esc(s.filing)})`) +
-    (s.wash && s.wash.disallowed ? stRow("Wash-sale losses disallowed", s.wash.disallowed, `deferred ${esc(stMoney(s.wash.deferred))} · lost in IRA ${esc(stMoney(s.wash.lost_permanently))} <a href="#sales_ledger?tab=fix&amp;sec=wash" onclick="if(window.slGo){slGo('fix','wash');return false}">See the wash sales</a>`) : "") +
+    (s.wash && s.wash.disallowed ? stRow("Wash-sale losses disallowed", s.wash.disallowed, `deferred ${esc(stMoney(s.wash.deferred))} · lost in IRA ${esc(stMoney(s.wash.lost_permanently))} <a href="#sales_ledger?tab=fix&amp;sec=wash" data-on-click="slGo('fix','wash');return false">See the wash sales</a>`) : "") +
     stRow("Carried to next year, short-term", n.carryforward_st) +
     stRow("Carried to next year, long-term", n.carryforward_lt) + `</tbody></table></div>`;
 }
@@ -37,10 +37,10 @@ export function stCarryforwardHtml(s) {
   const cf = s.carryforward_in;
   const how = cf.entered ? "Entered from your Schedule D." : "Estimated from your earlier sales; enter last year's Schedule D figures to replace this.";
   const d = stCfDraft && stCfDraft.year === s.year ? stCfDraft : {};
-  const input = (id, label, v) => `<label>${label}<input id="${id}" type="number" min="0" step="any" value="${esc(String(d[id] ?? v))}" oninput="stCfDraftSet('${id}',this.value)"></label>`;
+  const input = (id, label, v) => `<label>${label}<input id="${id}" type="number" min="0" step="any" value="${esc(String(d[id] ?? v))}" data-on-input="stCfDraftSet('${id}',this.value)"></label>`;
   return `<div class="st-carry"><h4>Loss carried in from ${esc(String(Number(s.year) - 1))}</h4>` +
     `<div class="field-grid">${input("stCfShort", "Short-term ($, positive)", cf.short)}${input("stCfLong", "Long-term ($, positive)", cf.long)}</div>` +
-    `<p class="muted">${esc(how)}</p><button class="btn" type="button" onclick="stSaveCarryforward()">Save carryforward</button></div>`;
+    `<p class="muted">${esc(how)}</p><button class="btn" type="button" data-on-click="stSaveCarryforward()">Save carryforward</button></div>`;
 }
 export function stCfDraftSet(id, v) {
   if (!stData || (id !== "stCfShort" && id !== "stCfLong")) return;
@@ -59,11 +59,11 @@ export function stTilesHtml(s) {
 export function st1099bStatusRowHtml(status) {
   const n = Number(status && status.count) || 0;
   const text = status && (status.tone === "warn" || status.tone === "bad") && n > 0 ? `${n} account${n === 1 ? "" : "s"} not tied` : "No 1099-B differences recorded";
-  return `<p class="st-link-row">1099-B: ${esc(text)} <a href="#sales_ledger?tab=tax&amp;sec=b1099" onclick="if(window.slGo){slGo('tax','b1099');return false}">Review 1099-B</a></p>`;
+  return `<p class="st-link-row">1099-B: ${esc(text)} <a href="#sales_ledger?tab=tax&amp;sec=b1099" data-on-click="slGo('tax','b1099');return false">Review 1099-B</a></p>`;
 }
 export function stYearEndLinkHtml(openCount, total, year) {
   if (!(Number(total) > 0)) return "";
-  return `<p class="st-link-row"><a href="#year_end" onclick="if(window.setStep){setStep('year_end');return false}">Year-end steps (${esc(String(year))}): ${Number(openCount) || 0} of ${Number(total)} open → Year-End Transition</a></p>`;
+  return `<p class="st-link-row"><a href="#year_end" data-on-click="setStep('year_end');return false">Year-end steps (${esc(String(year))}): ${Number(openCount) || 0} of ${Number(total)} open → Year-End Transition</a></p>`;
 }
 // Interest and dividends by type, for the accountant: totals per account, a per-symbol type chooser and a CSV.
 export function stIncomeHtml(d) {
@@ -72,7 +72,7 @@ export function stIncomeHtml(d) {
   const acct = Object.entries(d.by_account).map(([a, t]) => `<tr><th scope="row">${esc(accountDisplayLabel(a))}</th>${cols.map((c) => `<td class="rc-num">${t[c] === undefined ? "" : stMoney(t[c])}</td>`).join("")}</tr>`).join("");
   const total = `<tr><th scope="row">All taxable accounts</th>${cols.map((c) => `<td class="rc-num"><b>${stMoney(d.totals[c])}</b></td>`).join("")}</tr>`;
   const opts = (cur) => Object.entries(d.labels).map(([k, l]) => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(l)}</option>`).join("");
-  const syms = `<table class="rc-table st-types"><thead><tr><th>Symbol</th><th>Counted as</th></tr></thead><tbody>${d.symbols.map((x) => `<tr><th scope="row">${esc(x.symbol)}</th><td><select aria-label="Fund type of ${esc(x.symbol)}" onchange="stSetSymbolType('${esc(x.symbol)}', this.value)">${opts(x.type)}</select></td></tr>`).join("")}</tbody></table>`;
+  const syms = `<table class="rc-table st-types"><thead><tr><th>Symbol</th><th>Counted as</th></tr></thead><tbody>${d.symbols.map((x) => `<tr><th scope="row">${esc(x.symbol)}</th><td><select aria-label="Fund type of ${esc(x.symbol)}" data-on-change="stSetSymbolType('${esc(x.symbol)}', this.value)">${opts(x.type)}</select></td></tr>`).join("")}</tbody></table>`;
   return `<div class="st-income"><h4>Interest and dividends ${esc(String(d.year))} (taxable accounts)</h4><div class="rc-scroll"><table class="rc-table"><thead><tr><th></th>${cols.map((c) => `<th class="rc-num">${esc(d.labels[c] || c)}</th>`).join("")}</tr></thead><tbody>${acct}${total}</tbody></table></div>` +
     `<p class="muted">${esc(d.notes[d.notes.length - 1])}</p>${d.notes.slice(0, -1).map((n) => `<p class="field-error">${esc(n)}</p>`).join("")}` +
     `<details><summary>Fund types (change how a symbol is counted)</summary>${syms}</details>` +
@@ -163,3 +163,4 @@ export function stSaveCarryforward() {
   return stPost("/api/sales/carryforward", { year: stData.year, carryforward_short: pick("stCfShort"), carryforward_long: pick("stCfLong") }, "Carryforward saved.", () => { stCfDraft = null; });
 }
 Object.assign(window, { stRepaint: stPaint, stTilesHtml, st1099bStatusRowHtml, stYearEndLinkHtml, stSummary, stNettingHtml, stTaxHtml, stCarryforwardHtml, stCfDraftSet, stOnShown, stIncomeHtml, stSetSymbolType, renderSalesTaxYear, loadSalesTaxYear, stSaveCarryforward });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { stCfDraftSet, stSaveCarryforward, stSetSymbolType });

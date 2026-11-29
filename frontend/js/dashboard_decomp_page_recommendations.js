@@ -86,7 +86,7 @@ export function recommendationSourceButton(item) {
   const row = item.row;
   if (!row)
     return `<button class="btn tiny" type="button" data-step-id="${esc(item.stepId || activeStep)}">${esc(item.actionLabel || "Open page")}</button>`;
-  return `<button class="btn tiny recommendation-source-jump" type="button" onclick="jumpRecommendationSource('${escJs(item.stepId || activeStep)}',${Number(row.row_index)})">${esc(item.actionLabel || "Review input")}</button>`;
+  return `<button class="btn tiny recommendation-source-jump" type="button" data-on-click="jumpRecommendationSource('${escJs(item.stepId || activeStep)}',${Number(row.row_index)})">${esc(item.actionLabel || "Review input")}</button>`;
 }
 
 export function rothPageRecommendations() {
@@ -500,11 +500,8 @@ export function pageRecommendationsHtml(stepId) {
   return `<details class="page-recommendations" data-contract="${RECOMMENDATION_ENGINE_VERSION}"><summary class="page-recommendations-head"><span class="eyebrow">Page recommendations</span><h3>Suggested reviews before the next build (${items.length})</h3><p class="small" data-kind="state">Suggestions only; nothing changes automatically.</p></summary><div class="page-recommendation-list">${rowsHtml}</div></details>`;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   recRowValue,
   recStepRows,
@@ -521,3 +518,4 @@ Object.assign(window, {
   pageRecommendationsForStep,
   pageRecommendationsHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { jumpRecommendationSource: (...a) => window.jumpRecommendationSource(...a) });

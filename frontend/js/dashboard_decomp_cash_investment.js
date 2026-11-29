@@ -14,14 +14,14 @@ function ciCloses(closes, lbl) {
     if (c.closed) {
       const rows = c.difference.map((d) => `<tr><td>${lbl(d.account)}</td><td class="rc-num">${ciMoney(d.reported)}</td><td class="rc-num">${ciMoney(d.plan)}</td><td class="rc-num">${ciMoney(d.difference)}</td></tr>`).join("");
       return done.push(`<details><summary><b>${esc(String(c.year))} closed ${esc(String(c.closed_at).slice(0, 10))}</b></summary><p>${c.note ? `${esc(c.note)}. ` : ""}${c.plan_source === "snapshot" ? `Plan run built ${esc(c.built_at)}.` : "No plan figure was saved for this year."} ` +
-        `<button class="btn" type="button" onclick="ciReopenYear(${c.year})">Reopen ${esc(String(c.year))}</button></p>` +
+        `<button class="btn" type="button" data-on-click="ciReopenYear(${c.year})">Reopen ${esc(String(c.year))}</button></p>` +
         (c.changed ? `<p role="alert" class="error">Changed since close: withdrawals were ${ciMoney(c.closed_total)} when closed, now ${ciMoney(c.current_total)}. Reopen and close again to accept.</p>` : "") +
         (rows ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Reported</th><th class="rc-num">Plan</th><th class="rc-num">Plan − reported</th></tr></thead><tbody>${rows}</tbody></table></div>` : "") + `</details>`);
     }
     const why = (c.blockers || []).map((b) => `<li>${esc(b)}</li>`).join("");
     todo.push(`<p><b>${esc(String(c.year))} is not closed.</b> ` + (c.allowed
       ? `${c.snapshot ? `Plan figure from the run built ${esc(c.snapshot.built_at)}.` : "No saved plan run projects this year, so it would close with no plan figure."} Closing feeds no tax number. ` +
-        `<button class="btn" type="button" onclick="ciCloseYear(${c.year}, ${(c.straddles || []).length})">Close ${esc(String(c.year))}</button>` : "Resolve before closing:") + `</p>` + (why ? `<ul>${why}</ul>` : ""));
+        `<button class="btn" type="button" data-on-click="ciCloseYear(${c.year}, ${(c.straddles || []).length})">Close ${esc(String(c.year))}</button>` : "Resolve before closing:") + `</p>` + (why ? `<ul>${why}</ul>` : ""));
   });
   return todo.join("") + (done.length ? `<details><summary>Closed years (${done.length})</summary>${done.join("")}</details>` : "");
 }
@@ -30,10 +30,10 @@ export function ciHtml(view, ledger = ciLedger, sort = ciSort) {
     const x = a[sort.key], y = b[sort.key];
     return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * sort.dir; // blanks always last
   });
-  const head = CI_COLS.map(([k, t]) => `<th><a href="#" onclick="ciSortBy('${k}');return false">${esc(t)}${sort.key === k ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</a></th>`).join("");
+  const head = CI_COLS.map(([k, t]) => `<th><a href="#" data-on-click="ciSortBy('${k}');return false">${esc(t)}${sort.key === k ? (sort.dir > 0 ? " ▲" : " ▼") : ""}</a></th>`).join("");
   const line = (r) => `<tr><td>${esc(accountDisplayLabel(r.account))}</td>` +
     `<td class="rc-num">${r.balance == null ? "unanchored" : ciMoney(r.balance)}</td><td>${esc(r.as_of || "")}</td><td class="rc-num">${ciMoney(r.cash_lot)}</td>` +
-    `<td class="rc-num">${ciMoney(r.difference)}</td><td>${esc(r.anchor)}</td><td>${esc(r.last_flow || "")}</td><td class="rc-num">${r.unmatched || ""}</td><td><button class="btn" type="button" onclick="ciShowLedger(${esc(JSON.stringify(r.account))})">Cash rows</button></td></tr>`;
+    `<td class="rc-num">${ciMoney(r.difference)}</td><td>${esc(r.anchor)}</td><td>${esc(r.last_flow || "")}</td><td class="rc-num">${r.unmatched || ""}</td><td><button class="btn" type="button" data-on-click="ciShowLedger(${esc(JSON.stringify(r.account))})">Cash rows</button></td></tr>`;
   const agree = rows.filter((r) => ciZero(r.difference) && !r.unmatched), off = rows.filter((r) => !agree.includes(r));
   const tbl = (rs) => `<div class="rc-scroll"><table class="rc-table"><thead><tr>${head}<th></th></tr></thead><tbody>${rs.map(line).join("")}</tbody></table></div>`;
   const inc = Object.entries((view && view.income_by_tax_class) || {}).map(([k, v]) => `${esc(CI_CLASS[k] || k)} ${ciMoney(v)}`).join(" · ");
@@ -51,7 +51,7 @@ export function ciHtml(view, ledger = ciLedger, sort = ciSort) {
   const st = (view && view.straddles) || [];
   const stHtml = st.length ? `<p>Transfers that straddle year-end (each row stays in the year of its own date):</p><ul>` + st.map((t) => `<li>${ciMoney(t.amount)} out of ${lbl(t.out_account)} ${esc(t.out_date)}, into ${lbl(t.in_account)} ${esc(t.in_date)}</li>`).join("") + `</ul>` : "";
   const fg = rows.filter((r) => r.floor_gate).map((r) => `<li>${esc(accountDisplayLabel(r.account))}: ${r.floor_gate.eligible ? "eligible" : `not fed (${esc(r.floor_gate.reason)})`} ` +
-    `<button class="btn" type="button" onclick="ciVerify(${esc(JSON.stringify(r.account))}, ${!r.floor_gate.verified})">${r.floor_gate.verified ? "Remove verification" : "Mark verified"}</button></li>`).join("");
+    `<button class="btn" type="button" data-on-click="ciVerify(${esc(JSON.stringify(r.account))}, ${!r.floor_gate.verified})">${r.floor_gate.verified ? "Remove verification" : "Mark verified"}</button></li>`).join("");
   const fgRows = rows.filter((r) => r.floor_gate), allVerified = fgRows.length > 0 && fgRows.every((r) => r.floor_gate.verified);
   const floorHtml = fg ? `<details${allVerified ? "" : " open"}><summary>${allVerified ? `All ${fgRows.length} account${fgRows.length === 1 ? " is" : "s are"} verified` : "Accounts to verify"}</summary><p>Floor feed (applies only when the plan's pair-status tax setting is on; an account is fed only once verified against a closed year and with no unmatched rows this year):</p><ul>${fg}</ul></details>` : "";
   const closesHtml = ciCloses((view && view.closes) || [], lbl);
@@ -92,8 +92,8 @@ async function ciYearAction(body) {
 }
 const ciMarkable = (l) => (l.pair_status === "external_withdrawal" || l.pair_status === "unmatched") && (l.class === "distribution" || l.class === "transfer_out") && !l.in_kind && Number(l.amount) < 0;
 export function ciRolloverButton(account, l) {
-  if (l.pair_status === "external_rollover") return `<button class="btn" type="button" onclick="ciMarkRollover(${esc(JSON.stringify(account))}, ${esc(JSON.stringify(l.date))}, ${Number(l.amount)}, false)">Unmark rollover</button>`;
-  return ciMarkable(l) ? `<button class="btn" type="button" onclick="ciMarkRollover(${esc(JSON.stringify(account))}, ${esc(JSON.stringify(l.date))}, ${Number(l.amount)}, true)">Mark as rollover</button>` : "";
+  if (l.pair_status === "external_rollover") return `<button class="btn" type="button" data-on-click="ciMarkRollover(${esc(JSON.stringify(account))}, ${esc(JSON.stringify(l.date))}, ${Number(l.amount)}, false)">Unmark rollover</button>`;
+  return ciMarkable(l) ? `<button class="btn" type="button" data-on-click="ciMarkRollover(${esc(JSON.stringify(account))}, ${esc(JSON.stringify(l.date))}, ${Number(l.amount)}, true)">Mark as rollover</button>` : "";
 }
 export async function ciMarkRollover(account, date, amount, marked) {
   if (marked && !(await confirmDestructive("It stops counting as a withdrawal, so it is not taxed by the cash floor.", { title: `Mark this ${ciMoney(Math.abs(amount))} outflow on ${date} as a rollover?`, action: "Mark as rollover" }))) return;
@@ -104,3 +104,4 @@ export async function ciVerify(account, verified) {
 }
 export function ciSortBy(key) { ciSort = { key, dir: ciSort.key === key ? -ciSort.dir : 1 }; ciPaint(); }
 Object.assign(window, { renderCashInvestment, ciHtml, ciLoad, ciShowLedger, ciSortBy, ciCloseYear, ciReopenYear, ciVerify, ciMarkRollover });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { ciCloseYear, ciMarkRollover, ciReopenYear, ciShowLedger, ciSortBy, ciVerify });

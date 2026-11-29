@@ -20,12 +20,12 @@ let tlBank = []; // bank accounts that still have opening rows in the log (GET /
 const TL_HEALTH_MAX = 5;
 const tlNum = (v) => esc(String(Math.round(Number(v) * 1e6) / 1e6));
 const tlAccounts = (log) => [...new Set([...(log.rows || []).map((r) => r.account), ...(log.open || []).map((l) => l.account)])].sort();
-const tlSelect = (id, opts, cur, fn) => `<select id="${id}" onchange="${fn}(this.value)">${opts.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+const tlSelect = (id, opts, cur, fn) => `<select id="${id}" data-on-change="${fn}(this.value)">${opts.map(([v, t]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 const tlLink = (account, symbol) => (window.hsActivityLink ? window.hsActivityLink({ account, symbol, back: "sales" })
   : `#holdings/activity?account=${encodeURIComponent(account)}&symbol=${encodeURIComponent(symbol)}&back=sales`);
 const tlMsgHtml = () => panelMsgHtml("tl", tlMessage, "error", "muted");
 const tlNotStartedHtml = (msg) => `<h3>Activity</h3>${msg}<p class="muted">The log is not started. Starting builds it from your broker imports and holdings; the holdings are not changed.</p>` +
-  `<button type="button" class="btn" id="tlStartBtn" onclick="tlStart()">Start the transaction log</button>`;
+  `<button type="button" class="btn" id="tlStartBtn" data-on-click="tlStart()">Start the transaction log</button>`;
 export function tlHealthHtml(log) {
   const drift = (log && log.drift) || [];
   if (!drift.length) return `<p class="muted">The log agrees with the holdings.</p>`;
@@ -33,7 +33,7 @@ export function tlHealthHtml(log) {
   return `<div role="alert"><b>The log and the holdings differ:</b><ul>` + shown.map((d) =>
     `<li>${esc(accountDisplayLabel(d.account))} ${esc(d.symbol)} ${esc(d.purchase_date)}: holdings ${tlNum(d.holdings_shares)}, log ${tlNum(d.log_shares)}. ${esc(d.reason)} ` +
     `<a href="${esc(tlLink(d.account, d.symbol))}">Show in Activity</a></li>`).join("") + `</ul>` +
-    (drift.length > TL_HEALTH_MAX ? `<button type="button" class="btn" id="tlHealthToggle" onclick="tlShowAllHealth(${!tlHealthAll})">${tlHealthAll ? "Show fewer" : `Show all ${drift.length}`}</button>` : "") + `</div>`;
+    (drift.length > TL_HEALTH_MAX ? `<button type="button" class="btn" id="tlHealthToggle" data-on-click="tlShowAllHealth(${!tlHealthAll})">${tlHealthAll ? "Show fewer" : `Show all ${drift.length}`}</button>` : "") + `</div>`;
 }
 // "Log agrees with holdings" for the Positions toolbar; loads the log when nothing has yet.
 export function tlStatusHtml() {
@@ -70,9 +70,9 @@ function tlEntriesHtml(log) {
   if (!f.length) return `<p class="muted">No transactions match.</p>`;
   const rows = pg.rows.map((r) => `<tr id="${tlRowId(r)}" tabindex="-1"><td>${esc(r.txn_date)}</td><td>${esc(accountDisplayLabel(r.account))}</td><td>${esc(TL_LABEL[r.type] || r.type)}</td><td>${esc(r.symbol)}</td>` +
     `<td class="rc-num">${tlNum(r.shares)}</td><td class="rc-num">${r.price == null ? "" : tlNum(r.price)}</td><td>${esc(r.source)}</td><td>${esc(r.note || "")}${r.type === "sell" ? ` <a href="#sales_ledger?tab=ledger">Sale in Sales Ledger</a>` : ""}</td>` +
-    `<td><button type="button" onclick="tlEditRow(${Number(r.txn_id)})">Edit</button></td></tr>`).join("");
+    `<td><button type="button" data-on-click="tlEditRow(${Number(r.txn_id)})">Edit</button></td></tr>`).join("");
   return `<p class="muted tl-count">Showing ${pg.rows.length} of ${f.length}</p><div class="tl-table-wrap"><table class="rc-table"><thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Symbol</th><th class="rc-num">Shares</th><th class="rc-num">Price</th><th>Source</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` +
-    (pg.remaining > 0 ? `<button type="button" class="btn" id="tlShowMore" onclick="tlShowMore()">Show ${TL_PAGE} more</button>` : "");
+    (pg.remaining > 0 ? `<button type="button" class="btn" id="tlShowMore" data-on-click="tlShowMore()">Show ${TL_PAGE} more</button>` : "");
 }
 const tlFilterBarHtml = (log, accts) => {
   const years = [...new Set((log.rows || []).map((r) => String(r.txn_date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -81,9 +81,9 @@ const tlFilterBarHtml = (log, accts) => {
   const cash = (log.rows || []).filter(tlIsCashOpening).length;
   return `<div class="sl-filters tl-filters">` + sel("tlFYear", "Year", [["", "All years"], ...keep(years, tlFilter.year).map((y) => [y, y])], "year") +
     sel("tlFAcct", "Account", [["", "All accounts"], ...keep(accts, tlFilter.account).map((a) => [a, accountDisplayLabel(a)])], "account") +
-    `<label for="tlFSym">Symbol <input id="tlFSym" size="7" value="${esc(tlFilter.symbol)}" onchange="tlSetFilter('symbol',this.value)"></label>` +
+    `<label for="tlFSym">Symbol <input id="tlFSym" size="7" value="${esc(tlFilter.symbol)}" data-on-change="tlSetFilter('symbol',this.value)"></label>` +
     sel("tlFType", "Type", [["", "All types"], ...Object.entries(TL_LABEL), ...(tlFilter.type && !TL_LABEL[tlFilter.type] ? [[tlFilter.type, tlFilter.type]] : [])], "type") +
-    `<label for="tlFCash"><input type="checkbox" id="tlFCash"${tlFilter.showCashOpening ? " checked" : ""} onchange="tlSetFilter('showCashOpening',this.checked)"> Show cash opening rows (${cash})</label></div>`;
+    `<label for="tlFCash"><input type="checkbox" id="tlFCash"${tlFilter.showCashOpening ? " checked" : ""} data-on-change="tlSetFilter('showCashOpening',this.checked)"> Show cash opening rows (${cash})</label></div>`;
 };
 function tlPaintEntries() {
   const el = tlLog && document.getElementById("tlEntries");
@@ -112,29 +112,29 @@ export function tlShowAllHealth(on) {
 }
 export function tlDrawerToggle(key, open) { tlDrawer = { ...tlDrawer, [key]: !!open }; }
 const tlBankHtml = () => tlBank.length ? `<div role="alert" class="error tl-bank">${tlBank.length} bank account${tlBank.length === 1 ? " has" : "s have"} log rows that do not belong here: ${tlBank.map((a) => esc(accountDisplayLabel(a))).join(", ")}. ` +
-  `<button type="button" class="btn" onclick="tlCleanBank()">Clean up</button></div>` : "";
+  `<button type="button" class="btn" data-on-click="tlCleanBank()">Clean up</button></div>` : "";
 export function tlHtml(log, form = tlForm, xfer = tlXfer, edit = tlEdit) {
   const msg = tlMsgHtml();
   if (!log) return `<h3>Activity</h3>${msg}<p class="muted">Loading…</p>`;
   if (!log.started) return tlNotStartedHtml(msg);
   const accts = tlAccounts(log);
   const acctOpts = [["", "Account"], ...accts.map((a) => [a, accountDisplayLabel(a)])];
-  const field = (k, ph, size) => `<input aria-label="${ph}" placeholder="${ph}" value="${esc(form[k])}" size="${size}" onchange="tlSetForm('${k}',this.value)">`;
+  const field = (k, ph, size) => `<input aria-label="${ph}" placeholder="${ph}" value="${esc(form[k])}" size="${size}" data-on-change="tlSetForm('${k}',this.value)">`;
   const addForm = `<div class="sl-filters">` +
-    `<input type="date" id="tlFDate" aria-label="Date" value="${esc(form.txn_date)}" onchange="tlSetForm('txn_date',this.value)">` + tlSelect("tlAcct", acctOpts, form.account, "tlSetFormAccount") +
+    `<input type="date" id="tlFDate" aria-label="Date" value="${esc(form.txn_date)}" data-on-change="tlSetForm('txn_date',this.value)">` + tlSelect("tlAcct", acctOpts, form.account, "tlSetFormAccount") +
     tlSelect("tlType", TL_TYPES, form.type, "tlSetFormType") + field("symbol", "Symbol", 7) + field("shares", "Shares", 8) + field("price", "Price", 8) +
-    `<button type="button" onclick="tlSave()">${edit ? "Save revision" : "Add"}</button>${edit ? ` <button type="button" onclick="tlCancel()">Cancel</button> <button type="button" class="btn" onclick="tlVoid(${Number(edit)})">Void this transaction</button>` : ""}</div>` +
+    `<button type="button" data-on-click="tlSave()">${edit ? "Save revision" : "Add"}</button>${edit ? ` <button type="button" data-on-click="tlCancel()">Cancel</button> <button type="button" class="btn" data-on-click="tlVoid(${Number(edit)})">Void this transaction</button>` : ""}</div>` +
     (form.type === "sell" ? `<p class="muted">A sale takes the oldest lots first.</p>` : "");
   const lotsForSymbol = (log.open || []).filter((l) => l.account === xfer.from_account && (!xfer.symbol || l.symbol.toUpperCase() === xfer.symbol.toUpperCase()));
   const xferForm = `<div class="sl-filters">` + tlSelect("tlFrom", [["", "From"], ...accts.map((a) => [a, accountDisplayLabel(a)])], xfer.from_account, "tlSetXferFrom") +
     tlSelect("tlTo", [["", "To"], ...accts.map((a) => [a, accountDisplayLabel(a)])], xfer.to_account, "tlSetXferTo") +
-    `<input placeholder="Symbol" value="${esc(xfer.symbol)}" size="7" onchange="tlSetXfer('symbol',this.value)">` +
-    `<input type="date" value="${esc(xfer.txn_date)}" onchange="tlSetXfer('txn_date',this.value)"></div>` +
+    `<input placeholder="Symbol" value="${esc(xfer.symbol)}" size="7" data-on-change="tlSetXfer('symbol',this.value)">` +
+    `<input type="date" value="${esc(xfer.txn_date)}" data-on-change="tlSetXfer('txn_date',this.value)"></div>` +
     (lotsForSymbol.length ? `<table class="rc-table"><thead><tr><th>Lot</th><th class="rc-num">Open</th><th class="rc-num">Move</th></tr></thead><tbody>` +
       lotsForSymbol.map((l) => `<tr><td>${esc(l.symbol)} ${esc(l.purchase_date)} @ ${tlNum(l.price)}</td><td class="rc-num">${tlNum(l.shares)}</td>` +
-        `<td class="rc-num"><input size="7" value="${esc(xfer.picks[l.lot_txn_id] || "")}" onchange="tlPick(${Number(l.lot_txn_id)},this.value)"></td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Choose the source account to list its open lots.</p>`) +
-    `<button type="button" onclick="tlTransfer()">Transfer</button>`;
-  const drawer = (key, id, title, body, open) => `<details class="drawer" id="${id}"${open ? " open" : ""} ontoggle="tlDrawerToggle('${key}',this.open)"><summary>${title}</summary>${body}</details>`;
+        `<td class="rc-num"><input size="7" value="${esc(xfer.picks[l.lot_txn_id] || "")}" data-on-change="tlPick(${Number(l.lot_txn_id)},this.value)"></td></tr>`).join("") + `</tbody></table>` : `<p class="muted">Choose the source account to list its open lots.</p>`) +
+    `<button type="button" data-on-click="tlTransfer()">Transfer</button>`;
+  const drawer = (key, id, title, body, open) => `<details class="drawer" id="${id}"${open ? " open" : ""} data-on-toggle="tlDrawerToggle('${key}',this.open)"><summary>${title}</summary>${body}</details>`;
   const drawers = `<div class="tl-drawers">` + drawer("add", "tlAddDrawer", edit ? "＋ Revise transaction" : "＋ Add transaction", addForm, edit || tlDrawer.add) +
     drawer("xfer", "tlXferDrawer", "⇄ Transfer", xferForm, tlDrawer.xfer) + `</div>`;
   return `<h3>Activity</h3>${msg}${tlBankHtml()}<p class="muted">Changes here save immediately.</p>${drawers}${tlFilterBarHtml(log, accts)}<div id="tlEntries">${tlEntriesHtml(log)}</div>`;
@@ -228,3 +228,5 @@ export function tlTransfer() {
 }
 Object.assign(window, { tlWashFor, tlStatusHtml, tlHealthHtml, renderLogHealth, tlStarted, tlShowAllHealth, tlSummary, renderTransactionLog, tlHtml, tlFilterRows, tlPage, tlSetFilter, tlApplyFilters, tlReloadAll, tlShowMore, tlDrawerToggle, tlLoad, tlStart, tlCleanBank, tlSetForm, tlSetFormAccount, tlSetFormType, tlSave, tlEditRow, tlCancel, tlOnKeydown, tlVoid,
   tlSetXfer, tlSetXferFrom, tlSetXferTo, tlPick, tlTransfer });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { tlCancel, tlCleanBank, tlDrawerToggle, tlEditRow, tlPick, tlSave, tlSetFilter,
+  tlSetForm, tlSetXfer, tlShowAllHealth, tlShowMore, tlStart, tlTransfer, tlVoid, __S0__: (...a) => window.__S0__(...a) });

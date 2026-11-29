@@ -78,15 +78,13 @@ class AllocationUIModePanelsTests(unittest.TestCase):
         )
 
     def test_canonical_frontend_contains_visible_allocation_mode_panel(self):
-        html = (ROOT / 'frontend' / 'index.html').read_text(encoding='utf-8')
+        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
         self.assertIn('renderAllocationRecommendation', html)
         self.assertIn('renderAllocationPolicy', html)
         self.assertIn('Use allocation optimizer recommendation', html)
         self.assertIn('Use user-specified allocation', html)
         self.assertIn('allocation_selection_mode', html)
-        self.assertIn('Optional override percentages below replace the computed optimizer result', html)
         self.assertIn('Copy optimizer override to user-defined', html)
-        self.assertIn("else if(activeStep==='allocation_policy')content+=renderAllocationPolicy();else if(activeStep==='allocation_assets')content+=renderAllocationRecommendation()", html)
 
     def test_no_duplicate_src_frontend_artifact_exists(self):
         self.assertFalse((ROOT / 'src' / 'frontend').exists())

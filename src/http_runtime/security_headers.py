@@ -2,8 +2,11 @@
 
 Two content-security policies:
 
-* ``PLANNER_CSP``: the planner page is built with inline ``onclick=`` handlers and inline styles, so scripts need
-  ``'unsafe-inline'``; everything else is pinned to the same origin, with no framing, no ``<base>``, no plugins.
+* ``PLANNER_CSP``: scripts only from the same origin, with no ``'unsafe-inline'``: the planner has no inline
+  ``on*=`` handlers (markup names registered actions, ``frontend/js/action_dispatch.js``; system review 2026-11-28
+  W3-01/W3-02). Styles keep ``'unsafe-inline'``: the page still renders ``style=`` attributes (a falling ceiling,
+  ``tests/test_design_tokens_ceiling_regression.py``), and a style cannot run script. Everything else is pinned to
+  the same origin, with no framing, no ``<base>``, no plugins.
 * ``csp_for_html``: pages that carry only inline ``<script>`` blocks (Financial Insights) get exactly those blocks'
   SHA-256 hashes instead of ``'unsafe-inline'``, so an injected script does not run.
 
@@ -18,7 +21,7 @@ import re
 _COMMON = "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
 _FETCH = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'"
 
-PLANNER_CSP = f"{_FETCH}; script-src 'self' 'unsafe-inline'; {_COMMON}"
+PLANNER_CSP = f"{_FETCH}; script-src 'self'; {_COMMON}"
 BASE_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",

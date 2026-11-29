@@ -177,7 +177,7 @@ export function renderSpendingAdjustmentsTable() {
   const options = spendingAdjustmentCategoryOptions(flat);
   let html = "";
   html +=
-    '<div class="table-actions" data-help-section="spending_core.adjustments"><button class="btn" type="button" onclick="addSpendingAdjustment()">Add Adjustment</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.adjustments") || "") + '</div>';
+    '<div class="table-actions" data-help-section="spending_core.adjustments"><button class="btn" type="button" data-on-click="addSpendingAdjustment()">Add Adjustment</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.adjustments") || "") + '</div>';
   html +=
     '<div class="lot-table-wrap"><table class="lot-table spending-adjustments-table"><thead><tr><th>Category</th><th>Start year</th><th>End year</th><th>Change %</th><th>Result</th><th>Actions</th></tr></thead><tbody>';
   if (!spendingAdjustments.length)
@@ -194,7 +194,7 @@ export function renderSpendingAdjustmentsTable() {
           .join("")}</optgroup>`,
     ).join("");
     const stale = cur && !known ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : "";
-    html += `<tr data-adj-row="${i}"><td><select onchange="updateSpendingAdjustment(${i},'category',this.value)">${stale}${groups}</select></td><td><input type="number" value="${esc(a.start_year || "")}" placeholder="YYYY" oninput="updateSpendingAdjustment(${i},'start_year',this.value)" style="width:90px"></td><td><input type="number" value="${esc(a.end_year || "")}" placeholder="plan end" oninput="updateSpendingAdjustment(${i},'end_year',this.value)" style="width:90px"></td><td><input type="text" value="${esc(a.change_pct || "")}" placeholder="-20" oninput="updateSpendingAdjustment(${i},'change_pct',this.value)" style="width:70px"></td><td class="small" data-adj-result="${i}">${esc(spendingAdjustmentResultText(spendingAdjustments, i, flat))}</td><td>${deleteIconBtn(`deleteSpendingAdjustment(${i})`)}</td></tr>`;
+    html += `<tr data-adj-row="${i}"><td><select data-on-change="updateSpendingAdjustment(${i},'category',this.value)">${stale}${groups}</select></td><td><input type="number" value="${esc(a.start_year || "")}" placeholder="YYYY" data-on-input="updateSpendingAdjustment(${i},'start_year',this.value)" style="width:90px"></td><td><input type="number" value="${esc(a.end_year || "")}" placeholder="plan end" data-on-input="updateSpendingAdjustment(${i},'end_year',this.value)" style="width:90px"></td><td><input type="text" value="${esc(a.change_pct || "")}" placeholder="-20" data-on-input="updateSpendingAdjustment(${i},'change_pct',this.value)" style="width:70px"></td><td class="small" data-adj-result="${i}">${esc(spendingAdjustmentResultText(spendingAdjustments, i, flat))}</td><td>${deleteIconBtn(`deleteSpendingAdjustment(${i})`)}</td></tr>`;
   });
   return html + "</tbody></table></div>";
 }
@@ -230,3 +230,4 @@ Object.defineProperty(window, "spendingAdjustments", {
   },
   configurable: true,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addSpendingAdjustment, deleteSpendingAdjustment, updateSpendingAdjustment });

@@ -287,7 +287,7 @@ export function buildHistoryEntryHtml(entry, isCurrent, heat) {
       ? buildChangeSummaryHtml(entry.changes)
       : '<p class="small" data-kind="state">No user field changes recorded in this entry.</p>';
   const revertBtn = !isCurrent
-    ? '<button class="btn" type="button" data-requires-app="1" onclick="revertToBuildHistoryEntry(\'' +
+    ? '<button class="btn" type="button" data-requires-app="1" data-on-click="revertToBuildHistoryEntry(\'' +
       escJs(entry.id || "") +
       "')\" >Revert to this snapshot</button>"
     : "";
@@ -432,7 +432,7 @@ export function impactCardHtml(
     headlineColorClass = isGood ? "positive-money" : "negative-money";
   }
   const infoIcon = help
-    ? ` <button type="button" class="field-info-i" title="${esc(help)}" aria-controls="helpPanel" aria-label="More info: ${esc(help)}" data-help-title="${esc(title)}" data-help-text="${esc(help)}" onclick="openImpactHelp(this)">i</button>`
+    ? ` <button type="button" class="field-info-i" title="${esc(help)}" aria-controls="helpPanel" aria-label="More info: ${esc(help)}" data-help-title="${esc(title)}" data-help-text="${esc(help)}" data-on-click="openImpactHelp(this)">i</button>`
     : "";
   return `<div class="impact-card"><span>${esc(title)}${infoIcon}</span><b class="${headlineColorClass}">${headline}</b><div class="impact-headline-label">${headlineLabel}</div>${qualifier ? `<div class="small" data-kind="state">${esc(qualifier)}</div>` : ""}<div class="impact-row"><span>Before</span><strong class="${bNeg ? "negative-money" : ""}">${valueFormatter(beforeVal)}</strong></div><div class="impact-row"><span>After</span><strong class="${aNeg ? "negative-money" : ""}">${valueFormatter(afterVal)}</strong></div></div>`;
 }
@@ -891,11 +891,8 @@ export function buildImpactSuggestionsHtml(before, after, summary = {}) {
   return `<details class="impact-suggestions collapsible-impact-section dynamic-suggestions-panel" data-help-section="reports_and_review.dynamic_suggestions"><summary class="collapsible-summary"><span class="collapse-caret" aria-hidden="true"></span><span class="collapsible-title">Suggestions to improve the plan without lowering risk</span><span class="small collapsible-meta">${shown.length} dynamic tests</span></summary><div class="collapsible-content"><p class="small" data-kind="state">Keep Worst-Case Ending Wealth flat or better when raising LCV or lowering NPV of Future Taxes. ${window.RPHelp?.sectionButtonHtml("reports_and_review.dynamic_suggestions") || ""}</p><ol>${shown.map((s) => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span>${s[2] ? `<span class="change-context">${esc(s[2])}</span>` : ""}</li>`).join("")}</ol></div></details>`;
 }
 
-// Every export above is also re-attached to window: dashboard.js calls these
-// as bare globals, and this file's own rendered HTML uses inline
-// onclick="..." handlers, which always resolve through window regardless of
-// module scoping. New code should prefer `import` from this module; this
-// bridge exists only for callers that cannot move to import in the same pass.
+// Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
+// callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   saveBuildHistory,
   shortHash,
@@ -923,3 +920,4 @@ Object.assign(window, {
   modelHeardHtml,
   buildImpactSuggestionsHtml,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { openImpactHelp, revertToBuildHistoryEntry });

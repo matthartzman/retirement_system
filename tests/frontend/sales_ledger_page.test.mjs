@@ -350,8 +350,8 @@ describe("real-DOM fixes (Task 16a)", () => {
       window.slPublish("queue", { count: 2, tone: "warn", text: "2 waiting" });
       assert.match(els.slTabsRoot.innerHTML, /id="sl-t-ledger"[^>]*aria-selected="true"/);
       assert.match(els.slTabsRoot.innerHTML, /id="sl-t-fix"[^>]*aria-selected="false"/);
-      assert.match(els.slTabsRoot.innerHTML, /onclick="slSecAll\(null,true\)"/);
-      assert.match(els.slTabsRoot.innerHTML, /onclick="slSecAll\(null,false\)"/);
+      assert.match(els.slTabsRoot.innerHTML, /data-on-click="slSecAll\(null,true\)"/);
+      assert.match(els.slTabsRoot.innerHTML, /data-on-click="slSecAll\(null,false\)"/);
       assert.match(m.renderSalesLedger(), /id="sl-t-ledger"[^>]*aria-selected="true"/); // a full re-render keeps it too
     } finally { window.slPublish("queue", { count: 0, tone: "", text: "" }); window.slSetTab("fix"); globalThis.document = prev; }
   }));

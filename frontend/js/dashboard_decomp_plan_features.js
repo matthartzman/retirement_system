@@ -186,7 +186,7 @@ function kindChipsHtml(kinds, active) {
   // JS-level.
   const chip = (kind, label) =>
     `<button class="pf-chip${active === kind ? " active" : ""}" type="button" ` +
-    `onclick="setPlanFeatureKind('${esc(escJs(kind))}')">${esc(label)}</button>`;
+    `data-on-click="setPlanFeatureKind('${esc(escJs(kind))}')">${esc(label)}</button>`;
   return (
     '<div class="pf-chips" role="group" aria-label="Filter by answer type">' +
     chip("", "All") +
@@ -266,7 +266,7 @@ function planFlagRowHtml(entry) {
     ? '<button class="opt-module-toggle ' +
       (on ? "on" : "off") +
       '" type="button" data-requires-app="1" ' +
-      'onclick="editValue(' +
+      'data-on-click="editValue(' +
       row.row_index +
       ",'" +
       (on ? "NO" : "YES") +
@@ -283,7 +283,7 @@ function planFlagRowHtml(entry) {
 function rowlessSwitchHtml(key, on) {
   return (
     `<button class="opt-module-toggle ${on ? "on" : "off"}" type="button" data-requires-app="1" ` +
-    `onclick="setPlanFeatureSwitch('${esc(escJs(key))}',${on ? "false" : "true"})">${on ? "ON" : "OFF"}</button>`
+    `data-on-click="setPlanFeatureSwitch('${esc(escJs(key))}',${on ? "false" : "true"})">${on ? "ON" : "OFF"}</button>`
   );
 }
 
@@ -362,7 +362,7 @@ function featureRowHtml(entry) {
       '<button class="opt-module-toggle ' +
       (on ? "on" : "off") +
       '" type="button" data-requires-app="1" ' +
-      'onclick="editValue(' +
+      'data-on-click="editValue(' +
       r.row_index +
       ",'" +
       (on ? "NO" : "YES") +
@@ -428,7 +428,7 @@ function offFeatureItemHtml(f) {
   if (!f.hasSwitch) return esc(f.name) + (f.follows.length ? ` <span class="pf-follows">(Follows ${esc(f.follows.join(" or "))})</span>` : "");
   return (
     `${esc(f.name)} <button type="button" class="btn pf-turn-on" data-requires-app="1" aria-label="Turn on ${esc(f.name)}" ` +
-    `onclick="setPlanFeatureSwitch('${esc(escJs(f.key))}', true)">Turn on</button>`
+    `data-on-click="setPlanFeatureSwitch('${esc(escJs(f.key))}', true)">Turn on</button>`
   );
 }
 
@@ -441,7 +441,7 @@ export function offFeaturesLineHtml(stepId) {
   return (
     '<div class="section-note pf-off-features">Optional features not enabled that would appear here: ' +
     off.map(offFeatureItemHtml).join(", ") +
-    '. <a href="#" onclick="navigateTo(\'optional_functions\');return false">Turn on in Plan Features</a></div>'
+    '. <a href="#" data-on-click="navigateTo(\'optional_functions\');return false">Turn on in Plan Features</a></div>'
   );
 }
 
@@ -482,7 +482,7 @@ export function renderOptionalFunctions() {
     const onCount = g.entries.filter(entryIsOn).length;
     html +=
       '<div class="pf-group"><button class="pf-group-head" type="button" ' +
-      `aria-expanded="${open}" onclick="togglePlanFeatureGroup('${esc(escJs(g.domain))}')">` +
+      `aria-expanded="${open}" data-on-click="togglePlanFeatureGroup('${esc(escJs(g.domain))}')">` +
       '<span class="pf-group-name">' +
       esc(g.domain) +
       '</span><span class="pf-group-count">' +
@@ -520,3 +520,5 @@ Object.assign(window, {
   setPlanFeatureKind,
   togglePlanFeatureGroup,
 });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setPlanFeatureKind, togglePlanFeatureGroup,
+  navigateTo: (...a) => window.navigateTo(...a) });

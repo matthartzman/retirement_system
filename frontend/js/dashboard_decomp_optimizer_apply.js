@@ -325,7 +325,6 @@
     const advisory = advisoryItems(patch);
     const state = o.state || NOT_APPLIED;
     const text = STATE_TEXT[state] || STATE_TEXT.not_applied;
-    const handler = String(o.handlerNamespace || "window.OptimizerApply");
     // Two escapers, in this order, because these values land inside a JS
     // string INSIDE a double-quoted HTML attribute: escJs closes the JS
     // string-literal hole, esc closes the attribute hole. escJs alone is not
@@ -353,9 +352,8 @@
           return (
             '<button type="button" class="' +
             cls +
-            '" onclick="' +
-            handler +
-            ".runAction('" +
+            '" data-on-click="' +
+            "optimizerApplyAction('" +
             key +
             "','" +
             attrJs(a.intent || "apply") +
@@ -369,16 +367,14 @@
         .join("");
       html += '<div class="table-actions">' + buttons;
       html +=
-        '<button type="button" class="btn" onclick="' +
-        handler +
-        ".runAction('" +
+        '<button type="button" class="btn" data-on-click="' +
+        "optimizerApplyAction('" +
         key +
         "','pin')\" title=\"Saves this result as a planning case so you can compare it before committing.\">Save as planning case</button>";
       if (state !== NOT_APPLIED)
         html +=
-          '<button type="button" class="btn" onclick="' +
-          handler +
-          ".runAction('" +
+          '<button type="button" class="btn" data-on-click="' +
+          "optimizerApplyAction('" +
           key +
           "','unapply')\">Undo this</button>";
       html += "</div>";
@@ -500,4 +496,5 @@
     renderApplyStrip: renderApplyStrip,
     runAction: runAction,
   });
+  Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { optimizerApplyAction: runAction });
 })();

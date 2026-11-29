@@ -46,6 +46,8 @@ PAGES = {"/": (FRONTEND / "index.html", "text/html"), "/users.js": (FRONTEND / "
          # the settings renderer is shared with the planner's Plan assumptions page: one file, served from the repo
          "/settings_renderer.js": (_REPO_ROOT / "frontend" / "js" / "settings_renderer.js", "text/javascript"),
          "/settings_renderer.css": (_REPO_ROOT / "frontend" / "css" / "settings_renderer.css", "text/css"),
+         # the action dispatcher behind every data-on-* attribute (there are no inline handlers)
+         "/action_dispatch.js": (_REPO_ROOT / "frontend" / "js" / "action_dispatch.js", "text/javascript"),
          # the shared design tokens (colors light and dark, type, spacing) of all four apps
          "/tokens.css": (_REPO_ROOT / "frontend" / "shared" / "tokens.css", "text/css")}
 

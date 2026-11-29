@@ -222,7 +222,7 @@ test("layout: both drawers sit above the filters and the entries", async () => {
   assert.ok(at(/＋ Add transaction/) > 0 && at(/＋ Add transaction/) < at(/⇄ Transfer/));
   assert.ok(at(/⇄ Transfer/) < at(/class="sl-filters tl-filters"/));
   assert.ok(at(/class="sl-filters tl-filters"/) < at(/id="tlEntries"/));
-  assert.match(h, /<details class="drawer" id="tlAddDrawer" ontoggle/);
+  assert.match(h, /<details class="drawer" id="tlAddDrawer" data-on-toggle/);
 });
 
 test("tlEditRow renders the drawer open before values are set, scrolls and focuses; Cancel closes it", async () => {

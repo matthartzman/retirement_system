@@ -283,7 +283,7 @@ function renderAdminNav() {
             : "";
         if (group !== lastGroup) lastGroup = group;
         stepNo++;
-        return `${label}<button class="stepbtn ${it.id === activeAdminStep ? "active" : ""}"${it.id === activeAdminStep ? ' aria-current="step"' : ""} data-admin-step="${esc(it.id)}" onclick="${it.action}"><span class="num">${stepNo}</span><span><span class="step-title">${esc(it.title)}</span><div class="step-desc">${esc(it.desc || "Open this page")}</div></span></button>`;
+        return `${label}<button class="stepbtn ${it.id === activeAdminStep ? "active" : ""}"${it.id === activeAdminStep ? ' aria-current="step"' : ""} data-admin-step="${esc(it.id)}" data-on-click="${it.action}"><span class="num">${stepNo}</span><span><span class="step-title">${esc(it.title)}</span><div class="step-desc">${esc(it.desc || "Open this page")}</div></span></button>`;
       })
       .join("") || '<div class="no-results">No navigation matches.</div>';
 }
@@ -383,7 +383,7 @@ function renderPricingSymbolTester() {
   if (!main || document.getElementById("pricingSymbolTester")) return;
   const html = `<div id="pricingSymbolTester" class="note-box" style="margin:0 0 14px 0">
     <h3 style="margin-top:0">Single-symbol live pricing tester</h3>
-        <div class="row"><input id="pricingTestSymbol" aria-label="Ticker symbol to test" placeholder="Ticker, e.g. VTI" style="max-width:220px;text-transform:uppercase" onkeydown="if(event.key==='Enter')runLivePriceSymbolTest()"><button class="primary" onclick="runLivePriceSymbolTest()">Test live quote</button><span id="pricingTestStatus" class="muted"></span></div>
+        <div class="row"><input id="pricingTestSymbol" aria-label="Ticker symbol to test" placeholder="Ticker, e.g. VTI" style="max-width:220px;text-transform:uppercase" data-on-keydown="livePriceTestKeydown(event)"><button class="primary" data-on-click="runLivePriceSymbolTest()">Test live quote</button><span id="pricingTestStatus" class="muted"></span></div>
     <div id="pricingTestResult" style="margin-top:12px"></div>
   </div>`;
   const pane = main.querySelector(".pane-head");
@@ -530,3 +530,8 @@ if (document.readyState === "loading") {
   // Only a script injected after DOMContentLoaded (a test harness) reaches this branch.
   _bootAppStatus();
 }
+function livePriceTestKeydown(event) { if (event.key === "Enter") runLivePriceSymbolTest(); }
+// The actions the Admin app's markup names (data-on-*, served /action_dispatch.js).
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { livePriceTestKeydown, openPricingControls, openUsersPage, runLivePriceSymbolTest,
+  setAdminCombinedSearch, setAdminSearchScope, showSystemConfig, showTaxLawDashboard, shutdownAdmin,
+  showAppSettings: (...a) => window.showAppSettings(...a) });

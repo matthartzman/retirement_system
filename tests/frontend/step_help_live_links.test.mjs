@@ -28,7 +28,7 @@ describe("stepHelpLinkHtml (pure render helper)", () => {
     const html = sandbox.stepHelpLinkHtml({
       helpLink: { id: "roth_conversion", label: "Open Roth Conversion" },
     });
-    assert.match(html, /<a href="#" onclick="navigateTo\('roth_conversion'\);return false">/);
+    assert.match(html, /<a href="#" data-on-click="navigateTo\('roth_conversion'\);return false">/);
     assert.match(html, />Open Roth Conversion<\/a>/);
   });
   test("escapes the label text", () => {

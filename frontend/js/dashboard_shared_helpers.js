@@ -90,7 +90,7 @@ function deleteIconBtn(onclickExpr, opts) {
     '"' +
     extraStyle +
     disabledAttr +
-    ' onclick="' +
+    ' data-on-click="' +
     onclickExpr +
     '" title="Delete" aria-label="Delete">' +
     TRASH_SVG_ICON +
@@ -114,7 +114,7 @@ function annualizeToggleBtn(onclickExpr, isNoAnnualize, opts) {
     esc(tip) +
     '"' +
     disabledAttr +
-    ' onclick="' +
+    ' data-on-click="' +
     onclickExpr +
     '" aria-label="' +
     esc(tip) +
@@ -196,7 +196,7 @@ function panelAnnounce(key, m) {
 }
 const tabBarHtml = (prefix, tabs, active, select, label, cls = "workspace-tabs", btn = "workspace-tab", on = "active") =>
   `<div class="${cls}" id="${prefix}-bar" role="tablist" aria-label="${esc(label)}" data-tabs="${tabs.map((t) => t[0]).join(",")}">` + tabs.map(([id, html]) =>
-    `<button type="button" role="tab" id="${prefix}-t-${id}" class="${btn}${id === active ? " " + on : ""}" aria-selected="${id === active}" aria-controls="${prefix}-p-${id}" tabindex="${id === active ? 0 : -1}" onclick="tabSelect('${prefix}','${select}','${id}')" onkeydown="tabKeydown(event,'${prefix}','${select}')">${html}</button>`).join("") + "</div>";
+    `<button type="button" role="tab" id="${prefix}-t-${id}" class="${btn}${id === active ? " " + on : ""}" aria-selected="${id === active}" aria-controls="${prefix}-p-${id}" tabindex="${id === active ? 0 : -1}" data-on-click="tabSelect('${prefix}','${select}','${id}')" data-on-keydown="tabKeydown(event,'${prefix}','${select}')">${html}</button>`).join("") + "</div>";
 const tabSlug = (t) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-"); // a tab id must be one IDREF token
 const tabPanelHtml = (prefix, id, html, cls = "", hidden = false) => `<div class="${cls}" role="tabpanel" id="${prefix}-p-${id}" aria-labelledby="${prefix}-t-${id}"${hidden ? " hidden" : ""}>${html}</div>`;
 function tabSelect(prefix, select, id) { window[select](id, prefix); const b = document.getElementById(`${prefix}-t-${id}`); if (b) b.focus(); } // focus survives a re-render
@@ -250,3 +250,8 @@ if (typeof window !== "undefined") {
     tabKeydown,
   });
 }
+function printPage() { window.print(); }
+function clickElement(id) { document.getElementById(id).click(); }
+function closeChartModalIfBackdrop(el, event) { if (event.target === el) closeChartModal(); }
+function hideElement(id) { document.getElementById(id).style.display = "none"; }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { clickElement, closeChartModalIfBackdrop, hideElement, printPage, tabKeydown, tabSelect });

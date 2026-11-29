@@ -243,7 +243,7 @@ export async function handleHoldingsCsvImport(input) {
 }
 
 export function renderUserPricingSymbolTester() {
-  return `<div id="userPricingSymbolTester" class="section-note" data-help-section="holdings.pricing_tester"><b>Single-symbol live pricing tester:</b> ${(window.RPHelp?.sectionButtonHtml("holdings.pricing_tester") || "")} <div class="row" style="margin-top:8px"><input id="userPricingTestSymbol" placeholder="Ticker, e.g. VTI" style="max-width:210px;text-transform:uppercase" onkeydown='event.key==="Enter"&&runUserLivePriceSymbolTest()'><button class="btn primary" type="button" onclick="runUserLivePriceSymbolTest()">Test live quote</button><span id="userPricingTestStatus" class="small"></span></div><div id="userPricingTestResult" style="margin-top:10px"></div></div>`;
+  return `<div id="userPricingSymbolTester" class="section-note" data-help-section="holdings.pricing_tester"><b>Single-symbol live pricing tester:</b> ${(window.RPHelp?.sectionButtonHtml("holdings.pricing_tester") || "")} <div class="row" style="margin-top:8px"><input id="userPricingTestSymbol" placeholder="Ticker, e.g. VTI" style="max-width:210px;text-transform:uppercase" data-on-keydown="userPriceTestKeydown(event)"><button class="btn primary" type="button" data-on-click="runUserLivePriceSymbolTest()">Test live quote</button><span id="userPricingTestStatus" class="small"></span></div><div id="userPricingTestResult" style="margin-top:10px"></div></div>`;
 }
 export function fmtUserPriceDiagnostic(v) {
   const n = Number(v);
@@ -423,9 +423,9 @@ export function renderHoldingsPositions() {
     ? window.renderHoldingsTree(h.data.filter((r) => !isHiddenCash(r.account)), accountDisplayLabel)
     : "";
   const cashInput = (i, col, type, value, cls) =>
-    `<input class="${cls}" data-hcol="${col}" type="${type}" value="${esc(value)}" oninput="updateHolding(${i},'${col}',${col === "shares" ? "currencyRaw(this.value)" : "this.value"})" ${col === "shares" ? `onfocus="this.value=currencyRaw(this.value);this.select&&this.select()" onblur="this.value=currencyDisplay(this.value,2)"` : ""}>`;
-  let html = `${tree}<div class="holdings" data-help-section="holdings.plan_holdings"><details${tree && !window.holdingsEditOpen ? "" : " open"} ontoggle="window.holdingsEditOpen=this.open"><summary>Edit cash in investment accounts ${(window.RPHelp?.sectionButtonHtml("holdings.plan_holdings") || "")}</summary>`
-    + `<input type="file" id="holdingsImportInput" accept=".csv,text/csv" style="display:none" onchange="handleHoldingsCsvImport(this)"><div class="table-actions"><select data-focus-key="holdings:account-select" aria-label="Show account" onchange="setHoldingAccount(this.value)"><option value="ALL" ${window.currentHoldingAccount === "ALL" ? "selected" : ""}>All accounts</option>${accounts.map((a) => `<option value="${esc(a)}" ${window.currentHoldingAccount === a ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" onclick="document.getElementById('holdingsImportInput').click()">Preview &amp; replace CSV</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Account</th><th>Cash balance</th><th>As of</th><th></th></tr></thead><tbody>`;
+    `<input class="${cls}" data-hcol="${col}" type="${type}" value="${esc(value)}" data-on-input="${col === "shares" ? "updateHoldingMoney" : "updateHolding"}(${i},'${col}',this.value)" ${col === "shares" ? `data-on-focus="moneyInputFocus(this)" data-on-blur="moneyInputBlur(this)"` : ""}>`;
+  let html = `${tree}<div class="holdings" data-help-section="holdings.plan_holdings"><details${tree && !window.holdingsEditOpen ? "" : " open"} data-on-toggle="setHoldingsEditOpen(this.open)"><summary>Edit cash in investment accounts ${(window.RPHelp?.sectionButtonHtml("holdings.plan_holdings") || "")}</summary>`
+    + `<input type="file" id="holdingsImportInput" accept=".csv,text/csv" style="display:none" data-on-change="handleHoldingsCsvImport(this)"><div class="table-actions"><select data-focus-key="holdings:account-select" aria-label="Show account" data-on-change="setHoldingAccount(this.value)"><option value="ALL" ${window.currentHoldingAccount === "ALL" ? "selected" : ""}>All accounts</option>${accounts.map((a) => `<option value="${esc(a)}" ${window.currentHoldingAccount === a ? "selected" : ""}>${esc(accountDisplayLabel(a))}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="clickElement('holdingsImportInput')">Preview &amp; replace CSV</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Account</th><th>Cash balance</th><th>As of</th><th></th></tr></thead><tbody>`;
   cashRows.forEach(({ r, i }) => {
     html += `<tr data-hidx="${i}"><td data-label="Account">${esc(accountDisplayLabel(r.account))}</td>`
       + `<td data-label="Cash balance">${cashInput(i, "shares", "text", currencyDisplay(r.shares || "", 2), "tiny")}</td>`
@@ -433,7 +433,7 @@ export function renderHoldingsPositions() {
       + `<td data-label="Actions">${deleteIconBtn(`deleteHoldingLot(${i})`)}</td></tr>`;
   });
   missing.forEach((a) => {
-    html += `<tr><td data-label="Account">${esc(accountDisplayLabel(a))}</td><td colspan="3"><button class="btn" type="button" onclick="addHoldingCash('${esc(a).replace(/'/g, "\'")}')">Add cash balance</button></td></tr>`;
+    html += `<tr><td data-label="Account">${esc(accountDisplayLabel(a))}</td><td colspan="3"><button class="btn" type="button" data-on-click="addHoldingCash('${esc(a).replace(/'/g, "\'")}')">Add cash balance</button></td></tr>`;
   });
   html += `</tbody></table></div></details></div>`;
   return html;
@@ -541,3 +541,8 @@ Object.assign(window, {
   saveHoldings,
   
 });
+export function userPriceTestKeydown(event) { if (event.key === "Enter") runUserLivePriceSymbolTest(); }
+export function updateHoldingMoney(i, col, v) { updateHolding(i, col, currencyRaw(v)); }
+export function setHoldingsEditOpen(open) { window.holdingsEditOpen = open; }
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addHoldingCash, deleteHoldingLot, handleHoldingsCsvImport, runUserLivePriceSymbolTest,
+  setHoldingAccount, setHoldingsEditOpen, updateHolding, updateHoldingMoney, userPriceTestKeydown });

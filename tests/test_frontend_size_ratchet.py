@@ -776,16 +776,16 @@ def test_ratchet_target_exists(name):
 PER_FILE_CAP_MIN_LINES = 1_100
 
 PER_FILE_CAPS = {
-    "settings_renderer.js": 1_322,
+    "settings_renderer.js": 1_324,
     "dashboard.js": 6_477,
     "dashboard_decomp_allocation_optimizer.js": 1_456,
     "dashboard_decomp_checklist_closeout.js": 1_399,
     "dashboard_decomp_housing_optimizer.js": 2_832,
     "dashboard_decomp_housing_scenarios.js": 1_466,
     "dashboard_decomp_row_model.js": 822,
-    "dashboard_decomp_ytd_and_plan_folder_io.js": 1_184,
+    "dashboard_decomp_ytd_and_plan_folder_io.js": 1_187,
     "help_registry.js": 1_124,
-    "reports_ui.js": 1_550,
+    "reports_ui.js": 1_555,
 }
 
 # (date, file, old_cap, new_cap, reason). old_cap None = initial baseline.
@@ -816,6 +816,9 @@ PER_FILE_CAP_LOG = [
     ("2026-11-16", "admin.js", 2_048, 795, "lowered: settings renderer extracted to settings_renderer.js (admin app phase 5a)"),
     ("2026-11-16", "settings_renderer.js", None, 1_239, "new shared module, moved from admin.js with no net growth (admin app phase 5a)"),
     ("2026-11-16", "settings_renderer.js", 1_239, 1_322, "raised: the base helpers and editor state moved in from the deleted admin.js so the Admin app and the planner Plan assumptions page share them (admin app phase 5c); frontend/js total is 672 lines lower than before the move"),
+    ("2026-11-29", "dashboard_decomp_ytd_and_plan_folder_io.js", 1_184, 1_187, "raised: W3-01 named actions for the old inline filter handlers (setYtdTxSearch and two more) and their registration"),
+    ("2026-11-29", "reports_ui.js", 1_550, 1_555, "raised: W3-01 two named actions for old inline handlers and the action registration (inline on*= handlers removed)"),
+    ("2026-11-29", "settings_renderer.js", 1_322, 1_324, "raised: W3-01 two named actions for old inline handlers and the classic-script action registration"),
 ]
 
 
