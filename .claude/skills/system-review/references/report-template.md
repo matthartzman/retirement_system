@@ -17,6 +17,10 @@ The generated Markdown report must contain:
 13. Finding disposition appendix — refuted, duplicate, superseded, insufficient-evidence material items and reasons.
 14. Financial planner sign-off — verdict, requested changes, resolution, impact analysis, dissent.
 
+Finding IDs are date-prefixed (`R1128-ARC-03`) and work items are wave and item (`W4-06`, written
+`R1128-W4-06` outside the report). The rule and patterns are in `findings-schema.md` ("IDs"). State
+the prefix once near the top of the report.
+
 The coverage matrix or associated appendix must identify relevant GitHub issues, pull requests, and flagged/pending work inspected, including final disposition.
 
 ## Report quality gate
