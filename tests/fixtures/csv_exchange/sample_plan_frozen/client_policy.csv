@@ -9,7 +9,7 @@ Account Policy,Member_2_IRA,reinvest_dividends,,yes/no,Per-account override of E
 Account Policy,Member_2_Roth,reinvest_dividends,,yes/no,Per-account override of Economic Assumptions/reinvest_dividends_default. Leave blank to inherit the global switch. Ignored while the global switch is YES.
 Account Policy,Member_2_Trust,reinvest_dividends,,yes/no,Per-account override of Economic Assumptions/reinvest_dividends_default. Leave blank to inherit the global switch. Ignored while the global switch is YES.
 HELOC,Setup,heloc_enabled,NO,yes/no,"Enable the HELOC strategy. When Yes, the projection draws from the HELOC during the draw period to fund large discretionary spending instead of liquidating portfolio assets."
-HELOC,Setup,heloc_credit_limit,"$200,000",dollars,Maximum HELOC credit line available. The projection will not borrow beyond this amount.
+HELOC,Setup,heloc_credit_limit,"$166,000",dollars,Maximum HELOC credit line available. The projection will not borrow beyond this amount.
 HELOC,Setup,heloc_draw_end_year,2029,year,Last year the HELOC can be drawn. After this year no new borrowing occurs; the outstanding balance accrues interest until repaid at home sale.
 HELOC,Setup,heloc_initial_rate_pct,8.50%,percent,Starting annual interest rate on the HELOC balance (variable rate). Interest is paid from cash flow each year.
 HELOC,Setup,heloc_rate_drift_bps_yr,25,number,Annual rate increase in basis points per year (e.g. 25 = +0.25%/yr). Models a rising-rate environment over the draw period.
@@ -119,7 +119,7 @@ Withdrawal Policy,Spousal Rollover,decedent_balances_pass_to_survivor,TRUE,boole
 "# -- Forced Roth Conversions: source account, year, and amount --",,,,,,,
 Forced Actions,Roth Conversion 1,source_account,Member_2_IRA,choice,Member_1_401k | Member_1_IRA | Member_2_IRA; pre-tax account to convert from,,
 Forced Actions,Roth Conversion 1,year,2026,year,Calendar year the forced conversion is applied,,
-Forced Actions,Roth Conversion 1,amount,"$125,000",USD,Dollar amount to convert from the selected account to that owner’s Roth account,,
+Forced Actions,Roth Conversion 1,amount,"$103,750",USD,Dollar amount to convert from the selected account to that owner’s Roth account,,
 ,,,,,,,
 ,,,,,,,
 Scenarios,Base,description,as-modeled plan,,the base case is the plan as built from all inputs above,
@@ -127,10 +127,10 @@ Scenarios,Allocation User Defined,allocation_selection_mode,user_target,choice,W
 Scenarios,Allocation Optimizer Defined,allocation_selection_mode,optimizer_recommendation,choice,What-if: change allocation scenario to use the optimizer-defined allocation; scenario analysis applies the allocation-implied expected return/volatility.,
 Scenarios,Retire Later,member_1_retire_year,2029,year,Member 1 retires 2029 vs 2027 base case (2 years later),
 Scenarios,Retire Later,income_growth_rate_override,0.00%,rate,Income growth in extension years (0% = flat income matching final base year; use earn_inc to match base growth),
-Scenarios,Retire Later,salary_override,"$50,000",dollars,S-Corp W-2 salary in extension years; lower reflects reduced hours / part-time practice,
+Scenarios,Retire Later,salary_override,"$41,500",dollars,S-Corp W-2 salary in extension years; lower reflects reduced hours / part-time practice,
 Scenarios,Higher Spending,spend_multiplier,1.2,multiplier,what-if: base spending 20% higher every year,
 Scenarios,Downsize Home,home_downsize_year,2035,year,what-if: sell and downsize in this year (blank = no downsize),
-Scenarios,Downsize Home,home_downsize_net_proceeds,"$400,000",USD,net liquid proceeds added if downsizing,
+Scenarios,Downsize Home,home_downsize_net_proceeds,"$332,000",USD,net liquid proceeds added if downsizing,
 Scenarios,Sell Home,home_sale_year,2045,year,Year of planned home sale in this scenario,
 Scenarios,Sell Home,home_sale_proceeds_account,Member_2_Trust,account,Account to receive net proceeds,
 Scenarios,High Inflation,inflation_override,4.50%,pct,what-if: sustained 4.5% general inflation regime,
@@ -156,15 +156,15 @@ Scenarios,Divorce_QDRO_Member1IRA,account_name,Member_1_IRA,,,
 Scenarios,Divorce_QDRO_Member1IRA,transfer_pct,50.00%,pct,,
 Scenarios,Divorce_QDRO_Member1IRA,transfer_amount,0,USD,use pct,
 Scenarios,Divorce_QDRO_Member1IRA,transfer_year,2030,year,,
-Scenarios,Divorce_Alimony,monthly_amount,"$5,000",USD/mo,paid by Member 1,
+Scenarios,Divorce_Alimony,monthly_amount,"$4,150",USD/mo,paid by Member 1,
 Scenarios,Divorce_Alimony,start_year,2031,year,,
 Scenarios,Divorce_Alimony,end_year,2040,year,,
 Scenarios,Divorce_Alimony,payor,Husband,,,
 Scenarios,Divorce_Alimony,taxable_pre_2019_rules,FALSE,boolean,TCJA neutral,
-Scenarios,Divorce_Property,amount,"$500,000",USD,,
+Scenarios,Divorce_Property,amount,"$415,000",USD,,
 Scenarios,Divorce_Property,year,2030,year,,
 Scenarios,Divorce_Property,from_account,Member_1_Trust,,,
-Scenarios,Divorce_Health,cobra_monthly,"$1,500",USD/mo,,
+Scenarios,Divorce_Health,cobra_monthly,"$1,245",USD/mo,,
 Scenarios,Divorce_Health,cobra_end_year,2032,year,,
 Withdrawal Policy,Roth Conversion,roth_tax_discount_rate,2.50%,percent,Present-value discount rate for lifetime taxes in Roth optimizer scoring.,
 Withdrawal Policy,Roth Conversion,roth_conversion_target_bracket_base_year,22.00%,choice,Fill to top of this bracket through CONV_END_YR
