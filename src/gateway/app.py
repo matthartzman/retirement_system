@@ -39,7 +39,10 @@ PAGES = {"login": "login.html", "enrol": "enrol.html", "account": "account.html"
 # Deny by default: every path under these prefixes (compared case-insensitively, and as a prefix so a sibling such as
 # /gateway/administrator is refused too) needs an active admin session. The gate checks this before any route runs.
 ADMIN_PREFIXES = ("/gateway/admin", "/api/auth/admin", "/gateway/users")
-STATIC = {"gateway.js": "text/javascript; charset=utf-8", "gateway.css": "text/css; charset=utf-8"}
+STATIC = {"gateway.js": "text/javascript; charset=utf-8", "gateway.css": "text/css; charset=utf-8",
+          "tokens.css": "text/css; charset=utf-8"}
+# The shared design tokens of all four apps live with the planner frontend.
+TOKENS_CSS = Path(__file__).resolve().parents[2] / "frontend" / "shared" / "tokens.css"
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 BODY_TYPES = frozenset({"application/json", "text/plain"})
 # data: images only for the enrollment QR code, which is drawn here as an SVG data URI (no remote images).
@@ -240,7 +243,7 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
 
     def _page(name: str) -> Response:
         if name not in page_cache:
-            page_cache[name] = (PAGES_DIR / name).read_text(encoding="utf-8")
+            page_cache[name] = (TOKENS_CSS if name == "tokens.css" else PAGES_DIR / name).read_text(encoding="utf-8")
         ctype = STATIC.get(name, "text/html; charset=utf-8")
         return Response(page_cache[name], content_type=ctype)
 

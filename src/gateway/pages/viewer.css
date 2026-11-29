@@ -14,7 +14,7 @@
 .panel dd { margin: 0; }
 .table-wrap { overflow-x: auto; }
 .table-wrap table { border-collapse: collapse; font-size: 13px; }
-.table-wrap th, .table-wrap td { border-bottom: 1px solid #eee; padding: 2px 8px; text-align: left; }
-.note { color: #666; font-size: 13px; }
+.table-wrap th, .table-wrap td { border-bottom: 1px solid var(--line); padding: 2px 8px; text-align: left; }
+.note { color: var(--muted); font-size: 13px; }
 .share-list { list-style: none; padding: 0; }
 .share-list li { margin: 6px 0; }

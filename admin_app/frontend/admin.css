@@ -16,8 +16,8 @@ dialog h2 { font-size: 16px; margin: 0 0 12px; }
 .sec > summary, .acts > summary { cursor: pointer; font-weight: 600; padding: 8px 0; } .secbody { padding-bottom: 8px; } .acts > summary { font-weight: 400; }
 .tog { display: flex; align-items: center; gap: 10px; margin: 8px 0; cursor: pointer; }
 .tog input { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
-.tog input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px rgba(0,0,0,.25); transition: transform .15s; } .tog input:checked { background: #2563eb; } .tog input:checked::after { transform: translateX(16px); }
-.tog input:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.tog input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px rgba(0,0,0,.25); transition: transform .15s; } .tog input:checked { background: var(--accent); } .tog input:checked::after { transform: translateX(16px); }
+.tog input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 520px) { .row2, .row3 { grid-template-columns: 1fr; } } @media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
 .err { color: var(--bad); min-height: 1.2em; font-size: 13px; } .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dact { display: flex; gap: 8px; margin-left: auto; } 

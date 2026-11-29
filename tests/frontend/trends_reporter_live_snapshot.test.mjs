@@ -67,7 +67,7 @@ describe("view toggle", () => {
   });
   test("the $ | % toggle fills only the active side", () => {
     assert.match(html, /<span class="seg seg-dollars" aria-hidden="true">\$<\/span><span class="seg seg-percent" aria-hidden="true">%<\/span>/);
-    assert.match(html, /#moneyToggle\[aria-pressed="false"\] \.seg-dollars, #moneyToggle\[aria-pressed="true"\] \.seg-percent \{ background: #2563eb/);
+    assert.match(html, /#moneyToggle\[aria-pressed="false"\] \.seg-dollars, #moneyToggle\[aria-pressed="true"\] \.seg-percent \{ background: var\(--accent\)/);
     assert.doesNotMatch(html, /#moneyToggle\[aria-pressed="true"\] \{ background/);
   });
   test("the Trends page publishes its scope for Current Snapshot", () => {
