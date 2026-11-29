@@ -388,6 +388,20 @@ Ad-hoc scripts (heredocs, `python -c`, PowerShell here-strings) have repeatedly 
 - **Preserve line endings.** The repo stores LF; this Windows checkout is CRLF via `core.autocrlf`. Scripts must read and write with `newline=''` (or in binary mode) and keep the file's existing ending, never mix. Don't hand-convert a file to CRLF.
 - If the hook reports a finding, fix the file before doing anything else.
 
+### Documentation freshness checks (system review 2026-11-28, W1-07)
+
+Ordinary pytest files, so they run in the normal suite and in `tools/fast_gates.py` (which fetches
+`origin/main` first). Calendar rules are marked `nightly`: the daily `.github/workflows/nightly.yml` run
+fails on them, a push never does.
+
+| Check | File | What fails |
+|---|---|---|
+| Generated documents | `tests/test_documentation_generated_files_regression.py` | `FEATURE_CATALOG.md`, `API_ROUTES.md` or `DOCUMENTATION_INDEX.md` is stale; rerun its `tools/generate_*.py` |
+| Registry coverage | `tests/test_documentation_freshness_regression.py` | A nav step missing from the catalog; a launcher or `-m` subcommand not named in `README.md` or `OPERATIONS_RUNBOOK.md` section 8; `future/` holding implemented work; a living document without `Last verified:` (nightly: older than 120 days; open plans untouched for 60) |
+| Docs impact | `tests/test_documentation_docs_impact_regression.py` | A nav step, route, launcher, golden pin or `reference_src/` change without its mapped document (and that document's `Last verified` bump); escape with a commit line `Docs-Impact: <item> — <reason>` |
+| Field-help ratchet | `tests/test_field_help_coverage_ratchet_regression.py` | More schema fields without curated help than the ceiling; lower the ceiling when coverage improves |
+| Copy lint | `tests/test_help_copy_lint_regression.py` | More help or notice texts with snake_case, undefined abbreviations or a reading grade above 8 than the ceilings |
+
 ## 5. Reference data slices
 
 Source: `documentation/archive/reference/REFERENCE_DB_SLICES.md` (archived; merged here 2026-11-28).

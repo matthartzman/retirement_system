@@ -24,7 +24,9 @@ def _object_keys(text: str, opener: str) -> set[str]:
 
 
 def uncovered_labels() -> list[str]:
-    curated = _object_keys((JS / "dashboard.js").read_text(encoding="utf-8"), "const FIELD_GUIDANCE_OVERRIDES = {")
+    from tests._decomp_dashboard import dashboard_js_text
+
+    curated = _object_keys(dashboard_js_text(), "const FIELD_GUIDANCE_OVERRIDES = {")
     curated |= set(re.findall(r'l === "(\w+)"', (JS / "dashboard_decomp_field_guidance.js").read_text(encoding="utf-8")))
     help_fields = _object_keys((JS / "help_registry.js").read_text(encoding="utf-8"), "export const HELP_FIELDS = {")
     with open(ROOT / "reference_src" / "schema.csv", encoding="utf-8", newline="") as fh:
