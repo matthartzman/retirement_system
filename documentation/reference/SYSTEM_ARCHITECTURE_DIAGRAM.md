@@ -59,7 +59,7 @@ From `requirements.txt` (the authoritative declared list):
 
 - `numpy>=1.26,<3`
 - `scipy>=1.10,<2`
-- `lxml>=4.9,<7`
+- `lxml>=4.9,<7,!=6.2.1`
 - `openpyxl>=3.1,<4`
 - `pywebview>=4.0,<7`
 - `keyring>=24,<26`
