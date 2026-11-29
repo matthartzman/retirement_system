@@ -339,7 +339,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 4. `js/remote_mode.js?v=1`
 5. `js/remote_files.js?v=1`
 6. `js/text_size.js?v=1`
-7. `js/help_registry.js?v=4`
+7. `js/help_registry.js?v=5`
 8. `js/api_client.js?v=2`
 9. `js/app_store.js?v=2`
 10. `js/navigation.js?v=4`
@@ -360,7 +360,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 25. `js/dashboard_decomp_save_errors.js?v=1`
 26. `js/dashboard_decomp_row_routing.js?v=1`
 27. `js/dashboard_decomp_field_render.js?v=1`
-28. `js/dashboard_decomp_field_guidance.js?v=2`
+28. `js/dashboard_decomp_field_guidance.js?v=3`
 29. `js/dashboard_decomp_allocation_policy.js?v=1`
 30. `js/dashboard_decomp_nav_context.js?v=1`
 31. `js/dashboard_decomp_detailed_results.js?v=1`
@@ -380,16 +380,16 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 45. `js/dashboard_decomp_large_discretionary.js?v=2`
 46. `js/dashboard_decomp_death_benefits.js?v=1`
 47. `js/dashboard_decomp_mc_stress_options.js?v=1`
-48. `js/dashboard_decomp_checklist_closeout.js?v=2`
+48. `js/dashboard_decomp_checklist_closeout.js?v=4`
 49. `js/dashboard_decomp_plan_switcher.js?v=1`
-50. `js/dashboard_decomp_conversion.js?v=1`
+50. `js/dashboard_decomp_conversion.js?v=2`
 51. `js/dashboard_decomp_allocation_optimizer.js?v=1`
 52. `js/dashboard_decomp_strategy_workspace.js?v=1`
 53. `js/dashboard_decomp_ytd_and_plan_folder_io.js?v=1`
 54. `js/dashboard_plan_folder_io.js?v=1`
 55. `js/dashboard_decomp_focus_restore.js?v=1`
 56. `js/dashboard_decomp_field_choice_help.js?v=1`
-57. `js/dashboard.js?v=64`
+57. `js/dashboard.js?v=66`
 58. `js/dashboard_decomp_workbook_formatting.js?v=2`
 59. `js/dashboard_decomp_plan_features.js?v=2`
 60. `js/dashboard_decomp_plan_tiers.js?v=1`

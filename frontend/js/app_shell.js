@@ -69,10 +69,38 @@ registerAction("toggleHeaderMenu", (el) => {
   el.setAttribute("aria-expanded", open ? "true" : "false");
 });
 
+// WCAG 4.1.2 / 3.3.2 (W2-06 audit): many table renderers emit bare <select>/<input> cells. After each
+// render, a control with no accessible name gets one from its column header and its row's first cell.
+export function labelTableControls(root) {
+  const scope = root || document.getElementById("mainPane");
+  if (!scope || !scope.querySelectorAll) return 0;
+  let n = 0;
+  for (const el of scope.querySelectorAll("table select, table input:not([type=hidden]), table textarea")) {
+    if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.closest("label")) continue;
+    if (el.id && scope.querySelector(`label[for="${CSS.escape(el.id)}"]`)) continue;
+    const cell = el.closest("td,th");
+    const row = el.closest("tr");
+    const table = el.closest("table");
+    if (!cell || !row || !table) continue;
+    const head = table.querySelector("thead tr") || table.querySelector("tr");
+    const col = head && head !== row ? head.children[cell.cellIndex] : null;
+    const colName = (col ? col.textContent : "").trim();
+    const first = row.children[0];
+    const rowName = first && first !== cell ? first.textContent.trim() : "";
+    const name = [colName, rowName || `row ${row.rowIndex}`].filter(Boolean).join(", ");
+    if (name) {
+      el.setAttribute("aria-label", name.slice(0, 80));
+      n++;
+    }
+  }
+  return n;
+}
+
 // A page-wide keyboard shortcut is not a template handler, so it listens directly; the Help
 // button's state follows the body class whichever control opened or closed the pane.
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   document.addEventListener("keydown", (e) => onShortcutKey(null, e));
   if (typeof MutationObserver === "function" && document.body)
     new MutationObserver(syncHelpButton).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (window.RPHooks) window.RPHooks.after("renderMain", () => labelTableControls(), 950);
 }
