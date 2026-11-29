@@ -45,7 +45,7 @@ describe("ssClaimAgeFromDate", () => {
     // reaches the module-scope `rows` findEditableRow reads (see
     // housing_cost_reestimate.test.mjs for the same pattern).
     sandbox.window.rows = [
-      { section: "Household", subsection: "", label: "member_1_dob", value: "8/3/1962" },
+      { section: "Household", subsection: "", label: "member_1_dob", value: "8/14/1962" },
     ];
     const claimDateRow = { value: "1/2028" };
     // 2028 claim year - 1962 birth year = 66

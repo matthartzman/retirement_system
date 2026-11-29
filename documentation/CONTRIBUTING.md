@@ -401,6 +401,7 @@ fails on them, a push never does.
 | Docs impact | `tests/test_documentation_docs_impact_regression.py` | A nav step, route, launcher, golden pin or `reference_src/` change without its mapped document (and that document's `Last verified` bump); escape with a commit line `Docs-Impact: <item> — <reason>` |
 | Field-help ratchet | `tests/test_field_help_coverage_ratchet_regression.py` | More schema fields without curated help than the ceiling; lower the ceiling when coverage improves |
 | Copy lint | `tests/test_help_copy_lint_regression.py` | More help or notice texts with snake_case, undefined abbreviations or a reading grade above 8 than the ceilings |
+| Personal-data scan | `tools/check_personal_data.py` (in `fast_gates.py`, falling ceiling `PERSONAL_DATA_CEILING`) | A user-profile path, e-mail, phone, SSN or street address in any tracked file, archive included; locally also the household's real names and birth dates from the ignored `local_state/personal_data.local.txt`. Mark a synthetic line `pii-scan: ok`; never commit the list |
 
 ## 5. Reference data slices
 
@@ -500,7 +501,7 @@ not meant for per-plan editing).
 
 Executed via the browser preview (`preview_*` tools) against a locally-running dev server, driving the actual guided-navigation UI end to end (via `editValue()`/`renderMain()`/`saveAll()`/`runBuild()` — the same functions the real UI's own click handlers call). Test data: "Alex Tester" / "Jordan Tester", MFJ, Illinois, retiring 2027/2028.
 
-**Important safety note**: this ran against the same local SQLite-backed workspace as the real, live plan (not an isolated sandbox), since the app has no built-in isolated test mode. Before starting, an independent safety copy of `local_state/retirement_system_v10.db` was taken, and `input/*.csv`/`output/*` were git-tracked with a clean baseline. After the test, the SQLite DB was restored from the safety copy and all `input/`/`output/` files were restored via `git checkout`. Verified post-restore: real household names ("Matthew"/"Patricia") and all 1,345 real YTD transactions intact.
+**Important safety note**: this ran against the same local SQLite-backed workspace as the real, live plan (not an isolated sandbox), since the app has no built-in isolated test mode. Before starting, an independent safety copy of `local_state/retirement_system_v10.db` was taken, and `input/*.csv`/`output/*` were git-tracked with a clean baseline. After the test, the SQLite DB was restored from the safety copy and all `input/`/`output/` files were restored via `git checkout`. Verified post-restore: real household names ("Daniel"/"Susan") and all 1,345 real YTD transactions intact.
 
 #### Result summary
 

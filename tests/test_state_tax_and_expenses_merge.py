@@ -29,7 +29,7 @@ CONFIG = {
     'home_val': 500_000, 'home_appr': 0.03,
     'il_exempt': 4_000_000,
     'residency_target_state': '',
-    'h_name': 'Matthew', 'w_name': 'Patricia',
+    'h_name': 'Daniel', 'w_name': 'Susan',
     'state': 'Illinois',
     'current_auto_insurance_annual': 2_000,
     'current_homeowners_insurance_annual': 1_800,

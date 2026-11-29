@@ -379,7 +379,7 @@ data folder or the install folder; the key is never inside the backup folder; `C
    {"log_file": "C:/RetirementPlanner/state/logs/gateway.log",
     "argv": ["--db", "C:/RetirementPlanner/state/gateway.db",
              "--funnel-port", "5065",
-             "--public-origin", "https://hartzmanpc72024.<tailnet>.ts.net:8443",
+             "--public-origin", "https://examplepc.<tailnet>.ts.net:8443",
              "--data-root", "C:/RetirementPlanner/data",
              "--launcher", "per-account",
              "--install-dir", "C:/RetirementPlanner/app",

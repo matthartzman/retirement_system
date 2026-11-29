@@ -137,7 +137,7 @@ def test_verification_difference_blocks_done_marker_and_activation(ws, monkeypat
     assert again.backup["reused"] and again.backup["path"] == res.backup["path"]  # retries do not pile up copies
     assert again.plan_replaced and again.plan_backup and (ws / again.plan_backup).is_file()
     with PlanStore.open(live, create=False, readonly=True) as store:
-        assert store.get_meta(runner.DONE_MARKER) and store.find_rows("Household", "", "member_1_name")[-1]["value"] == "Matthew"
+        assert store.get_meta(runner.DONE_MARKER) and store.find_rows("Household", "", "member_1_name")[-1]["value"] == "Daniel"
         assert "accepted=0" in store.get_meta(runner.VERIFIED_MARKER)
     with PlanStore.open(ws / again.plan_backup, create=False, readonly=True) as store:
         assert store.find_rows("Withdrawal Policy", "Order", "placeholder")  # the old live plan, kept
@@ -292,7 +292,7 @@ def test_killed_mid_run_leaves_originals_and_live_plan_and_rerun_finishes(ws, po
     if point == "install":
         # The verified copy replaced the live plan as a whole; no done marker yet.
         assert after["markers"][runner.VERIFIED_MARKER] and after["markers"][runner.DONE_MARKER] is None
-        assert after["rows"]["Household"][""]["member_1_name"] == "Matthew"
+        assert after["rows"]["Household"][""]["member_1_name"] == "Daniel"
     else:
         assert after == before_live  # the live plan is exactly as it was
     plan_registry.invalidate()
@@ -327,7 +327,7 @@ def test_result_is_machine_readable_and_privacy_safe(ws):
     assert d["backup"]["path"].startswith("backups/pre_conversion_") and d["backup"]["verified"]
     assert [s["step"] for s in d["steps"]] == ["SRC", "C3", "C3b", "C4a", "C4b", "C4c", "C6a", "T8", "C6a.flags", "C6b", "C6c"]
     text = json.dumps(res.summary())
-    for value in ("Matthew", "Illinois"):  # plan values never reach the stored summary
+    for value in ("Daniel", "Illinois"):  # plan values never reach the stored summary
         assert value not in text
 
 

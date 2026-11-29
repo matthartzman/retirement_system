@@ -130,9 +130,9 @@ then removed by a separate cleanup script and verified gone (`net user`, `C:\Use
 | Account A reads its own folder | Yes. |
 | Account A reads account B's folder / file | **Denied** (and B cannot read A). |
 | Account reads an admin-only "gateway" folder / `gateway.db` stand-in | **Denied.** |
-| Account reads the owner's profile `C:\Users\MattHartzman` | **Denied.** |
+| Account reads the owner's profile `C:\Users\<user>` | **Denied.** |
 | Account writes into the shared runtime folder | **Denied** (read-only runtime works). |
-| Account runs the owner's own Python (under `C:\Users\MattHartzman\AppData`) | **Access denied.** A shared install location is required (confirms Decision 7). |
+| Account runs the owner's own Python (under `C:\Users\<user>\AppData`) | **Access denied.** A shared install location is required (confirms Decision 7). |
 | **Account reads the repo `C:\RetirementPlanning\Version 12` (owner's real data, `plan.rpx`, `input/`)** | **READABLE.** Both standard accounts could list it, because a folder created under `C:\` inherits read access for all users. |
 
 The last row is the main finding: **being a separate account does not protect anything that sits in an ordinary

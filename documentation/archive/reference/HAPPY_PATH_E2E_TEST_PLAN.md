@@ -47,7 +47,7 @@ not meant for per-plan editing).
 
 Executed via the browser preview (`preview_*` tools) against a locally-running dev server, driving the actual guided-navigation UI end to end (via `editValue()`/`renderMain()`/`saveAll()`/`runBuild()` — the same functions the real UI's own click handlers call). Test data: "Alex Tester" / "Jordan Tester", MFJ, Illinois, retiring 2027/2028.
 
-**Important safety note**: this ran against the same local SQLite-backed workspace as the real, live plan (not an isolated sandbox), since the app has no built-in isolated test mode. Before starting, an independent safety copy of `local_state/retirement_system_v10.db` was taken, and `input/*.csv`/`output/*` were git-tracked with a clean baseline. After the test, the SQLite DB was restored from the safety copy and all `input/`/`output/` files were restored via `git checkout`. Verified post-restore: real household names ("Matthew"/"Patricia") and all 1,345 real YTD transactions intact.
+**Important safety note**: this ran against the same local SQLite-backed workspace as the real, live plan (not an isolated sandbox), since the app has no built-in isolated test mode. Before starting, an independent safety copy of `local_state/retirement_system_v10.db` was taken, and `input/*.csv`/`output/*` were git-tracked with a clean baseline. After the test, the SQLite DB was restored from the safety copy and all `input/`/`output/` files were restored via `git checkout`. Verified post-restore: real household names ("Daniel"/"Susan") and all 1,345 real YTD transactions intact.
 
 ### Result summary
 

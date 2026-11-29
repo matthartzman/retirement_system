@@ -31,6 +31,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PERSONAL_DATA_CEILING = 3
 _ENGINE_IMPORT = re.compile(r"^\s*(import|from)\s+(src|numpy|openpyxl|scipy|matplotlib)", re.M)
 
 # Always run, even if the import heuristic would classify them as non-static:
@@ -96,6 +97,9 @@ def main() -> int:
     py = sys.executable
     gates = [
         ("Account-number scan", [py, "tools/check_no_account_numbers.py"]),
+        # Falling ceiling: lower it whenever the scan reports fewer hits (W1-10). The 3 known hits need the
+        # owner's local list: the package author and two guard tests that assert the surname never leaks.
+        ("Personal-data scan", [py, "tools/check_personal_data.py", "--max", str(PERSONAL_DATA_CEILING)]),
         ("Text hygiene (control chars, line endings)", [py, "tools/check_text_hygiene.py"]),
         ("ruff", [py, "-m", "ruff", "check", "src/", "tests/"]),
         (

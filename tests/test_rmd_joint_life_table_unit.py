@@ -53,21 +53,21 @@ def test_spouse_is_sole_beneficiary_defaults_false_with_no_titling_on_file():
     # all now defaults to False -- the household must explicitly designate
     # the spouse to get the more favorable divisor.
     c = {"account_titling": {}}
-    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Patricia") is False
+    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Susan") is False
 
 
 def test_spouse_is_sole_beneficiary_false_when_titling_names_someone_else():
     c = {"account_titling": {
         "Member_1_IRA": {"primary_beneficiary": "Our Family Trust"},
     }}
-    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Patricia") is False
+    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Susan") is False
 
 
 def test_spouse_is_sole_beneficiary_true_when_titling_names_the_spouse():
     c = {"account_titling": {
-        "Member_1_IRA": {"primary_beneficiary": "Patricia"},
+        "Member_1_IRA": {"primary_beneficiary": "Susan"},
     }}
-    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Patricia") is True
+    assert pe._spouse_is_sole_beneficiary(c, ["Member_1_IRA"], "Susan") is True
 
 
 def test_compute_rmds_applies_joint_life_table_for_a_much_younger_spouse():
@@ -76,9 +76,9 @@ def test_compute_rmds_applies_joint_life_table_for_a_much_younger_spouse():
             {"id": "Member_1_IRA", "owner_idx": 0, "tax": "pre_tax", "rmd": True},
         ],
         "rmd_start_age": 75,
-        "account_titling": {"Member_1_IRA": {"primary_beneficiary": "Patricia"}},
-        "h_name": "Matthew",
-        "w_name": "Patricia",
+        "account_titling": {"Member_1_IRA": {"primary_beneficiary": "Susan"}},
+        "h_name": "Daniel",
+        "w_name": "Susan",
     }
     bal = {"Member_1_IRA": 1_000_000.0}
     # h is 80, w is 65 -- a 15-year gap, EXPLICITLY titled to the spouse
@@ -99,8 +99,8 @@ def test_compute_rmds_uses_uniform_lifetime_for_a_much_younger_spouse_with_no_ti
         ],
         "rmd_start_age": 75,
         "account_titling": {},
-        "h_name": "Matthew",
-        "w_name": "Patricia",
+        "h_name": "Daniel",
+        "w_name": "Susan",
     }
     bal = {"Member_1_IRA": 1_000_000.0}
     result = pe.compute_rmds(c, bal, 2026, 80, 65, True, True)
@@ -115,8 +115,8 @@ def test_compute_rmds_falls_back_to_uniform_lifetime_when_spouse_gap_is_ten_or_l
         ],
         "rmd_start_age": 75,
         "account_titling": {},
-        "h_name": "Matthew",
-        "w_name": "Patricia",
+        "h_name": "Daniel",
+        "w_name": "Susan",
     }
     bal = {"Member_1_IRA": 1_000_000.0}
     result = pe.compute_rmds(c, bal, 2026, 80, 72, True, True)  # 8-year gap

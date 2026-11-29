@@ -90,38 +90,38 @@ def test_tax_rates_settings_file_overrides(tmp_path):
 
 def test_tax_settings_carry_annuity_basis_and_overrides(tmp_path):
     (tmp_path / "live_snapshot_settings.json").write_text(json.dumps(
-        {"annuity_basis": {"Annuity - Matt": "120,000"}, "non_liquid_tax": {"Pension - Pat": "none", "Bad": "maybe"}}))
+        {"annuity_basis": {"Annuity - Dan": "120,000"}, "non_liquid_tax": {"Pension - Sue": "none", "Bad": "maybe"}}))
     rates = ls.tax_rates(tmp_path)
-    assert rates["annuity_basis"] == {"Annuity - Matt": 120000.0}
-    assert rates["non_liquid_tax"] == {"Pension - Pat": "none"}
+    assert rates["annuity_basis"] == {"Annuity - Dan": 120000.0}
+    assert rates["non_liquid_tax"] == {"Pension - Sue": "none"}
 
 
 # ---- friendly account labels ----
 
 def test_household_nicknames_fall_back_to_first_name():
-    plan = {("Household", "", "member_1_nickname"): "Matt", ("Household", "", "member_1_name"): "Matthew Hartzman",
-            ("Household", "", "member_2_name"): "Patricia Hartzman"}
-    assert ls.household_nicknames(plan) == {"h_nick": "Matt", "w_nick": "Patricia"}
+    plan = {("Household", "", "member_1_nickname"): "Dan", ("Household", "", "member_1_name"): "Daniel Reyes",
+            ("Household", "", "member_2_name"): "Susan Reyes"}
+    assert ls.household_nicknames(plan) == {"h_nick": "Dan", "w_nick": "Susan"}
 
 
 def test_account_labels_use_the_planner_display_rule():
-    people = {"h_nick": "Matt", "w_nick": "Pat"}
+    people = {"h_nick": "Dan", "w_nick": "Sue"}
     labels = ls.account_labels(["Member_1_401k", " Member_2_Roth ", "Family_Checking", "", None], people)
-    assert labels == {"Family_Checking": "Family Checking", "Member_1_401k": "Matt 401k", "Member_2_Roth": "Pat Roth"}
+    assert labels == {"Family_Checking": "Family Checking", "Member_1_401k": "Dan 401k", "Member_2_Roth": "Sue Roth"}
 
 
 def test_build_ships_a_label_for_every_holdings_account(data_dir):
     fake = FakeQuotes({**QUOTES, **INDEX_QUOTES})
-    out = ls.build(inputs={**INPUTS, "people": {"h_nick": "Matt", "w_nick": "Pat"}}, quote_cache=fake, data_dir=data_dir,
+    out = ls.build(inputs={**INPUTS, "people": {"h_nick": "Dan", "w_nick": "Sue"}}, quote_cache=fake, data_dir=data_dir,
                    now=NOW, previous_close_lookup=lambda symbols, today: {})
     accounts = {str(l["account"]).strip() for l in LOTS}
     assert set(out["account_labels"]) == accounts
-    assert out["account_labels"]["Member_1_IRA"] == "Matt IRA"
+    assert out["account_labels"]["Member_1_IRA"] == "Dan IRA"
 
 
 def test_build_fetches_closes_only_for_balances_older_than_the_previous_session(data_dir):
     asked = []
-    monarch = {**MONARCH, "by_account": [{**r, "as_of": "2026-10-22"} if r["account"] == "IRA - Matt" else r
+    monarch = {**MONARCH, "by_account": [{**r, "as_of": "2026-10-22"} if r["account"] == "IRA - Dan" else r
                                          for r in MONARCH["by_account"]]}
 
     def close_lookup(symbols, day):

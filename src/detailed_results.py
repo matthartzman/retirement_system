@@ -705,8 +705,11 @@ def _chart_dashboard_projection_fallback(wb: Any) -> tuple[list[dict[str, Any]],
 
     cash = _find_visible_sheet(wb, "cash flow", "projection")
     if cash is not None:
+        # The Social Security headers carry each member's nickname ("<name> SS"), so read them from the sheet.
+        ss_headers = [str(ws_val) for ws_val in (cash.cell(2, col).value for col in range(1, cash.max_column + 1))
+                      if str(ws_val or "").endswith(" SS")]
         income_labels = [
-            "Earned", "Matthew SS", "Patricia SS", "Pension", "W Single Ann", "W Joint Ann",
+            "Earned", *ss_headers, "Pension", "W Single Ann", "W Joint Ann",
             "H Single Ann", "H Joint Ann", "Note P+I", "RMD Dist", "Σ Draws",
         ]
         years, series = _series_from_named_headers(cash, year_col=1, header_row=2, start_row=3, labels=income_labels)

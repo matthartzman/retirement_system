@@ -32,6 +32,7 @@ from .workbook_common import (
     write_hdr,
 )
 from ..person_labels import display_accounts_in_text as _display_accounts_in_text
+from ..person_labels import member_nick
 from .. import strategy_sweep
 from ..core import state_retirement_exclusion_count
 from ..projection_stages.income import pte_first_year as _pte_first_year
@@ -160,7 +161,7 @@ def build_sheet9(ws, c, rows):
 
     # S-Corp vs LLC comparison section
     r += 1
-    section_title(ws, r, 'S-CORPORATION vs. LLC — ENTITY COMPARISON FOR MATTHEW', bg='2E75B6', span=8); r += 1
+    section_title(ws, r, f'S-CORPORATION vs. LLC — ENTITY COMPARISON FOR {str(member_nick(c, "member_1")).upper()}', bg='2E75B6', span=8); r += 1
 
     # Current entity detection
     entity = c.get('entity','s_corp')

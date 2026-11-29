@@ -76,7 +76,7 @@ def test_html_dashboard_reads_hidden_chart_source_sheet_when_visible_dashboard_i
     # Header row matches build_sheet8 helper layout.
     for col, label in enumerate(["Year", "Annuities & Pension", "Pre-Tax IRA/401k", "Roth", "Trust", "HSA", "Home Equity", "Other Assets", "Total NW"], start=1):
         data.cell(4, col, label)
-    for col, label in enumerate(["Year", "Earned Income", "Matthew SS", "Patricia SS", "Pension", "Wife Single Ann", "Wife Joint Ann", "Husband Single Ann", "Husband Joint Ann", "Note P+I", "RMD", "Trust Draw", "HSA Draw", "Roth Draw", "IRA Draw", "Home Equity Draw", "Σ Income"], start=11):
+    for col, label in enumerate(["Year", "Earned Income", "Daniel SS", "Susan SS", "Pension", "Wife Single Ann", "Wife Joint Ann", "Husband Single Ann", "Husband Joint Ann", "Note P+I", "RMD", "Trust Draw", "HSA Draw", "Roth Draw", "IRA Draw", "Home Equity Draw", "Σ Income"], start=11):
         data.cell(4, col, label)
     for col, label in enumerate(["Year", "Base Spending", "Rec Extras", "Lump Events", "Mortgage + RE Tax", "Rent", "Federal Tax", "State Tax (IL)", "NIIT", "Payroll Tax", "Σ Spend+Tax"], start=29):
         data.cell(4, col, label)

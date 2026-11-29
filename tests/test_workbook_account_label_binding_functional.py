@@ -50,14 +50,14 @@ def test_net_worth_account_labels_follow_account_ids_not_sorted_bucket_order():
         "taxable_ids": ["Husband_Trust", "Wife_Trust"],
         "hsa_ids": ["Husband_HSA"],
         "account_registry": [
-            {"id": "Husband_401k", "owner_idx": 0, "owner_name": "Matthew", "acct_type": "401k", "tax": "pre_tax"},
-            {"id": "Husband_IRA", "owner_idx": 0, "owner_name": "Matthew", "acct_type": "traditional_ira", "tax": "pre_tax"},
-            {"id": "Wife_IRA", "owner_idx": 1, "owner_name": "Patricia", "acct_type": "traditional_ira", "tax": "pre_tax"},
-            {"id": "Husband_Roth", "owner_idx": 0, "owner_name": "Matthew", "acct_type": "roth_ira", "tax": "roth"},
-            {"id": "Wife_Roth", "owner_idx": 1, "owner_name": "Patricia", "acct_type": "roth_ira", "tax": "roth"},
-            {"id": "Husband_Trust", "owner_idx": 0, "owner_name": "Matthew", "acct_type": "trust", "tax": "taxable"},
-            {"id": "Wife_Trust", "owner_idx": 1, "owner_name": "Patricia", "acct_type": "trust", "tax": "taxable"},
-            {"id": "Husband_HSA", "owner_idx": 0, "owner_name": "Matthew", "acct_type": "hsa", "tax": "hsa"},
+            {"id": "Husband_401k", "owner_idx": 0, "owner_name": "Daniel", "acct_type": "401k", "tax": "pre_tax"},
+            {"id": "Husband_IRA", "owner_idx": 0, "owner_name": "Daniel", "acct_type": "traditional_ira", "tax": "pre_tax"},
+            {"id": "Wife_IRA", "owner_idx": 1, "owner_name": "Susan", "acct_type": "traditional_ira", "tax": "pre_tax"},
+            {"id": "Husband_Roth", "owner_idx": 0, "owner_name": "Daniel", "acct_type": "roth_ira", "tax": "roth"},
+            {"id": "Wife_Roth", "owner_idx": 1, "owner_name": "Susan", "acct_type": "roth_ira", "tax": "roth"},
+            {"id": "Husband_Trust", "owner_idx": 0, "owner_name": "Daniel", "acct_type": "trust", "tax": "taxable"},
+            {"id": "Wife_Trust", "owner_idx": 1, "owner_name": "Susan", "acct_type": "trust", "tax": "taxable"},
+            {"id": "Husband_HSA", "owner_idx": 0, "owner_name": "Daniel", "acct_type": "hsa", "tax": "hsa"},
         ],
     }
     wb = Workbook()

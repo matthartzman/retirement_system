@@ -362,7 +362,7 @@ def test_chart_dashboard_derives_browser_charts_from_projection_sheets_when_sour
 
     cash = wb.create_sheet('6. Cash Flow Projection')
     cash.append(['Identifiers', None, None, 'INCOME'])
-    cash.append(['Year', 'H Age', 'W Age', 'Earned', 'Matthew SS', 'Patricia SS', 'Pension', 'W Single Ann', 'W Joint Ann', 'H Single Ann', 'H Joint Ann', 'Note P+I', 'RMD Dist', 'Σ Income', 'Roth Conv', 'AGI', 'Taxable Inc', 'Fed Tax', 'State Tax', 'NIIT', 'Spend Base', 'Rec Extra', 'Lump', 'Mortgage + RE Tax', 'Rent', 'Σ Spend', 'H Trust WD', 'W Trust WD', 'Σ Trust', 'HSA WD', 'H Roth WD', 'W Roth WD', 'Σ Roth', 'H IRA RMD', 'H IRA Elec', 'H IRA Total', 'W IRA RMD', 'W IRA Elec', 'W IRA Total', 'Home Eq Tap', 'Σ Draws', 'Surplus', 'NW Check'])
+    cash.append(['Year', 'H Age', 'W Age', 'Earned', 'Daniel SS', 'Susan SS', 'Pension', 'W Single Ann', 'W Joint Ann', 'H Single Ann', 'H Joint Ann', 'Note P+I', 'RMD Dist', 'Σ Income', 'Roth Conv', 'AGI', 'Taxable Inc', 'Fed Tax', 'State Tax', 'NIIT', 'Spend Base', 'Rec Extra', 'Lump', 'Mortgage + RE Tax', 'Rent', 'Σ Spend', 'H Trust WD', 'W Trust WD', 'Σ Trust', 'HSA WD', 'H Roth WD', 'W Roth WD', 'Σ Roth', 'H IRA RMD', 'H IRA Elec', 'H IRA Total', 'W IRA RMD', 'W IRA Elec', 'W IRA Total', 'Home Eq Tap', 'Σ Draws', 'Surplus', 'NW Check'])
     cash.append([2026, 50, 50, 100000, 0, 0, 12000, 0, 0, 0, 0, 5000, 0, 117000, 0, 117000, 100000, 10000, 3000, 0, 80000, 5000, 0, 36000, 0, 121000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -4000, 925000])
     cash.append([2027, 51, 51, 90000, 0, 0, 12000, 0, 0, 0, 0, 5000, 0, 107000, 0, 107000, 95000, 9500, 2800, 0, 83000, 5000, 0, 36000, 0, 124000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -17000, 978000])
 
@@ -399,7 +399,7 @@ def test_stored_results_model_populates_index_sheets_with_source(tmp_path, monke
     ws['A1'] = 'OLD EXCEL CASHFLOW'
     wb.save(workbook)
 
-    c = {'h_name': 'Matt', 'w_name': 'Pat', 'plan_start': 2026, 'plan_end': 2027, 'state': 'IL'}
+    c = {'h_name': 'Dan', 'w_name': 'Sue', 'plan_start': 2026, 'plan_end': 2027, 'state': 'IL'}
     rows = [
         {'year': 2026, 'h_age': 50, 'w_age': 49, 'earned': 100000, 'h_ss': 0, 'w_ss': 0, 'pension': 0, 'wife_single_ann': 0, 'wife_joint_ann': 0, 'h_single_ann': 0, 'h_joint_ann': 0, 'note_princ': 0, 'note_int': 0, 'rmd_total': 0, 'spend_base_yr': 80000, 'rec_extra': 0, 'lump': 0, 'mortgage': 36000, 'rent_yr': 0, 'fed_tax': 10000, 'state_tax': 3000, 'niit': 0, 'total_nw': 1000000, 'ann_nw': 0, 'pretax_nw': 100000, 'roth_nw': 50000, 'trust_nw': 25000, 'hsa_nw': 10000, 'home_equity': 500000, 'other_nw': 0, 'total_tax': 13000, 'agi': 100000, 'taxable_inc': 90000, 'roth_conv': 0, 'surplus': -29000},
         {'year': 2027, 'h_age': 51, 'w_age': 50, 'earned': 100000, 'h_ss': 0, 'w_ss': 0, 'pension': 0, 'wife_single_ann': 0, 'wife_joint_ann': 0, 'h_single_ann': 0, 'h_joint_ann': 0, 'note_princ': 0, 'note_int': 0, 'rmd_total': 0, 'spend_base_yr': 83000, 'rec_extra': 0, 'lump': 0, 'mortgage': 36000, 'rent_yr': 0, 'fed_tax': 9500, 'state_tax': 3000, 'niit': 0, 'total_nw': 1050000, 'ann_nw': 0, 'pretax_nw': 110000, 'roth_nw': 60000, 'trust_nw': 30000, 'hsa_nw': 11000, 'home_equity': 510000, 'other_nw': 0, 'total_tax': 12500, 'agi': 100000, 'taxable_inc': 90000, 'roth_conv': 0, 'surplus': -31500},
@@ -421,7 +421,7 @@ def test_results_model_chart_dashboard_renders_from_model(tmp_path):
     ws['A1'] = 'No chart sources here'
     wb.save(workbook)
 
-    c = {'h_name': 'Matt', 'w_name': 'Pat', 'plan_start': 2026, 'plan_end': 2027, 'state': 'IL'}
+    c = {'h_name': 'Dan', 'w_name': 'Sue', 'plan_start': 2026, 'plan_end': 2027, 'state': 'IL'}
     rows = [
         {'year': 2026, 'h_age': 50, 'w_age': 49, 'earned': 100000, 'spend_base_yr': 80000, 'mortgage': 36000, 'fed_tax': 10000, 'state_tax': 3000, 'total_nw': 1000000, 'pretax_nw': 100000, 'roth_nw': 50000, 'trust_nw': 25000, 'hsa_nw': 10000, 'home_equity': 500000, 'other_nw': 50000},
         {'year': 2027, 'h_age': 51, 'w_age': 50, 'earned': 100000, 'spend_base_yr': 83000, 'mortgage': 36000, 'fed_tax': 9500, 'state_tax': 3000, 'total_nw': 1050000, 'pretax_nw': 110000, 'roth_nw': 60000, 'trust_nw': 30000, 'hsa_nw': 11000, 'home_equity': 510000, 'other_nw': 52000},

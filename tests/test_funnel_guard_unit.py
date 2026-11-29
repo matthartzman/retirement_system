@@ -11,7 +11,7 @@ from src import funnel_guard as fg
 
 pytestmark = pytest.mark.unit
 
-NODE = "hartzmanpc72024.tail1234.ts.net"
+NODE = "examplepc.tail1234.ts.net"
 
 
 def _status(web: dict, funnel: bool = True) -> dict:
