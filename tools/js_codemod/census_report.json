@@ -39,7 +39,6 @@
     "expandAllDetailGroups",
     "fetchWithTimeout",
     "fieldConnection",
-    "fieldDefaultMeaning",
     "fieldFinderCategoryName",
     "fieldFinderCategoryOrder",
     "fieldLabelNoteHtml",
@@ -3400,12 +3399,6 @@
     },
     {
       "name": "fieldConnection",
-      "file": "frontend/js/dashboard_decomp_field_guidance.js",
-      "kind": "call",
-      "scope": "inside-function"
-    },
-    {
-      "name": "fieldDefaultMeaning",
       "file": "frontend/js/dashboard_decomp_field_guidance.js",
       "kind": "call",
       "scope": "inside-function"

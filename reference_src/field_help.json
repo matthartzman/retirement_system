@@ -34,6 +34,11 @@
     "impact": "When enabled, if education isn't fully used, leftover balances can roll into a Roth tax-free (subject to annual limits and account holding periods). When disabled, unused funds stay in the 529 and get taxed if withdrawn.",
     "consider": "This can be valuable if education goals aren't fully met but retirement savings goals are. Only works if the 529 account meets holding requirements, so check eligibility before assuming this option is available."
   },
+  "alpha_vantage_api_key": {
+    "purpose": "Your access key for the Alpha Vantage price service. It is stored encrypted.",
+    "impact": "None on the plan itself. Without a key, live prices may come from another service or not at all.",
+    "consider": "Only needed for live prices from this service. Never share the key."
+  },
   "alternate_asset_class": {
     "purpose": "A backup investment type you can specify, in case your preferred investment isn't available or you want to compare a second option.",
     "impact": "When you set this and choose 'Consider alternate first,' the optimizer will prefer this alternate if it's a better fit; otherwise your original choice is used.",
@@ -239,6 +244,11 @@
     "impact": "Cross-purchase and entity-redemption have different tax and cash-flow effects on the remaining owners and your heirs. Wait-and-see leaves the details uncertain.",
     "consider": "Discuss with a business lawyer and accountant to pick the structure that makes sense for your business and situation."
   },
+  "cache_hours": {
+    "purpose": "How many hours saved prices count as fresh before the app fetches new ones.",
+    "impact": "A shorter time means newer prices but more outside calls.",
+    "consider": "24 hours suits most people. Prices only change on trading days."
+  },
   "capital_market_assumption_horizon_source": {
     "purpose": "Whether the plan uses a fixed investment time horizon for its return forecasts, or whether it calculates the horizon based on when you actually expect to withdraw money.",
     "impact": "Using a fixed horizon gives consistent, predictable assumptions; using your actual withdrawal timeline customizes the forecast to your specific needs.",
@@ -299,6 +309,16 @@
     "impact": "When on, you get a dedicated summary sheet with all charts; off, charts stay scattered through the workbook. This is purely for convenience and presentation.",
     "consider": "Turn on if you like visual summaries or plan to present your plan to others (advisor, family, etc.). Otherwise it's optional."
   },
+  "checking_annual_change_pct": {
+    "purpose": "How much the usual checking balance grows or shrinks each year, starting the year after the first forecast year. Leave it blank for no change.",
+    "impact": "Growth keeps more cash in checking over time and less invested.",
+    "consider": "Use about the inflation rate to keep the same buying power, or 0% to hold it flat."
+  },
+  "checking_standard_balance": {
+    "purpose": "The usual total you keep in all checking accounts, used for every year after this one. This year keeps today's balances. Leave it blank to keep today's balance.",
+    "impact": "Cash above this amount goes to your investments, and a gap is filled from them. A high balance leaves less money to grow.",
+    "consider": "Use the amount you like to keep on hand for a month or two of bills."
+  },
   "city_type": {
     "purpose": "The area type where the home is located — urban, suburban, or rural — which affects property taxes, home values, and typical costs of living and services in that region.",
     "impact": "Urban areas often have higher property taxes and home prices but lower transportation costs; rural areas often have lower taxes and home prices but higher transportation costs and fewer available services.",
@@ -308,6 +328,11 @@
     "purpose": "The age at which you claim your Social Security benefit. You can claim as early as 62 or as late as 70; each year you wait, your monthly benefit gets bigger (called a delayed retirement credit).",
     "impact": "Claiming at 62 gives a smaller monthly check but payments start immediately; claiming at 70 gives a larger monthly check but you wait 8 years. The total lifetime benefit depends on how long you live — if you live into your 80s, waiting usually wins.",
     "consider": "Test the plan at 62, 67, and 70 to see which claiming age balances your life expectancy with your cash-flow needs."
+  },
+  "claim_date": {
+    "purpose": "The month and year this person starts Social Security. The app works out the claiming age from this date and the birth date. Leave it blank to claim at age 70.",
+    "impact": "Claiming later gives a bigger monthly check for life. Claiming earlier gives smaller checks for more years.",
+    "consider": "Test a few dates. Waiting often pays off if you expect a long life or have a younger spouse who may outlive you."
   },
   "cobra_end_year": {
     "purpose": "COBRA is a federal law that lets you keep your employer health insurance for a limited time after leaving a job (usually up to 18 months), though you pay the full premium yourself. This sets the year COBRA coverage ends.",
@@ -404,6 +429,16 @@
     "impact": "A higher limit means you're protected against larger losses, but premiums are higher. A lower limit reduces your premium but leaves you exposed if a loss exceeds the limit — you'd have to pay the overage yourself.",
     "consider": "Set limits based on what it would actually cost to rebuild or replace your home or car, and what liability exposure you face if someone is injured on your property or you're in an at-fault accident."
   },
+  "credit_card_annual_change_pct": {
+    "purpose": "How much the usual credit-card balance grows or shrinks each year. Leave it blank for no change.",
+    "impact": "Growth raises the debt the plan carries each year.",
+    "consider": "Use about the inflation rate if your spending on cards rises with prices."
+  },
+  "credit_card_standard_balance": {
+    "purpose": "The usual total owed on all credit cards together, used for every year after this one. Leave it blank to keep today's balance. A card with a payoff date is left out.",
+    "impact": "It counts as a debt, so a higher balance lowers net worth.",
+    "consider": "If you pay cards in full each month, use your typical monthly charges."
+  },
   "current_balance": {
     "purpose": "The current balance in this 529 education account.",
     "impact": "This affects the education-funding module and projected amount available for the beneficiary or goal.",
@@ -468,6 +503,11 @@
     "purpose": "A planning module for analyzing whether you have enough disability insurance to replace income if you can't work before retirement. It helps you size the coverage you need.",
     "impact": "When on, you can model income-loss scenarios and coverage needs; off, disability risk is ignored. Mostly relevant for working-age members.",
     "consider": "Turn on if you're still working and earning significant income. If you're retired, disability risk is lower."
+  },
+  "disability_start_year": {
+    "purpose": "The first year this person is totally and permanently disabled. Leave it blank if this does not apply.",
+    "impact": "From that year, early withdrawals from pre-tax accounts avoid the 10% penalty.",
+    "consider": "Use only for a disability that meets the tax rules. Ask a tax professional if unsure."
   },
   "dividend_rate": {
     "purpose": "The annual rate credited on this annuity's actuarial reserve (derived from its account-value base) each year.",
@@ -784,6 +824,11 @@
     "impact": "An earlier start date means income begins sooner, supporting expenses earlier in retirement. A later start date delays that income stream. The timing affects when other assets might need to cover expenses before this income starts.",
     "consider": "Enter the date shown in your pension agreement or annuity contract. If you can choose when to start, an earlier date increases near-term spending power but may reduce the total lifetime payment."
   },
+  "fmp_api_key": {
+    "purpose": "Your access key for the Financial Modeling Prep price service. It is stored encrypted.",
+    "impact": "None on the plan itself. Without a key, live prices may come from another service or not at all.",
+    "consider": "Only needed for live prices from this service. Never share the key."
+  },
   "fmv_growth_rate": {
     "purpose": "This is your assumption about how fast the company stock price will grow each year, expressed as a percentage. The plan uses it to project the value of your equity as it vests and grows.",
     "impact": "A higher growth rate projects bigger future gains; a lower rate projects smaller gains. Over many years, even small differences in this rate add up to big changes in projected net worth.",
@@ -894,6 +939,16 @@
     "impact": "A higher expected return means the trust grows faster without needing as much contribution. A lower return means the household needs to contribute more or the trust will fall short.",
     "consider": "Special-needs trusts often use conservative portfolios because the money is critical and must be reliably available. Use a modest growth rate assumption."
   },
+  "h_qcd_end_year": {
+    "purpose": "The last year the first person gives to charity straight from an IRA. Leave it blank to keep giving until the plan ends.",
+    "impact": "An earlier end stops the tax-free giving after that year.",
+    "consider": "Fill this in only if the giving has an end date."
+  },
+  "h_qcd_start_year": {
+    "purpose": "The first year the first person gives to charity straight from an IRA. This is called a qualified charitable distribution (QCD). Leave it blank to start at age 70 and a half.",
+    "impact": "A later year delays the tax-free gifts. It also delays the help they give with the yearly amount you must take out.",
+    "consider": "Fill this in only if giving from the IRA starts later."
+  },
   "h_ssa44_relief_year": {
     "purpose": "Form SSA-44 lets you ask Social Security to reduce or eliminate extra Medicare premiums (called IRMAA surcharges) after a major life change like retirement or a big income drop. This field records the first year that relief takes effect, if approved. Leave it blank if you have not filed or received approval.",
     "impact": "When relief is approved, extra Medicare premiums drop in that year and beyond, lowering out-of-pocket health costs. Base Medicare premiums are still owed, only the surcharge is relieved.",
@@ -904,10 +959,20 @@
     "impact": "This deduction reduces your taxable income, lowering both income tax and self-employment tax, making it one of the most valuable tax benefits for self-employed people.",
     "consider": "Include all premiums you actually pay; if your spouse's employer covers you, you can't use this deduction. This gets special tax treatment separate from general business expenses."
   },
+  "heir_filing_status": {
+    "purpose": "The tax status of the person who will get your pre-tax savings when you die. The Roth plan uses it.",
+    "impact": "It sets the tax rate your heir is assumed to pay on inherited pre-tax money. A higher heir rate makes converting to Roth during your life look better.",
+    "consider": "Pick the status of your most likely heir, such as Single or married and filing jointly."
+  },
   "heir_ordinary_tax_rate_assumption_pct": {
     "purpose": "When you leave behind money in a regular (pre-tax) retirement account, your heirs have to pay income tax on it when they withdraw it. This is the tax rate you expect them to pay on those withdrawals.",
     "impact": "If you assume heirs will pay a higher tax rate, the plan will do more Roth conversions since that looks cheaper in the long run. If you assume a lower rate, the plan will leave more money in pre-tax accounts.",
     "consider": "Your heirs' tax rate depends on their income and tax bracket when they withdraw the money, not their wealth. If they'll be in a low-income year (right after retirement or between jobs), use a lower rate; if they're high earners, use higher."
+  },
+  "heir_other_taxable_income": {
+    "purpose": "How much your heir earns each year from other sources, in today's dollars. Money they get from you is taxed on top of it.",
+    "impact": "If your heir earns more, the money you leave is taxed at a higher rate. That makes Roth moves now look better.",
+    "consider": "Use a rough guess of your heir's household income."
   },
   "heloc_credit_limit": {
     "purpose": "This is the maximum amount of money the plan can borrow from the HELOC at any one time — like a credit limit. The plan won't borrow more than this amount, no matter what large expenses come up.",
@@ -938,6 +1003,11 @@
     "purpose": "After the plan stops borrowing (at the draw-end year), this is how many years you have to pay back the HELOC balance in full. Each year you pay both principal and interest on a fixed schedule.",
     "impact": "Shorter repayment (5 years) means bigger annual payments but you're debt-free faster and pay less total interest. Longer repayment (10 years) spreads payments smaller but you stay in debt longer and pay more total interest.",
     "consider": "Seven to ten years is typical; try to align repayment with when you expect major cash inflows like home-sale proceeds."
+  },
+  "higher_rates_start_year": {
+    "purpose": "The first year the higher-rates tax test applies. Leave it blank to start in the first plan year.",
+    "impact": "A later start year means fewer years at the higher rates, so less extra tax.",
+    "consider": "Pick the year you think rates might rise. Only used when the tax scenario is set to higher rates."
   },
   "hoa_annual": {
     "purpose": "The annual Homeowners Association fee (if your home has one), which is a fixed annual cost added on top of mortgage, taxes, and insurance as a housing expense.",
@@ -1013,6 +1083,41 @@
     "purpose": "This percentage controls how much of your current HSA balance gets withdrawn each year when you pick the 'annual percentage' withdrawal mode. If set to 5%, the plan withdraws 5% of whatever the balance is that year.",
     "impact": "A higher percentage drains the balance faster each year. A lower percentage takes longer to spend down. Because the percentage is applied to the remaining balance, you withdraw less in later years as the balance shrinks.",
     "consider": "Set this to a percentage that feels reasonable for your spending. If your HSA balance is $50,000 and you set 10%, the first year you withdraw $5,000. As the balance drops, so does the dollar amount withdrawn each year."
+  },
+  "hsa_beneficiary_type": {
+    "purpose": "Who gets your health savings account (HSA) when you die. It can be a spouse, someone else, your estate or a charity.",
+    "impact": "A spouse inherits it tax-free and keeps it as their own HSA. Anyone else owes income tax on the whole balance in the year of death.",
+    "consider": "Name your spouse if you have one, or plan to spend the HSA down."
+  },
+  "hsa_consume_by": {
+    "purpose": "When the plan aims to have used up the health savings account (HSA), set by how long you might live.",
+    "impact": "An early deadline uses the HSA up sooner on health costs. That can spare an heir who is not your spouse a big tax bill.",
+    "consider": "The default plans for a long life. Keep it unless your spouse will inherit the account."
+  },
+  "hsa_expense_bank": {
+    "purpose": "The total of past medical bills you paid yourself, kept receipts for, and have not yet taken back from your HSA. Leave it blank for no limit.",
+    "impact": "You can take this much out of the HSA tax-free at any time. A smaller bank limits tax-free withdrawals.",
+    "consider": "Add up saved receipts for medical costs you paid from other money."
+  },
+  "hsa_irmaa_guardrail_mode": {
+    "purpose": "How the plan's HSA draws treat the extra Medicare cost paid by people with high income (IRMAA).",
+    "impact": "Avoid next tier keeps withdrawals from pushing you into a higher Medicare premium. Warn only shows a notice. Ignore does neither.",
+    "consider": "Avoid next tier suits most plans."
+  },
+  "hsa_min_ending_balance": {
+    "purpose": "The smallest balance the planner must leave in the HSA each year until the deadline.",
+    "impact": "A higher floor keeps money for late-life medical costs but leaves less to spend earlier.",
+    "consider": "Use 0 unless you want a reserve for big medical bills."
+  },
+  "hsa_nonqualified_treatment": {
+    "purpose": "Whether the plan may take HSA money for non-medical costs once the saved receipts run out.",
+    "impact": "If allowed, such withdrawals are taxed as income, plus a 20% penalty before age 65. If blocked, the plan leaves that money in the HSA.",
+    "consider": "Block is safer. Allow it only if you need the money after age 65."
+  },
+  "hsa_state_conformity": {
+    "purpose": "Whether your state treats health savings accounts the way federal law does.",
+    "impact": "If not, the account's growth is taxed by the state each year and withdrawals are not state-tax-free.",
+    "consider": "California and New Jersey do not follow the federal rules. Most other states do."
   },
   "hsa_withdrawal_end_year": {
     "purpose": "This is the final year the plan will make scheduled HSA withdrawals (only applies to 'annual percentage' or 'smooth window' modes). Leave it blank to avoid any scheduled withdrawal deadline.",
@@ -1189,6 +1294,11 @@
     "impact": "After this year, no more monthly mortgage payments are included in your budget, freeing up that cash for other spending or savings.",
     "consider": "This should match the maturity date from your loan documents; if you're refinancing or paying extra principal, adjust it to when you expect to be debt-free."
   },
+  "legacy_floor": {
+    "purpose": "The smallest amount you want to leave to heirs after taxes. Use 0 for no target.",
+    "impact": "A higher floor makes the planner protect more money for heirs, which can mean less to spend.",
+    "consider": "Set it only if leaving a set amount matters to you."
+  },
   "legacy_objective_mode": {
     "purpose": "This controls how much weight the plan gives to leaving behind a larger, tax-efficient estate for heirs. OFF ignores legacy entirely; BALANCED mixes it with your retirement comfort; STRONG prioritizes leaving wealth to heirs.",
     "impact": "OFF focuses purely on your retirement lifestyle. LOW and BALANCED start factoring in heir concerns and tax-efficient handoff strategies. STRONG will suggest Roth conversions and other moves to maximize what you leave behind.",
@@ -1218,6 +1328,11 @@
     "purpose": "A long-term care stress test models what happens to your finances if you need extended nursing home, assisted living, or in-home care during retirement — often a major cost. This setting runs that scenario.",
     "impact": "When enabled, the plan shows a scenario where you need years of paid long-term care and whether your assets are enough to cover it, helping you understand your vulnerability and whether long-term-care insurance might help.",
     "consider": "The cost and duration of care vary widely by location and care type — model a few scenarios (1 year, 3 years, 5+ years) to understand your exposure."
+  },
+  "ltc_life_policy": {
+    "purpose": "Shows long-term care and life policy items on the Other Assets page and in the workbook.",
+    "impact": "None on the numbers. It only shows or hides those items.",
+    "consider": "Turn it on if you hold a life insurance policy with long-term care benefits."
   },
   "ltcg_0pct_top_mfj_base_year": {
     "purpose": "This is the top income level for the 0% federal tax rate on long-term investment gains if you're married filing jointly. Above this amount, gains face a 15% tax rate. The plan adjusts this each year for inflation.",
@@ -1399,6 +1514,21 @@
     "impact": "When enabled, a methodology sheet is included in the workbook documenting the assumptions and rebuild steps.",
     "consider": "Turn this on if you want to understand how the numbers were generated or how to refresh the plan if you update information."
   },
+  "mfs_lived_apart": {
+    "purpose": "For a married couple who file their taxes apart: did they live apart all year?",
+    "impact": "If yes, each spouse may deduct up to $12,500 of rental losses. If no, that allowance is zero when filing separately.",
+    "consider": "Answer yes only if you lived apart for the whole year."
+  },
+  "model_niit": {
+    "purpose": "Adds the 3.8% tax on investment income that people with high income pay. Its full name is the Net Investment Income Tax (NIIT).",
+    "impact": "When on, years with high income and investment income show more tax. When off, the plan skips this tax and can look too rosy.",
+    "consider": "Leave it on. Turn it off only to see how much this one tax costs you."
+  },
+  "model_state_estate_tax": {
+    "purpose": "Turns on the estimate of state estate tax at death, for states that have one.",
+    "impact": "When on, the estate left to heirs is lower in states with an estate tax. It does not change spending during life.",
+    "consider": "Leave it on. Your state may tax estates well below the federal limit."
+  },
   "monthly_401k_contribution": {
     "purpose": "This is the amount you contribute to your 401(k) plan each month while you're working, deducted from your paycheck before income tax.",
     "impact": "A higher contribution reduces your taxable income and grows more for retirement; a lower contribution leaves more money in your paycheck but means less retirement savings.",
@@ -1488,6 +1618,11 @@
     "purpose": "If you do not have detailed medical expenses, this is the estimated share of your annual out-of-pocket spending cap that counts as non-premium medical spending.",
     "impact": "Raises or lowers projected medical expenses when detailed expense rows are not entered. A higher percentage means the plan assumes more spending; lower means less.",
     "consider": "This is a rough estimate tool — use detailed medical expenses if you have them. If estimating, try 50-75% (most people spend half to three-quarters of their max-out-of-pocket limit in a typical year)."
+  },
+  "openai_api_key_secret_name": {
+    "purpose": "The name under which the app stores the key for the Plan Chat service in its encrypted secrets store.",
+    "impact": "None on the plan. Plan Chat cannot work without a stored key.",
+    "consider": "Leave the default name. The key itself is never kept in plan files."
   },
   "optimizer_override_pct": {
     "purpose": "A custom percentage you can enter to override what the optimizer recommends for this investment type. Leave it blank to use the optimizer's suggestion.",
@@ -1604,6 +1739,11 @@
     "impact": "Taxable benefits reduce your net income since you owe tax on the payments. Tax-free benefits are worth more in your pocket. This choice is usually determined by whether your employer deducts the premium before or after taxes, not something you control.",
     "consider": "Ask your HR or benefits administrator whether your disability premium is deducted pre-tax or post-tax. If pre-tax, plan for taxes on disability income if you ever need it. If post-tax, the full benefit arrives tax-free."
   },
+  "pricing_mode": {
+    "purpose": "Where the app gets prices for what you own. Cache uses a saved copy. Live asks the web each time. Offline never asks the web.",
+    "impact": "Live and Cache send your ticker symbols to price services. Offline uses the last saved prices, which can be out of date.",
+    "consider": "Cache is a good balance. Use Offline if you do not want the app to make outside calls."
+  },
   "primary_beneficiary": {
     "purpose": "The person (or institution) named to inherit this account when you die. This person receives it directly, outside your will.",
     "impact": "Your named beneficiary gets the account immediately at your death, bypassing probate. Without a named beneficiary, the account becomes part of your estate and is distributed by your will or state law, which takes longer.",
@@ -1643,6 +1783,11 @@
     "purpose": "The Illinois pass-through-entity tax rate used when the election is on.",
     "impact": "A higher rate means more entity tax paid and a larger Illinois credit; the federal deduction grows with it.",
     "consider": "The current Illinois rate is 4.95%; change it only if the law changes."
+  },
+  "purchase_date": {
+    "purpose": "The date you bought this asset.",
+    "impact": "If you held it more than a year when it is sold, the gain is taxed at the lower long-term rate. One year or less is taxed like ordinary income.",
+    "consider": "Use the date on your purchase record. A rough date is fine for very old items."
   },
   "purchase_price": {
     "purpose": "This is the purchase price of the home you plan to buy next. It's the full amount before your down payment, closing costs, or mortgage.",
@@ -1794,10 +1939,20 @@
     "impact": "This year marks when the 401(k) is treated as an IRA for tax and withdrawal purposes going forward. It affects when required minimums kick in later.",
     "consider": "Roll over soon after leaving the job. The exact year rarely matters unless it's very close to required minimum or penalty-free withdrawal ages."
   },
+  "roth_aca_guardrail": {
+    "purpose": "Keeps Roth moves small in the years you buy health cover on the market before age 65. That way you keep the help with your premium.",
+    "impact": "When on, conversions in those years are smaller, so you keep more premium help. Off does not change how the help itself is figured.",
+    "consider": "Leave it on if you will buy marketplace insurance before age 65."
+  },
   "roth_bequest_preference_bonus_pct": {
     "purpose": "This is a percentage bonus applied to Roth money you leave behind, to reflect the fact that your heirs can withdraw it tax-free. It makes Roth look more valuable when the plan decides what to do.",
     "impact": "Higher bonus means the plan will favor Roth conversions and hold Roth balances instead of spending them. Lower bonus means Roth and pre-tax accounts are scored more equally.",
     "consider": "If you care a lot about leaving a clean, tax-free inheritance, use a higher bonus. If you're indifferent about leaving money behind, use a lower bonus."
+  },
+  "roth_bracket_guardrail": {
+    "purpose": "Stops Roth conversions from going past the top of the tax bracket you aimed for.",
+    "impact": "When on, Roth moves stop at the top of your target bracket. No extra income is taxed at the next rate up.",
+    "consider": "Leave it on unless you want to test converting more."
   },
   "roth_bracket_strategy": {
     "purpose": "This is the overall approach the plan uses to decide how much to convert to Roth each year. Different strategies prioritize different goals — some fill your current tax bracket, some protect against future rate changes, some focus on what heirs will pay.",
@@ -1848,6 +2003,31 @@
     "purpose": "IRMAA has multiple income tiers (Tier 1 through Tier 5), each with a higher Medicare Part B/D surcharge than the last. This setting picks which tier's income threshold the Roth conversion guardrail (above) treats as the line not to cross.",
     "impact": "A lower tier (e.g. Tier 1) is more conservative — it keeps voluntary conversions smaller so income stays further below any Medicare surcharge threshold. A higher tier (e.g. Tier 4 or 5) allows larger conversions before the guardrail engages, accepting a higher Medicare premium tier as the cost of converting more.",
     "consider": "Tier 2 is a common middle-ground default. Choose a lower tier when minimizing Medicare premiums matters more than maximizing how much gets converted; choose a higher tier when using up low tax brackets or reducing future RMDs matters more than the Medicare cost."
+  },
+  "roth_ltcg_band": {
+    "purpose": "Which capital-gains rate band Roth conversions must stay inside: 0%, 15%, or Auto (the band your income is in now).",
+    "impact": "Choosing 0% keeps conversions small to protect tax-free gains. Choosing 15% allows larger conversions.",
+    "consider": "Auto suits most plans."
+  },
+  "roth_ltcg_guardrail": {
+    "purpose": "Stops Roth conversions before they push your long-term capital gains into a higher tax rate (the 0% or 15% band).",
+    "impact": "When on, conversions may be smaller, but your gains stay at the lower rate. If several limits apply, the smallest one wins.",
+    "consider": "Useful when you also sell investments with large gains."
+  },
+  "roth_ltcg_headroom_usage_pct": {
+    "purpose": "How much of the room left in the capital-gains rate band conversions may use before they stop.",
+    "impact": "A lower number leaves a safe gap. Then a surprise gain does not push you into the next rate.",
+    "consider": "95% leaves a small margin. Use less if your income is hard to predict."
+  },
+  "roth_niit_guardrail": {
+    "purpose": "Stops Roth moves before your income reaches the line where the 3.8% tax on investment income starts.",
+    "impact": "When on, Roth moves may be smaller. In return you avoid the extra tax on your investment income.",
+    "consider": "Use it if you get a lot of income from your investments."
+  },
+  "roth_niit_headroom_usage_pct": {
+    "purpose": "How much of the room left below the 3.8% investment-tax line conversions may use before they stop.",
+    "impact": "A lower number leaves a safe gap in case you get more income than you thought.",
+    "consider": "95% leaves a small margin."
   },
   "roth_objective_mode": {
     "purpose": "This is the main goal the plan is optimizing for when it decides on Roth conversions. Each mode weighs different concerns — your retirement comfort, lifetime tax efficiency, total wealth at the end, what heirs inherit, or estate tax avoidance.",
@@ -1953,6 +2133,21 @@
     "purpose": "This is the total cost to sell your home as a percentage of the sale price — realtor commissions, closing costs, title insurance, and other fees. Usually runs 5-10% in most areas.",
     "impact": "Higher selling costs reduce the cash you receive after a home sale. The plan subtracts these costs when calculating how much proceeds are available to spend.",
     "consider": "Contact your realtor and a title company to get an accurate total for your area and home value."
+  },
+  "separation_year": {
+    "purpose": "The year this person leaves the employer whose 401(k) or 403(b) plan they hold, if it is the year they turn 55 or later. Leave it blank if this does not apply.",
+    "impact": "From that year, money you take from that job's plan has no 10% penalty, even before age 59 and a half.",
+    "consider": "Only fill this in if you will leave that job at 55 or later."
+  },
+  "sepp_annual_amount": {
+    "purpose": "The amount you take out each year under your fixed schedule, in today's dollars.",
+    "impact": "Up to this amount of pre-tax withdrawals each year avoids the 10% penalty. Changing a schedule early is not modeled.",
+    "consider": "Copy the amount from your schedule."
+  },
+  "sepp_start_year": {
+    "purpose": "The first year of a fixed early-withdrawal schedule you have set up (substantially equal periodic payments, SEPP). Leave it blank if none.",
+    "impact": "Money you take out that keeps to the schedule has no 10% early penalty.",
+    "consider": "Enter a schedule you already have. The app does not work one out for you."
   },
   "shares_outstanding": {
     "purpose": "This is the number of shares granted to you in this award. If it's a restricted stock unit, this is how many shares you'll receive when it vests. If it's an option, this is how many shares you can buy when you exercise.",
@@ -2179,6 +2374,11 @@
     "impact": "A higher percentage means better financial protection for the survivor; 100% is standard for a surviving spouse at their full retirement age or older. Some claiming scenarios may reduce this percentage.",
     "consider": "The Social Security rules are fixed, not adjustable; use this field to match your understanding of what benefits your spouse would actually receive — usually close to 100% if the survivor doesn't claim very early."
   },
+  "survivor_spend_factor": {
+    "purpose": "How much the household still spends after one person dies, as a share of what the couple spent together. It covers core spending, travel and large extras.",
+    "impact": "A lower share means the survivor needs less money each year, so savings last longer. Housing costs are not reduced, because the survivor keeps the same home.",
+    "consider": "Many planners use 60% to 75%. Use a higher share if most costs are fixed, such as insurance and upkeep."
+  },
   "survivor_stress_test": {
     "purpose": "A survivor stress test models what happens to the surviving family's finances if one member passes away early in retirement. This setting runs that scenario.",
     "impact": "When enabled, the plan shows a scenario where one member dies early, calculating whether surviving dependents have enough assets and income to maintain their lifestyle.",
@@ -2204,10 +2404,25 @@
     "impact": "Changes the estimated cost of living in the target state. The plan subtracts this from your current-state premium to show potential insurance savings if you move.",
     "consider": "Call an insurance agent, get a quote online, or research typical premiums in that state. Use a cost estimate for the same house and coverage level you have today so the comparison is fair."
   },
+  "tax_law_scenario": {
+    "purpose": "Chooses the tax rules the plan uses: today's law, or a stress test with higher income tax rates.",
+    "impact": "The higher-rates test taxes ordinary income at the older, higher rates from the start year. It shows how much tax could rise. It does not change other plan choices.",
+    "consider": "Use today's law for your main plan. Run the higher-rates test as a second scenario to see the risk."
+  },
   "tax_loss_harvesting": {
     "purpose": "Tax-loss harvesting means deliberately selling an investment that's currently worth less than what was paid for it, to realize (\"harvest\") a capital loss on paper — that loss can then offset capital gains elsewhere, and up to $3,000/year of any leftover loss can offset ordinary income. This toggle turns on a dedicated workbook sheet modeling that strategy.",
     "impact": "When enabled, the projection assumes available paper losses are periodically harvested and used to reduce taxable gains/income, which can meaningfully lower lifetime taxes for a household with taxable-account holdings that fluctuate in value. It has no effect on tax-deferred or Roth accounts, since those aren't taxed on individual sales.",
     "consider": "Only enable this if the household (or advisor) actually intends to harvest losses opportunistically — the model isn't assuming a specific market downturn, it's assuming a disciplined ongoing practice. Leave it off if this isn't part of the actual investment approach, since it would otherwise overstate expected tax savings."
+  },
+  "tax_model_baseline": {
+    "purpose": "A record the app writes for itself. It keeps the tax values in use when you saved each tax override, so it can tell you when they drift.",
+    "impact": "None on the projection. It only drives the notices about changed tax values.",
+    "consider": "Do not edit it."
+  },
+  "tax_treatment": {
+    "purpose": "How tax works when you sell this item. It may be tax-free, taxed on the gain, or taxed on the gain at the rate for collectibles.",
+    "impact": "Collectibles such as art pay a higher long-term rate, up to 28%. Cars and boats usually sell at a loss and are not taxed.",
+    "consider": "Leave it blank to use the usual rule for the asset type."
   },
   "taxable_pre_2019_rules": {
     "purpose": "Tax rules for alimony changed in 2019 - before 2019, the payor could deduct alimony payments and the recipient paid tax on them; starting in 2019, neither deduction nor inclusion applies. This toggle chooses which tax treatment to use for your plan.",
@@ -2274,6 +2489,11 @@
     "impact": "Earlier transfers happen during active earning years; later transfers happen closer to retirement. The year affects which spouse controls the assets longer and when each can access the funds.",
     "consider": "QDROs typically process in the year the divorce is final. Coordinate with your divorce settlement date and your plan administrator's processing timeline."
   },
+  "travel_end_year": {
+    "purpose": "The last year of travel spending. Leave it blank to keep travel going until the plan ends.",
+    "impact": "An earlier end year lowers spending in later years, so savings last longer.",
+    "consider": "Many people travel less in their late 70s or 80s. Pick the year you expect travel to stop."
+  },
   "trust_see_through": {
     "purpose": "Marks whether a trust you've named as beneficiary qualifies as a 'see-through trust' under tax law, which allows heirs to spread Required Minimum Distributions over a longer period and pay less tax.",
     "impact": "A qualifying see-through trust lets heirs take smaller, tax-efficient withdrawals; a trust that doesn't qualify may force larger annual withdrawals and higher taxes.",
@@ -2298,6 +2518,11 @@
     "purpose": "Uses historical correlations between stocks, bonds, and other investments (they don't all move the same way) to model returns realistically. When stocks fall, bonds often hold up, and vice versa.",
     "impact": "With this on, diversification is captured in the random scenarios (different assets move together realistically); off, they're treated independently. This mostly matters during downturns.",
     "consider": "Turn this on — it makes the plan's risk profile more accurate."
+  },
+  "use_realized_sales": {
+    "purpose": "Uses the gains and losses in the Sales Ledger for the first plan year. Losses left over from past years count too.",
+    "impact": "The first year's tax then matches what you actually sold. Losses carried forward can lower tax in later years too.",
+    "consider": "Leave it on if your Sales Ledger is up to date. Turn it off if the ledger is empty or out of date."
   },
   "utilities_annual": {
     "purpose": "This is what you expect to pay annually for electricity, gas, water, and internet. These are fixed costs that happen every year.",
@@ -2338,6 +2563,16 @@
     "purpose": "How much you typically spend out of pocket on vision care each year — eye exams, glasses, contact lenses, and other vision expenses not covered by insurance.",
     "impact": "Raises or lowers your annual healthcare spending projection. The plan adds this to medical, dental, and pharmacy to calculate total healthcare costs.",
     "consider": "Include routine eye exams and the cost of glasses or contacts if you need them yearly. Factor in any specialty options like progressive lenses."
+  },
+  "w_qcd_end_year": {
+    "purpose": "The last year the second person gives to charity straight from an IRA. Leave it blank to keep giving until the plan ends.",
+    "impact": "An earlier end stops the tax-free giving after that year.",
+    "consider": "Fill this in only if the giving has an end date."
+  },
+  "w_qcd_start_year": {
+    "purpose": "The first year the second person gives to charity straight from an IRA. This is called a qualified charitable distribution (QCD). Leave it blank to start at age 70 and a half.",
+    "impact": "A later year delays the tax-free gifts. It also delays the help they give with the yearly amount you must take out.",
+    "consider": "Fill this in only if giving from the IRA starts later."
   },
   "w_ssa44_relief_year": {
     "purpose": "Form SSA-44 lets you ask Social Security to reduce or eliminate extra Medicare premiums (called IRMAA surcharges) after a major life change like retirement or a big income drop. This field records the first year that relief takes effect, if approved. Leave it blank if you have not filed or received approval.",

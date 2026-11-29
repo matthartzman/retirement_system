@@ -187,7 +187,8 @@ JS_DIR = ROOT / "frontend" / "js"
 # +2 lines for the remote-mode branches in exitApp and the 5050 fallback).
 # 2026-11-28 system review W2-02: lowered 6,436 -> 3,907. The 479 curated field-help entries moved to
 # reference_src/field_help.json (served with the rows). The total ceiling below stays put: that room pays for Wave 2.
-DASHBOARD_JS_MAX_LINES = 3_907
+# 2026-11-29 W2-02: lowered 3,907 -> 3,792 (the generic fieldDefaultMeaning text removed).
+DASHBOARD_JS_MAX_LINES = 3_792
 
 # Total frontend JS is allowed to grow -- extraction moves lines out of
 # dashboard.js into new modules, which should not be penalised. This ceiling

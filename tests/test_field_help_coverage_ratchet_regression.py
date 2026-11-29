@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-CEILING = 121
+CEILING = 74
 
 
 def uncovered_labels() -> list[str]:

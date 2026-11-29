@@ -18,11 +18,11 @@ export function fieldGuidance(row) {
       impact: "A lower rate gives your guaranteed income a higher value today, raising net worth (and the estate-tax estimate the Roth conversion planner uses). It does not change the payments or your cash flow.",
       consider: "Guaranteed income is usually valued like a high-quality bond, so 4-5% is common. Your portfolio return is higher and values the same payments lower.",
     };
-  let purpose = fieldDefaultMeaning(row);
-  let impact =
-    "This can affect user-facing results such as annual cash flow, terminal net worth, lifetime taxes, post-terminal estate taxes, Medicare premiums, probability of success, downside risk, or workbook recommendations.";
-  let consider =
-    "Ask: is this a documented fact, a best estimate, or a scenario lever? If better information supports a higher value, raise it; if the current value is overstated, outdated, or intentionally being stress-tested lower, reduce it.";
+  // No curated entry: the field's own schema description, never generic text (system review
+  // 2026-11-28, W2-02). The category branches below still add impact and advice where they apply.
+  let purpose = row.schema?.description || row.notes || "";
+  let impact = "";
+  let consider = "";
   if (l.includes("dob")) {
     purpose = "Sets a person's age for the plan.";
     impact =

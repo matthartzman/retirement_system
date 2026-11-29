@@ -3099,121 +3099,6 @@ let showStepHelp = function(id, force) {
     (window.RPHelp?.pageHtml(id) || window.RPHelp?.pageHtml("start") || "") + (link ? `<p class="small">${link.trim()}</p>` : "");
   window.RPHooks?.run("showStepHelp", id);
 };
-function fieldDefaultMeaning(row) {
-  const label = humanLabel(row.label, row);
-  const l = norm(row.label),
-    s = norm(row.section),
-    sub = norm(row.subsection),
-    kind = valueKind(row),
-    group = friendlyGroup(row);
-  if (l.includes("name") || l.includes("beneficiary") || l.includes("owner"))
-    return `Identifies the person, entity, account owner, or planning goal associated with ${label}. This label lets the workbook separate otherwise similar rows and attach cash flows, assets, taxes, or benefits to the right household context.`;
-  if (l.includes("dob") || l.includes("birth"))
-    return `Records the actual birth date used to calculate age-based rules such as retirement timing, Social Security, Medicare, RMDs, survivor periods, and planning horizon.`;
-  if (l.includes("date") || l.includes("year") || l.includes("age"))
-    return `Places ${label} on the model timeline so the projection knows when the related income, expense, benefit, tax rule, account change, or planning event starts, ends, or is evaluated.`;
-  if (l.includes("filing_status"))
-    return "Selects the tax filing status used to apply federal and state tax brackets, deductions, Medicare thresholds, and survivor-year tax treatment.";
-  if (l.includes("state") || l.includes("residency"))
-    return `Specifies the state or residency assumption used for state income tax, estate-tax exposure, relocation analysis, and report labeling.`;
-  if (
-    l.includes("salary") ||
-    l.includes("w2") ||
-    l.includes("self_employment") ||
-    l.includes("income") ||
-    l.includes("earnings") ||
-    l.includes("benefit") ||
-    s.includes("income")
-  )
-    return `Describes a cash inflow the household expects to receive. The projection uses it to fund spending before drawing portfolio assets and to calculate taxable income, payroll tax, Roth conversion room, Medicare thresholds, and lifetime taxes.`;
-  if (
-    l.includes("spending") ||
-    l.includes("expense") ||
-    l.includes("premium") ||
-    l.includes("cost") ||
-    l.includes("tax") ||
-    l.includes("tuition") ||
-    l.includes("travel") ||
-    l.includes("vacation") ||
-    l.includes("wedding") ||
-    l.includes("home_project")
-  )
-    return `Describes a cash outflow the plan must fund. The projection uses it to determine annual withdrawal needs, interim liquidity pressure, Monte Carlo failures, terminal net worth, and lifetime-tax side effects.`;
-  if (
-    l.includes("asset") ||
-    l.includes("account") ||
-    l.includes("balance") ||
-    l.includes("value") ||
-    l.includes("basis") ||
-    l.includes("holding") ||
-    s.includes("assets")
-  )
-    return `Quantifies or classifies an asset, account, holding, or basis item. The model uses it to set starting net worth, liquidity, asset allocation, tax-lot gain/loss estimates, estate values, and account-level reporting.`;
-  if (
-    l.includes("debt") ||
-    l.includes("loan") ||
-    l.includes("mortgage") ||
-    l.includes("liability") ||
-    l.includes("principal")
-  )
-    return `Describes an amount owed, payment obligation, interest assumption, or payoff timing. It reduces net worth and can create recurring cash-flow needs until the liability is repaid.`;
-  if (
-    l.includes("contribution") ||
-    l.includes("saving") ||
-    l.includes("deferral")
-  )
-    return `Defines money expected to move into an account or savings vehicle. Contributions can improve future net worth but may reduce current cash flow and change taxable income or payroll deductions.`;
-  if (
-    l.includes("withdrawal") ||
-    l.includes("distribution") ||
-    l.includes("rmd")
-  )
-    return `Defines money expected to leave an account or the rule used to take required distributions. It can affect taxable income, cash-flow funding, account depletion, and Medicare thresholds.`;
-  if (
-    kind === "percent" ||
-    l.includes("rate") ||
-    l.includes("pct") ||
-    l.includes("growth") ||
-    l.includes("inflation") ||
-    l.includes("return") ||
-    l.includes("yield") ||
-    l.includes("volatility") ||
-    l.includes("correlation")
-  )
-    return `Sets a percentage-based assumption that scales a projection behavior such as growth, inflation, return, tax rate, allocation, volatility, correlation, or guardrail headroom.`;
-  if (l.includes("roth") || sub.includes("roth"))
-    return `Controls a Roth conversion or Roth-scoring assumption used to compare current taxes against future RMDs, survivor tax compression, Medicare thresholds, estate exposure, and Roth legacy value.`;
-  if (
-    l.includes("allocation") ||
-    l.includes("target") ||
-    l.includes("optimizer") ||
-    s.includes("asset_class")
-  )
-    return `Controls how an asset class or optimizer rule participates in the recommended portfolio. It can change target allocation, drift, trade size, tax-aware rebalancing, and whether existing non-liquid assets cover a sleeve.`;
-  if (
-    l.includes("insurance") ||
-    l.includes("ltc") ||
-    l.includes("death_benefit") ||
-    l.includes("survivor")
-  )
-    return `Describes a protection or survivor-planning assumption. It helps the workbook measure risk transfer, late-life care exposure, survivor income, estate value, and downside liquidity needs.`;
-  if (
-    l.includes("pricing") ||
-    l.includes("ticker") ||
-    l.includes("symbol") ||
-    s.includes("market")
-  )
-    return `Identifies how a holding or market-data input should be valued. Accurate pricing supports account totals, allocation drift, tax-lot gain/loss estimates, and trade recommendations.`;
-  if (s.includes("ytd"))
-    return `Classifies year-to-date activity or an account balance so the YTD dashboard can compare actual transactions, prior-year balances, current values, income extrapolation, spending categories, and growth diagnostics.`;
-  if (s.includes("monte_carlo") || l.includes("success_probability"))
-    return `Controls how the model tests uncertain future returns and spending paths instead of relying only on the base projection. It influences probability of success, downside wealth, liquidity failure timing, and build duration.`;
-  if (kind === "currency")
-    return `Records a dollar amount used by ${group}. The model treats the amount as cash flow, asset value, liability, tax, benefit, or reserve depending on the surrounding page and row context.`;
-  if (kind === "number")
-    return `Records a numeric planning assumption used by ${group}. The number may represent a count, age, year, limit, ranking, or model setting depending on the label and nearby fields.`;
-  return `Documents the ${label} assumption within ${group}. The projection reads it with nearby fields to classify, time, or quantify this part of the household plan and carry the result into workbook outputs.`;
-}
 
 function fieldConnection(row) {
   const l = norm(row.label),
@@ -3869,33 +3754,33 @@ Object.assign(window, {
   closeNavDrawer, collapseAllDetailGroups, decimalsFromText, deleteYtdAccount, dependencyRank,
   deriveTotalRothConversions, detailProgressState, detailedProgressHtml, detailedSheetByName,
   discardAndExit, dismissMessage, downloadBlob, exitApp, expandAllDetailColumnsOnPage,
-  expandAllDetailGroups, fetchWithTimeout, fieldConnection, fieldDefaultMeaning,
-  fieldFinderCategoryName, fieldFinderCategoryOrder, fieldLabelNoteHtml, fieldLikelyImpact,
-  fieldSizeClass, fieldTooltipHtml, fieldTooltipPreview, finiteOrNull, focusYtdAccountMoney,
-  focusableEntries, getStrategyTab, groupModelData, hideSpendingModelLoadOverlay,
-  hideUnusedTemplateCategories, hideYtdLoadOverlay, humanizeGroupKey, leverPctPoints,
-  loadCanonicalGlossary, loadDetailedResults, makeYtdAccountRow, mergeDetailedSheetMeta,
-  moneyNegativeClass, moveToNextEntry, normalizePlanningCaseRunType, normalizePlanningCaseSource,
-  normalizeValueForSave, noteSessionFieldChange, noteSpecialSessionChange, numberDisplayDecimals,
-  openExitModal, openNavDrawer, openNextCollapsedSectionFrom, optionalModuleState, pageHelp,
-  pageSaveMode, pageSaveModeHtml, pageStatusHtml, parseCsvLine, parseDollarLike,
-  percentDisplayDecimals, percentRaw, personCellInput, personNickPlaceholder, personTokenLabel,
-  planningCaseActiveId, planningCaseAdopt, planningCaseArchive, planningCaseBaseSnapshotId,
-  planningCaseCardsHtml, planningCaseCreate, planningCaseDelete, planningCaseId,
-  planningCaseMatrixHtml, planningCaseMetricSummary, planningCaseNowIso, planningCaseOverrideFromRow,
-  planningCaseOverrideTable, planningCaseOverridesForSource, planningCaseReadAll,
-  planningCaseSaveAll, planningCaseSourceButtons, planningWorkbenchBuildImpactHtml,
-  planningWorkbenchStressSelectorHtml, primaryActionForStep, promotePlanningCase,
-  recoverPriorSpendingBudget, recoverYtdAccountSetup, rememberBuildCompare, renderAssetsCashReserves,
-  renderDetailedResultsNav, renderDetailedResultsProgressTick, renderEstateWithAnnuityLink,
-  renderFieldFinderGroups, renderHouseholdPeople, renderMeta, renderNav,
-  renderSpendingDashboardOrLoad, renderSpendingWorkflowBanner, renderStrategyTabs,
-  renderWithdrawalOrderTable, renderWorkspaceSubtabsNav, resetAllocationPreview,
-  restoreGroupBudgetModes, restoreWorkbookViewState, revertLastBuildChanges, rollForwardYtdAccounts,
-  rowConfigValue, rowIsRetirementWellness, saveAndExit, saveChanges, saveValueForRow,
-  saveYtdAccountSetup, saveYtdPending, scenarioRowKeyFromParts, sectionFlagEnabled,
-  setAllDetailColumnGroups, setCombinedSearch, setDetailedResultSheet, setDetailedResultsNavOpen,
-  setNavSearch, setPlanningCaseActive, setSearchScope, setStrategyTab, showPlanDataFileManifest,
+  expandAllDetailGroups, fetchWithTimeout, fieldConnection, fieldFinderCategoryName,
+  fieldFinderCategoryOrder, fieldLabelNoteHtml, fieldLikelyImpact, fieldSizeClass, fieldTooltipHtml,
+  fieldTooltipPreview, finiteOrNull, focusYtdAccountMoney, focusableEntries, getStrategyTab,
+  groupModelData, hideSpendingModelLoadOverlay, hideUnusedTemplateCategories, hideYtdLoadOverlay,
+  humanizeGroupKey, leverPctPoints, loadCanonicalGlossary, loadDetailedResults, makeYtdAccountRow,
+  mergeDetailedSheetMeta, moneyNegativeClass, moveToNextEntry, normalizePlanningCaseRunType,
+  normalizePlanningCaseSource, normalizeValueForSave, noteSessionFieldChange,
+  noteSpecialSessionChange, numberDisplayDecimals, openExitModal, openNavDrawer,
+  openNextCollapsedSectionFrom, optionalModuleState, pageHelp, pageSaveMode, pageSaveModeHtml,
+  pageStatusHtml, parseCsvLine, parseDollarLike, percentDisplayDecimals, percentRaw, personCellInput,
+  personNickPlaceholder, personTokenLabel, planningCaseActiveId, planningCaseAdopt,
+  planningCaseArchive, planningCaseBaseSnapshotId, planningCaseCardsHtml, planningCaseCreate,
+  planningCaseDelete, planningCaseId, planningCaseMatrixHtml, planningCaseMetricSummary,
+  planningCaseNowIso, planningCaseOverrideFromRow, planningCaseOverrideTable,
+  planningCaseOverridesForSource, planningCaseReadAll, planningCaseSaveAll,
+  planningCaseSourceButtons, planningWorkbenchBuildImpactHtml, planningWorkbenchStressSelectorHtml,
+  primaryActionForStep, promotePlanningCase, recoverPriorSpendingBudget, recoverYtdAccountSetup,
+  rememberBuildCompare, renderAssetsCashReserves, renderDetailedResultsNav,
+  renderDetailedResultsProgressTick, renderEstateWithAnnuityLink, renderFieldFinderGroups,
+  renderHouseholdPeople, renderMeta, renderNav, renderSpendingDashboardOrLoad,
+  renderSpendingWorkflowBanner, renderStrategyTabs, renderWithdrawalOrderTable,
+  renderWorkspaceSubtabsNav, resetAllocationPreview, restoreGroupBudgetModes,
+  restoreWorkbookViewState, revertLastBuildChanges, rollForwardYtdAccounts, rowConfigValue,
+  rowIsRetirementWellness, saveAndExit, saveChanges, saveValueForRow, saveYtdAccountSetup,
+  saveYtdPending, scenarioRowKeyFromParts, sectionFlagEnabled, setAllDetailColumnGroups,
+  setCombinedSearch, setDetailedResultSheet, setDetailedResultsNavOpen, setNavSearch,
+  setPlanningCaseActive, setSearchScope, setStrategyTab, showPlanDataFileManifest,
   showSpendingModelLoadOverlay, showYtdLoadOverlay, sleep, startDetailedResultsProgress,
   stepHelpLinkHtml, stepIdForRow, stepSearchText, stopDetailedResultsProgress, stressHomeSaleYearRow,
   stripUiLabelPrefix, summaryFromApiPayload, takeBuildSnapshot, toggleDetailColGroup,
