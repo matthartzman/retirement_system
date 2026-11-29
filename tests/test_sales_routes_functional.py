@@ -5,6 +5,7 @@ import pytest
 
 from src import active_plan
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 ROW = dict(sale_date="2026-06-10", account="Trust", tax_class="taxable", symbol="vti", shares=10,
            proceeds=2000, fees=5, basis=1500, purchase_date="2025-01-02")
@@ -15,7 +16,7 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "input").mkdir()
     with active_plan.workspace_store(tmp_path, write=True):
         pass
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     return app.test_client()
 
 

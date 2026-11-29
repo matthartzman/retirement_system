@@ -1,4 +1,5 @@
 from pathlib import Path
+from tests.route_modules import route_source
 
 
 def test_blank_plan_service_exists_and_is_runtime_independent():
@@ -11,7 +12,7 @@ def test_blank_plan_service_exists_and_is_runtime_independent():
 
 
 def test_workbook_routes_delegate_blank_plan_budget_lines_and_liabilities():
-    routes = Path("src/server/workbook_routes.py").read_text(encoding="utf-8")
+    routes = route_source()
     assert "def _blank_plan_feature_service()" in routes
     assert "BlankPlanServiceContext" in routes
     assert ".start_blank_payload(ytd_blend_enabled=ytd_blend_enabled)" in routes

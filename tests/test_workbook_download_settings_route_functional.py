@@ -2,6 +2,7 @@ from pathlib import Path
 
 from src.server import app
 import src.server.workbook_routes as workbook_routes
+from tests.route_modules import patch_route_modules
 
 
 HEADERS = {"X-User-Role": "admin"}
@@ -15,7 +16,7 @@ def _write_bytes(path: Path, payload: bytes = b"fake xlsx") -> None:
 def test_xlsx_download_sends_a_real_filename_via_content_disposition(monkeypatch, tmp_path):
     output = tmp_path / "output"
     _write_bytes(output / "retirement_plan.xlsx")
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
     monkeypatch.setenv("RETIREMENT_SYSTEM_APP_DB", str(tmp_path / "app.db"))
 
     client = app.test_client()
@@ -42,7 +43,7 @@ def test_workbook_download_settings_post_persists_and_affects_the_download_name(
     monkeypatch.setenv("RETIREMENT_SYSTEM_APP_DB", str(tmp_path / "app.db"))
     output = tmp_path / "output"
     _write_bytes(output / "retirement_plan.xlsx")
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
     client = app.test_client()
 
     post = client.post(

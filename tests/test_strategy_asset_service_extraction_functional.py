@@ -1,4 +1,5 @@
 from pathlib import Path
+from tests.route_modules import route_source
 
 
 def test_strategy_asset_service_exists_and_is_runtime_independent():
@@ -12,7 +13,7 @@ def test_strategy_asset_service_exists_and_is_runtime_independent():
 
 
 def test_plan_routes_delegate_strategy_assets_logic_to_service():
-    routes = Path("src/server/plan_routes.py").read_text(encoding="utf-8")
+    routes = route_source()
     assert "def _strategy_asset_feature_service()" in routes
     assert "StrategyAssetServiceContext" in routes
     assert ".save_forced_roth_conversions_payload(" in routes

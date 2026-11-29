@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 from tests._decomp_dashboard import dashboard_js_text
@@ -61,7 +62,7 @@ def test_primary_workflow_is_database_first_not_csv_folder_save_load():
 
 def test_system_configuration_route_replaces_separate_admin_workflow():
     routes = (ROOT / "src/server/admin_routes.py").read_text(encoding="utf-8")
-    assert '@app.route("/system-configuration")' in routes
+    assert '@route("/system-configuration"' in routes
     assert "Admin app" in routes
     assert "removed-client-registry" not in routes
 
@@ -98,7 +99,7 @@ def test_results_explorer_uses_simplified_categories():
 
 
 def test_build_endpoints_reject_direct_csv_payloads():
-    routes = (ROOT / "src/server/workbook_routes.py").read_text(encoding="utf-8")
+    routes = route_source()
     assert "Direct CSV payloads are no longer accepted by the build endpoint" in routes
     assert "csv_updated_before_build" not in routes
     assert "local_plan_data_loaded_before_build" not in routes

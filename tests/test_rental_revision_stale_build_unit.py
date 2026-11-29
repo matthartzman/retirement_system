@@ -14,6 +14,7 @@ from src.build_snapshot import SNAPSHOT_SCHEMA
 from src.reporting.workbook_builder import _build_plan_input_fingerprint
 from src.stores import PlanStore
 from src.stores.plan_store import hash_rows
+from tests.route_modules import patch_route_modules
 
 CONDO = {"name": "Condo", "purchase_price": 300000, "monthly_rent": 2000,
          "improvements": [{"year": 2030, "amount": 5000}], "overrides": [{"year": 2031, "gross_rent": 1}]}
@@ -82,10 +83,10 @@ def test_last_build_is_stale_after_a_rental_edit(tmp_path, monkeypatch):
     def meta(path):
         return {"exists": True, "path": str(Path(path)), "bytes": 10, "mtime": 120.0, "modified_at": "2026-10-13 05:00:00"}
 
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(workbook_routes, "_file_meta", meta)
-    monkeypatch.setattr(workbook_routes, "_csv_rows_payload", lambda: {"rows": []})
-    monkeypatch.setattr(workbook_routes, "_schema_validate_rows", lambda rows: [])
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_file_meta", meta)
+    patch_route_modules(monkeypatch, "_csv_rows_payload", lambda: {"rows": []})
+    patch_route_modules(monkeypatch, "_schema_validate_rows", lambda rows: [])
 
     def stale() -> bool:
         payload = workbook_routes._build_preflight_payload()

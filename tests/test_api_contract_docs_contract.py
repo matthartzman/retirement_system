@@ -33,11 +33,8 @@ def test_api_contract_doc_covers_p1_canonical_endpoints():
 
 def test_api_contract_doc_matches_current_route_names():
     text = DOC.read_text(encoding="utf-8")
-    routes = "\n".join(
-        [
-            (ROOT / "src/server/plan_routes.py").read_text(encoding="utf-8"),
-            (ROOT / "src/server/workbook_routes.py").read_text(encoding="utf-8"),
-        ]
+    routes = "\n".join(  # every route module (split by domain, R1128-ARC-02)
+        path.read_text(encoding="utf-8") for path in sorted((ROOT / "src/server").glob("*_routes.py"))
     )
 
     for endpoint in [

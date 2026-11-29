@@ -1,4 +1,5 @@
 from pathlib import Path
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 from tests._decomp_dashboard import dashboard_js_text
@@ -15,7 +16,7 @@ def test_allocation_recommendation_ui_has_optimizer_preview_columns():
 
 
 def test_routes_expose_allocation_preview_endpoint():
-    source = (ROOT / "src" / "server" / "plan_routes.py").read_text(encoding="utf-8")
+    source = route_source()
     service = (ROOT / "src" / "server_services" / "config_service.py").read_text(encoding="utf-8")
     assert "allocation-preview" in source
     assert "allocation_preview_payload" in source

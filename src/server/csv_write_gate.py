@@ -1,21 +1,26 @@
-"""One place for the operator's "CSV writes disabled" switch (PR-07).
+"""One place for the operator's "CSV writes disabled" switch (PR-07; registry-driven since R1128-ARC-02).
 
 ``RuntimeConfig.allow_csv_write`` was checked by hand inside some routes and forgotten in others: the sales,
 transactions, cash, reconcile, YTD, spending, housing/wellness seed and plan-registry routes wrote the plan with the
-switch off. Rather than add a guard to each of ~75 handlers (every one a chance to forget the next), this module
-classifies a request by method and path and a single ``before_request`` hook (:func:`install`) answers 403 before any
-handler runs. Routes that already check it keep doing so; the message is the same.
+switch off. Rather than add a guard to each handler (every one a chance to forget the next), a single
+``before_request`` hook (:func:`install`) answers 403 before any handler runs. Routes that already check it keep doing
+so; the message is the same.
 
-A write is a POST, PUT, PATCH or DELETE under one of :data:`GATED_PREFIXES`, except the previews and validations in
-:data:`READ_ONLY_POSTS`, which only read. Reads (GET) are never gated. :func:`csv_write_gate` is the same check as a
-decorator for a single route added later.
+Which requests are writes is declared beside each route: ``writes=PLAN_WRITE`` in its ``route`` call
+(``route_registry.py``). A request is refused when its method is POST, PUT, PATCH or DELETE and the route it dispatches
+to declared ``PLAN_WRITE``; reads (GET) are never gated, and a path no route answers is left to the 404.
+:data:`GATED_PREFIXES` is no longer the decision but a rule on the declarations: a write route under one of them must
+be declared ``PLAN_WRITE``, or ``READ`` for a preview that only computes (listed by :data:`READ_ONLY_POSTS`).
+:func:`csv_write_gate` is the same check as a decorator for a single route.
 """
 from __future__ import annotations
 
 import functools
 from typing import Callable
 
-WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+from . import route_registry
+
+WRITE_METHODS = route_registry.WRITE_METHODS
 
 GATED_PREFIXES: tuple[str, ...] = (
     "/api/sales",
@@ -31,16 +36,6 @@ GATED_PREFIXES: tuple[str, ...] = (
     "/api/investment-income/symbol-type",
 )
 
-# POST endpoints inside those prefixes that only compute and return a result.
-READ_ONLY_POSTS: frozenset[str] = frozenset({
-    "/api/ytd/transactions/preview",
-    "/api/sales/1099b/preview",
-    "/api/sales/broker/preview",
-    "/api/sales/candidates/bulk/review",
-    "/api/sales/candidates/bulk/validate",
-    "/api/reconcile/preview",
-})
-
 MESSAGE = "CSV writes are disabled"
 
 
@@ -48,14 +43,28 @@ def _under(path: str, prefix: str) -> bool:
     return path == prefix or path.startswith(prefix + "/") or (prefix == "/api/cash" and path.startswith("/api/cash-"))
 
 
+def in_gated_area(rule: str) -> bool:
+    """True when ``rule`` (a route rule or a concrete path) is under one of :data:`GATED_PREFIXES`."""
+    return any(_under(rule, p) for p in GATED_PREFIXES)
+
+
+def __getattr__(name: str):
+    if name == "READ_ONLY_POSTS":
+        # POST routes in a gated area that only compute and return a result, from their declarations.
+        return frozenset(
+            d.rule for d in route_registry.declarations().values()
+            if d.method == "POST" and d.writes == route_registry.READ and in_gated_area(d.rule)
+        )
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def is_csv_write_request(method: str, path: str) -> bool:
     """True when this request changes plan data through a route the switch must cover."""
-    if method.upper() not in WRITE_METHODS:
+    if str(method or "").upper() not in WRITE_METHODS:
         return False
     clean = path.rstrip("/") or "/"
-    if clean in READ_ONLY_POSTS:
-        return False
-    return any(_under(clean, p) for p in GATED_PREFIXES)
+    declared = route_registry.match(method, clean)
+    return bool(declared and declared.plan_write)
 
 
 def writes_allowed(get_config: Callable[[], object]) -> bool:

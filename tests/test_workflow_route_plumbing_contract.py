@@ -24,6 +24,7 @@ from src.server import app
 import src.server.plan_routes as plan_routes
 import src.server.workbook_routes as workbook_routes
 from src.server_services import build_job_service
+from tests.route_modules import patch_route_modules
 
 
 HEADERS = {"X-User-Role": "admin"}
@@ -41,9 +42,9 @@ def _make_db(path: Path, marker: str) -> None:
 def test_live_first_run_build_handoff_reaches_progress_and_results_routes(monkeypatch, tmp_path):
     output = tmp_path / "output"
     output.mkdir()
-    monkeypatch.setattr(workbook_routes, "_BUILD_JOBS", build_job_service.BuildJobRegistry())
-    monkeypatch.setattr(workbook_routes, "workspace_output_dir", lambda workspace_id, base_dir: output)
-    monkeypatch.setattr(workbook_routes, "_clear_current_build_outputs", lambda output_dir: None)
+    patch_route_modules(monkeypatch, "_BUILD_JOBS", build_job_service.BuildJobRegistry())
+    patch_route_modules(monkeypatch, "workspace_output_dir", lambda workspace_id, base_dir: output)
+    patch_route_modules(monkeypatch, "_clear_current_build_outputs", lambda output_dir: None)
 
     def fake_progress_job(job_id, *_args, **_kwargs):
         workbook_routes._BUILD_JOBS.update(
@@ -55,7 +56,7 @@ def test_live_first_run_build_handoff_reaches_progress_and_results_routes(monkey
             result={"success": True, "qc_result": "QC: 1 / 1 PASS"},
         )
 
-    monkeypatch.setattr(workbook_routes, "_run_build_progress_job", fake_progress_job)
+    patch_route_modules(monkeypatch, "_run_build_progress_job", fake_progress_job)
 
     client = app.test_client()
     preflight = client.get("/api/build/preflight", headers=HEADERS)
@@ -107,8 +108,8 @@ def test_live_transactions_to_spending_model_journey_uses_canonical_routes(monke
                 "tracking_types": [{"tracking_type": "Expense", "groups": []}],
             }, 200
 
-    monkeypatch.setattr(plan_routes, "_ytd_feature_service", lambda: FakeYtdService())
-    monkeypatch.setattr(plan_routes, "_spending_feature_service", lambda: FakeSpendingService())
+    patch_route_modules(monkeypatch, "_ytd_feature_service", lambda: FakeYtdService())
+    patch_route_modules(monkeypatch, "_spending_feature_service", lambda: FakeSpendingService())
 
     client = app.test_client()
     saved = client.put(
@@ -161,8 +162,8 @@ def test_live_snapshot_compare_and_restore_routes_round_trip(monkeypatch, tmp_pa
     snapshot = make_build_snapshot(output, build_id="journey", sqlite_db_path=snapshot_source, output_files=[])
     write_build_results("journey", path=active_db, snapshot=snapshot)
 
-    monkeypatch.setattr(plan_routes, "_workspace_output", lambda: output)
-    monkeypatch.setattr(plan_routes, "active_plan_path", lambda: active_db)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "active_plan_path", lambda: active_db)
 
     client = app.test_client()
     compare = client.get("/api/plan/snapshot/compare", headers=HEADERS)

@@ -6,6 +6,7 @@ import pytest
 import broker_1099b_synthetic as syn
 from src import active_plan, sales_tax_year
 from src.server import app, plan_routes
+from tests.route_modules import patch_route_modules
 
 SYMBOLS = ["ABCD", "WXYZ", "QRST", "LMNO", "PQRS"]
 KEY = "Trust|WXYZ|2025-10-15"                     # the synthetic statement's 60.00 wash line
@@ -14,7 +15,7 @@ KEY = "Trust|WXYZ|2025-10-15"                     # the synthetic statement's 60
 @pytest.fixture()
 def ws(tmp_path, monkeypatch):
     (tmp_path / "input").mkdir()
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     from src import broker_1099b
     monkeypatch.setattr(broker_1099b, "_master_symbols", lambda: set(SYMBOLS))
     with active_plan.workspace_store(tmp_path, write=True):

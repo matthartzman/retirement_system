@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from tests.route_modules import route_source
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.version import VERSION
@@ -275,7 +276,7 @@ def test_detailed_results_ui_nav_and_endpoint_are_present():
     js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
     rui = (ROOT / 'frontend/js/reports_ui.js').read_text(encoding='utf-8')
     css = (ROOT / 'frontend/css/dashboard.css').read_text(encoding='utf-8')
-    routes = (ROOT / 'src/server/workbook_routes.py').read_text(encoding='utf-8')
+    routes = route_source()
     assert 'id: "detailed_results"' in js
     assert 'Results Explorer' in js
     assert 'Workbook Results Explorer' not in js
@@ -321,7 +322,7 @@ def test_detailed_results_ui_nav_and_endpoint_are_present():
     assert 'detailed-results-nav' in css
     assert 'detailed-result-section' in css
     service = (ROOT / 'src/server_services/report_service.py').read_text(encoding='utf-8')
-    assert '@app.route("/api/detailed-results"' in routes
+    assert '@route("/api/detailed-results"' in routes
     assert 'report_service.detailed_results_payload(' in routes
     assert 'workbook_detailed_results' in service
     assert 'workbook_detailed_index' in service

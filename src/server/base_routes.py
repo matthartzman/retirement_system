@@ -24,6 +24,10 @@ from .app_core import (
 from .. import remote_mode
 from ..version import VERSION
 from ..server_services import base_service
+from .route_registry import READ, REFUSED_GATEWAY, REMOTE_OK, UNGATED, route
+
+ROUTE_DOMAIN = "app_shell"
+
 # RELEASE_GATE_EXPECTED_VERSION_LITERAL: "version": "9"
 
 
@@ -35,7 +39,7 @@ def _package_instance_payload() -> dict:
     return base_service.package_instance_payload(BASE_DIR, VERSION)
 
 
-@app.route("/api/ping", methods=["GET", "OPTIONS"])
+@route("/api/ping", methods=["GET", "OPTIONS"], remote=REMOTE_OK, writes=READ)
 def ping():
     payload = base_service.ping_payload(version=VERSION, app_mode=_runtime_config().app_mode, base_dir=BASE_DIR)
     if remote_mode.enabled():  # Remote mode item 5: the install path is not a remote user's business
@@ -44,28 +48,28 @@ def ping():
     return jsonify(payload)
 
 
-@app.route("/login")
+@route("/login", remote=REFUSED_GATEWAY, writes=READ)
 def login_page():
     return redirect("/", code=302)
 
 
-@app.route("/api/auth/session", methods=["GET"])
+@route("/api/auth/session", methods=["GET"], remote=REFUSED_GATEWAY, writes=READ)
 def auth_session():
     ok, identity = _authorized_and_identity()
     return jsonify(base_service.auth_session_payload(ok=ok, identity=identity, cfg=_runtime_config(), csrf_token=_csrf_token_for_current_request() if ok else ""))
 
 
-@app.route("/api/auth/login", methods=["POST"])
+@route("/api/auth/login", methods=["POST"], remote=REFUSED_GATEWAY, writes=UNGATED)
 def auth_login():
     return jsonify(base_service.login_payload(_csrf_token_for_current_request()))
 
 
-@app.route("/api/auth/logout", methods=["POST", "GET"])
+@route("/api/auth/logout", methods=["POST", "GET"], remote=REFUSED_GATEWAY, writes=UNGATED)
 def auth_logout():
     return jsonify(base_service.logout_payload())
 
 
-@app.route("/")
+@route("/", remote=REMOTE_OK, writes=READ)
 def index():
     denied = _require("view_dashboard")
     if denied:
@@ -86,7 +90,7 @@ def index():
     return "<h3>Dashboard has not been generated. Run a build first.</h3>", 404
 
 
-@app.route("/frontend")
+@route("/frontend", remote=REMOTE_OK, writes=READ)
 def frontend_index():
     denied = _require("view_dashboard")
     if denied:
@@ -97,7 +101,7 @@ def frontend_index():
     return index()
 
 
-@app.route("/frontend/<path:filename>")
+@route("/frontend/<path:filename>", remote=REMOTE_OK, writes=READ)
 def frontend_file(filename):
     denied = _require("view_dashboard")
     if denied:
@@ -116,7 +120,7 @@ def frontend_file(filename):
     return jsonify({"success": False, "error": "Frontend asset not found"}), 404
 
 
-@app.route("/api/prefs", methods=["GET"])
+@route("/api/prefs", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_prefs():
     # Prefs are writable per-user data (like input/, output/, local_state/),
     # not package assets -- must live under WORKSPACE_ROOT, not BASE_DIR.
@@ -127,13 +131,13 @@ def get_prefs():
     return jsonify(base_service.read_prefs(WORKSPACE_ROOT))
 
 
-@app.route("/api/prefs", methods=["POST"])
+@route("/api/prefs", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def save_prefs():
     payload, status = base_service.save_prefs(WORKSPACE_ROOT, request.get_json(silent=True) or {})
     return jsonify(payload), status
 
 
-@app.route("/api/runtime", methods=["GET"])
+@route("/api/runtime", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_runtime():
     denied = _require("view_dashboard")
     if denied:
@@ -141,7 +145,7 @@ def get_runtime():
     return jsonify(base_service.runtime_payload(version=VERSION, cfg=_runtime_config(), user=_current_user(), output_dir=_workspace_output()))
 
 
-@app.route("/api/contracts", methods=["GET"])
+@route("/api/contracts", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def api_contracts():
     """Return the lightweight typed API contract registry."""
     denied = _require("view_dashboard")
@@ -157,7 +161,7 @@ def api_contracts():
     })
 
 
-@app.route("/api/glossary", methods=["GET"])
+@route("/api/glossary", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def api_glossary():
     """Return the canonical financial/planning-term glossary (system review
     2026-07-21, D3) -- the same source the workbook's Glossary sheet renders

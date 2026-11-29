@@ -39,7 +39,9 @@ def test_route_adapters_delegate_migrated_families_to_services():
     expected = {
         ROOT / "src" / "server" / "base_routes.py": ["base_service.ping_payload", "base_service.read_prefs", "base_service.runtime_payload"],
         ROOT / "src" / "server" / "admin_routes.py": ["admin_service.build_csv_backup_zip", "admin_service.engine_assumptions_payload", "admin_service.diagnostics_payload"],
-        ROOT / "src" / "server" / "workbook_routes.py": ["build_service.build_preflight_payload", "build_service.read_summary_payload", "plan_forms_service.get_forms_payload"],
+        ROOT / "src" / "server" / "workbook_routes.py": ["build_service.build_preflight_payload"],
+        ROOT / "src" / "server" / "runtime_routes.py": ["build_service.read_summary_payload"],
+        ROOT / "src" / "server" / "plan_config_routes.py": ["plan_forms_service.get_forms_payload"],
     }
     missing = []
     for path, tokens in expected.items():
@@ -67,49 +69,49 @@ SERVICE_ROUTE_PAIRS = [
     },
     {
         "service": "src/server_services/spending_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/spending_routes.py",
         "service_defines": ["class SpendingService", "SpendingServiceContext", "def load_actuals_payload", "def unified_budget_payload", "def category_create_payload", "def alias_add_payload"],
         "route_calls": ["def _spending_feature_service()", "SpendingServiceContext", ".dashboard_payload(", ".taxonomy_payload()", ".load_actuals_payload()", ".save_unified_budget_payload("],
         "route_forbids": ["spending_tracker as st", "def _core_spending_from_plan", 'st.save_taxonomy_category(BASE_DIR', 'st.spending_summary_taxonomy(BASE_DIR'],
     },
     {
         "service": "src/server_services/config_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/plan_config_routes.py",
         "service_defines": ["class ConfigService", "ConfigServiceContext", "def config_rows_payload", "def update_config_rows_payload", "def allocation_preview_payload"],
         "route_calls": ["def _config_feature_service()", "ConfigServiceContext", ".config_backends_payload()", ".config_rows_payload()", ".allocation_preview_payload(", ".update_config_rows_payload("],
         "route_forbids": ["compute_optimal_allocation", 'row_map = {int(e["row_index"])', "Plan Data validation failed"],
     },
     {
         "service": "src/server_services/pricing_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/pricing_routes.py",
         "service_defines": ["class PriceSymbolTestRegistry", "def single_symbol_test_payload", "threading.Thread", "uuid.uuid4", "traceback.format_exc"],
         "route_calls": ["PriceSymbolTestRegistry()", "single_symbol_test_payload(", ".status_payload(job_id)"],
         "route_forbids": ["threading.Lock", "uuid.uuid4", "traceback.format_exc", "_PRICE_TEST_JOBS"],
     },
     {
         "service": "src/housing/pricing.py",  # ARC-002: the pure estimate moved out of server_services
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/housing_routes.py",
         "service_defines": ["def housing_state_estimate_payload", "STATE_ESTIMATES", "population_size", "city_multipliers"],
         "route_calls": ["housing_state_estimate_payload("],
         "route_forbids": ["STATE_ESTIMATES"],
     },
     {
         "service": "src/server_services/portfolio_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/pricing_routes.py",
         "service_defines": ["def drift_payload", 'tools" / "analyze_drift.py', "subprocess.run"],
         "route_calls": ["def portfolio_drift", "portfolio_service.drift_payload("],
         "route_forbids": ['tools" / "analyze_drift.py', "portfolio_drift.json"],
     },
     {
         "service": "src/server_services/secret_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/runtime_routes.py",
         "service_defines": ["def set_secret_payload", "name and value are required", "set_secret_fn(name, value"],
         "route_calls": ["def set_secret_route", "secret_service.set_secret_payload(", '_audit("secret_set"'],
         "route_forbids": ["name and value are required"],
     },
     {
         "service": "src/server_services/base_service.py",
-        "route": "src/server/plan_routes.py",
+        "route": "src/server/runtime_routes.py",
         "service_defines": ["def status_payload", "portfolio_drift_analysis", "json_yaml_config"],
         "route_calls": ["base_service.status_payload("],
         "route_forbids": ['"portfolio_drift_analysis": True'],

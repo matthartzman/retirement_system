@@ -10,6 +10,7 @@ from src import active_plan, onedrive_guard
 from src.account_numbers import MaskingFilter, contains_account_number
 from src.server import app, plan_routes
 from tests.broker_activity_fixtures import FILE_NAME, HEADER, FOOTER
+from tests.route_modules import patch_route_modules
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("scan_tool", ROOT / "tools" / "check_no_account_numbers.py")
@@ -26,7 +27,7 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "input").mkdir()
     with active_plan.workspace_store(tmp_path, write=True) as store:
         store.dataset("holdings").replace_all([])
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: tmp_path / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: tmp_path / "input")
     return app.test_client()
 
 

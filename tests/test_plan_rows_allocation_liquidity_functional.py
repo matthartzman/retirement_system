@@ -13,6 +13,7 @@ import src.server.app_core as app_core
 from src.config_backend import load_active_config
 from src.server import app, plan_routes
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 ACCOUNTS = ["Family_Checking", "Member_1_IRA", "Member_1_Roth", "Member_2_IRA"]
@@ -24,7 +25,7 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.setenv("RETIREMENT_SYSTEM_WORKSPACE_ROOT", str(plan.root))
     monkeypatch.delenv("RETIREMENT_SYSTEM_PLAN_DB", raising=False)
     monkeypatch.delenv("RETIREMENT_SYSTEM_CONFIG_FILE", raising=False)
-    monkeypatch.setattr(plan_routes, "_all_account_ids_from_holdings", lambda: list(ACCOUNTS))
+    patch_route_modules(monkeypatch, "_all_account_ids_from_holdings", lambda: list(ACCOUNTS))
     return plan
 
 
@@ -125,7 +126,7 @@ def test_liquidity_and_split_edits_through_several_endpoints_keep_everything(ws,
 
 def test_liquidity_and_split_audit_events_after_the_edit(ws, client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda event, details=None: events.append((event, details)))
+    patch_route_modules(monkeypatch, "_audit", lambda event, details=None: events.append((event, details)))
     _post(client, "/api/home-sale-splits", {"splits": [{"account": "A", "percentage": "10"}]})  # 400: nothing audited
     _post(client, "/api/liquidity-buffers", {"buffers": []})
     _post(client, "/api/home-sale-splits", {"splits": []})

@@ -6,8 +6,9 @@ import sqlite3
 
 import pytest
 
-from src.server import app, plan_routes
+from src.server import app, plan_routes, route_helpers
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 ADMIN = {"X-User-Role": "admin"}
 
@@ -21,8 +22,8 @@ def own_workspace(tmp_path, monkeypatch):
 
 
 def _allowlist(monkeypatch, *roots):
-    monkeypatch.setattr(plan_routes, "_server_path_requires_allowlist", lambda: True)
-    monkeypatch.setattr(plan_routes, "_path_roots_from_config", lambda: [r.resolve() for r in roots])
+    patch_route_modules(monkeypatch, "_server_path_requires_allowlist", lambda: True)
+    patch_route_modules(monkeypatch, "_path_roots_from_config", lambda: [r.resolve() for r in roots])
 
 
 def test_allowlist_tries_every_root_and_follows_symlinks(tmp_path, monkeypatch):
@@ -30,11 +31,11 @@ def test_allowlist_tries_every_root_and_follows_symlinks(tmp_path, monkeypatch):
     for d in (a, b, outside):
         d.mkdir()
     _allowlist(monkeypatch, a, b)
-    assert plan_routes._server_path_allowed(a / "x.rpx")[0]
-    assert plan_routes._server_path_allowed(b / "x.rpx")[0]  # the second root used to be ignored
-    assert not plan_routes._server_path_allowed(outside / "x.rpx")[0]
+    assert route_helpers._server_path_allowed(a / "x.rpx")[0]
+    assert route_helpers._server_path_allowed(b / "x.rpx")[0]  # the second root used to be ignored
+    assert not route_helpers._server_path_allowed(outside / "x.rpx")[0]
     (a / "link").symlink_to(outside, target_is_directory=True)
-    assert not plan_routes._server_path_allowed(a / "link" / "x.rpx")[0]  # escapes through a symlink
+    assert not route_helpers._server_path_allowed(a / "link" / "x.rpx")[0]  # escapes through a symlink
 
 
 @pytest.mark.parametrize("route,body", [
@@ -49,7 +50,7 @@ def test_plan_file_routes_require_write_config(own_workspace, monkeypatch, route
         asked.append(permission)
         return plan_routes.jsonify({"success": False, "error": "denied"}), 403
 
-    monkeypatch.setattr(plan_routes, "_require", deny)
+    patch_route_modules(monkeypatch, "_require", deny)
     resp = app.test_client().post(route, headers=ADMIN, json=body)
     assert resp.status_code == 403 and asked == ["write_config"]
 

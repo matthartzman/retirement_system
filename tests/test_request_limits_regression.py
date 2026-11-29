@@ -8,6 +8,7 @@ import pytest
 from src.server import app, plan_routes
 from src.server import request_limits as lim
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 
@@ -99,7 +100,7 @@ def test_forced_backups_are_rate_limited_and_the_trigger_is_bounded(ws, monkeypa
     seen = []
     monkeypatch.setattr(plan_routes.local_backup_scheduler, "run_backup",
                         lambda *a, **k: seen.append(k) or {"success": True, "created": True})
-    monkeypatch.setattr(plan_routes, "_FORCED_BACKUPS", lim.ForcedRunLimiter(300))
+    patch_route_modules(monkeypatch, "_FORCED_BACKUPS", lim.ForcedRunLimiter(300))
     client = app.test_client()
     first = client.post("/api/plan/backups/run", headers=HEADERS, json={"force": True, "trigger": "t" * 400})
     assert first.status_code == 200 and seen[0]["trigger"] == "t" * lim.MAX_TRIGGER_CHARS and seen[0]["force"] is True

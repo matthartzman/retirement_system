@@ -16,7 +16,7 @@ def test_admin_route_still_serves_admin_shell_and_uses_local_admin_permission():
     routes = (ROOT / "src/server/admin_routes.py").read_text(encoding="utf-8")
     perms = (ROOT / "src/permissions.py").read_text(encoding="utf-8")
 
-    assert '@app.route("/admin")' in routes
+    assert '@route("/admin"' in routes
     assert '"manage_clients"' in perms
     assert '"manage_users"' in perms
 

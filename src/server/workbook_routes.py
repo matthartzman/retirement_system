@@ -69,6 +69,9 @@ from ..server_services import build_job_service, build_service, holdings_service
 from ..local_store import list_kpi_snapshots, compare_kpi_snapshots
 from .. import plan_limits
 from ..active_plan import active_plan_path, clear_build_results, peek_plan_data, plan_db_env
+from .route_registry import READ, REFUSED_SSE, REFUSED_SYNC_BUILD, REMOTE_OK, UNGATED, route
+
+ROUTE_DOMAIN = "build_results"
 
 
 # Build-job orchestration is owned by server_services.build_job_service.
@@ -168,18 +171,6 @@ def _blank_plan_feature_service() -> blank_plan_service.BlankPlanService:
     )
 
 
-def _spending_budget_feature_service() -> spending_service.SpendingService:
-    return spending_service.SpendingService(
-        spending_service.SpendingServiceContext(
-            base_dir=platform_runtime.workspace_root(),  # the workspace (active plan), not the code folder
-            read_plan_data_file=_read_plan_data_file,
-            write_plan_data_file=lambda name, content: _write_plan_data_file(name, content),
-            plan_data=peek_plan_data,
-            audit=_audit,
-        )
-    )
-
-
 def _admin_changes_for_build_job(workspace_id: str, after_ts: float, before_ts: float) -> list[dict[str, Any]]:
     return _admin_changes_between(workspace_id, after_ts=after_ts, before_ts=before_ts)
 
@@ -205,18 +196,7 @@ def _run_build_progress_job(job_id: str, workspace_id: str, client_id: str, env:
     )
 
 
-@app.route("/api/summary", methods=["GET"])
-def get_summary():
-    denied = _require("view_dashboard")
-    if denied:
-        return denied
-    payload, status = build_service.read_summary_payload()
-    return jsonify(payload), status
-
-
-
-
-@app.route("/api/build/start", methods=["POST"])
+@route("/api/build/start", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def build_start():
     denied = _require("build_workbook")
     if denied:
@@ -289,7 +269,7 @@ def build_start():
     return jsonify({"success": True, "job_id": job_id, "progress": 0, "phase": "Preparing build"})
 
 
-@app.route("/api/build/cancel/<job_id>", methods=["POST"])
+@route("/api/build/cancel/<job_id>", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def build_cancel(job_id):
     denied = _require("build_workbook")
     if denied:
@@ -302,7 +282,7 @@ def build_cancel(job_id):
     return jsonify({"success": True, "job_id": job_id, "outcome": outcome})
 
 
-@app.route("/api/build/progress/<job_id>", methods=["GET"])
+@route("/api/build/progress/<job_id>", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def build_progress(job_id):
     denied = _require("build_workbook")
     if denied:
@@ -315,7 +295,7 @@ def build_progress(job_id):
     return jsonify({"success": True, "job": job})
 
 
-@app.route("/api/build/events/<job_id>", methods=["GET"])
+@route("/api/build/events/<job_id>", methods=["GET"], remote=REFUSED_SSE, writes=READ)
 def build_events(job_id):
     denied = _require("build_workbook")
     if denied:
@@ -340,7 +320,7 @@ def build_events(job_id):
     return (Response or app.response_class)(_stream(), mimetype="text/event-stream")
 
 
-@app.route("/api/build/events/<job_id>/snapshot", methods=["GET"])
+@route("/api/build/events/<job_id>/snapshot", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def build_event_snapshot(job_id):
     denied = _require("build_workbook")
     if denied:
@@ -351,7 +331,7 @@ def build_event_snapshot(job_id):
     return jsonify({"success": True, "events": job.get("events", [])})
 
 
-@app.route("/api/build/status", methods=["GET"])
+@route("/api/build/status", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def build_status():
     """Return whether the last build artifacts are current (db unchanged since build)."""
     running = _BUILD_JOBS.has_running()  # read by the multi-user supervisor before reaping an idle worker
@@ -363,7 +343,7 @@ def build_status():
     return jsonify(payload)
 
 
-@app.route("/api/build/preflight", methods=["GET"])
+@route("/api/build/preflight", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def build_preflight():
     denied = _require("build_workbook")
     if denied:
@@ -374,7 +354,7 @@ def build_preflight():
         return jsonify({"success": False, "error": str(exc), "readiness": "blocked", "blockers": [str(exc)]}), 500
 
 
-@app.route("/api/build", methods=["POST"])
+@route("/api/build", methods=["POST"], remote=REFUSED_SYNC_BUILD, writes=UNGATED)
 def build():
     denied = _require("build_workbook")
     if denied:
@@ -448,9 +428,7 @@ def _download_file(name: str, download_name: str | None = None):
     return jsonify(payload), status
 
 
-
-
-@app.route("/api/detailed-results", methods=["GET"])
+@route("/api/detailed-results", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_detailed_results():
     # Detailed Results parsing lives in report_service.
     denied = _require("view_dashboard")
@@ -467,7 +445,7 @@ def get_detailed_results():
     return jsonify(payload), status
 
 
-@app.route("/api/report-package", methods=["GET"])
+@route("/api/report-package", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_report_package():
     denied = _require("view_dashboard")
     if denied:
@@ -476,12 +454,12 @@ def get_report_package():
     return jsonify(payload), status
 
 
-@app.route("/api/xlsx", methods=["GET"])
+@route("/api/xlsx", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_xlsx():
     return _download_file("retirement_plan.xlsx", report_service.workbook_download_filename())
 
 
-@app.route("/api/settings/workbook-download", methods=["GET"])
+@route("/api/settings/workbook-download", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_workbook_download_settings():
     denied = _require("view_dashboard")
     if denied:
@@ -489,7 +467,7 @@ def get_workbook_download_settings():
     return jsonify(report_service.workbook_download_settings_payload())
 
 
-@app.route("/api/settings/workbook-download", methods=["POST"])
+@route("/api/settings/workbook-download", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def save_workbook_download_settings():
     denied = _require("write_config")
     if denied:
@@ -504,7 +482,7 @@ def save_workbook_download_settings():
     return jsonify(payload), status
 
 
-@app.route("/api/workbook-format", methods=["GET"])
+@route("/api/workbook-format", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_workbook_format():
     """Sheet -> table -> column tree for the last-built workbook, with any
     saved per-column width and alignment overrides merged in."""
@@ -541,7 +519,7 @@ def get_workbook_format():
     })
 
 
-@app.route("/api/workbook-format", methods=["POST"])
+@route("/api/workbook-format", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def save_workbook_format():
     """Persist a per-column width/alignment PATCH. Body:
     {"overrides": {sheet: {col: width}}, "alignments": {sheet: {col: "left"|"center"|"right"}}}.
@@ -570,15 +548,7 @@ def save_workbook_format():
     return jsonify({"success": True, "overrides": clean, "alignments": clean_aligns})
 
 
-@app.route("/api/schema", methods=["GET"])
-def get_schema():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    return jsonify({"fields": list(_load_schema_registry().values())})
-
-
-@app.route("/api/history", methods=["GET"])
+@route("/api/history", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_history():
     denied = _require("view_dashboard")
     if denied:
@@ -587,7 +557,7 @@ def get_history():
     return jsonify(payload), status
 
 
-@app.route("/api/history", methods=["POST"])
+@route("/api/history", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def append_history():
     denied = _require("build_workbook")
     if denied:
@@ -596,7 +566,7 @@ def append_history():
     return jsonify(payload), status
 
 
-@app.route("/api/kpi-snapshots", methods=["GET"])
+@route("/api/kpi-snapshots", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_kpi_snapshots():
     """Newest-first list of archived build KPI snapshots (Wave 1 item 1.15 --
     documentation/archive/reports/SYSTEM_REVIEW_2026-08-31.md, finding F13).
@@ -614,7 +584,7 @@ def get_kpi_snapshots():
     return jsonify({"success": True, "schema": "kpi_snapshot_list_v1", "snapshots": snapshots})
 
 
-@app.route("/api/kpi-snapshots/compare", methods=["GET"])
+@route("/api/kpi-snapshots/compare", methods=["GET"], remote=REMOTE_OK, writes=READ)
 def get_kpi_snapshot_compare():
     """Raw before/after diff of headline KPIs between two archived builds.
 
@@ -638,7 +608,7 @@ def get_kpi_snapshot_compare():
     return jsonify(result)
 
 
-@app.route("/api/plan/blank", methods=["POST"])
+@route("/api/plan/blank", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def start_blank_plan():
     denied = _require("write_config")
     if denied:
@@ -653,226 +623,7 @@ def start_blank_plan():
     return jsonify(payload), status
 
 
-@app.route("/api/holdings", methods=["GET"])
-def get_holdings():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    # base_dir=WORKSPACE_ROOT -- see get_hsa_schedule's comment (same bug class).
-    result = holdings_service.read_holdings(base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), db_path=_sqlite_db())
-    if result.get("path"):
-        return send_file(str(result["path"]), mimetype="text/csv")
-    return result.get("content") or holdings_service.EMPTY_HOLDINGS_CSV, 200, {"Content-Type": result.get("content_type") or "text/csv"}
-
-
-@app.route("/api/holdings/classes", methods=["GET"])
-def get_holding_classes():
-    """{SYMBOL: {asset_class, subclass}} for the holdings page's grouped view (same classes as the Trends Snapshot)."""
-    denied = _require("read_config")
-    if denied:
-        return denied
-    from .. import portfolio_analytics
-    classify_symbol = portfolio_analytics.classify_symbol
-    master = portfolio_analytics.read_security_master()
-    text = holdings_service.read_holdings(base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), db_path=_sqlite_db())
-    if text.get("path"):
-        csv_text = Path(str(text["path"])).read_text(encoding="utf-8-sig")
-    else:
-        csv_text = text.get("content") or holdings_service.EMPTY_HOLDINGS_CSV
-    import csv as _csv, io as _io
-    symbols = {str(r.get("symbol") or "").strip().upper() for r in _csv.DictReader(_io.StringIO(csv_text))}
-    out = {}
-    for sym in sorted(s for s in symbols if s):
-        asset_class, subclass = classify_symbol(sym, master)
-        out[sym] = {"asset_class": asset_class, "subclass": subclass, "name": _holding_display_name(sym, master)}
-    return jsonify({"success": True, "classes": out})
-
-
-def _holding_display_name(symbol: str, master: dict) -> str:
-    """The fund's name (security master notes, as the Trends Snapshot shows it); cash lots and unknown symbols get a plain label."""
-    if symbol.startswith("CASH (T-BILL"):
-        return "Treasury bill"
-    if symbol.startswith("CASH"):
-        return "Cash"
-    return str((master.get(symbol) or {}).get("notes") or "").strip()
-
-
-@app.route("/api/holdings", methods=["POST"])
-def save_holdings():
-    denied = _require("write_config")
-    if denied:
-        return denied
-    if not _runtime_config().allow_csv_write:
-        return jsonify({"success": False, "error": "CSV writes are disabled"}), 403
-    content = request.get_data(as_text=True)
-    try:
-        result = holdings_service.save_holdings(content=content, base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), user_id=_current_user().user_id, db_path=_sqlite_db(), import_mode=request.args.get("import_mode"))
-    except ValueError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 400
-    _audit("holdings_saved", {"bytes": result.get("bytes", len(content)), "path": result.get("path")})
-    payload = {"success": True, "path": result.get("path")}
-    if "sale_candidates_added" in result:
-        payload["sale_candidates_added"] = result["sale_candidates_added"]
-    return jsonify(payload)
-
-
-@app.route("/api/holdings/preview", methods=["POST"])
-def preview_holdings_import():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    from ..import_preview import preview_holdings_import as _preview_holdings_import
-    body = request.get_json(silent=True) or {}
-    incoming = body.get("csv_text") or body.get("csv") or body.get("content") or ""
-    current = holdings_service.read_holdings(base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), db_path=_sqlite_db())
-    current_text = current.get("content") or ""
-    if current.get("path"):
-        try:
-            current_text = Path(str(current["path"])).read_text(encoding="utf-8-sig")
-        except Exception:
-            current_text = ""
-    payload = _preview_holdings_import(current_text, str(incoming), project_root=BASE_DIR, mode=str(body.get("mode") or "replace"))
-    return jsonify(payload), 200 if payload.get("success") else 422
-
-
-
-@app.route("/api/liabilities", methods=["GET"])
-def get_liabilities():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    # base_dir=WORKSPACE_ROOT -- see get_hsa_schedule's comment (same bug class).
-    result = holdings_service.read_liabilities(base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), db_path=_sqlite_db())
-    if result.get("path"):
-        return send_file(str(result["path"]), mimetype="text/csv")
-    return result.get("content") or holdings_service.EMPTY_LIABILITIES_CSV, 200, {"Content-Type": result.get("content_type") or "text/csv"}
-
-
-@app.route("/api/liabilities", methods=["POST"])
-def save_liabilities():
-    denied = _require("write_config")
-    if denied:
-        return denied
-    if not _runtime_config().allow_csv_write:
-        return jsonify({"success": False, "error": "CSV writes are disabled"}), 403
-    content = request.get_data(as_text=True)
-    try:
-        result = holdings_service.save_liabilities(content=content, base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), user_id=_current_user().user_id, db_path=_sqlite_db())
-    except ValueError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 400
-    _audit("liabilities_saved", {"bytes": result.get("bytes", len(content)), "path": result.get("path")})
-    return jsonify({"success": True, "path": result.get("path")})
-
-
-@app.route("/api/hsa-schedule", methods=["GET"])
-def get_hsa_schedule():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    # base_dir=WORKSPACE_ROOT, NOT BASE_DIR: BASE_DIR (app_core.py) is
-    # Path(__file__).resolve().parents[2] -- the real package directory,
-    # computed once at import time and NEVER redirected by
-    # RETIREMENT_SYSTEM_WORKSPACE_ROOT. This is the exact same bug class
-    # documented above in _run_build (search "Found via the Playwright E2E
-    # build journey") -- this route was the second, unfixed instance of it:
-    # under a redirected workspace, the schedule read/write silently hit the
-    # real package's own input/ directory instead of the active workspace,
-    # which is both a correctness bug (wrong data on a multi-workspace
-    # deployment) and a safety hazard (a redirected/isolated session's writes
-    # leaking into the real, unredirected checkout).
-    result = holdings_service.read_hsa_schedule(base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), db_path=_sqlite_db())
-    if result.get("path"):
-        return send_file(str(result["path"]), mimetype="text/csv")
-    return result.get("content") or holdings_service.EMPTY_HSA_SCHEDULE_CSV, 200, {"Content-Type": result.get("content_type") or "text/csv"}
-
-
-@app.route("/api/hsa-schedule", methods=["POST"])
-def save_hsa_schedule():
-    denied = _require("write_config")
-    if denied:
-        return denied
-    if not _runtime_config().allow_csv_write:
-        return jsonify({"success": False, "error": "CSV writes are disabled"}), 403
-    content = request.get_data(as_text=True)
-    try:
-        # base_dir=WORKSPACE_ROOT -- see get_hsa_schedule's comment above.
-        result = holdings_service.save_hsa_schedule(content=content, base_dir=WORKSPACE_ROOT, workspace_id=_workspace_id(), client_id=_client_id(), user_id=_current_user().user_id, db_path=_sqlite_db())
-    except ValueError as exc:
-        return jsonify({"success": False, "error": str(exc)}), 400
-    _audit("hsa_schedule_saved", {"bytes": result.get("bytes", len(content)), "path": result.get("path")})
-    return jsonify({"success": True, "path": result.get("path")})
-
-
-@app.route("/api/spending/budget-lines", methods=["GET"])
-def get_spending_budget_lines():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    payload, status = _spending_budget_feature_service().budget_lines_payload()
-    payload["sections"] = SPENDING_BUDGET_SECTIONS
-    return jsonify(payload), status
-
-
-@app.route("/api/spending/budget-lines", methods=["POST"])
-def save_spending_budget_lines():
-    denied = _require("write_config")
-    if denied:
-        return denied
-    if not _runtime_config().allow_csv_write:
-        return jsonify({"success": False, "error": "CSV writes are disabled"}), 403
-    body = request.get_json(silent=True) or {}
-    return _spending_budget_save_result(lambda: _spending_budget_feature_service().save_budget_lines_payload(body))
-
-
-@app.route("/api/spending/budget-lines/defaults", methods=["GET"])
-def get_spending_budget_lines_defaults():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    payload, status = _spending_budget_feature_service().budget_lines_defaults_payload()
-    return jsonify(payload), status
-
-
-@app.route("/api/plan", methods=["POST"])
-def run_plan_from_json():
-    denied = _require("build_workbook")
-    if denied:
-        return denied
-    plan = request.get_json(silent=True)
-    if not plan:
-        return jsonify(status="error", error="No JSON body"), 400
-    try:
-        from ..server_forecast import forecast_from_plan_json
-        result = forecast_from_plan_json(plan, run_mc=True)
-        return jsonify(**result)
-    except ValueError as exc:
-        return jsonify(status="error", error=str(exc)), 422
-    except Exception as exc:
-        if remote_mode.enabled():
-            app.logger.exception("forecast failed", exc_info=exc)
-            return jsonify(status="error", error=remote_mode.GENERIC_ERROR), 500
-        return jsonify(status="error", error=str(exc), trace=traceback.format_exc()), 500
-
-
-@app.route("/api/validate", methods=["POST"])
-def validate():
-    denied = _require("read_config")
-    if denied:
-        return denied
-    data = request.get_json(silent=True) or {}
-    csv_content = data.get("csv_content", "")
-    errors = []
-    schema = {}
-    try:
-        schema = _load_schema_registry()
-        reader_rows = list(_tcsv.dict_reader(csv_content))
-        errors.extend(_schema_validate_rows(reader_rows))
-    except Exception as exc:
-        errors.append(f"Parse error: {exc}")
-    return jsonify({"valid": not errors, "errors": errors, "fields_checked": len(schema)})
-
-
-@app.route("/files/<path:filename>")
+@route("/files/<path:filename>", remote=REMOTE_OK, writes=READ)
 def serve_file(filename):
     denied = _require("download")
     if denied:
@@ -885,58 +636,4 @@ def serve_file(filename):
         return send_from_directory(str(payload["root"]), filename)
     if status == 403:
         _audit("file_download_denied", {"filename": filename})
-    return jsonify(payload), status
-
-
-@app.route("/api/shutdown", methods=["POST"])
-def shutdown():
-    # System review 4.5: this package only ever ships as LOCAL (see
-    # runtime_config.py), so the manage_users permission check this route
-    # performed only in SaaS mode could never fire -- removed as dead code.
-    func = request.environ.get("werkzeug.server.shutdown")
-    if func:
-        func()
-        return jsonify({"status": "shutting down"})
-    import threading
-    threading.Timer(0.5, lambda: os._exit(0)).start()
-    return jsonify({"status": "shutting down"})
-
-
-# ---- Versioned SaaS/readiness APIs ----
-
-
-# Sectioned Plan Data form APIs over the active plan's rows: the same rows and edit context
-# as the grid (/api/config/rows; WP4.3).
-@app.route("/api/plan/forms", methods=["GET"])
-def plan_forms_get():
-    denied = _require("view_dashboard")
-    if denied:
-        return denied
-    return jsonify(plan_forms_service.get_forms_payload())
-
-
-@app.route("/api/plan/forms", methods=["POST"])
-def plan_forms_post():
-    denied = _require("write_config")
-    if denied:
-        return denied
-    body = request.get_json(silent=True) or {}
-    sections = body.get("sections") or body.get("data") or {}
-    payload, status = plan_forms_service.save_forms_payload(
-        sections, edit_plan=_edit_active_plan_protected, replace=body.get("replace") is True)
-    if status == 200:
-        _audit("plan_forms_saved", {"revision": payload.get("revision"), "section_count": len(sections) if isinstance(sections, dict) else 0})
-    return jsonify(payload), status
-
-
-@app.route("/api/plan/forms/<path:section_path>", methods=["PATCH"])
-def plan_forms_patch(section_path):
-    denied = _require("write_config")
-    if denied:
-        return denied
-    body = request.get_json(silent=True) or {}
-    values = body.get("values") or body.get("fields") or {}
-    payload, status = plan_forms_service.patch_forms_payload(section_path, values, edit_plan=_edit_active_plan_protected)
-    if status == 200:
-        _audit("plan_form_section_saved", {"revision": payload.get("revision"), "section": payload.get("section"), "subsection": payload.get("subsection")})
     return jsonify(payload), status

@@ -6,10 +6,11 @@ import inspect
 
 import pytest
 
-from src.server import app, plan_routes
+from src.server import app
+from tests.route_modules import SPLIT_MODULES
 
 HEADERS = {"X-User-Role": "admin"}
-BODY_ROUTES = sorted({(r.rule, m) for r in app.routes if getattr(r.func, "__module__", "") == plan_routes.__name__
+BODY_ROUTES = sorted({(r.rule, m) for r in app.routes if getattr(r.func, "__module__", "").rsplit(".", 1)[-1] in SPLIT_MODULES
                       and "_json_obj(" in inspect.getsource(r.func) for m in r.methods if m in ("POST", "PUT", "DELETE") and "<" not in r.rule})
 
 

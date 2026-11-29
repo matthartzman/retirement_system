@@ -11,6 +11,7 @@ from __future__ import annotations
 import inspect
 from pathlib import Path
 from types import MappingProxyType
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,13 +55,13 @@ def test_optimizer_and_monte_carlo_share_vectorized_fast_core():
 
 
 def test_async_local_build_queue_and_sse_event_routes_exist():
-    routes = read("src/server/workbook_routes.py")
+    routes = route_source()
     assert "/api/build/events/<job_id>" in routes
     assert "text/event-stream" in routes
 
 
 def test_database_backed_forms_are_first_class_runtime_routes():
-    routes = read("src/server/workbook_routes.py")
+    routes = route_source()
     assert "/api/plan/forms" in routes
     assert "plan_forms_service.get_forms_payload" in routes
     # WP4.2: the forms read and write the active plan file's rows.

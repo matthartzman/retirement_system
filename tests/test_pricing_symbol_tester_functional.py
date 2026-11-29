@@ -5,6 +5,7 @@ from pathlib import Path
 from src.market_data import MarketDataProvider
 
 from _decomp_dashboard import dashboard_js_text
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,7 +58,7 @@ def test_verbose_symbol_tester_skips_keyed_providers_when_keys_missing(monkeypat
 
 
 def test_server_exposes_single_symbol_pricing_tester_endpoint():
-    source = (ROOT / "src" / "server" / "plan_routes.py").read_text(encoding="utf-8")
+    source = route_source()
     assert "/api/prices/test-symbol" in source
     assert "verbose_symbol_test" in source
     assert "MarketDataProvider" in source

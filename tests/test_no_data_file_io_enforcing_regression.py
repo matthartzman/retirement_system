@@ -32,7 +32,7 @@ ALLOWLIST: dict[str, str] = {
     "src/reporting/workbook_format_config.py": "reads the legacy workbook format file once (migrates into app.db)",
     "src/http_runtime/local_token_gate.py": "reads and writes the per-boot local token file (a credential for the loopback apps, not plan data)",
     "src/desktop_api.py": "writes a file the user picked in a Save dialog (exports and downloads)",
-    "src/server/workbook_routes.py": "reads a generated output file for download/compare; not plan data",
+    "src/server/holdings_routes.py": "reads the holdings CSV the holdings service resolved, for the classes view and the import preview; not a plan-data write (moved from workbook_routes.py, R1128-ARC-02)",
     "src/reporting/projection_tables.py": "writes the build's projection_tables.json output (Trends Recent Projections); not plan data",
     "src/http_runtime/wsgi_facade.py": "serves static frontend assets",
     "src/reporting/dashboard.py": "writes the generated HTML report to the per-plan output folder",

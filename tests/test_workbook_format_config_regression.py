@@ -12,6 +12,7 @@ import pytest
 
 from src.reporting import workbook_format_config as wf
 from tests._decomp_dashboard import dashboard_js_text
+from tests.route_modules import patch_route_modules
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILT_WORKBOOK = ROOT / "output" / "retirement_plan.xlsx"
@@ -273,7 +274,7 @@ def test_get_workbook_format_route_flags_overrides_saved_after_last_build(monkey
 
     output = tmp_path / "output"
     wb_path = _seed_built_workbook(output)
-    monkeypatch.setattr(workbook_routes, "_workspace_output", lambda: output)
+    patch_route_modules(monkeypatch, "_workspace_output", lambda: output)
     monkeypatch.setenv("RETIREMENT_SYSTEM_APP_DB", str(tmp_path / "app.db"))  # WP8.3: overrides live in app.db
 
     client = app.test_client()

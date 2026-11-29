@@ -18,6 +18,7 @@ from src.data_io import parse_client
 from src.roth_ui_build_guard import canonicalize_roth_rows
 from src.server import app, plan_routes
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 PRE_TAX = ["Member_1_401k", "Member_1_IRA", "Member_2_IRA"]
@@ -31,8 +32,8 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.delenv("RETIREMENT_SYSTEM_PLAN_DB", raising=False)
     monkeypatch.delenv("RETIREMENT_SYSTEM_CONFIG_FILE", raising=False)
     # holdings are not plan rows: the account lists are the endpoint's own input
-    monkeypatch.setattr(plan_routes, "_pre_tax_account_options_from_holdings", lambda: list(PRE_TAX))
-    monkeypatch.setattr(plan_routes, "_all_account_ids_from_holdings", lambda: list(ACCOUNTS))
+    patch_route_modules(monkeypatch, "_pre_tax_account_options_from_holdings", lambda: list(PRE_TAX))
+    patch_route_modules(monkeypatch, "_all_account_ids_from_holdings", lambda: list(ACCOUNTS))
     return plan
 
 
@@ -312,7 +313,7 @@ def test_a_failed_edit_changes_nothing(ws, client, monkeypatch):
         def __exit__(self, *exc):
             return False
 
-    monkeypatch.setattr(plan_routes, "_edit_active_plan", lambda: Failing())
+    patch_route_modules(monkeypatch, "_edit_active_plan", lambda: Failing())
     revision = ws.revision()
     for path, body in [("/api/residency-schedule", {"schedule": []}), ("/api/forced-roth-conversions", {"conversions": []})]:
         status, out = _post(client, path, body)
@@ -322,7 +323,7 @@ def test_a_failed_edit_changes_nothing(ws, client, monkeypatch):
 
 def test_audit_events_are_recorded_after_the_edit(ws, client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda event, details=None: events.append((event, details)))
+    patch_route_modules(monkeypatch, "_audit", lambda event, details=None: events.append((event, details)))
     _post(client, "/api/residency-schedule", {"schedule": [{"state": "Texas", "start_year": "2026", "end_year": ""}]})
     _post(client, "/api/residency-schedule", {"schedule": [{"state": "", "start_year": "2026"}]})  # 400: nothing audited
     _post(client, "/api/withdrawal-account-order", {"accounts": [{"account_id": "Member_1_IRA", "priority": "1"}]})

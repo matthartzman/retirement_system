@@ -15,6 +15,7 @@ from src.api_contracts import validate_payload
 from src.server import app, plan_routes
 from tests import rental_fixtures as rf
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 KEY = "rental_property_income"
@@ -40,7 +41,7 @@ def client(ws):
 @pytest.fixture
 def events(monkeypatch):
     out: list = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda event, details=None: out.append((event, details)))
+    patch_route_modules(monkeypatch, "_audit", lambda event, details=None: out.append((event, details)))
     return out
 
 
@@ -309,17 +310,17 @@ def test_nav_step_is_declared_for_the_feature():
 
 def test_writes_need_write_permission_and_the_runtime_write_switch(ws, client, monkeypatch):
     real_require, seen = plan_routes._require, []
-    monkeypatch.setattr(plan_routes, "_require", lambda perm: seen.append(perm) or None)
+    patch_route_modules(monkeypatch, "_require", lambda perm: seen.append(perm) or None)
     assert _save(client, rf.PROFITABLE)[0] == 200 and client.get("/api/rental/properties", headers=HEADERS).status_code == 200
     assert seen == ["write_config", "read_config"]
-    monkeypatch.setattr(plan_routes, "_require", lambda perm: (plan_routes.jsonify({"success": False}), 403))
+    patch_route_modules(monkeypatch, "_require", lambda perm: (plan_routes.jsonify({"success": False}), 403))
     assert client.post("/api/rental/property/delete", headers=HEADERS, json={"name": "Duplex"}).status_code == 403
     assert [p["name"] for p in _stored(ws)] == ["Duplex"]
 
     class Cfg:
         allow_csv_write = False
-    monkeypatch.setattr(plan_routes, "_require", real_require)
-    monkeypatch.setattr(plan_routes, "_runtime_config", lambda: Cfg())
+    patch_route_modules(monkeypatch, "_require", real_require)
+    patch_route_modules(monkeypatch, "_runtime_config", lambda: Cfg())
     status, out = _save(client, dict(rf.PROFITABLE, name="Other"))
     assert status == 403 and [p["name"] for p in _stored(ws)] == ["Duplex"]
 

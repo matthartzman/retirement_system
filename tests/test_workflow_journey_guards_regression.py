@@ -15,6 +15,7 @@ input-edit-then-rebuild scenario) and test_workflow_route_plumbing_contract.py
 """
 from pathlib import Path
 from tests._decomp_dashboard import dashboard_js_text
+from tests.route_modules import route_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,11 +32,11 @@ def _build_lifecycle_js() -> str:
 
 
 def _plan_routes() -> str:
-    return (ROOT / "src" / "server" / "plan_routes.py").read_text(encoding="utf-8")
+    return route_source()
 
 
 def _workbook_routes() -> str:
-    return (ROOT / "src" / "server" / "workbook_routes.py").read_text(encoding="utf-8")
+    return route_source()
 
 
 def test_first_run_to_build_journey_has_preflight_and_results_review():
@@ -54,8 +55,8 @@ def test_first_run_to_build_journey_has_preflight_and_results_review():
     # dropping the guard.
     assert "/api/build/start" in _build_lifecycle_js()
     assert "renderBuildImpactAfterBuild" in js
-    assert '@app.route("/api/build/preflight", methods=["GET"])' in routes
-    assert '@app.route("/api/build/start", methods=["POST"])' in routes
+    assert '@route("/api/build/preflight", methods=["GET"]' in routes
+    assert '@route("/api/build/start", methods=["POST"]' in routes
 
 
 def test_transactions_to_spending_sync_journey_invalidates_spending_model():
@@ -69,8 +70,8 @@ def test_transactions_to_spending_sync_journey_invalidates_spending_model():
     assert "spendingData = null" in js
     assert "function renderSpendingDashboardOrLoad" in js
     assert "/api/spending/model" in js
-    assert '@app.route("/api/ytd/transactions/bulk", methods=["PUT"])' in routes
-    assert '@app.route("/api/spending/model", methods=["GET"])' in routes
+    assert '@route("/api/ytd/transactions/bulk", methods=["PUT"]' in routes
+    assert '@route("/api/spending/model", methods=["GET"]' in routes
 
 
 def test_holdings_to_allocation_journey_refreshes_preview_contract():
@@ -85,8 +86,8 @@ def test_holdings_to_allocation_journey_refreshes_preview_contract():
     assert "requestAllocationPreview" in js
     assert "/api/allocation-preview" in js
     assert "renderAllocationRecommendation" in js
-    assert '@app.route("/api/holdings", methods=["POST"])' in routes
-    assert '@app.route("/api/allocation-preview", methods=["POST"])' in routes
+    assert '@route("/api/holdings", methods=["POST"]' in routes
+    assert '@route("/api/allocation-preview", methods=["POST"]' in routes
 
 
 def test_snapshot_restore_journey_uses_local_database_copy_routes():
@@ -100,8 +101,8 @@ def test_snapshot_restore_journey_uses_local_database_copy_routes():
     assert "/api/plan/exit-snapshot" in js
     assert "show_save_dialog" in js
     assert "show_open_dialog" in js
-    assert '@app.route("/api/plan/save-as", methods=["POST"])' in routes
-    assert '@app.route("/api/plan/load-file", methods=["POST"])' in routes
-    assert '@app.route("/api/plan/exit-snapshot", methods=["POST"])' in routes
+    assert '@route("/api/plan/save-as", methods=["POST"]' in routes
+    assert '@route("/api/plan/load-file", methods=["POST"]' in routes
+    assert '@route("/api/plan/exit-snapshot", methods=["POST"]' in routes
     service = (ROOT / "src" / "server_services" / "plan_file_service.py").read_text(encoding="utf-8")
     assert "wal_checkpoint(FULL)" in service  # the copy semantics live in PlanFileService

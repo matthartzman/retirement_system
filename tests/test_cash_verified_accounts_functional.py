@@ -6,12 +6,13 @@ import pytest
 from src import cash_verified_accounts as cva, cash_view, cash_year_close as cyc
 from src.server import app, plan_routes
 from tests.test_cash_view_unit import ACCT, make
+from tests.route_modules import patch_route_modules
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     ws = make(tmp_path / "ws")
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     for mod in (cyc, cash_view, cva):
         monkeypatch.setattr(mod, "today", lambda: date(2027, 1, 8))
     return app.test_client()
@@ -23,7 +24,7 @@ def gate(client):
 
 def test_verify_needs_a_closed_year_then_round_trips_and_is_audited(client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda e, d=None: events.append((e, d)))
+    patch_route_modules(monkeypatch, "_audit", lambda e, d=None: events.append((e, d)))
     assert gate(client) == {"verified": False, "eligible": False, "reason": "not verified against a closed year"}
     bad = client.post("/api/cash/verify-account", json={"account": ACCT})
     assert bad.status_code == 400 and "closed year" in bad.get_json()["error"] and events == []

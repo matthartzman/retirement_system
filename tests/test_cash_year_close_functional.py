@@ -6,12 +6,13 @@ import pytest
 from src import cash_view, cash_year_close as cyc
 from src.server import app, plan_routes
 from tests.test_cash_view_unit import make
+from tests.route_modules import patch_route_modules
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     ws = make(tmp_path / "ws")
-    monkeypatch.setattr(plan_routes, "_ytd_input_root", lambda: ws / "input")
+    patch_route_modules(monkeypatch, "_ytd_input_root", lambda: ws / "input")
     monkeypatch.setattr(cyc, "today", lambda: date(2027, 1, 8))
     monkeypatch.setattr(cash_view, "today", lambda: date(2027, 1, 8))
     return app.test_client()
@@ -25,7 +26,7 @@ def test_status_reports_blockers_or_allows_and_validates_year(client):
 
 def test_close_and_reopen_round_trip_through_the_view(client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda e, d=None: events.append((e, d)))
+    patch_route_modules(monkeypatch, "_audit", lambda e, d=None: events.append((e, d)))
     bad = client.post("/api/cash/year-close", json={"year": "2026", "action": "close"})
     assert bad.status_code == 400
     assert client.post("/api/cash/year-close", json={"year": 2026, "action": "nope"}).status_code == 400

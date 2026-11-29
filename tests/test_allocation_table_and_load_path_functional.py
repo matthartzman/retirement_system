@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from src.data_io import parse_client
+from tests.route_modules import route_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,7 +37,7 @@ class AllocationTableAndLoadPathTests(unittest.TestCase):
         self.assertTrue(cfg['allocation_coverage']['home_equity_satisfies_reit_target'])
 
     def test_load_existing_plan_data_prompts_for_editable_server_path(self):
-        server = (ROOT / 'src' / 'server' / 'plan_routes.py').read_text(encoding='utf-8')
+        server = route_source()
         # The "Import Plan Data CSV set" / "Browse..." markup these lines used to check existed only in index.html's
         # test-only component manifest (deleted, CODE-02); no page renders it. The server route below is what remains.
         # System review 4.5: the previous assertion here checked for

@@ -14,6 +14,7 @@ from src.server import app, plan_routes
 from src.server_services.strategy_asset_service import (HEALTHCARE_OOP_SEED_ROWS, HOUSING_SEED_ROWS,
                                                          LIFE_ILLUSTRATION_SECTIONS)
 from tests.plan_fixture import make_plan
+from tests.route_modules import patch_route_modules
 
 HEADERS = {"X-User-Role": "admin"}
 BUFFERS = [{"start_year": "2031", "end_year": "2036", "years_of_expenses": "2", "reserve_account": "Cash"}]
@@ -252,7 +253,7 @@ def test_edits_through_several_endpoints_keep_everything(ws, client):
 
 def test_audit_events_are_recorded_after_the_edit(ws, client, monkeypatch):
     events = []
-    monkeypatch.setattr(plan_routes, "_audit", lambda event, details=None: events.append((event, details)))
+    patch_route_modules(monkeypatch, "_audit", lambda event, details=None: events.append((event, details)))
     _post(client, "/api/other-asset/add", {"asset_type": "Art"})
     _post(client, "/api/other-asset/delete", {"subsection": "Other Asset 99"})  # 404: nothing audited
     _post(client, "/api/wellness/seed")  # nothing missing: nothing audited
