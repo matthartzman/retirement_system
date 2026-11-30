@@ -38,7 +38,6 @@ def test_inline_field_context_help_removed_and_nav_descriptions_break_line():
     user_js = dashboard_js_sources()
     admin_js = read('admin_app/frontend/admin.js')
     assert 'class="field-note"' not in user_js
-    assert '<br><span class="step-desc"' in user_js
     assert '<br><span class="step-desc"' in admin_js
 
 

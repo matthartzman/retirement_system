@@ -1375,7 +1375,7 @@
     let html = `<details class="detailed-results-nav" ${navOpen ? "open" : ""} data-on-toggle="setDetailedResultsNavOpen(this.open)"><summary>Retirement Plan Workbook</summary><div class="detailed-results-nav-body">`;
     const activeCls =
       call(ctx.getActiveStep) === "detailed_results" ? "active" : "";
-    html += `<button class="stepbtn ${activeCls}" type="button" data-step-id="detailed_results"${activeCls ? ' aria-current="step"' : ""}><span class="num">↳</span><span><span class="step-title">Retirement Plan Workbook</span><div class="step-desc">${escCtx(ctx, (window.RPHelp && window.RPHelp.summary("detailed_results")) || "")}</div></span></button>`;
+    html += `<button class="stepbtn ${activeCls}" type="button" data-step-id="detailed_results"${activeCls ? ' aria-current="step"' : ""}><span class="num">↳</span><span class="step-title">Retirement Plan Workbook</span></button>`;
     const data = call(ctx.getDetailedResultsData);
     if (data && data.success && Array.isArray(data.sheets)) {
       const allSheets = data.sheets;

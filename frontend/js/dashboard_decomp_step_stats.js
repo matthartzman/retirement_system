@@ -267,7 +267,7 @@ export function renderSteps() {
     else if (st.required.length) badge = `<span class="badge ok">OK</span>`;
     // UX-010 (WI-509): the current step is announced, not shown by colour only.
     const current = s.id === activeStep ? ' aria-current="step"' : "";
-    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span><span class="step-title">${esc(s.title)}</span><br><span class="step-desc">${esc(s.desc)}</span></span>${badge}</button>`;
+    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span class="step-title">${esc(s.title)}</span>${badge}</button>`; // one line per step; the description is in page help (W2-00)
   }
   const groups = [];
   let cg = null;
@@ -300,8 +300,10 @@ export function renderSteps() {
       0,
     );
     const badge = gMissing ? `<span class="badge bad">${gMissing}</span>` : "";
+    const todo = g.steps.filter((s) => statsOf(s.id).missing.length).length;
+    const count = `<span class="nav-group-count">${todo ? `${todo} to do` : `${g.steps.length} ${g.steps.length === 1 ? "page" : "pages"}`}</span>`;
     const open = isActive || navGroupsOpenedByUser.has(g.name) ? "open" : "";
-    html += `<details class="nav-group" data-group="${esc(g.name)}" ${open}><summary class="nav-group-summary"><span class="nav-group-name">${esc(g.name)}${badge}</span>${window.RPNav ? window.RPNav.iconHtml(g.name) : ""}</summary><div class="nav-group-steps">`;
+    html += `<details class="nav-group" data-group="${esc(g.name)}" ${open}><summary class="nav-group-summary"><span class="nav-group-name">${esc(g.name)}${badge}</span>${count}${window.RPNav ? window.RPNav.iconHtml(g.name) : ""}</summary><div class="nav-group-steps">`;
     g.steps.forEach((s) => {
       html += stepButton(s);
       // Workspace tabs (e.g. Actual Spending's This year / Analysis) are
