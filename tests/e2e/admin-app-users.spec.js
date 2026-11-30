@@ -61,7 +61,7 @@ test.afterAll(() => {
 
 test('add a person with Financial Insights access, then change their grants', async ({ page }) => {
   await page.goto(`${BASE}/#users`);
-  await expect(page.getByRole('heading', { name: 'Users', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Local sign-ins', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Add person' }).click();
   const dialog = page.getByRole('dialog');

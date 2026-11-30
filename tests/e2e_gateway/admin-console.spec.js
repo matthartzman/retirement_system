@@ -79,7 +79,7 @@ test('an admin sees the people list with no CSP violations and the gateway-only 
   await signIn(page, stack, 'admin');
   const resp = await page.goto('/gateway/admin');
   expect(resp.headers()['content-security-policy']).toContain("default-src 'self'");
-  await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Remote users' })).toBeVisible();
   const table = page.locator('table').first();
   await expect(table).toContainText('Root Admin');
   await expect(table).toContainText('Carol');

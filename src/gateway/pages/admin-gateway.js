@@ -44,6 +44,8 @@
   }
   window.AdminHost = {
     apiBase: "/api/auth/admin/console",
+    title: "Remote users",
+    elsewhere: "People who use this server remotely. Sign-ins on the server computer itself are managed in the Admin app there.",
     pages: ["users", "audit"],
     fetch: async (url, init = {}) => {
       const r = await fetch(url, { ...init, headers: { ...(init.headers || {}), "X-CSRF-Token": await csrf() } });

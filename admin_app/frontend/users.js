@@ -45,7 +45,10 @@
     const r = await api("/users");
     if (!r.ok) { main.innerHTML = `<p class="err" role="alert">${esc(r.error || "Could not load people.")}</p>`; return; }
     users = r.users; meta = r; MIN_PW = r.min_password || MIN_PW;
-    main.innerHTML = `<h2 class="page">Users</h2>
+    // Two account stores, two pages (owner decision 2026-11-30): this computer's sign-ins here, the multi-user
+    // server's remote users in its own console. Each page names itself and points at the other.
+    main.innerHTML = `<h2 class="page">${esc(host.title || "Local sign-ins")}</h2>
+      <p class="note">${esc(host.elsewhere || "People who sign in on this computer (Financial Insights). Remote users of the multi-user server are managed in its admin console.")}</p>
       <div class="bar"><button type="button" class="primary" id="addUser">Add person</button><span class="note">${users.length} ${users.length === 1 ? "person" : "people"}</span></div>
       <table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th>${feat("expiry") ? "<th>Expires</th>" : ""}<th>Last sign-in</th>${feat("grants") ? "<th>Access</th>" : ""}<th></th></tr></thead>
       <tbody>${users.map(userRow).join("")}</tbody></table>`;
