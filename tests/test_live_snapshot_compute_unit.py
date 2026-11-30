@@ -560,6 +560,32 @@ def test_closes_on_caches_hits_and_retries_misses_later():
     ls._CLOSES_ON.clear()
 
 
+def _concurrent_closes(parties: int):
+    """A daily-history stub that answers only when ``parties`` calls are in flight at once: serial calls
+    break the barrier (a non-YTD Time scope once fetched 25 symbols one by one and ran past the page's 60 s)."""
+    import threading
+    barrier = threading.Barrier(parties, timeout=5)
+
+    def closes(symbol, start, end):
+        barrier.wait()
+        return {start.isoformat(): 10.0}
+    return closes
+
+
+def test_closes_on_fetches_daily_history_concurrently():
+    ls._CLOSES_ON.clear()
+    syms = ["AAA", "BBB", "CCC", "DDD"]
+    out = ls.closes_on(syms, date(2026, 10, 22), snapshots=lambda s, a, b: {}, closes=_concurrent_closes(len(syms)))
+    assert out == {s: 10.0 for s in syms}
+    ls._CLOSES_ON.clear()
+
+
+def test_baseline_prices_fetches_daily_history_concurrently(tmp_path):
+    syms = ["AAA", "BBB", "CCC", "DDD"]
+    out = ls.baseline_prices(syms, 2026, tmp_path, snapshots=lambda s, a, b: {}, closes=_concurrent_closes(len(syms)))
+    assert sorted(out["prices"]) == syms and out["missing"] == []
+
+
 def test_setup_tax_inputs_and_case_insensitive_lookup(tmp_path):
     from financial_trends_reporter import live_snapshot as ls
     from src import ytd_tracking

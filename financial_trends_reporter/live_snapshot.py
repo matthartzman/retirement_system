@@ -11,6 +11,7 @@ import json
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, time as dtime, timedelta, timezone, tzinfo
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -223,6 +224,24 @@ def _safe(fn, *args, default):
         return default
 
 
+HISTORY_WORKERS = 8
+
+
+def _history_closes(symbols: list[str], day: date, closes: Callable) -> dict[str, float]:
+    """{symbol: close on or before ``day``} from daily history, one provider call per symbol run concurrently.
+    Serially, a non-YTD Time scope (every held and sold symbol, ~2 s each) ran past the page's 60 s timeout."""
+    if not symbols:
+        return {}
+
+    def one(sym: str) -> float | None:
+        history = _safe(closes, sym, day - timedelta(days=10), day + timedelta(days=1), default={})
+        on_or_before = sorted((d, px) for d, px in history.items() if d <= day.isoformat() and px and float(px) > 0)
+        return float(on_or_before[-1][1]) if on_or_before else None
+
+    with ThreadPoolExecutor(max_workers=min(HISTORY_WORKERS, len(symbols))) as ex:
+        return {sym: px for sym, px in zip(symbols, ex.map(one, symbols)) if px is not None}
+
+
 def _between_sessions(d: date) -> tuple[str, str]:
     """(after, before) UTC bounds in which a stored snapshot equals ``d``'s closing price."""
     return _sql_utc(session_close_utc(d)), _sql_utc(session_open_utc(next_trading_day_after(d)))
@@ -285,12 +304,9 @@ def baseline_prices(symbols: Iterable[str], year: int, data_dir: str | Path, *,
             if sym in todo and px and float(px) > 0:
                 prices[sym] = {"price": float(px), "source": "price_snapshot"}
                 found_new = True
-        for sym in [s for s in todo if s not in prices]:
-            history = _safe(closes, sym, day - timedelta(days=10), day + timedelta(days=1), default={})
-            on_or_before = sorted((d, px) for d, px in history.items() if d <= day.isoformat() and px and float(px) > 0)
-            if on_or_before:
-                prices[sym] = {"price": float(on_or_before[-1][1]), "source": "yahoo_history"}
-                found_new = True
+        for sym, px in _history_closes([s for s in todo if s not in prices], day, closes).items():
+            prices[sym] = {"price": px, "source": "yahoo_history"}
+            found_new = True
 
     if found_new:
         keep = {**cached, **{k: v for k, v in prices.items() if k != "CASH"}}
@@ -342,11 +358,7 @@ def closes_on(symbols: Iterable[str], day: date, *, snapshots: Callable = _defau
     if todo:
         after, before = _between_sessions(day)
         found = {str(k).upper(): float(v) for k, v in _safe(snapshots, todo, after, before, default={}).items() if v and float(v) > 0}
-        for sym in [t for t in todo if t not in found]:
-            history = _safe(closes, sym, day - timedelta(days=10), day + timedelta(days=1), default={})
-            on_or_before = sorted((d, px) for d, px in history.items() if d <= key_day and px and float(px) > 0)
-            if on_or_before:
-                found[sym] = float(on_or_before[-1][1])
+        found.update(_history_closes([t for t in todo if t not in found], day, closes))
         for sym in todo:
             _CLOSES_ON[(sym, key_day)] = (now, found.get(sym))
         out.update(found)
