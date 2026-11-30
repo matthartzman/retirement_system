@@ -186,3 +186,22 @@ test('Admin console: create-person and reset-password fields have an eye and hid
   await expect(page.locator('dialog #fResetPw')).toHaveAttribute('type', 'password');
   expect(violations).toEqual([]);
 });
+
+// W2-07: the shared plain-language help panel (frontend/shared/app_help.js) on the gateway's sign-in page. Its
+// styles come from a constructed stylesheet, so the gateway's strict CSP (no inline style) must not block them.
+test('sign-in: Help opens the plain-language panel and Escape closes it, with no CSP violation', async ({ page }) => {
+  const violations = watchCsp(page);
+  await page.goto('/login');
+  const help = page.getByRole('button', { name: 'Help' });
+  await expect(help).toBeVisible();
+  await help.click();
+  const panel = page.locator('#rpHelpPanel');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('#rpHelpTitle')).toHaveText('Sign in');
+  await expect(panel).toContainText('Two-factor sign-in');
+  expect(await panel.evaluate((el) => getComputedStyle(el).position)).toBe('fixed');  // the panel's own CSS applied
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  expect(violations).toEqual([]);
+});
