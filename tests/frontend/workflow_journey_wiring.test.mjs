@@ -37,7 +37,7 @@ describe("first run to build", () => {
     sb.saveWorkingCopy = async () => (env.order.push("save"), true);
     sb.updatePlanStateBanner = () => {};
     sb.setAppControls = () => {};
-    sb.buildWithProgress = async () => (env.order.push("build"), { success: true, kpi: {} });
+    sb.buildWithProgress = async (body) => (env.order.push("build"), (env.buildBody = body), { success: true, kpi: {} });
     sb.refreshBuildStatus = async () => ({});
     sb.rememberBuildCompare = () => {};
     sb.maybeRunLocalBackup = () => {};
@@ -52,6 +52,9 @@ describe("first run to build", () => {
     await env.sb.runBuild(false);
     assert.deepEqual(env.requests.map((r) => r.path).slice(0, 1), ["/api/build/preflight"]);
     assert.deepEqual(env.order, ["save", "build", "impact"]);
+    // Database-first: the build reads the saved plan file, never a CSV folder.
+    assert.equal(env.buildBody.build_input_source, "sqlite_snapshot");
+    assert.equal(env.buildBody.ui_saved_working_copy, true);
   });
 
   test("a preflight blocker stops the build and sends the user to Review", async () => {
