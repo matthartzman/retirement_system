@@ -1,0 +1,9 @@
+/* Form fit (Wave 6, owner requests 2026-11-30). Loaded after dashboard.css.
+   1. The help "i" never takes a line of its own: the label and its "i" are one flex row, the "i" a fixed slot
+      beside the label's first line, so a long label wraps inside its own box and the "i" stays put.
+*/
+.field-label{display:flex;align-items:flex-start;gap:2px;min-width:0}
+.field-label>label{min-width:0}
+button.field-info-i{flex:0 0 auto}
+/* A help "i" written inside its own label (the housing optimizer) gets the same row. */
+label:has(> button.field-info-i:last-child){display:inline-flex;align-items:flex-start;gap:2px}
