@@ -57,7 +57,8 @@ function render() {
   put(chip.querySelector(".notice-icon"), "textContent", ICON[top.level]);
   put(chip.querySelector(".notice-text"), "textContent", snoozed ? "Notices snoozed" : oneLine(top.text));
   const more = notices.length - 1;
-  put(chip.querySelector(".notice-more"), "textContent", more > 0 ? "+" + more + " more" : "");
+  const moreHtml = more > 0 ? "+" + Number(more) + '<span class="notice-more-word"> more</span>' : "";  // a number only
+  put(chip.querySelector(".notice-more"), "innerHTML", moreHtml);
   const label = (snoozed ? "Notices snoozed" : LEVEL_WORD[top.level] + ": " + oneLine(top.text)) +
     (more > 0 ? ", and " + more + " more notice" + (more === 1 ? "" : "s") : "") + ". Show notices";
   if (chip.getAttribute("aria-label") !== label) chip.setAttribute("aria-label", label);

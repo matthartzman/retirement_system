@@ -30,6 +30,7 @@
 @media(max-width:600px){
   .notice-chip{max-width:none;min-height:44px;padding:4px 8px}
   .notice-text{display:none}
+  .notice-more-word{display:none}
   .notice-panel{right:8px;width:calc(100vw - 16px)}
 }
 @media print{.notice-tray{display:none!important}}
