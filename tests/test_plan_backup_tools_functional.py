@@ -67,7 +67,8 @@ def test_verify_refuses_a_sqlite_file_that_is_not_a_plan(tmp_path):
     con.execute("CREATE TABLE t (x)")
     con.commit()
     con.close()
-    assert lbs.verify_backup_file(other)["problems"] == ["it is not a plan file"]
+    (problem,) = lbs.verify_backup_file(other)["problems"]
+    assert "not a plan database" in problem
 
 
 def test_restore_writes_a_verified_copy_into_a_new_folder_only(ws_with_backup, tmp_path):

@@ -343,9 +343,10 @@ def prune_backups(base_dir: str | Path, policy: dict[str, Any]) -> list[str]:
 
 def verify_backup_file(path: str | Path, expected_sha256: str | None = None) -> dict[str, Any]:
     """Check one auto-backup without changing it: it exists, its SHA-256 matches the one recorded when it was
-    made (when there is one), and it opens read-only as an intact plan file (``integrity_check`` and the plan
-    file's ``application_id``). Returns ``{"path", "ok", "problems"}``; ``problems`` is empty when ``ok``."""
-    from .stores.plan_store import PLAN_APPLICATION_ID  # noqa: PLC0415
+    made (when there is one), and it passes the read-only plan-file check a Load Saved Plan runs
+    (``plan_db_replace.validate_plan_db``: SQLite header, ``integrity_check``, no foreign schema objects, the plan
+    tables). Returns ``{"path", "ok", "problems"}``; ``problems`` is empty when ``ok``."""
+    from .plan_db_replace import PLAN_FILE_TABLES, validate_plan_db  # noqa: PLC0415
 
     p = Path(path)
     problems: list[str] = []
@@ -353,22 +354,9 @@ def verify_backup_file(path: str | Path, expected_sha256: str | None = None) -> 
         return {"path": str(p), "ok": False, "problems": ["the file is missing"]}
     if expected_sha256 and sha256_file(p) != str(expected_sha256).lower():
         problems.append("its SHA-256 does not match the one recorded when it was made")
-    if not _is_sqlite_file(p):
-        problems.append("it is not a SQLite database")
-    else:
-        try:
-            conn = sqlite3.connect(f"file:{p.resolve().as_posix()}?mode=ro&immutable=1", uri=True)
-            try:
-                check = conn.execute("PRAGMA integrity_check").fetchone()
-                app_id = conn.execute("PRAGMA application_id").fetchone()[0]
-            finally:
-                conn.close()
-            if not check or check[0] != "ok":
-                problems.append("SQLite integrity_check failed")
-            if app_id != PLAN_APPLICATION_ID:
-                problems.append("it is not a plan file")
-        except sqlite3.Error as exc:
-            problems.append(f"it does not open: {exc}")
+    error = validate_plan_db(p, PLAN_FILE_TABLES)
+    if error:
+        problems.append(error)
     return {"path": str(p), "ok": not problems, "problems": problems}
 
 
