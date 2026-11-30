@@ -489,6 +489,181 @@ class _RunContext:
     ss_funding_factor: Callable
 
 
+def _step_income(run, st, yf, tx):
+    """Stage 5: earned, payroll, Social Security, annuity, note, disability and rental income."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    bal_basis_free = st.basis_free_balances
+    # ── Income (extracted stage) ─────────────────────────────────────────
+    # Earned/payroll/401k/HSA-contrib/Social Security/annuity/note income.
+    # See income.py for the full per-topic breakdown. earned_base and the
+    # sixteen other returned locals are read as bare names by later
+    # stages this same iteration (spending, Roth sizing, AGI/tax, the
+    # withdrawal cascade, the equity-comp/AMT post-pass) -- Python does
+    # not propagate a reassigned scalar parameter back to the caller, so
+    # they must come back via the return value and be reassigned here,
+    # NOT dropped. bal and row mutate in place through the reference,
+    # same as any dict.
+    _stage5 = _apply_income(
+        c,
+        year=year,
+        h_age=yf.h_age,
+        w_age=yf.w_age,
+        h_alive=yf.h_alive,
+        w_alive=yf.w_alive,
+        bal=bal,
+        row=row,
+        note_princ_yr=yf.note_princ_yr,
+        note_int_yr=yf.note_int_yr,
+        equity_on=run.equity_on,
+        disability_on=run.disability_on,
+        sehi_deduction_source_amount=run.sehi_deduction_source_amount,
+        ss_ratio=run.ss_ratio,
+        ss_first_claim_year_month_fraction=run.ss_first_claim_year_month_fraction,
+        ss_claim_factor=run.ss_claim_factor,
+        fra_for_birth_year=run.fra_for_birth_year,
+        ss_spousal_excess_factor=run.ss_spousal_excess_factor,
+        ss_survivor_reduction_factor=run.ss_survivor_reduction_factor,
+        ss_funding_factor=run.ss_funding_factor,
+        rental_book=run.rental_book,
+    )
+    yf.earned_base = _stage5.earned_base
+    yf.net_earned_taxable = _stage5.net_earned_taxable
+    yf.pretax_contributions_yr = _stage5.pretax_contributions
+    yf.half_se_ded = _stage5.half_se_ded
+    yf.sehi_ded = _stage5.sehi_ded
+    tx.qbi_ded = _stage5.qbi_ded
+    yf.payroll_tax = _stage5.payroll_tax
+    yf.business_expenses_yr = _stage5.business_expenses_yr
+    yf.h_ss = _stage5.h_ss
+    yf.w_ss = _stage5.w_ss
+    yf.pension = _stage5.pension
+    yf.wife_single_ann = _stage5.wife_single_ann
+    yf.wife_joint_ann = _stage5.wife_joint_ann
+    yf.h_single_ann = _stage5.h_single_ann
+    yf.h_joint_ann = _stage5.h_joint_ann
+    yf.equity_events = _stage5.equity_events
+    yf.di_taxable = _stage5.di_taxable
+    yf.di_cash = _stage5.di_cash
+    yf.rental_year = _stage5.rental_year
+    if yf.rental_year is not None:
+        # Sale proceeds go to the taxable account like a home sale's; the
+        # operating cash (and any underwater sale) reaches the gap below.
+        yf.rental_deposited = _rental.deposit_sale_proceeds(c, row, bal, bal_basis_free, yf.rental_year, run.rental_book)
+    if yf.earned_base > 0:
+        emit(EvIncome(year, 'earned', yf.earned_base, c['entity']))
+
+
+def _step_spending_and_rmd(run, st, yf, tx):
+    """Stages 6-7: spending need, health premiums, RMDs, QCD and DAF, and the portfolio income split."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    # ── Spending + RMD sizing/application (design doc Stages 6+7, merged) ──
+    # These were split by ~270 lines in the legacy engine (RMD sizing feeds
+    # QCD, which feeds total_spend_need, before RMD application finally
+    # ran); see spending_and_rmd.py's module docstring for why they are
+    # now one extracted function/module instead, and why the internal
+    # statement order is preserved exactly rather than reordered.
+    _spending_rmd = _apply_spending_and_rmd(
+        c, year=year, h_age=yf.h_age, w_age=yf.w_age, h_alive=yf.h_alive, w_alive=yf.w_alive,
+        n_alive=yf.n_alive, filing=st.filing_status, bal=bal, row=row,
+        net_earned_taxable=yf.net_earned_taxable, half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded,
+        pension=yf.pension, wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
+        h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, note_int_yr=yf.note_int_yr,
+        h_ss=yf.h_ss, w_ss=yf.w_ss, business_expenses_yr=yf.business_expenses_yr,
+        lifetime_exemption_used=st.lifetime_exemption_used,
+        spend_guardrail_state=st.spend_guardrail_state,
+        recent_gift_totals=st.recent_gift_totals,
+        spending_factor=run.spending_factor, survivor_factor=run.survivor_factor,
+        infl_factor=run.infl_factor, infl_ratio=run.infl_ratio, path_factor=run.path_factor,
+        next_housing_for_year=functools.partial(_housing_next.next_housing_for_year, c, run.infl_ratio),
+        medicare_month_fraction=run.medicare_month_fraction,
+        taxable_portfolio_income_for_year=run.taxable_portfolio_income_for_year,
+        emit=emit,
+        converted_home_share=(run.rental_book.converted_home_share(year)
+                              if run.rental_book is not None else 0.0),
+    )
+    if yf.rental_year is not None:
+        # WP12.3: the converted home's carrying costs the spending stage
+        # moved out of spending join its Schedule E and cash flow.
+        _conv_costs = _spending_rmd.converted_home_costs
+        if _conv_costs:
+            yf.rental_year = run.rental_book.with_carrying_costs(
+                yf.rental_year, _conv_costs,
+                float((c.get('mort_interest_schedule') or {}).get(year, 0.0) or 0.0) * _conv_costs['share'],
+                _rental.converted_link_interest(
+                    run.rental_book.converted_links, bal.get('_liability_balances') or {}, year)
+                * _conv_costs['share'])
+        _rental.write_flow_fields(row, yf.rental_year, yf.rental_deposited)
+        _rental.annotate_owners(row, run.rental_book)
+        if run.rental_book.link_warnings:
+            row['rental_loan_link_warnings'] = list(run.rental_book.link_warnings)
+    # Multi-year state: must be reassigned here, not just read, so next
+    # year's call sees this year's update (same reasoning as Stage 3's
+    # cst_balance/startup -- see Stage3Result's docstring).
+    st.lifetime_exemption_used = _spending_rmd.lifetime_exemption_used
+    st.spend_guardrail_state = _spending_rmd.spend_guardrail_state
+    # This-year outputs read by later stages (withdrawal cascade, Stage 9's
+    # ACA/wellness patch, Roth conversion planner, spending-tier reporting).
+    yf.total_spend_need = _spending_rmd.total_spend_need
+    yf.spend = _spending_rmd.spend
+    yf.rec_extra = _spending_rmd.rec_extra
+    yf.lump_yr = _spending_rmd.lump_yr
+    yf.mort_yr = _spending_rmd.mort_yr
+    yf.re_tax_yr = _spending_rmd.re_tax_yr
+    yf.rent_yr = _spending_rmd.rent_yr
+    yf.housing_operating_yr = _spending_rmd.housing_operating_yr
+    yf.ltc_prem_yr = _spending_rmd.ltc_prem_yr
+    yf.business_expenses_yr = _spending_rmd.business_expenses_yr
+    yf.rmd_h = _spending_rmd.rmd_h
+    yf.rmd_w = _spending_rmd.rmd_w
+    yf.rmd_taxable_total = _spending_rmd.rmd_taxable_total
+    yf.heloc_interest_yr = _spending_rmd.heloc_interest_yr
+    yf.heloc_repayment_principal_yr = _spending_rmd.heloc_repayment_principal_yr
+    yf.heloc_draw_yr = _spending_rmd.heloc_draw_yr
+    yf.bridge_people = _spending_rmd.bridge_people
+    yf.bridge_premium_gross = _spending_rmd.bridge_premium_gross
+    bridge_premium_yr = _spending_rmd.bridge_premium_yr
+    yf.aca_ptc_pre_conversion = _spending_rmd.aca_ptc_pre_conversion
+    yf.aca_ptc_yr = _spending_rmd.aca_ptc_yr
+    yf.partb_yr = _spending_rmd.partb_yr
+    yf.partd_yr = _spending_rmd.partd_yr
+    yf.partg_yr = _spending_rmd.partg_yr
+    yf.medicare_fraction_people = _spending_rmd.medicare_fraction_people
+    yf.h_medicare_frac = _spending_rmd.h_medicare_frac
+    yf.w_medicare_frac = _spending_rmd.w_medicare_frac
+    yf.wellness_shock_yr = _spending_rmd.wellness_shock_yr
+    yf.wellness_base_yr = _spending_rmd.wellness_base_yr
+    yf.wellness_premium_yr = _spending_rmd.wellness_premium_yr
+    yf.wellness_transaction_premium_yr = _spending_rmd.wellness_transaction_premium_yr
+    yf.wellness_detail_budget_yr = _spending_rmd.wellness_detail_budget_yr
+    yf.wellness_medical_yr = _spending_rmd.wellness_medical_yr
+    yf.wellness_dental_yr = _spending_rmd.wellness_dental_yr
+    yf.wellness_vision_yr = _spending_rmd.wellness_vision_yr
+    yf.wellness_rx_otc_yr = _spending_rmd.wellness_rx_otc_yr
+    yf.wellness_other_yr = _spending_rmd.wellness_other_yr
+    yf.portfolio_ordinary = _spending_rmd.portfolio_ordinary
+    if yf.seed_yr is not None and float(yf.seed_yr.get('gain_ordinary') or 0.0) > 0:
+        # Net short-term gain already realized this year (ledger): ordinary investment income, so it reaches
+        # AGI, the bracket maths, NII and state tax, and the Roth-conversion sizing sees it.
+        yf.portfolio_ordinary = yf.portfolio_ordinary + float(yf.seed_yr['gain_ordinary'])
+        row['realized_ledger_ordinary_gain'] = float(yf.seed_yr['gain_ordinary'])
+    yf.portfolio_qualified = _spending_rmd.portfolio_qualified
+    run.qualified_dividends_by_year[year] = yf.portfolio_qualified
+    yf.portfolio_tax_exempt = _spending_rmd.portfolio_tax_exempt
+    yf.qcd_total_yr = _spending_rmd.qcd_total_yr
+    yf.daf_contrib_yr = _spending_rmd.daf_contrib_yr
+    yf.daf_gift_requested = _spending_rmd.daf_gift_requested
+    yf.daf_is_inkind = _spending_rmd.daf_is_inkind
+    yf.daf_grant_yr = _spending_rmd.daf_grant_yr
+
+
 def _step_roth_conversion(run, st, yf, tx):
     """Stage 8: Roth conversion, between the rental passive-loss sizing preview and its final settlement."""
     c = run.c
@@ -1381,163 +1556,9 @@ def run_deterministic_projection_stage(c):
                 st.note_balances[id(_nitem)] = 0.0
         st.note_balance = sum(st.note_balances.values()) if run.note_items else max(0, st.note_balance - yf.note_princ_yr)
 
-        # ── Income (extracted stage) ─────────────────────────────────────────
-        # Earned/payroll/401k/HSA-contrib/Social Security/annuity/note income.
-        # See income.py for the full per-topic breakdown. earned_base and the
-        # sixteen other returned locals are read as bare names by later
-        # stages this same iteration (spending, Roth sizing, AGI/tax, the
-        # withdrawal cascade, the equity-comp/AMT post-pass) -- Python does
-        # not propagate a reassigned scalar parameter back to the caller, so
-        # they must come back via the return value and be reassigned here,
-        # NOT dropped. bal and row mutate in place through the reference,
-        # same as any dict.
-        _stage5 = _apply_income(
-            c,
-            year=year,
-            h_age=yf.h_age,
-            w_age=yf.w_age,
-            h_alive=yf.h_alive,
-            w_alive=yf.w_alive,
-            bal=bal,
-            row=row,
-            note_princ_yr=yf.note_princ_yr,
-            note_int_yr=yf.note_int_yr,
-            equity_on=run.equity_on,
-            disability_on=run.disability_on,
-            sehi_deduction_source_amount=run.sehi_deduction_source_amount,
-            ss_ratio=run.ss_ratio,
-            ss_first_claim_year_month_fraction=run.ss_first_claim_year_month_fraction,
-            ss_claim_factor=run.ss_claim_factor,
-            fra_for_birth_year=run.fra_for_birth_year,
-            ss_spousal_excess_factor=run.ss_spousal_excess_factor,
-            ss_survivor_reduction_factor=run.ss_survivor_reduction_factor,
-            ss_funding_factor=run.ss_funding_factor,
-            rental_book=run.rental_book,
-        )
-        yf.earned_base = _stage5.earned_base
-        yf.net_earned_taxable = _stage5.net_earned_taxable
-        yf.pretax_contributions_yr = _stage5.pretax_contributions
-        yf.half_se_ded = _stage5.half_se_ded
-        yf.sehi_ded = _stage5.sehi_ded
-        tx.qbi_ded = _stage5.qbi_ded
-        yf.payroll_tax = _stage5.payroll_tax
-        yf.business_expenses_yr = _stage5.business_expenses_yr
-        yf.h_ss = _stage5.h_ss
-        yf.w_ss = _stage5.w_ss
-        yf.pension = _stage5.pension
-        yf.wife_single_ann = _stage5.wife_single_ann
-        yf.wife_joint_ann = _stage5.wife_joint_ann
-        yf.h_single_ann = _stage5.h_single_ann
-        yf.h_joint_ann = _stage5.h_joint_ann
-        yf.equity_events = _stage5.equity_events
-        yf.di_taxable = _stage5.di_taxable
-        yf.di_cash = _stage5.di_cash
-        yf.rental_year = _stage5.rental_year
-        if yf.rental_year is not None:
-            # Sale proceeds go to the taxable account like a home sale's; the
-            # operating cash (and any underwater sale) reaches the gap below.
-            yf.rental_deposited = _rental.deposit_sale_proceeds(c, row, bal, bal_basis_free, yf.rental_year, run.rental_book)
-        if yf.earned_base > 0:
-            emit(EvIncome(year, 'earned', yf.earned_base, c['entity']))
+        _step_income(run, st, yf, tx)
 
-        # ── Spending + RMD sizing/application (design doc Stages 6+7, merged) ──
-        # These were split by ~270 lines in the legacy engine (RMD sizing feeds
-        # QCD, which feeds total_spend_need, before RMD application finally
-        # ran); see spending_and_rmd.py's module docstring for why they are
-        # now one extracted function/module instead, and why the internal
-        # statement order is preserved exactly rather than reordered.
-        _spending_rmd = _apply_spending_and_rmd(
-            c, year=year, h_age=yf.h_age, w_age=yf.w_age, h_alive=yf.h_alive, w_alive=yf.w_alive,
-            n_alive=yf.n_alive, filing=st.filing_status, bal=bal, row=row,
-            net_earned_taxable=yf.net_earned_taxable, half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded,
-            pension=yf.pension, wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
-            h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, note_int_yr=yf.note_int_yr,
-            h_ss=yf.h_ss, w_ss=yf.w_ss, business_expenses_yr=yf.business_expenses_yr,
-            lifetime_exemption_used=st.lifetime_exemption_used,
-            spend_guardrail_state=st.spend_guardrail_state,
-            recent_gift_totals=st.recent_gift_totals,
-            spending_factor=run.spending_factor, survivor_factor=run.survivor_factor,
-            infl_factor=run.infl_factor, infl_ratio=run.infl_ratio, path_factor=run.path_factor,
-            next_housing_for_year=functools.partial(_housing_next.next_housing_for_year, c, run.infl_ratio),
-            medicare_month_fraction=run.medicare_month_fraction,
-            taxable_portfolio_income_for_year=run.taxable_portfolio_income_for_year,
-            emit=emit,
-            converted_home_share=(run.rental_book.converted_home_share(year)
-                                  if run.rental_book is not None else 0.0),
-        )
-        if yf.rental_year is not None:
-            # WP12.3: the converted home's carrying costs the spending stage
-            # moved out of spending join its Schedule E and cash flow.
-            _conv_costs = _spending_rmd.converted_home_costs
-            if _conv_costs:
-                yf.rental_year = run.rental_book.with_carrying_costs(
-                    yf.rental_year, _conv_costs,
-                    float((c.get('mort_interest_schedule') or {}).get(year, 0.0) or 0.0) * _conv_costs['share'],
-                    _rental.converted_link_interest(
-                        run.rental_book.converted_links, bal.get('_liability_balances') or {}, year)
-                    * _conv_costs['share'])
-            _rental.write_flow_fields(row, yf.rental_year, yf.rental_deposited)
-            _rental.annotate_owners(row, run.rental_book)
-            if run.rental_book.link_warnings:
-                row['rental_loan_link_warnings'] = list(run.rental_book.link_warnings)
-        # Multi-year state: must be reassigned here, not just read, so next
-        # year's call sees this year's update (same reasoning as Stage 3's
-        # cst_balance/startup -- see Stage3Result's docstring).
-        st.lifetime_exemption_used = _spending_rmd.lifetime_exemption_used
-        st.spend_guardrail_state = _spending_rmd.spend_guardrail_state
-        # This-year outputs read by later stages (withdrawal cascade, Stage 9's
-        # ACA/wellness patch, Roth conversion planner, spending-tier reporting).
-        yf.total_spend_need = _spending_rmd.total_spend_need
-        yf.spend = _spending_rmd.spend
-        yf.rec_extra = _spending_rmd.rec_extra
-        yf.lump_yr = _spending_rmd.lump_yr
-        yf.mort_yr = _spending_rmd.mort_yr
-        yf.re_tax_yr = _spending_rmd.re_tax_yr
-        yf.rent_yr = _spending_rmd.rent_yr
-        yf.housing_operating_yr = _spending_rmd.housing_operating_yr
-        yf.ltc_prem_yr = _spending_rmd.ltc_prem_yr
-        yf.business_expenses_yr = _spending_rmd.business_expenses_yr
-        yf.rmd_h = _spending_rmd.rmd_h
-        yf.rmd_w = _spending_rmd.rmd_w
-        yf.rmd_taxable_total = _spending_rmd.rmd_taxable_total
-        yf.heloc_interest_yr = _spending_rmd.heloc_interest_yr
-        yf.heloc_repayment_principal_yr = _spending_rmd.heloc_repayment_principal_yr
-        yf.heloc_draw_yr = _spending_rmd.heloc_draw_yr
-        yf.bridge_people = _spending_rmd.bridge_people
-        yf.bridge_premium_gross = _spending_rmd.bridge_premium_gross
-        bridge_premium_yr = _spending_rmd.bridge_premium_yr
-        yf.aca_ptc_pre_conversion = _spending_rmd.aca_ptc_pre_conversion
-        yf.aca_ptc_yr = _spending_rmd.aca_ptc_yr
-        yf.partb_yr = _spending_rmd.partb_yr
-        yf.partd_yr = _spending_rmd.partd_yr
-        yf.partg_yr = _spending_rmd.partg_yr
-        yf.medicare_fraction_people = _spending_rmd.medicare_fraction_people
-        yf.h_medicare_frac = _spending_rmd.h_medicare_frac
-        yf.w_medicare_frac = _spending_rmd.w_medicare_frac
-        yf.wellness_shock_yr = _spending_rmd.wellness_shock_yr
-        yf.wellness_base_yr = _spending_rmd.wellness_base_yr
-        yf.wellness_premium_yr = _spending_rmd.wellness_premium_yr
-        yf.wellness_transaction_premium_yr = _spending_rmd.wellness_transaction_premium_yr
-        yf.wellness_detail_budget_yr = _spending_rmd.wellness_detail_budget_yr
-        yf.wellness_medical_yr = _spending_rmd.wellness_medical_yr
-        yf.wellness_dental_yr = _spending_rmd.wellness_dental_yr
-        yf.wellness_vision_yr = _spending_rmd.wellness_vision_yr
-        yf.wellness_rx_otc_yr = _spending_rmd.wellness_rx_otc_yr
-        yf.wellness_other_yr = _spending_rmd.wellness_other_yr
-        yf.portfolio_ordinary = _spending_rmd.portfolio_ordinary
-        if yf.seed_yr is not None and float(yf.seed_yr.get('gain_ordinary') or 0.0) > 0:
-            # Net short-term gain already realized this year (ledger): ordinary investment income, so it reaches
-            # AGI, the bracket maths, NII and state tax, and the Roth-conversion sizing sees it.
-            yf.portfolio_ordinary = yf.portfolio_ordinary + float(yf.seed_yr['gain_ordinary'])
-            row['realized_ledger_ordinary_gain'] = float(yf.seed_yr['gain_ordinary'])
-        yf.portfolio_qualified = _spending_rmd.portfolio_qualified
-        run.qualified_dividends_by_year[year] = yf.portfolio_qualified
-        yf.portfolio_tax_exempt = _spending_rmd.portfolio_tax_exempt
-        yf.qcd_total_yr = _spending_rmd.qcd_total_yr
-        yf.daf_contrib_yr = _spending_rmd.daf_contrib_yr
-        yf.daf_gift_requested = _spending_rmd.daf_gift_requested
-        yf.daf_is_inkind = _spending_rmd.daf_is_inkind
-        yf.daf_grant_yr = _spending_rmd.daf_grant_yr
+        _step_spending_and_rmd(run, st, yf, tx)
 
         _step_roth_conversion(run, st, yf, tx)
 
