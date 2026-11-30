@@ -22,7 +22,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src import module_catalog as mc  # noqa: E402
-from tests._decomp_dashboard import dashboard_js_text  # noqa: E402
 
 KEY = "housing_location_search"
 
@@ -121,22 +120,14 @@ def test_default_plan_behavior_is_unchanged_by_the_new_switch():
 
 # ── Off-semantics half 1: the UI panel ───────────────────────────────────────
 
-WORKSPACE_JS = (ROOT / "frontend" / "js"
-                / "dashboard_decomp_strategy_workspace.js").read_text(encoding="utf-8")
-
-
 def test_the_optimize_screens_housing_section_gates_on_this_module():
     """"The UI panel is hidden". The Optimize screen's "Next Housing Move"
     section is the panel, and it used to carry `gate: null`. It now routes
     through the same server-declared `step_gates` map every other gated section
     uses -- not a hand-written `optionalFunctionEnabled(...)` branch."""
     assert mc.step_gate_map()[KEY] == KEY
-    assert f'gate: "{KEY}"' in WORKSPACE_JS
-    assert f'optionalFunctionEnabled("{KEY}")' not in WORKSPACE_JS
-    # The gate sits on the section that renders the panel, not on a sibling.
-    housing_block = WORKSPACE_JS[WORKSPACE_JS.index('key: "housing"'):]
-    housing_block = housing_block[:housing_block.index("renderHousingOptimizePanelHtml()")]
-    assert f'gate: "{KEY}"' in housing_block
+    # Which section carries the gate is read from the real STRATEGY_SECTION_REGISTRY in
+    # tests/frontend/housing_location_search_gate.test.mjs.
 
 
 def test_the_gate_is_a_section_and_not_a_nav_step():
@@ -144,8 +135,7 @@ def test_the_gate_is_a_section_and_not_a_nav_step():
     real STEPS entry; this one is a Strategy-screen section only, and naming no
     STEPS entry is what keeps it inert in `visibleSteps()` -- which filters the
     STEPS array, so an id not in it hides nothing."""
-    dashboard_js = dashboard_js_text()
-    assert f'id: "{KEY}"' not in dashboard_js
+    # That no STEPS entry carries this id is checked in tests/frontend/housing_location_search_gate.test.mjs.
     # And it owns no input CSV section either -- there is no plan data behind
     # the panel to hide. This is the no-hidden-data invariant, satisfied by
     # construction rather than by a note.
