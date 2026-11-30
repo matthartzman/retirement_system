@@ -707,7 +707,9 @@ DASHBOARD_JS_MAX_LINES = 3_792
 # 2026-11-11 W4-06: lowered 43,703 -> 43,685 to the measured total (row helpers, step stats, KPI/history, step gating extracted).
 # 2026-11-16 multi-user Phase 5: ceiling unchanged at 43,685, now fully used. remote_mode.js and remote_files.js (about 280 lines) were paid for
 # by deleting dead code (system-config batch editor, 12 unreferenced functions) and condensing duplicated comments.
-TOTAL_JS_MAX_LINES = 43_013
+# 2026-11-30 Wave 5 item B: lowered 43,013 -> 40,560 to the measured total (the first-launch conversion notice,
+# dashboard_decomp_conversion.js, left with the legacy converter; the rest of the gap had built up unclaimed).
+TOTAL_JS_MAX_LINES = 40_560
 
 
 

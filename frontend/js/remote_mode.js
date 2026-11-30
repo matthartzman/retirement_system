@@ -11,7 +11,7 @@
   const desktop = !global.location || global.location.protocol === 'file:' || !!(global.pywebview && global.pywebview.api);
   const rawFetch = global.fetch && global.fetch.bind(global);
   let lastTouch = R.now(), lastActivity = R.now(), lastPing = { success: true, remote_mode: true }, banner = null;
-  const HIDE = ['.local-backup-card', '.monarch-autoupdate-card', '.conversion-notice', '#conversionNotice',
+  const HIDE = ['.local-backup-card', '.monarch-autoupdate-card',
     '.feature-card:has([data-on-click*="openSystemConfigurationConsole"])', '[data-on-click*="recoverYtdAccountSetup"]',
     '[data-on-click*="clearAppCache"]', '[data-on-click*="shutdown()"]', 'a[href="/system-configuration"]'];
   const synthetic = (obj) => ({ ok: true, status: 200, statusText: 'OK', headers: { get: () => 'application/json' },

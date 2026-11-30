@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 395 Python files under `src/`, 96 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 395 Python files under `src/`, 95 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -12,7 +12,7 @@ Every box is a real directory in the repo. Every arrow is a real `import` found 
 flowchart TB
     User(["Desktop user"]) --> FE
     subgraph FE["Frontend SPA (frontend/)"]
-        FEcount["96 JS files, browser-loaded via index.html script tags"]
+        FEcount["95 JS files, browser-loaded via index.html script tags"]
     end
     FE -->|fetch /api/*| L_HTTP_Routes
     subgraph L_HTTP_Routes["HTTP Routes (30 modules)"]
@@ -385,49 +385,48 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 47. `js/dashboard_decomp_mc_stress_options.js`
 48. `js/dashboard_decomp_checklist_closeout.js`
 49. `js/dashboard_decomp_plan_switcher.js`
-50. `js/dashboard_decomp_conversion.js`
-51. `js/dashboard_decomp_allocation_optimizer.js`
-52. `js/dashboard_decomp_strategy_workspace.js`
-53. `js/dashboard_decomp_ytd_and_plan_folder_io.js`
-54. `js/dashboard_plan_folder_io.js`
-55. `js/dashboard_decomp_focus_restore.js`
-56. `js/dashboard_decomp_field_choice_help.js`
-57. `js/dashboard.js`
-58. `js/dashboard_decomp_workbook_formatting.js`
-59. `js/dashboard_decomp_plan_features.js`
-60. `js/dashboard_decomp_plan_tiers.js`
-61. `js/dashboard_decomp_nav_features.js`
-62. `js/dashboard_decomp_rental_properties.js`
-63. `js/dashboard_decomp_monarch_reconciliation.js`
-64. `js/dashboard_decomp_cash_accounts.js`
-65. `js/dashboard_decomp_holdings_tabs.js`
-66. `js/dashboard_decomp_sales_ledger_ui.js`
-67. `js/dashboard_decomp_sales_group.js`
-68. `js/dashboard_decomp_sales_entry.js`
-69. `js/dashboard_decomp_sales_ledger.js`
-70. `js/dashboard_decomp_sales_queue.js`
-71. `js/dashboard_decomp_sales_wash.js`
-72. `js/dashboard_decomp_sales_tax.js`
-73. `js/dashboard_decomp_broker_import.js`
-74. `js/dashboard_decomp_sales_1099b.js`
-75. `js/dashboard_decomp_cash_investment.js`
-76. `js/dashboard_decomp_year_end.js`
-77. `js/dashboard_decomp_holdings_tree.js`
-78. `js/dashboard_decomp_transactions_log.js`
-79. `js/dashboard_decomp_tax_assumptions.js`
-80. `js/dashboard_decomp_roth_guardrails.js`
-81. `js/dashboard_decomp_misc.js`
-82. `js/dashboard_decomp_state_inputs.js`
-83. `js/dashboard_decomp_home_panels.js`
-84. `js/modules/phase3_module_manifest.js`
-85. `js/dashboard_source_truth_banners.js`
-86. `js/notice_tray.js`
-87. `js/dashboard_decomp_optimizer_apply.js`
-88. `js/dashboard_batch_assumption_edit.js`
-89. `js/dashboard_decomp_holdings.js`
-90. `js/spending_dashboard.js`
+50. `js/dashboard_decomp_allocation_optimizer.js`
+51. `js/dashboard_decomp_strategy_workspace.js`
+52. `js/dashboard_decomp_ytd_and_plan_folder_io.js`
+53. `js/dashboard_plan_folder_io.js`
+54. `js/dashboard_decomp_focus_restore.js`
+55. `js/dashboard_decomp_field_choice_help.js`
+56. `js/dashboard.js`
+57. `js/dashboard_decomp_workbook_formatting.js`
+58. `js/dashboard_decomp_plan_features.js`
+59. `js/dashboard_decomp_plan_tiers.js`
+60. `js/dashboard_decomp_nav_features.js`
+61. `js/dashboard_decomp_rental_properties.js`
+62. `js/dashboard_decomp_monarch_reconciliation.js`
+63. `js/dashboard_decomp_cash_accounts.js`
+64. `js/dashboard_decomp_holdings_tabs.js`
+65. `js/dashboard_decomp_sales_ledger_ui.js`
+66. `js/dashboard_decomp_sales_group.js`
+67. `js/dashboard_decomp_sales_entry.js`
+68. `js/dashboard_decomp_sales_ledger.js`
+69. `js/dashboard_decomp_sales_queue.js`
+70. `js/dashboard_decomp_sales_wash.js`
+71. `js/dashboard_decomp_sales_tax.js`
+72. `js/dashboard_decomp_broker_import.js`
+73. `js/dashboard_decomp_sales_1099b.js`
+74. `js/dashboard_decomp_cash_investment.js`
+75. `js/dashboard_decomp_year_end.js`
+76. `js/dashboard_decomp_holdings_tree.js`
+77. `js/dashboard_decomp_transactions_log.js`
+78. `js/dashboard_decomp_tax_assumptions.js`
+79. `js/dashboard_decomp_roth_guardrails.js`
+80. `js/dashboard_decomp_misc.js`
+81. `js/dashboard_decomp_state_inputs.js`
+82. `js/dashboard_decomp_home_panels.js`
+83. `js/modules/phase3_module_manifest.js`
+84. `js/dashboard_source_truth_banners.js`
+85. `js/notice_tray.js`
+86. `js/dashboard_decomp_optimizer_apply.js`
+87. `js/dashboard_batch_assumption_edit.js`
+88. `js/dashboard_decomp_holdings.js`
+89. `js/spending_dashboard.js`
 
-All `.js` files found under `frontend/` (96):
+All `.js` files found under `frontend/` (95):
 
 - `frontend/js/action_dispatch.js`
 - `frontend/js/api_client.js`
@@ -446,7 +445,6 @@ All `.js` files found under `frontend/` (96):
 - `frontend/js/dashboard_decomp_cash_accounts.js`
 - `frontend/js/dashboard_decomp_cash_investment.js`
 - `frontend/js/dashboard_decomp_checklist_closeout.js`
-- `frontend/js/dashboard_decomp_conversion.js`
 - `frontend/js/dashboard_decomp_death_benefits.js`
 - `frontend/js/dashboard_decomp_detailed_results.js`
 - `frontend/js/dashboard_decomp_estate_insurance.js`

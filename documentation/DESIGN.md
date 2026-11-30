@@ -311,9 +311,9 @@ The system is three separate loopback processes that share one account store. De
    result snapshots, build events, price history, pricing freezes and
    `local_settings`. It backs the file up first, checks that every row arrived, and
    records the move in the `app.db` setting `legacy_store_migration`. Its
-   `client_files` table (the old flat-dataset text) is read only by the
-   one-time converter (`src/legacy_conversion`, WP10). The owner removes the
-   file by hand (`OPERATIONS_RUNBOOK.md` section 5, Part 3).
+   `client_files` table (the old flat-dataset text) is no longer read: the
+   one-time converter (WP10) was removed on 2026-11-30. The owner removes the
+   file by hand (`OPERATIONS_RUNBOOK.md` section 5).
 3. **`input/`** — not a data store. The sectioned CSV set (`client_data.csv`
    and its part files), the flat-dataset CSV files and `system_config.csv` are
    no longer read or written at runtime. CSV enters and leaves only through
@@ -433,10 +433,9 @@ and takes the last occurrence's value, units and notes. A `#` comment directly
 above a data row is appended to that row's notes; an opening comment block and
 `====` lines are dropped and counted. Rows do not record the old part file they
 came from; for export `csv_exchange.part_file_for_section()` gives a section's
-primary file. Conversion step C3 (`src/legacy_conversion/steps/c3_plan_rows.py`)
-does this import for an old workspace, then applies the `plan_data_migration`
-renames, drops retired labels and writes the marker
-`plan_meta['legacy_conversion.c3']` (see `OPERATIONS_RUNBOOK.md`).
+primary file. The one-time converter (removed 2026-11-30) ran this import for an
+old workspace and applied the `plan_data_migration` renames; a plan it converted
+carries the marker `plan_meta['legacy_conversion.c3']`.
 
 **Settings, switches and tier are ordinary rows.**
 
@@ -473,7 +472,7 @@ Optional Functions. Sections split across files are merged in the plan rows.
 
 Tests: `tests/test_plan_rows_fixture_equivalence_regression.py` (the key
 invariant), `test_csv_exchange_plan_csv_unit.py`,
-`test_plan_rows_feature_storage_unit.py`, `test_legacy_conversion_c3_unit.py`,
+`test_plan_rows_feature_storage_unit.py`,
 `test_stores_plan_store_unit.py`. `tests/plan_fixture.make_plan` builds a plan
 file for a test workspace.
 
@@ -754,7 +753,7 @@ Since the 2026-11-28 system review (Wave 2):
   fields and can be switched off from the help pane.
 - **Notices (Wave 6).** Every transient notice sits behind one chip in the header row
   (`frontend/js/notice_tray.js`, `css/header_notices.css`): messages and toasts (`#actionMessage`), the
-  save-error summary, the one-time conversion notice and the plan state ("Unsaved edits", "Reports may be
+  save-error summary and the plan state ("Unsaved edits", "Reports may be
   stale", "Reports current"). The chip shows the most important one with "+n more"; its panel is an overlay
   under the header, so no notice moves the page. Errors open the panel once; "Snooze notices for 1 hour"
   quiets the rest. Page-specific guidance inside a step (for example the yearly tax-value check) stays

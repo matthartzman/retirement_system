@@ -1,7 +1,7 @@
 // Notice tray (Wave 6, owner request 2026-11-30): every transient Planner notice lives in the header row.
 // The chip in the header shows the most important notice on one line, with "+n" for the rest; the panel under it
 // (an overlay, so it never pushes the page down) holds the full notices and their actions. The existing writers keep
-// writing to their own hosts (#actionMessage, #saveErrorSummary, #conversionNotice, #planStateBanner), which now sit
+// writing to their own hosts (#actionMessage, #saveErrorSummary, #planStateBanner), which now sit
 // inside the panel; this module only watches those hosts and summarises them. Errors open the panel; everything else
 // waits for a click. "Snooze for 1 hour" quiets the chip for warnings and information, never for errors.
 const SNOOZE_KEY = "rpNoticeSnoozeUntil";
@@ -30,11 +30,6 @@ function collectNotices() {
   }
   const sum = byId("saveErrorSummary");
   if (sum && !sum.hidden && oneLine(sum.textContent)) out.push({ level: "bad", text: textOf(sum, "h2"), rank: 1 });
-  const conv = byId("conversionNotice");
-  if (notSnoozed(conv) && oneLine(conv.textContent)) {
-    const blocked = !!conv.querySelector(".conversion-blocked");
-    out.push({ level: blocked ? "bad" : "info", text: textOf(conv, "strong"), rank: blocked ? 1 : 4 });
-  }
   const plan = byId("planStateBanner");
   if (notSnoozed(plan) && oneLine(plan.textContent)) {
     const warn = plan.classList.contains("warn");

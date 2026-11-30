@@ -194,7 +194,7 @@ The maintained description is `documentation/DESIGN.md`; this file keeps only wh
 | Frontend structure, render hooks, navigation | `DESIGN.md` Part A section 7 |
 | Multi-user server (gateway, per-user workers, remote mode, ops) | `DESIGN.md` Part A section 3.6; `documentation/archive/multi-user/multi-user-server-*.md` |
 | Three local apps (Planner, Financial Insights, Admin app) and the shared identity store | `DESIGN.md` Part A section 3.7; `documentation/archive/multi-user/admin-app-plan.md` |
-| One-time conversion of an old install | `OPERATIONS_RUNBOOK.md` |
+| An old (pre-v10) install: the converter was removed 2026-11-30 | `OPERATIONS_RUNBOOK.md` section 5 |
 
 #### Rules that bite
 

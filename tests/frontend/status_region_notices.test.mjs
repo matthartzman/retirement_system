@@ -44,24 +44,11 @@ function bannerTexts() {
   return out;
 }
 
-function conversionTexts() {
-  const reasons = run("REASONS");
-  const out = {
-    "conversion:needed": sb.conversionNoticeHtml({ needed: true }),
-    "conversion:mid_demo": sb.conversionNoticeHtml({ needed: true, mode: "mid_demo" }),
-    "conversion:running": sb.conversionNoticeHtml({ running: true }),
-    "conversion:done": sb.conversionNoticeHtml({ last_result: { status: "done" } }),
-    "conversion:check_passed": sb.conversionNoticeHtml({ last_result: { status: "dry_run" } }),
-  };
-  for (const r of Object.keys(reasons)) out[`conversion:${r}`] = sb.conversionNoticeHtml({ last_result: { status: "blocked", blocked_reason: r } });
-  return out;
-}
-
 describe("notice copy lint", () => {
-  const texts = Object.fromEntries(Object.entries({ ...bannerTexts(), ...conversionTexts() }).map(([k, v]) => [k, plain(v)]));
+  const texts = Object.fromEntries(Object.entries(bannerTexts()).map(([k, v]) => [k, plain(v)]));
 
   test("every state renders some text", () => {
-    assert.ok(Object.keys(texts).length >= 18);
+    assert.equal(Object.keys(texts).length, 6);  // the six plan-state banners (the conversion notices left with the converter)
     for (const [k, t] of Object.entries(texts)) assert.ok(t.length > 10, k);
   });
 
@@ -90,7 +77,7 @@ describe("per-notice snooze in the notice panel", () => {
   }
   let region;
   function setup(snoozeStore) {
-    const conv = el("conversionNotice", "", "One-time update. Your plan is stored in the old file format.");
+    const conv = el("saveErrorSummary", "", "Some changes were not saved. Check the fields marked below.");
     const banner = el("planStateBanner", "plan-state-banner warn", "No current report package");
     region = { children: [conv, banner] };
     const store = snoozeStore || new Map();
