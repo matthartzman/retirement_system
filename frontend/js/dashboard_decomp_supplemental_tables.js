@@ -159,7 +159,7 @@ export async function deleteForcedConversion(i) {
 }
 export function renderForcedConversionsTable() {
   const accounts = forcedAccountOptions();
-  let html = `<details class="roth-section" data-help-section="roth_conversion.forced_conversions"><summary>Forced conversions</summary><div class="field-list"><div class="section-note" data-kind="warn">Only for conversions already done or required in a scenario; the optimizer will not remove these rows.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addForcedConversion()">Add Forced Conversion</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Source Account</th><th>Year</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
+  let html = `<details class="roth-section" data-help-section="roth_conversion.forced_conversions"><summary>Forced conversions ${window.RPHelp?.sectionButtonHtml("roth_conversion.forced_conversions") || ""}</summary><div class="field-list"><div class="section-note" data-kind="warn">Only for conversions already done or required in a scenario; the optimizer will not remove these rows.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addForcedConversion()">Add Forced Conversion</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Source Account</th><th>Year</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
   if (!forcedConversions.length) {
     html += `<tr><td colspan="4"><span class="small" data-kind="state">No forced conversions.</span></td></tr>`;
   }

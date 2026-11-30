@@ -44,7 +44,8 @@ def test_user_ui_has_client_specific_advanced_pages_and_output_focused_help():
     user_js = dashboard_js_text()
     for token in ['id: "economic_tax_assumptions"', 'id: "roth_conversion"', 'id: "optional_functions"']:
         assert token in user_js
-    for phrase in ['Monte Carlo', 'Executive Summary']:
+    # 'Executive Summary' was only in a fieldGuidance category branch, removed 2026-11-30 (W2-02).
+    for phrase in ['Monte Carlo']:
         assert phrase in user_js
 
 

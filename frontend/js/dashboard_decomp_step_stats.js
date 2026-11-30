@@ -99,34 +99,96 @@ export function updatePlanStateBanner() {
     if (unsaved) {
       cls += " warn";
       title = "Unsaved edits";
-      detail = `${unsaved} pending change${unsaved === 1 ? "" : "s"} must be saved before reports are current.`;
+      detail = `${unsaved} change${unsaved === 1 ? " is" : "s are"} not saved yet. Save so the reports match your plan.`;
       action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="saveAll(true)">Save Changes</button>`;
     } else if (stats.missing && stats.missing.length) {
       cls += " warn";
-      title = "Required inputs missing";
-      detail = `${stats.missing.length} required value${stats.missing.length === 1 ? "" : "s"} still need review before advisor-ready output.`;
+      title = "Answers missing";
+      detail = `${stats.missing.length} required value${stats.missing.length === 1 ? " still needs" : "s still need"} an answer before the reports are ready.`;
       action = `<button class="btn" type="button" data-step-id="review">Review</button>`;
     } else if (!planStateArtifactsReady()) {
       cls += " warn";
-      title = "No current report package";
-      detail =
-        "Build reports to create the workbook, dashboard, and Results Explorer model.";
+      title = "No reports yet";
+      detail = "Build the reports to make the workbook and the results pages.";
       action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button>`;
     } else if (!planStateFresh()) {
       cls += " warn";
       title = "Reports may be stale";
-      detail =
-        "Saved plan data or build status changed after the last confirmed build.";
+      detail = "The plan changed after the last build. Rebuild to bring the reports up to date.";
       action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>`;
     } else {
       cls += " ok";
-      title = "Reports current";
-      detail = "Saved plan data matches the latest local build outputs.";
+      title = "Reports up to date";
+      detail = "The reports match the saved plan.";
       action = `<button class="btn" type="button" data-step-id="detailed_results">Open Results</button>`;
     }
   }
+  // Unsaved edits are never snoozed: hiding them could lose work.
+  const snooze = planLoaded && !unsaved
+    ? `<button class="btn" type="button" data-on-click="snoozeNotice('planStateBanner')">Remind me tomorrow</button>` : "";
   el.className = cls;
-  el.innerHTML = `<div><b>${esc(title)}</b><span>${esc(detail)}</span></div><div class="plan-state-actions"><span>${esc(planSource || "Local database")}</span>${action}</div>`;
+  el.innerHTML = `<div><b>${esc(title)}</b><span>${esc(detail)}</span></div><div class="plan-state-actions"><span>${esc(planSource || "Local database")}</span>${action}${snooze}</div>`;
+  layoutStatusRegion();
+}
+
+// ── Status region (W2-03 follow-up): one notice at a time, "n more" for the rest, and a one-day
+// snooze. A snoozed notice comes back early when its text changes. Warnings come first.
+const SNOOZE_KEY = "statusRegionSnooze";
+let statusExpanded = false;
+function noticeSig(el) {
+  return `${el.className}|${(el.textContent || "").trim().slice(0, 80)}`;
+}
+function readSnoozes() {
+  try { return JSON.parse(localStorage.getItem(SNOOZE_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+export function snoozeNotice(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const all = readSnoozes();
+  all[id] = { sig: noticeSig(el), until: Date.now() + 24 * 3600 * 1000 };
+  try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(all)); } catch (e) { /* page-only snooze */ }
+  layoutStatusRegion();
+}
+export function toggleStatusMore() {
+  statusExpanded = !statusExpanded;
+  layoutStatusRegion();
+}
+export function layoutStatusRegion() {
+  const region = document.getElementById("statusRegion");
+  if (!region || !region.children) return;
+  const snoozes = readSnoozes();
+  const now = Date.now();
+  const shown = [];
+  for (const el of region.children) {
+    if (!el.id || el.id === "statusMore") continue;
+    const s = snoozes[el.id];
+    const snoozed = !!(s && s.until > now && s.sig === noticeSig(el));
+    el.classList.toggle("sr-snoozed", snoozed);
+    if (!snoozed && (el.textContent || "").trim()) shown.push(el);
+  }
+  const urgent = (el) => /\b(warn|bad)\b/.test(el.className) || !!el.querySelector('[role="alert"]');
+  shown.sort((a, b) => urgent(b) - urgent(a));
+  shown.forEach((el, i) => {
+    el.classList.toggle("sr-folded", i > 0 && !statusExpanded);
+    el.style.order = String(i);
+  });
+  let more = document.getElementById("statusMore");
+  if (shown.length < 2) {
+    if (more) more.remove();
+    return;
+  }
+  if (!more) {
+    more = document.createElement("button");
+    more.id = "statusMore";
+    more.type = "button";
+    more.className = "btn status-more";
+    more.setAttribute("data-on-click", "toggleStatusMore()");
+    more.setAttribute("aria-controls", "statusRegion");
+    region.appendChild(more);
+  }
+  more.style.order = String(shown.length);
+  more.setAttribute("aria-expanded", statusExpanded ? "true" : "false");
+  more.textContent = statusExpanded ? "Show less" : `${shown.length - 1} more notice${shown.length > 2 ? "s" : ""}`;
 }
 
 export async function refreshBuildStatus() {
@@ -267,7 +329,7 @@ export function renderSteps() {
     else if (st.required.length) badge = `<span class="badge ok">OK</span>`;
     // UX-010 (WI-509): the current step is announced, not shown by colour only.
     const current = s.id === activeStep ? ' aria-current="step"' : "";
-    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span><span class="step-title">${esc(s.title)}</span><br><span class="step-desc">${esc(s.desc)}</span></span>${badge}</button>`;
+    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span class="step-title">${esc(s.title)}</span>${badge}</button>`; // one line per step; the description is in page help (W2-00)
   }
   const groups = [];
   let cg = null;
@@ -300,8 +362,10 @@ export function renderSteps() {
       0,
     );
     const badge = gMissing ? `<span class="badge bad">${gMissing}</span>` : "";
+    const todo = g.steps.filter((s) => statsOf(s.id).missing.length).length;
+    const count = `<span class="nav-group-count">${todo ? `${todo} to do` : `${g.steps.length} ${g.steps.length === 1 ? "page" : "pages"}`}</span>`;
     const open = isActive || navGroupsOpenedByUser.has(g.name) ? "open" : "";
-    html += `<details class="nav-group" data-group="${esc(g.name)}" ${open}><summary class="nav-group-summary"><span class="nav-group-name">${esc(g.name)}${badge}</span>${window.RPNav ? window.RPNav.iconHtml(g.name) : ""}</summary><div class="nav-group-steps">`;
+    html += `<details class="nav-group" data-group="${esc(g.name)}" ${open}><summary class="nav-group-summary"><span class="nav-group-name">${esc(g.name)}${badge}</span>${count}${window.RPNav ? window.RPNav.iconHtml(g.name) : ""}</summary><div class="nav-group-steps">`;
     g.steps.forEach((s) => {
       html += stepButton(s);
       // Workspace tabs (e.g. Actual Spending's This year / Analysis) are
@@ -327,4 +391,4 @@ Object.assign(window, {
   overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
   reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice, toggleStatusMore });

@@ -1254,11 +1254,12 @@ header :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{o
    Save/Download buttons. Transient messages keep the toast. */
 .message.persistent{position:static;transform:none;flex:1 1 100%;max-width:none;width:100%;box-shadow:none;border-radius:10px;text-align:left}
 
-/* WI-014 (UX-005): below 1500px there is no room for a third column, so the
-   help pane opens as an overlay drawer instead of squeezing the content. */
+/* WI-014 (UX-005) made the help pane an overlay drawer below 1500px. Since W2-01 it opens by
+   default from 1181px, so the overlay covered the right edge of every page (the wide Spending
+   tables most of all). It is a third column again, with the one-line sidebar narrower; wide
+   tables scroll inside their own frame instead of hiding under the pane. */
 @media(min-width:1181px) and (max-width:1499px){
-  body.help-open main{grid-template-columns:310px minmax(0,1fr)}
-  body.help-open aside.card.help{position:fixed;top:82px;right:0;bottom:0;width:min(370px,90vw);max-height:none;z-index:25;border-radius:0;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+  body.help-open main{grid-template-columns:240px minmax(0,1fr) 320px;gap:14px}
 }
 
 /* WI-033: plain-English help line and glossary terms under a page's help box. */
@@ -1373,8 +1374,16 @@ header :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{o
 /* ── Left-nav redesign: Set up / Maintain switch and per-heading Features popover ── */
 .nav-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 10px}
 .nav-mode .btn{min-height:32px;padding:4px 8px;font-size:12px;font-weight:800}
-.nav-maintain .stepbtn .num{display:none}
-.nav-maintain .stepbtn{grid-template-columns:1fr auto}
+/* Compact grouped sidebar (W2-00 design, system review 2026-11-28): one 32px line per step, name then badge. */
+#steps .stepbtn{grid-template-columns:1fr auto;align-items:center;gap:6px;min-height:32px;padding:4px 8px 4px 13px;border:none;border-left:3px solid transparent;border-radius:var(--radius-sm,6px);background:transparent;color:var(--ink)}
+#steps .stepbtn:hover:not(:disabled){background:var(--surface-2)}
+#steps .stepbtn.active{background:var(--surface-2);border-left-color:var(--accent);color:var(--accent)}
+#steps .stepbtn .num{display:none}
+#steps .stepbtn .step-title{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#steps .stepbtn.active .step-title{font-weight:800}
+#steps .nav-group-steps{gap:1px}
+#steps .nav-group-name{flex:1;min-width:0}.nav-group-count{font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap}
+@media(max-width:768px){#steps .stepbtn{min-height:44px}}
 .nav-group-name{display:inline-flex;align-items:center;gap:6px}
 .nf-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:24px;min-height:24px;padding:0 4px;border:none;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-weight:800}
 .nf-icon:hover,.nf-icon[aria-expanded="true"]{background:var(--accent2);color:var(--accent)}
@@ -1420,7 +1429,7 @@ header .plan-switcher-host,header .text-size-ctl{color:var(--header-ink);display
 .help-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 @media(max-width:600px){header .head{flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 12px 8px 60px;gap:8px}header .brand p,header .nav-history-btn,header #appStatus,header #saveModeBadge{display:none}header .brand{flex:1;min-width:0}header .brand h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .head-actions{margin-left:auto;flex-wrap:nowrap;width:auto}.head-menu-btn{display:inline-flex}.head-more{display:none;position:absolute;right:8px;top:100%;flex-direction:column;align-items:stretch;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-1);padding:12px;z-index:40;min-width:220px}.head-more.open{display:flex}header .head-more .plan-switcher-host,header .head-more .text-size-ctl{color:var(--ink)}header .btn{min-height:44px}}
 /* W2-03: one status region for page-wide notices; destructive actions look and read as such. */
-.status-region{max-width:1760px;margin:12px auto 0;padding:0 22px;display:flex;flex-direction:column;gap:8px}.status-region:empty{display:none}.status-region>div:empty{display:none}
+.status-region{max-width:1760px;margin:12px auto 0;padding:0 22px;display:flex;flex-direction:column;gap:8px}.status-region:empty{display:none}.status-region>div:empty{display:none}.status-region>.sr-folded,.status-region>.sr-snoozed{display:none}.status-region>.status-more{align-self:flex-start;min-height:28px;padding:4px 10px}
 .conversion-notice{padding:12px 16px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--radius-md);color:var(--ink)}
 .btn.destructive{background:var(--surface);color:var(--danger);border:1px solid var(--danger)}.btn.destructive:hover{background:var(--danger-soft)}
 .more-plan-actions{margin:8px 0}.more-plan-actions summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}

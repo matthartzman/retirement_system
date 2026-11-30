@@ -92,7 +92,7 @@ export function otherAssetTreatmentCell(sub) {
 
 export function renderOtherAssetItemsTable() {
   const subs = otherAssetSubsections();
-  let html = `<details data-help-section="assets_special.other_asset_items"><summary>Other Asset Items</summary><div class="field-list">`;
+  let html = `<details data-help-section="assets_special.other_asset_items"><summary>Other Asset Items ${window.RPHelp?.sectionButtonHtml("assets_special.other_asset_items") || ""}</summary><div class="field-list">`;
   html += `<div class="table-actions"><select id="newOtherAssetType">${OTHER_ASSET_TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="addOtherAssetItem()">Add asset</button></div>`;
   if (!subs.length) {
     return (
@@ -188,12 +188,12 @@ export function renderNoteInterestTable(sub) {
     (a, b) =>
       (Number(a) || 0) - (Number(b) || 0) || String(a).localeCompare(String(b)),
   );
-  let html = `<div class="help-section-head" data-help-section="assets_special.note_interest">${(window.RPHelp?.sectionButtonHtml("assets_special.note_interest") || "")}</div><div class="matrix-wrap" role="region" aria-label="Note receivable interest schedule" tabindex="0"><table class="matrix-table"><thead><tr><th>Schedule</th>${years.map((y) => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody><tr><td>Interest income</td>`;
+  let html = `<div data-help-section="assets_special.note_interest"><div class="help-section-head">${(window.RPHelp?.sectionButtonHtml("assets_special.note_interest") || "")}</div><div class="matrix-wrap" role="region" aria-label="Note receivable interest schedule" tabindex="0"><table class="matrix-table"><thead><tr><th>Schedule</th>${years.map((y) => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody><tr><td>Interest income</td>`;
   years.forEach((y) => {
     const r = rs.find((x) => String(x.label) === String(y));
     html += `<td>${r ? `<input class="year-cell" type="text" value="${esc(displayValueForInput(r, valOf(r)))}" aria-label="Note interest ${esc(y)}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">` : '<span class="small">—</span>'}</td>`;
   });
-  html += `</tr></tbody></table></div>`;
+  html += `</tr></tbody></table></div></div>`;
   return html;
 }
 

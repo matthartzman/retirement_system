@@ -2,6 +2,7 @@
 // needs the one-time conversion, a check (dry run), progress, the verified result and, when a
 // check blocked it, the differing key NAMES with the choices the 10.3 safeguard allows. Nothing
 // converts by itself. Helpers are bare globals; loadAll() calls refreshConversionNotice().
+import { layoutStatusRegion } from "./dashboard_decomp_step_stats.js";
 let conversionState = null;
 let conversionBusy = false;
 let conversionDismissed = (() => { try { return localStorage.getItem("conversionNoticeDismissed") === "1"; } catch (e) { return false; } })();
@@ -18,7 +19,7 @@ const REASONS = {
   plan_changed_during_conversion: "Your plan changed while converting. Try again.",
   plan_backup_failed: "The copy of your current plan could not be made.",
   swap_failed: "The converted plan could not be put in place.",
-  busy: "A conversion is already running.",
+  busy: "The update is already running.",
   internal_error: "The conversion stopped unexpectedly.",
 };
 const ACCEPTABLE = ["verification_differences", "tier_mapping_changes_results", "verification_error"];
@@ -79,6 +80,7 @@ export function conversionNoticeHtml(state, busy) {
 export function renderConversionNotice() {
   const host = document.getElementById("conversionNotice");
   if (host) host.innerHTML = conversionNoticeHtml(conversionState, conversionBusy);
+  layoutStatusRegion();
 }
 
 export async function refreshConversionNotice() {

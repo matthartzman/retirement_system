@@ -1375,7 +1375,7 @@
     let html = `<details class="detailed-results-nav" ${navOpen ? "open" : ""} data-on-toggle="setDetailedResultsNavOpen(this.open)"><summary>Retirement Plan Workbook</summary><div class="detailed-results-nav-body">`;
     const activeCls =
       call(ctx.getActiveStep) === "detailed_results" ? "active" : "";
-    html += `<button class="stepbtn ${activeCls}" type="button" data-step-id="detailed_results"${activeCls ? ' aria-current="step"' : ""}><span class="num">↳</span><span><span class="step-title">Retirement Plan Workbook</span><div class="step-desc">${escCtx(ctx, (window.RPHelp && window.RPHelp.summary("detailed_results")) || "")}</div></span></button>`;
+    html += `<button class="stepbtn ${activeCls}" type="button" data-step-id="detailed_results"${activeCls ? ' aria-current="step"' : ""}><span class="num">↳</span><span class="step-title">Retirement Plan Workbook</span></button>`;
     const data = call(ctx.getDetailedResultsData);
     if (data && data.success && Array.isArray(data.sheets)) {
       const allSheets = data.sheets;
@@ -1473,7 +1473,7 @@
     const q = String(call(ctx.getDetailResultsSearchText) || "")
       .trim()
       .toLowerCase();
-    let html = `<div class="holdings detailed-results" data-help-section="detailed_results.workbook"><div class="detail-results-head"><div><h3 class="group-title">Retirement Plan Workbook</h3><p class="small" data-kind="state">${Number(data.sheet_count || 0)} result sheets from <b>${escCtx(ctx, data.workbook || "retirement_plan.xlsx")}</b>.</p></div><div class="table-actions"><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button><button class="btn" data-requires-app="1" data-download="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
+    let html = `<div class="holdings detailed-results" data-help-section="detailed_results.workbook"><div class="detail-results-head"><div><h3 class="group-title">Retirement Plan Workbook ${(window.RPHelp && window.RPHelp.sectionButtonHtml("detailed_results.workbook")) || ""}</h3><p class="small" data-kind="state">${Number(data.sheet_count || 0)} result sheets from <b>${escCtx(ctx, data.workbook || "retirement_plan.xlsx")}</b>.</p></div><div class="table-actions"><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button><button class="btn" data-requires-app="1" data-download="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
     html += `<div class="detail-results-toolbar"><label><b>Search this result sheet</b><input class="search" value="${escCtx(ctx, call(ctx.getDetailResultsSearchText) || "")}" placeholder="Filter rows within the selected result page..." data-on-input="setDetailResultsSearch(this.value)"></label><label><b>Sheet</b><select data-on-change="setDetailedResultSheet(this.value)">${(
       data.sheets || []
     )

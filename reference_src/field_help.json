@@ -164,6 +164,11 @@
     "impact": "Lower dividends reduce your guaranteed income stream from the annuity year after year. You'd need to reduce spending or increase portfolio withdrawals, putting more pressure on investments to cover the gap.",
     "consider": "Annuity rates can change if interest rates drop or the insurance company's dividend policy shifts. Test a lower rate to see if your plan still works even if guaranteed income shrinks."
   },
+  "annuity_pv_discount_rate": {
+    "purpose": "Net worth counts each pension and annuity as what its future payments are worth today. This is the rate used for that. Leave it blank to use your portfolio return.",
+    "impact": "A lower rate makes the payments worth more today, so net worth goes up. It does not change the payments or your cash.",
+    "consider": "Safe income like this is often valued like a good bond, so 4% to 5% is common."
+  },
   "annuity_split_override": {
     "purpose": "Change how the annuity payout is divided between the two members—for example, 50-50 instead of the current 80-20. Leave blank to keep the existing split.",
     "impact": "A more even split (like 50-50) boosts the surviving spouse's income after the primary member dies but may reduce the primary member's current income. The total payout stays the same; only the split changes.",
@@ -1019,6 +1024,11 @@
     "impact": "A higher expected return means the trust grows faster without needing as much contribution. A lower return means the household needs to contribute more or the trust will fall short.",
     "consider": "Special-needs trusts often use conservative portfolios because the money is critical and must be reliably available. Use a modest growth rate assumption."
   },
+  "h_qcd_annual_amount": {
+    "purpose": "How much the first person gives to charity each year straight from an IRA. This kind of gift is not taxed.",
+    "impact": "The gift is left out of taxed income. It also counts toward the yearly amount the law makes the person take out later in life. That can keep tax and Medicare costs lower.",
+    "consider": "Enter what the person plans to give from the IRA each year. Leave it at 0 if the gifts come from other money."
+  },
   "h_qcd_end_year": {
     "purpose": "The last year the first person gives to charity straight from an IRA. Leave it blank to keep giving until the plan ends.",
     "impact": "An earlier end stops the tax-free giving after that year.",
@@ -1733,6 +1743,11 @@
     "purpose": "The name of this special-needs beneficiary — used to identify which person's settings and funding apply in the plan.",
     "impact": "Tracking by name ensures each beneficiary's support needs and trust funding are kept separate and correct.",
     "consider": "Use the same legal name consistently across all estate documents, account applications, and this plan."
+  },
+  "net_monthly_payment": {
+    "purpose": "The monthly amount from this pension or annuity that lands in your bank after tax is held back.",
+    "impact": "None on the projection: the plan taxes the full payment and shows the tax on its own. This only helps you match the plan to your bank deposits.",
+    "consider": "Copy the amount from your bank deposit or the payer's statement. Leave it blank if no tax is held back."
   },
   "niit_magi_threshold_mfj": {
     "purpose": "NIIT stands for Net Investment Income Tax — an extra 3.8% federal tax on investment income (interest, dividends, capital gains, rental income) for higher earners, on top of regular income tax. This is the Modified Adjusted Gross Income level, for a married-filing-jointly household, above which that extra 3.8% tax kicks in on investment income.",
@@ -2933,6 +2948,11 @@
     "purpose": "How much this kind of investment tends to rise and fall from year to year.",
     "impact": "A higher number makes it look riskier, so the planner suggests less of it.",
     "consider": "Use long-run figures. Stocks swing more than bonds."
+  },
+  "w_qcd_annual_amount": {
+    "purpose": "How much the second person gives to charity each year straight from an IRA. This kind of gift is not taxed.",
+    "impact": "The gift is left out of taxed income. It also counts toward the yearly amount the law makes the person take out later in life. That can keep tax and Medicare costs lower.",
+    "consider": "Enter what the person plans to give from the IRA each year. Leave it at 0 if the gifts come from other money."
   },
   "w_qcd_end_year": {
     "purpose": "The last year the second person gives to charity straight from an IRA. Leave it blank to keep giving until the plan ends.",
