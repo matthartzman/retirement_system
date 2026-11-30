@@ -55,6 +55,7 @@
     "hideUnusedTemplateCategories",
     "hideYtdLoadOverlay",
     "humanizeGroupKey",
+    "impactKind",
     "leverPctPoints",
     "loadCanonicalGlossary",
     "loadDetailedResults",
@@ -185,6 +186,7 @@
     "FIELD_TOOLTIPS",
     "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION",
     "GROUP_KEY_LABELS",
+    "IMPACT_BY_KIND",
     "IRMAA_OFF_MODES",
     "LIABILITY_HEADER",
     "PERSON_TABLE_LABELS",
@@ -332,6 +334,7 @@
     "FIELD_TOOLTIPS",
     "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION",
     "GROUP_KEY_LABELS",
+    "IMPACT_BY_KIND",
     "IRMAA_OFF_MODES",
     "LIABILITY_HEADER",
     "PERSON_TABLE_LABELS",
@@ -7365,6 +7368,12 @@
     },
     {
       "name": "navSearchText",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "planLoaded",
       "file": "frontend/js/dashboard_decomp_step_stats.js",
       "kind": "read",
       "scope": "inside-function"
