@@ -1,4 +1,5 @@
 # Server-only dependency of the multi-user gateway (encrypted backups, src/gateway/backup_crypto.py).
 # Not in requirements.txt on purpose: the desktop and frozen builds must not bundle it (ARC-007 / WI-205).
 # Install on the server with: python -m pip install -r requirements.txt -r requirements-gateway.txt
-cryptography>=42,<46
+# Floor 50.0.2: pip-audit reports advisories against 45.x that are fixed only in 50.0.0 and later.
+cryptography>=50.0.2,<51

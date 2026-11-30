@@ -34,11 +34,11 @@ jobs:
       with:
         python-version: '3.14'
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt -r requirements-gateway.txt -r requirements-dev.txt
+        pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
 
     - uses: actions/setup-node@v6
       with:
@@ -63,6 +63,12 @@ jobs:
 
     - name: Fail if the test suite mutated input/
       run: git diff --exit-code -- input/
+
+    # Same gate as ci.yml's dependency-audit job, daily, so an advisory published between PRs opens the
+    # nightly-failure issue below.
+    - name: Dependency audit (pip locks and npm)
+      if: always()
+      run: python tools/dependency_audit.py
 
     # The 2026-10-28..11-05 nightlies were red for 8 nights running and nobody
     # was told. Open (or comment on) one issue per failing day-streak so a red

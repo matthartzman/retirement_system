@@ -1,0 +1,119 @@
+name: Release build
+
+# Builds the Windows desktop bundle from a version tag (or on demand), writes SHA-256 manifests and signs
+# the artifacts with a GitHub artifact attestation: Sigstore keyless signing through the workflow's OIDC
+# identity, so there is no private key, certificate or secret in the repository. A tag push makes a DRAFT
+# GitHub release; the owner reviews and publishes it. Nothing here publishes a release on its own.
+#
+# Attestations are free for public repositories; a private repository needs GitHub Enterprise Cloud, so the
+# attest step runs only when the repository is public (after publication, P-01). Until then the SHA-256
+# manifests are the integrity check. Optional Authenticode signing of the .exe runs only once the owner
+# has bought a code-signing certificate and stored it as two repository secrets. Owner steps and how to
+# verify a download: documentation/OPERATIONS_RUNBOOK.md, "Release signing and verification".
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write       # create the draft release on a tag push
+      id-token: write       # OIDC token for keyless Sigstore signing
+      attestations: write   # store the build-provenance attestation
+    env:
+      AUTHENTICODE_PFX_BASE64: ${{ secrets.AUTHENTICODE_PFX_BASE64 }}
+      AUTHENTICODE_PFX_PASSWORD: ${{ secrets.AUTHENTICODE_PFX_PASSWORD }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.14'
+
+    - name: Install build dependencies (hash-locked)
+      run: |
+        pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+
+    - name: Build executable (writes dist/retirement_planner/SHA256SUMS.txt)
+      run: python build.py --no-backup
+
+    # Runs only when the owner has added both secrets; skipped otherwise. Re-writes the manifest because
+    # signing changes the executable's bytes.
+    - name: Authenticode-sign the executable (owner certificate)
+      if: env.AUTHENTICODE_PFX_BASE64 != '' && env.AUTHENTICODE_PFX_PASSWORD != ''
+      shell: pwsh
+      run: |
+        $pfx = Join-Path $env:RUNNER_TEMP 'codesign.pfx'
+        [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:AUTHENTICODE_PFX_BASE64))
+        try {
+          $signtool = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw 'signtool.exe not found on the runner' }
+          & $signtool.FullName sign /f $pfx /p $env:AUTHENTICODE_PFX_PASSWORD /fd SHA256 `
+            /tr http://timestamp.digicert.com /td SHA256 dist/retirement_planner/retirement_planner.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally {
+          Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+        }
+        python tools/release_manifest.py write dist/retirement_planner
+
+    - name: Smoke-test the frozen executable
+      run: python scripts/pyinstaller_smoke.py --skip-build --dist dist/retirement_planner
+
+    - name: Verify the bundle checksum manifest
+      run: python tools/release_manifest.py verify dist/retirement_planner/SHA256SUMS.txt
+
+    - name: Package the release zip and its manifest
+      id: package
+      shell: pwsh
+      run: |
+        $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'dev-' + $env:GITHUB_SHA.Substring(0, 12) }
+        if ($version -notmatch '^[A-Za-z0-9._-]+$') { throw "unexpected version string: $version" }
+        New-Item -ItemType Directory -Force release | Out-Null
+        $zip = "release/retirement_planner-$version-win64.zip"
+        Compress-Archive -Path dist/retirement_planner -DestinationPath $zip
+        python tools/release_manifest.py write-files release/SHA256SUMS.txt $zip
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python tools/release_manifest.py verify release/SHA256SUMS.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "zip=$zip" >> $env:GITHUB_OUTPUT
+
+    - name: Attest build provenance (keyless Sigstore signature)
+      if: ${{ !github.event.repository.private }}
+      uses: actions/attest-build-provenance@v3
+      with:
+        subject-path: |
+          ${{ steps.package.outputs.zip }}
+          dist/retirement_planner/retirement_planner.exe
+
+    - name: Note when attestation is skipped
+      if: ${{ github.event.repository.private }}
+      run: echo "::notice::Private repository - artifact attestation skipped (needs a public repository or GitHub Enterprise Cloud). SHA256SUMS.txt is the integrity check."
+
+    - name: Upload release artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: retirement-planner-release
+        path: release/
+        retention-days: 30
+
+    - name: Create a draft GitHub release (owner reviews and publishes)
+      if: github.ref_type == 'tag'
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release create $env:GITHUB_REF_NAME release/* --draft --verify-tag --title $env:GITHUB_REF_NAME `
+          --notes 'Draft from the release workflow. Verify downloads with SHA256SUMS.txt and, for a public repository, gh attestation verify (see OPERATIONS_RUNBOOK.md).'

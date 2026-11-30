@@ -1,6 +1,6 @@
 # Contributing
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 Audience: maintainers and AI assistants working on the code. Household users start with the root `README.md`;
 the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`; the design is `documentation/DESIGN.md`.
 
@@ -30,7 +30,10 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```
 
 `requirements.txt` covers the runtime dependencies; `requirements-dev.txt` adds
-`pytest`, `pytest-cov`, `pytest-timeout`, `ruff`, and `mypy` for local development.
+`pytest`, `pytest-cov`, `pytest-timeout`, `ruff`, `mypy` and `pip-audit` for local development.
+CI and the release build install the hash-locked `*.lock` files instead (section 3, "Hash-locked
+requirements and the dependency audit"); on Windows with Python 3.14 you can do the same:
+`pip install --require-hashes --only-binary=:all: -r requirements-dev.lock`.
 
 ### Running the app
 
@@ -71,6 +74,12 @@ in `pyproject.toml` (`[tool.ruff.lint]`, `[tool.mypy]`).
 python build.py            # PyInstaller build + local backup
 python build.py --no-backup  # build only, skip the backup step
 ```
+
+PyInstaller comes from `requirements-build.txt` (locked in `requirements-build.lock`). Every build writes
+`dist/retirement_planner/SHA256SUMS.txt`, the SHA-256 of every file in the bundle; check a bundle with
+`python tools/release_manifest.py verify dist/retirement_planner/SHA256SUMS.txt`. The bundle is not UPX-packed.
+Releases are built and signed by `.github/workflows/release.yml` (OPERATIONS_RUNBOOK.md, "Release signing and
+verification").
 
 ### Where things live
 
@@ -314,9 +323,56 @@ All jobs run on `windows-latest` with Python 3.14 and Node 22. There is no Linux
 | `test` | 45-minute limit. mypy (`mypy src/ --ignore-missing-imports`, informational, so not a merge gate). The fast gate command above, with a serial `--lf` retry only when the parallel run failed without a worker crash or timeout. The frozen golden-master pin (`test_frozen_plan_dollar_figures_are_exact`) is then run directly. On pull requests that touch `src/`, `tools/golden_compare.py` or `tests/fixtures/golden_phase_baseline/`, the phase golden-equality test runs with `-m golden_master`. Finally it fails if the suite mutated `input/`. pytest output is uploaded as an artifact when the job fails. |
 | `frontend-tests` | `node --test "tests/frontend/**/*.test.mjs"`. |
 | `e2e-tests` | Playwright Chromium against the real app (`npx playwright test`; retries are configured). Kept separate so a flaky browser run never muddies the frontend unit signal. |
-| `build` | PyInstaller build (`python build.py --no-backup`), a smoke test of the frozen executable (`scripts/pyinstaller_smoke.py`), and a 30-day artifact upload. Runs in parallel with `test`, not after it. |
+| `build` | PyInstaller build (`python build.py --no-backup`, from `requirements-build.lock`), a smoke test of the frozen executable (`scripts/pyinstaller_smoke.py`), a check of the bundle's `SHA256SUMS.txt` (which also proves the smoke run left the bundle as built), and a 3-day artifact upload. Runs in parallel with `test`, not after it. |
+| `dependency-audit` | `python tools/dependency_audit.py`: fails on any known vulnerability in the pip locks and on high or critical npm advisories, minus the dated ignores in `tools/dependency_audit_ignores.json`. |
 
-`nightly.yml` runs daily at 09:00 UTC (and on `workflow_dispatch`): the complete suite including `slow` and `nightly`, with coverage uploaded to Codecov, and the same `input/` mutation check. On failure it opens or comments on a single `nightly-failure` issue.
+Every job installs Python packages only from a hash-locked file with `pip install --require-hashes --only-binary=:all: -r <lock>` (`tests/test_requirements_lock_contract.py` fails a workflow line that does not).
+
+`nightly.yml` runs daily at 09:00 UTC (and on `workflow_dispatch`): the complete suite including `slow` and `nightly`, with coverage uploaded to Codecov, the same `input/` mutation check, and the dependency audit (so an advisory published between PRs turns the nightly red). On failure it opens or comments on a single `nightly-failure` issue.
+
+`release.yml` runs on a `v*` tag push (or by hand): the locked build, optional Authenticode signing, smoke test, checksum manifests, a GitHub artifact attestation when the repository is public, and a draft release. See OPERATIONS_RUNBOOK.md, "Release signing and verification".
+
+#### Hash-locked requirements and the dependency audit
+
+The human-edited inputs are `requirements.txt` (runtime), `requirements-gateway.txt` (server-only),
+`requirements-dev.txt` (tests and tooling) and `requirements-build.txt` (PyInstaller). The `*.lock` files are
+generated from them by pip-tools with `--generate-hashes`; never edit a lock by hand.
+
+| Lock | Inputs | Installed by |
+|---|---|---|
+| `requirements.lock` | `requirements.txt` | `e2e-tests` |
+| `requirements-dev.lock` | `requirements.txt`, `-gateway`, `-dev` | `fast-gates`, `test`, `dependency-audit`, nightly |
+| `requirements-build.lock` | `requirements.txt`, `-build` | `build`, `release.yml` |
+
+After changing an input file, or to take upgrades, regenerate all three with the CI interpreter (the locks
+target Windows / CPython 3.14, so environment markers and wheels resolve as CI sees them):
+
+```
+py -3.14 -m pip install pip-tools
+py -3.14 tools/lock_requirements.py                          # re-lock, keeping current pins where allowed
+py -3.14 tools/lock_requirements.py --upgrade-package NAME   # move one package
+py -3.14 tools/lock_requirements.py --upgrade                # move everything
+```
+
+Then prove the locks install from wheels only and audit clean, in a throwaway venv:
+
+```
+py -3.14 -m venv %TEMP%\lockcheck
+%TEMP%\lockcheck\Scripts\python -m pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
+%TEMP%\lockcheck\Scripts\python -m pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+%TEMP%\lockcheck\Scripts\python tools\dependency_audit.py
+```
+
+`--only-binary=:all:` makes a version that ships only an sdist (as `lxml 6.2.1` did) fail at lock time
+instead of in CI. `tests/test_requirements_lock_contract.py` fails when an input requirement is not satisfied
+by its lock (an input edited without re-locking), a pin has no hash, two locks disagree on a version, or a
+workflow installs from anything but a lock.
+
+The audit (`python tools/dependency_audit.py`, `--pip` or `--npm` for one side) fails on every pip advisory
+and on npm advisories of severity `high` or above. When an advisory has a fixed version with a Windows cp314
+wheel, raise the floor in the input file and re-lock. Only when there is no such fix, add an entry to
+`tools/dependency_audit_ignores.json` with the ecosystem, advisory id, package, reason and an `expires` date at
+most 90 days out; an expired or incomplete entry fails the audit, so each ignore is re-decided.
 
 Coverage is collected only in the nightly run, not on PRs.
 
