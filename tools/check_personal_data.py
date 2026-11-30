@@ -46,11 +46,16 @@ def tracked_files() -> list[str]:
     return [n for n in out.decode("utf-8", "replace").split("\0") if n]
 
 
-def load_list() -> list[re.Pattern]:
+def local_identifiers() -> list[str]:
+    """The local list's entries; empty where the list is absent (CI, a fresh clone)."""
     path = Path(os.environ.get("PERSONAL_DATA_LIST") or LOCAL_LIST)
     if not path.is_file():
         return []
-    items = [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    return [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+def load_list() -> list[re.Pattern]:
+    items = local_identifiers()
     return [re.compile(r"(?<![\w])" + re.escape(i) + r"(?![\w])", re.I) for i in items]
 
 

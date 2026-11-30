@@ -69,7 +69,7 @@ Education Funding,529 Plan 1,annual_contribution,$0,dollars,Annual 529 contribut
 Education Funding,529 Plan 1,contribution_start_year,,year,First contribution year.,
 Education Funding,529 Plan 1,contribution_end_year,,year,Last contribution year.,
 Education Funding,529 Plan 1,expected_use_year,,year,Expected first use/distribution year.,
-Note Receivable,Note 1,name,RedMane Note,text,User-described note name.,
+Note Receivable,Note 1,name,Quillfeather Note,text,User-described note name.,
 Note Receivable,Note 1,face_value,"$393,629.96",USD,,
 Note Receivable,Note 1,total_cash_flow,"$509,117.53",USD,over 8 annual payments,
 Note Receivable,Note 1,first_payment,1/2/2026,date,,

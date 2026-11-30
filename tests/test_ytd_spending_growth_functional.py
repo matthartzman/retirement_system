@@ -349,7 +349,7 @@ def test_ytd_income_category_totals_use_only_allowed_income_categories(tmp_path)
     tx = """Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags,Owner
 2026-02-01,Store Refund,Groceries,Checking,Bank,,25,,Household
 2026-02-02,Employer,Paychecks,Checking,Bank,,2500,,Household
-2026-02-03,RedMane,RedMane Annual Note P&I,Checking,Bank,,2000,,Household
+2026-02-03,Quillfeather,Quillfeather Annual Note P&I,Checking,Bank,,2000,,Household
 2026-02-04,Other Deposit,other Income,Checking,Bank,,100,,Household
 2026-02-05,Bank Interest,Interest,Joint Brokerage,Broker,,50,,Household
 2026-02-06,ETF Distribution,Dividends and Capital Gains,Joint Brokerage,Broker,,500,,Household
@@ -369,7 +369,7 @@ def test_ytd_income_category_totals_use_only_allowed_income_categories(tmp_path)
 
     assert s['allowed_income_categories'] == [
         'Paychecks',
-        'RedMane Annual Note P&I',
+        '<note name> Annual Note P&I',
         'Dividends and Capital Gains',
         'other Income',
         'Interest',
@@ -381,7 +381,7 @@ def test_ytd_income_category_totals_use_only_allowed_income_categories(tmp_path)
     assert s['actual']['income'] == 5150.0
     assert s['income_category_totals'] == [
         {'category': 'Paychecks', 'amount': 2500.0},
-        {'category': 'RedMane Annual Note P&I', 'amount': 2000.0},
+        {'category': 'Quillfeather Annual Note P&I', 'amount': 2000.0},
         {'category': 'Dividends and Capital Gains', 'amount': 500.0},
         {'category': 'other Income', 'amount': 100.0},
         {'category': 'Interest', 'amount': 50.0},

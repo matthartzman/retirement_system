@@ -47,7 +47,7 @@ MONARCH = {"latest_date": "2026-10-26", "by_account": [
     {"account": "Trust - Dan", "type": "Investment", "value": 6000.0},
     {"account": "Joint Annuity - Dan", "type": "Annuity/Pension", "value": 100000.0},
     {"account": "Home", "type": "Real estate", "value": 500000.0},
-    {"account": "RedMane Note Jan 2026", "type": "Other", "value": 50000.0},
+    {"account": "Quillfeather Note Jan 2026", "type": "Other", "value": 50000.0},
     {"account": "Art", "type": "Other", "value": 5000.0},
     {"account": "Family Checking", "type": "Cash", "value": 7000.0},
     {"account": "Mortgage 1.99% 7/34", "type": "Loan", "value": -200000.0},
@@ -399,7 +399,7 @@ def test_non_liquid_rows_and_kinds():
     nl = _compute()["non_liquid"]
     assert [(r["name"], r["kind"], r["value"]) for r in nl["rows"]] == [
         ("Home", "Real Estate", 500000), ("Joint Annuity - Dan", "Fixed Income", 100000),
-        ("RedMane Note Jan 2026", "Fixed Income", 50000), ("Art", "Alternatives", 5000)]
+        ("Quillfeather Note Jan 2026", "Fixed Income", 50000), ("Art", "Alternatives", 5000)]
     assert nl["total"] == pytest.approx(655000)
     assert nl["as_of"] == "2026-10-26"
 
@@ -448,16 +448,16 @@ def test_tax_treatment_override_and_basis_above_value():
     assert tax["annuity_taxable_gain"] == 0 and tax["basis_missing"] == []
 
 
-NOTE_CFG = {"note_items": [{"name": "RedMane Note", "first_payment_year": 2026, "last_payment_year": 2029,
+NOTE_CFG = {"note_items": [{"name": "Quillfeather Note", "first_payment_year": 2026, "last_payment_year": 2029,
                              "interest_by_year": {2026: 9000.0, 2027: 6000.0, 2028: 4000.0, 2029: 2000.0}}]}
 
 
 def test_note_receivable_taxes_interest_still_to_come():
     out = _compute(planner_cfg=NOTE_CFG)
-    assert _row(out["non_liquid"]["rows"], "RedMane Note Jan 2026")["tax_treatment"] == "note_interest"
+    assert _row(out["non_liquid"]["rows"], "Quillfeather Note Jan 2026")["tax_treatment"] == "note_interest"
     tax = out["tax"]
     assert tax["note_interest"] == pytest.approx(12000)      # 2027-2029: the 2026 payment was in January
-    assert tax["note_rows"] == [{"name": "RedMane Note Jan 2026", "note": "RedMane Note", "interest": 12000.0}]
+    assert tax["note_rows"] == [{"name": "Quillfeather Note Jan 2026", "note": "Quillfeather Note", "interest": 12000.0}]
     assert tax["flat_total"] == pytest.approx((26200 + 100000 + 12000) * 0.25 + 1000 * 0.15)
     assert tax["ordinary_tax"] == pytest.approx((26200 + 100000 + 12000) * tax["pre_tax_rate"], rel=1e-3)  # rate shown to 4 dp
 
@@ -465,9 +465,9 @@ def test_note_receivable_taxes_interest_still_to_come():
 def test_note_receivable_interest_capped_at_value_and_override_wins():
     cfg = {"note_items": [{**NOTE_CFG["note_items"][0], "interest_by_year": {2027: 80000.0}}]}
     assert _compute(planner_cfg=cfg)["tax"]["note_interest"] == pytest.approx(50000)
-    rates = {**TAX, "non_liquid_tax": {"RedMane Note Jan 2026": "none"}}
+    rates = {**TAX, "non_liquid_tax": {"Quillfeather Note Jan 2026": "none"}}
     out = _compute(planner_cfg=NOTE_CFG, tax_rates=rates)
-    assert _row(out["non_liquid"]["rows"], "RedMane Note Jan 2026")["tax_treatment"] == "none"
+    assert _row(out["non_liquid"]["rows"], "Quillfeather Note Jan 2026")["tax_treatment"] == "none"
     assert out["tax"]["note_interest"] == 0 and out["tax"]["note_rows"] == []
 
 

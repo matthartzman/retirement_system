@@ -28,7 +28,7 @@ def test_year_gains_sums_notes_and_skips_zero_principal():
 
 
 def _note(st=ST, lt=LT):
-    return {"section": "Note 1", "name": "RedMane Note", "face_value": 59_281.62 * 4 + 59_327.50,
+    return {"section": "Note 1", "name": "Quillfeather Note", "face_value": 59_281.62 * 4 + 59_327.50,
             "first_payment_year": FIRST, "last_payment_year": LAST, "annual_principal": 59_281.62,
             "final_principal": 59_327.50, "interest_by_year": {}, "st_gain_per_principal": st,
             "lt_gain_per_principal": lt}

@@ -196,8 +196,8 @@ def _resolve_pending(ref: str, dyn: dict[str, dict[str, Any]]) -> str | None:
     _, _, field = ref.partition("|")
     core = field.strip()
     prefix, sep, rest = core.partition(" - ")
-    if sep and prefix.strip().casefold() in _OTHER_ASSET_TYPES + ("liabilities", "redmane note"):
-        core = rest if prefix.strip().casefold() in _OTHER_ASSET_TYPES + ("liabilities",) else core
+    if sep and prefix.strip().casefold() in _OTHER_ASSET_TYPES + ("liabilities",):
+        core = rest
     core = re.sub(r"\s*-?\s*(face value|balance)$", "", core.strip(), flags=re.I).strip().casefold()
     if not core:
         return None

@@ -164,15 +164,33 @@ class CoveredAllocationTargetsTests(unittest.TestCase):
         self.assertIn(label, cells)
         self.assertTrue(any(v.startswith(f'Workbook pricing source: {label}.') for v in cells))
 
+    def _unrepresented_bonds_trades(self, holdings):
+        """A one-account fixture whose 50% Bonds target has no holding (an unrepresented sleeve), sized by the
+        account-level heuristic rebalancer with every quote at $100."""
+        from unittest import mock
+
+        from src.reporting import sheets_allocation_helpers as sah
+
+        etfs = ap.ETF_CANDIDATES
+        bucket_map = {s: b for b, syms in etfs.items() for s in syms if b != 'Cash'}
+        cfg = {'trade_optimizer_mode': 'HEURISTIC', 'cash_target_pct': 0.0,
+               'account_registry': [{'id': 'IRA_A', 'tax': 'pre_tax'}]}
+        with mock.patch.object(sah, 'fetch_price', return_value=100.0):
+            out = sah._plan_rebalancing_trades(
+                bucket_map, {'International': 0.5, 'Bonds': 0.5}, etfs, {'IRA_A': holdings},
+                {'International': 1.0}, cfg, 100000.0, ['Bonds'], '')
+        return [t for t in out[2] if t['bucket'] == 'Bonds']
+
     def test_rebalancing_collapses_unrepresented_sleeves_to_one_etf_per_account(self):
-        # Intentionally kept as a source check (W4-04): _single_etf_for_unrepresented_bucket is a
-        # closure inside _plan_rebalancing_trades, and the frozen fixture has no unrepresented sleeve,
-        # so no built sheet shows the note. A behaviour test needs a fixture with one (follow-up).
-        source = (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
-        self.assertIn('single ETF per account', source)
-        self.assertIn('_single_etf_for_unrepresented_bucket', source)
-        self.assertIn('single ETF selected for this account', source)
-        self.assertNotIn('alternatives: {", ".join(_alts)}', source)
+        bond_trades = self._unrepresented_bonds_trades({'VEA': 1000.0})
+        self.assertEqual(len(bond_trades), 1, bond_trades)  # one ETF, not BND/AGG/SCHZ starter positions
+        (buy,) = bond_trades
+        self.assertEqual((buy['action'], buy['sym'], buy['amount']), ('BUY', 'BND', 50000))
+        self.assertIn('single ETF selected for this account', buy['note'])
+
+    def test_rebalancing_keeps_the_sleeve_etf_the_account_already_holds(self):
+        bond_trades = self._unrepresented_bonds_trades({'VEA': 990.0, 'AGG': 10.0})
+        self.assertEqual({t['sym'] for t in bond_trades}, {'AGG'}, bond_trades)
 
     def test_workbook_pricing_source_label_names_the_category(self):
         from unittest import mock

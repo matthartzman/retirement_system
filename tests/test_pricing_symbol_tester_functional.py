@@ -1,13 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from src.market_data import MarketDataProvider
-
-from _decomp_dashboard import dashboard_js_text
-from tests.route_modules import route_source
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_verbose_symbol_tester_records_command_response_and_selected_price(monkeypatch, tmp_path):
@@ -57,41 +50,32 @@ def test_verbose_symbol_tester_skips_keyed_providers_when_keys_missing(monkeypat
     assert any(s.get("provider") == "alpha_vantage" for s in skipped)
 
 
-def test_server_exposes_single_symbol_pricing_tester_endpoint():
-    source = route_source()
-    assert "/api/prices/test-symbol" in source
-    assert "verbose_symbol_test" in source
-    assert "MarketDataProvider" in source
-    assert "live_pricing_working" in source
+def test_single_symbol_tester_route_is_declared_and_returns_the_provider_trace(monkeypatch):
+    """The POST route exists, and its service runs MarketDataProvider.verbose_symbol_test and reports
+    live_pricing_working from the trace (the admin and planner testers both read that flag)."""
+    import src.server  # noqa: F401 - registers the routes
+    from src.server import route_registry
+    from src.server_services import pricing_service
+
+    for method, rule in (("POST", "/api/prices/test-symbol"), ("POST", "/api/prices/test-symbol/start"),
+                         ("GET", "/api/prices/test-symbol/status/<job_id>")):
+        assert route_registry.declaration(method, rule) is not None, rule
+    seen = []
+
+    class FakeProvider:
+        def verbose_symbol_test(self, symbol, on_step=None):
+            seen.append(symbol)
+            return {"success": True, "symbol": symbol, "selected_provider": "yahoo", "steps": []}
+
+    monkeypatch.setattr(pricing_service, "configured_market_data_provider", lambda: (FakeProvider(), {"backend": "test"}))
+    audits = []
+    payload, status = pricing_service.single_symbol_test_payload({"symbol": " vti "}, workspace_id="w",
+                                                                 audit=lambda *a: audits.append(a))
+    assert status == 200 and seen == ["VTI"]
+    assert payload["live_pricing_working"] is True and payload["result"]["selected_provider"] == "yahoo"
+    assert audits and audits[0][0] == "price_symbol_tested"
+    assert pricing_service.single_symbol_test_payload({"symbol": ""}, workspace_id="w")[1] == 400
 
 
-def test_admin_pricing_controls_include_verbose_symbol_tester():
-    source = (ROOT / "admin_app" / "frontend" / "admin.js").read_text(encoding="utf-8")
-    assert "Single-symbol live pricing tester" in source
-    assert "runLivePriceSymbolTest" in source
-    assert "/api/settings/pricing-test" in source
-    assert "Provider command / response trace" in source
-    assert "Command sent" in source
-    assert "Response preview" in source
-
-
-def test_user_holdings_page_includes_same_live_pricing_tester():
-    # Pricing tester + Investment Holdings rendering moved to
-    # dashboard_decomp_holdings.js (Wave 6.4).
-    source = dashboard_js_text()
-    assert "renderUserPricingSymbolTester" in source
-    assert "runUserLivePriceSymbolTest" in source
-    assert "/api/prices/test-symbol" in source
-    assert "Provider command / response trace" in source
-    assert "Command sent" in source
-    assert "Response preview" in source
-
-
-def test_user_pricing_tester_uses_dashboard_message_helper_not_admin_msg():
-    source = dashboard_js_text()
-    start = source.index("async function runUserLivePriceSymbolTest")
-    end = source.index("function renderHoldings", start)
-    block = source[start:end]
-    assert "msg(" not in block
-    assert "showMessage(" in block
-    assert "Pricing tester could not reach the local API" in block
+# The admin and planner tester panels (rendering, request, trace, messages) are exercised by behaviour in
+# tests/frontend/pricing_symbol_tester.test.mjs.

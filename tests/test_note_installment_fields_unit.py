@@ -10,16 +10,16 @@ from src import note_installment_tax as nit
 from src import plan_data_backfill as bf
 from src.data_io import parse_note_receivable  # re-export; data_io must load before parsing.note_receivable
 
-REDMANE_PRINCIPAL = 59_281.62
-REDMANE_FINAL = 59_327.50
+QUILLFEATHER_PRINCIPAL = 59_281.62
+QUILLFEATHER_FINAL = 59_327.50
 
 
-def test_redmane_ratios_reproduce_the_8949_gains():
+def test_quillfeather_ratios_reproduce_the_8949_gains():
     st, lt = nit.gain_ratios(10_671, 0, 48_611, 7_500)
-    assert st * REDMANE_PRINCIPAL == pytest.approx(10_671, abs=1)
-    assert lt * REDMANE_PRINCIPAL == pytest.approx(41_111, abs=1)
-    assert st * REDMANE_FINAL == pytest.approx(10_679, abs=1)
-    assert lt * REDMANE_FINAL == pytest.approx(41_143, abs=1)
+    assert st * QUILLFEATHER_PRINCIPAL == pytest.approx(10_671, abs=1)
+    assert lt * QUILLFEATHER_PRINCIPAL == pytest.approx(41_111, abs=1)
+    assert st * QUILLFEATHER_FINAL == pytest.approx(10_679, abs=1)
+    assert lt * QUILLFEATHER_FINAL == pytest.approx(41_143, abs=1)
 
 
 def test_blank_one_sided_and_loss_inputs():
@@ -30,7 +30,7 @@ def test_blank_one_sided_and_loss_inputs():
 
 
 def _note_data(**extra):
-    fields = {"name": "RedMane Note", "face_value": "$474,252.96", "first_payment": "1/2/2026",
+    fields = {"name": "Quillfeather Note", "face_value": "$474,252.96", "first_payment": "1/2/2026",
               "last_payment": "1/2/2033", "annual_principal_base_period": "$59,281.62",
               "final_principal_2033": "$59,327.50", **extra}
     interest = {str(y): "$1,000" for y in range(2025, 2036)}  # one year before plan start, three past year 8

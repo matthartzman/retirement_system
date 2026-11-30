@@ -778,8 +778,8 @@ def non_liquid_tax_treatment(name: str, kind: str, overrides: dict[str, str] | N
 
 def note_interest_to_come(name: str, note_items: list[dict] | None, today: date) -> tuple[str, float] | None:
     """(Planner note name, interest still to be paid) for a non-liquid row that is one of the Planner's
-    Note Receivable items, matched when the row's name starts with the note's name ("RedMane Note Jan 2026"
-    is "RedMane Note"). The imported balance is the remaining payments, so only their interest is income;
+    Note Receivable items, matched when the row's name starts with the note's name ("Quillfeather Note Jan 2026"
+    is "Quillfeather Note"). The imported balance is the remaining payments, so only their interest is income;
     principal comes back untaxed. Payments are annual and early in the year, so this year's is counted as paid."""
     folded = name.casefold()
     for note in note_items or []:

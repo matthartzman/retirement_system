@@ -807,7 +807,7 @@ export const HELP_SECTIONS = {
   "assets_special.notes_receivable": {
     pageId: "assets_special",
     title: "Notes receivable",
-    body: "One or more promissory notes receivable. Each note has a descriptive name plus its own face value, payment schedule, and interest-by-year detail. The current note is named \"RedMane Note\".",
+    body: "One or more promissory notes receivable. Each note has a descriptive name plus its own face value, payment schedule, and interest-by-year detail.",
   },
   "assets_special.hsa_withdrawals": {
     pageId: "assets_special",

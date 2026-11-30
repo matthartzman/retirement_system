@@ -1,3 +1,9 @@
+> Archived 2026-11-30 (system review 2026-11-28 follow-up 14). This was `input/demo/README.md`, the last README
+> outside the repository root after W1-03. Its "edits made during a demo" section describes the old
+> `local_state/demo_plan/` slot; the demo is now its own plan file, `demo.rpx`, seeded from
+> `src/reference/demo_seed.rpx` (see `README.md` and `tests/test_demo_plan_open_restore.py`). The fictional
+> household and the "every figure is invented" rule below still describe the files in `input/demo/`.
+
 # Demo Plan Data (#240): source files and format notes
 
 Fictional household — **Alex & Morgan Rivera**, Illinois — sized to exercise the

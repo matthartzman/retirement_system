@@ -10,7 +10,7 @@ the same shapes out with an export.
 
 Contents:
 
-- `input/demo/`: a fictional household in CSV form (see `input/demo/README.md`).
+- `input/demo/`: a fictional household in CSV form (see `documentation/archive/readme/input/README_DEMO_DATA.md`).
 - `input/ytd_transactions_sample.csv`: an example of the transaction import format
   (see `input/README_YTD_INPUTS.md`).
 

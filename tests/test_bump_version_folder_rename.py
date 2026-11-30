@@ -12,7 +12,9 @@ Step 6.4:
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -216,44 +218,45 @@ def test_default_db_handle_probe_is_false_when_unlocked(tmp_path):
 # --------------------------------------------------------------------------
 
 
-def test_rename_script_waits_for_parent_pid():
+def _run_rename_script(tmp_path, pid, old, new):
+    """Write the generated helper to tmp_path and run it with Windows PowerShell (CI is Windows only); returns
+    its output."""
+    script = tmp_path / "rename_helper.ps1"
+    script.write_text(bv._build_rename_script(pid, old, new), encoding="utf-8")
+    out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                         capture_output=True, text=True, timeout=90)
+    return script, out.stdout + out.stderr
+
+
+def test_rename_script_moves_the_folder_reports_it_and_deletes_itself(tmp_path):
+    old, new = tmp_path / "Version 10", tmp_path / "Version 11"
+    (old / "launchers").mkdir(parents=True)
+    (old / "launchers" / "START_APP.bat").write_text("rem", encoding="utf-8")
+    dead_pid = 2_000_000_000  # no such process: the bounded wait ends at once
+    started = time.monotonic()
+    script, output = _run_rename_script(tmp_path, dead_pid, old, new)
+    assert time.monotonic() - started < 60
+    assert not old.exists() and (new / "launchers" / "START_APP.bat").is_file()
+    assert f"Renamed to: {new}" in output and "INSTALL_DESKTOP_ICON.py" in output
+    assert not script.exists(), "the helper deletes itself"
+
+
+def test_rename_script_failure_moves_nothing_rolls_nothing_back_and_still_deletes_itself(tmp_path):
+    old, new = tmp_path / "Version 10", tmp_path / "Version 11"
+    old.mkdir()
+    (old / "kept.txt").write_text("x", encoding="utf-8")
+    new.mkdir()  # the target exists: Move-Item cannot put the folder there under that name
+    (new / "Version 10").mkdir()
+    script, output = _run_rename_script(tmp_path, 2_000_000_000, old, new)
+    assert "Rename FAILED" in output and "git checkout --" in output  # tells the user how to undo; runs no git
+    assert (old / "kept.txt").is_file()
+    assert not script.exists()
+
+
+def test_rename_script_waits_for_the_parent_pid_with_a_bound():
+    """The wait itself needs a live parent to observe; the bound (30 s) and the PID it polls are checked here."""
     script = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))
-    assert '$parentPid = 12345' in script
-    assert 'Get-Process -Id $parentPid' in script
-
-
-def test_rename_script_moves_and_reports_success():
-    script = bv._build_rename_script(1, Path('C:/old'), Path('C:/new'))
-    assert 'Move-Item -Path $root -Destination $newPath' in script
-    assert 'Renamed to: $newPath' in script
-
-
-def test_rename_script_mentions_install_desktop_icon_on_success():
-    script = bv._build_rename_script(1, Path('C:/old'), Path('C:/new'))
-    assert 'INSTALL_DESKTOP_ICON.py' in script
-
-
-def test_rename_script_does_not_attempt_rollback_on_failure():
-    """The brief is explicit: do not roll back the reference sweep on rename
-    failure. This asserts the negative -- no `git checkout` or `git revert`
-    machinery appears in the generated script -- and the positive: it tells
-    the user how to revert manually instead."""
-    script = bv._build_rename_script(1, Path('C:/old'), Path('C:/new'))
-    assert 'git checkout' not in script.lower().replace('`git checkout --`', '')
-    # The instruction to the user is present even though the script itself
-    # doesn't run it:
-    assert 'git checkout --' in script
-    assert 'Rename FAILED' in script
-
-
-def test_rename_script_self_deletes():
-    script = bv._build_rename_script(1, Path('C:/old'), Path('C:/new'))
-    assert 'Remove-Item -Path $MyInvocation.MyCommand.Path' in script
-
-
-def test_rename_script_is_bounded_not_infinite():
-    script = bv._build_rename_script(1, Path('C:/old'), Path('C:/new'))
-    assert 'AddSeconds(30)' in script, 'the wait for the parent PID must be bounded'
+    assert '$parentPid = 12345' in script and 'AddSeconds(30)' in script
 
 
 # --------------------------------------------------------------------------

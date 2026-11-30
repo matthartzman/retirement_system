@@ -341,6 +341,51 @@ def prune_backups(base_dir: str | Path, policy: dict[str, Any]) -> list[str]:
     return pruned
 
 
+def verify_backup_file(path: str | Path, expected_sha256: str | None = None) -> dict[str, Any]:
+    """Check one auto-backup without changing it: it exists, its SHA-256 matches the one recorded when it was
+    made (when there is one), and it passes the read-only plan-file check a Load Saved Plan runs
+    (``plan_db_replace.validate_plan_db``: SQLite header, ``integrity_check``, no foreign schema objects, the plan
+    tables). Returns ``{"path", "ok", "problems"}``; ``problems`` is empty when ``ok``."""
+    from .plan_db_replace import PLAN_FILE_TABLES, validate_plan_db  # noqa: PLC0415
+
+    p = Path(path)
+    problems: list[str] = []
+    if not p.is_file():
+        return {"path": str(p), "ok": False, "problems": ["the file is missing"]}
+    if expected_sha256 and sha256_file(p) != str(expected_sha256).lower():
+        problems.append("its SHA-256 does not match the one recorded when it was made")
+    error = validate_plan_db(p, PLAN_FILE_TABLES)
+    if error:
+        problems.append(error)
+    return {"path": str(p), "ok": not problems, "problems": problems}
+
+
+def verify_backups(base_dir: str | Path) -> list[dict[str, Any]]:
+    """``verify_backup_file`` for every recorded auto-backup of the workspace, oldest first."""
+    return [{**verify_backup_file(b["path"], b.get("sha256")), "created_at": b.get("created_at")}
+            for b in list_backups(base_dir)]
+
+
+def restore_backup_to_folder(path: str | Path, dest_dir: str | Path, *, expected_sha256: str | None = None,
+                             name: str = "plan.rpx") -> Path:
+    """Copy a verified auto-backup into a NEW (absent or empty) folder as ``name`` and check the copy. It never
+    replaces a live plan: the owner swaps the restored file in by hand after checking it (runbook section 9).
+    Raises ``ValueError`` when the backup fails verification or the folder is not empty."""
+    report = verify_backup_file(path, expected_sha256)
+    if not report["ok"]:
+        raise ValueError("the backup failed verification: " + "; ".join(report["problems"]))
+    dest = Path(dest_dir)
+    if dest.exists() and any(dest.iterdir()):
+        raise ValueError(f"{dest} is not empty: restore into a new folder")
+    dest.mkdir(parents=True, exist_ok=True)
+    target = dest / name
+    shutil.copy2(str(path), str(target))
+    if sha256_file(target) != sha256_file(path):
+        target.unlink(missing_ok=True)
+        raise ValueError("the restored copy does not match the backup")
+    return target
+
+
 def run_backup(
     base_dir: str | Path,
     db_path: str | Path,

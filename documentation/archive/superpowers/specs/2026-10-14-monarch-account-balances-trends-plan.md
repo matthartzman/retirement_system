@@ -33,7 +33,7 @@ after Phase 0 (I only read the request shape from it, never cookie or token valu
 1. Monarch balances are the primary source for Net worth and Holdings; plan-derived values are the fallback.
 2. Account type: heuristic from the name, editable per account, stored with the mapping.
 3. Holdings = liquid investments + checking + Venmo. **Excluded by default:** annuity/pension, "Other"
-   (Masterworks, hucu.ai, RedMane Note), real estate, vehicles, loans, credit cards. Every account is
+   (Masterworks, hucu.ai, Quillfeather Note), real estate, vehicles, loans, credit cards. Every account is
    toggleable per chart.
 4. Flows chart = **one total monthly line** plus a YTD summary header (credits, debits, total). Account
    toggles choose which accounts feed the total.
