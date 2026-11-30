@@ -5,6 +5,7 @@ import { test as base, expect } from '@playwright/test';
 import { spawn, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { measureLabels } from '../e2e/label_fit.js';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const PY = process.platform === 'win32' ? 'python' : 'python3';
@@ -78,7 +79,7 @@ test('an admin sees the people list with no CSP violations and the gateway-only 
   await signIn(page, stack, 'admin');
   const resp = await page.goto('/gateway/admin');
   expect(resp.headers()['content-security-policy']).toContain("default-src 'self'");
-  await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Remote users' })).toBeVisible();
   const table = page.locator('table').first();
   await expect(table).toContainText('Root Admin');
   await expect(table).toContainText('Carol');
@@ -305,3 +306,37 @@ test('an ordinary user is refused the console, its scripts and its API', async (
   await page.goto('/');  // and the planner gives them no link to it
   await expect(page.locator('a[href^="/gateway/admin"]')).toHaveCount(0);
 });
+
+// Plan links (owner request 2026-11-30): the owner gives a member a copy of a plan file from the server's
+// linkable_plans folder, sees the current link, and can remove it. The stack seeds the fictional demo plan there.
+test('an admin links a plan to a member, sees the link, and removes it', async ({ page, stack }) => {
+  const violations = watchCsp(page);
+  page.on('dialog', (d) => d.accept());
+  await signIn(page, stack, 'admin');
+  await page.goto('/gateway/admin');
+  await page.locator('tr', { hasText: 'Carol' }).getByRole('button', { name: 'Edit' }).click();
+  const d = page.locator('dialog');
+  await d.getByText('Linked plan', { exact: true }).click();
+  await expect(d.locator('#gPlanLink')).toContainText('No linked plan');
+  await expect(d.locator('#gPlanPick')).toHaveValue('Demo household.rpx');
+  await d.getByRole('button', { name: 'Link this plan' }).click();
+  await expect(d.locator('#gPlanLink')).toContainText('Linked: Demo household.rpx');
+  const audit = await page.evaluate(async () => (await (await fetch('/api/auth/admin/audit')).json()).events.map((e) => e.event));
+  expect(audit).toContain('plan linked');
+  await d.getByRole('button', { name: 'Remove link' }).click();
+  await expect(d.locator('#gPlanLink')).toContainText('No linked plan');
+  expect(violations).toEqual([]);
+});
+
+for (const [width, height] of [[1440, 900], [1181, 900], [375, 812]]) {
+  test(`console labels fit at ${width}px`, async ({ page, stack }) => {
+    await page.setViewportSize({ width, height });
+    await signIn(page, stack, 'admin');
+    await page.goto('/gateway/admin');
+    await page.locator('tr', { hasText: 'Carol' }).getByRole('button', { name: 'Edit' }).click();
+    await page.locator('dialog details').evaluateAll((els) => els.forEach((e) => { e.open = true; }));
+    const m = await measureLabels(page, 'dialog');
+    expect(m.detached).toEqual([]);
+    expect(m.wrapped, `wrapped labels at ${width}px`).toEqual([]);
+  });
+}

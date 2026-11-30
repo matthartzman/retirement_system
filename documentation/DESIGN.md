@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-11-29. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
+Last verified: 2026-11-30. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
 Audience: maintainers and AI assistants. Household users start with the root `README.md`; contributors with
 `documentation/CONTRIBUTING.md`; the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`.
 
@@ -752,6 +752,18 @@ Since the 2026-11-28 system review (Wave 2):
 - **Header.** A Help button at every width opens or closes the help pane; at 600 px and below the
   secondary controls fold into a Menu (`frontend/js/app_shell.js`). The `?` key opens help outside text
   fields and can be switched off from the help pane.
+- **Notices (Wave 6).** Every transient notice sits behind one chip in the header row
+  (`frontend/js/notice_tray.js`, `css/header_notices.css`): messages and toasts (`#actionMessage`), the
+  save-error summary, the one-time conversion notice and the plan state ("Unsaved edits", "Reports may be
+  stale", "Reports current"). The chip shows the most important one with "+n more"; its panel is an overlay
+  under the header, so no notice moves the page. Errors open the panel once; "Snooze notices for 1 hour"
+  quiets the rest. Page-specific guidance inside a step (for example the yearly tax-value check) stays
+  on its page.
+- **Form fit (Wave 6).** `css/form_fit.css`: a field's help "i" is a fixed slot beside its label's first
+  line, never a line of its own; above 1180 px the fields packed two or three per row put the label over a
+  box sized to its content (`.w-year`, `.w-pct`, `.w-num`, `.w-money`, `.w-date`), so labels get the
+  cell's width. `tests/e2e/label-fit.spec.js` checks both on every nav step at 1440, 1181 and 375 px
+  against a falling ceiling (`tests/e2e/baselines/label-fit-ceiling.json`).
 - **Help pane.** At 1181 px and wider it opens on every page until the user closes it (remembered in
   `retirementHelpOpen`). Field help comes from `reference_src/field_help.json`, served with the rows
   (`GET /api/config/rows` -> `field_help`).

@@ -66,9 +66,9 @@ def register_admin_console(app, store: GatewayStore, *, clock: Callable[[], floa
                            admin_call: Callable, notify: Callable, refused: Callable, page: Callable,
                            file_page: Callable, json_response: Callable, delete_account: Callable | None = None,
                            shared_views: bool = False, max_viewers_per_sponsor: int = 5,
-                           enrol_fields: Callable[[int], dict] | None = None) -> None:
+                           enrol_fields: Callable[[int], dict] | None = None, plan_links=None) -> None:
     codes = enrol_fields or (lambda _uid: {})  # SEC-04: the one-time enrollment code, shown to the admin once
-    features = {**FEATURES, "viewers": bool(shared_views)}
+    features = {**FEATURES, "viewers": bool(shared_views), "plan_links": plan_links is not None}
     def body() -> dict:
         data = request.get_json(silent=True)
         return data if isinstance(data, dict) else {}
@@ -156,6 +156,34 @@ def register_admin_console(app, store: GatewayStore, *, clock: Callable[[], floa
                 return notify("user_disabled", uid, bool(result.get("expired")))
             return None
         return admin_call(run, after=after)
+
+    # Plan links (Wave 6): copy a plan file from <data-root>/linkable_plans into one member's workspace. Admin only,
+    # through the same prefix gate as everything here; the browser sends a file name, never a path.
+    @app.route(API_BASE + "/plan-links", methods=["GET"])
+    def console_plan_links():
+        if plan_links is None:
+            return refused("Not found", 404)
+        links = {str(uid): link for uid, link in plan_links.links().items()}
+        return json_response({"success": True, "plans": plan_links.available(), "links": links})
+
+    @app.route(API_BASE + "/plan-links/set", methods=["POST"])
+    def console_plan_link_set():
+        if plan_links is None:
+            return refused("Not found", 404)
+        b = body()
+        uid, bad = target(b)
+        if bad:
+            return bad
+        return admin_call(lambda: plan_links.link(uid, b.get("plan"), now=clock(), actor=actor()))
+
+    @app.route(API_BASE + "/plan-links/clear", methods=["POST"])
+    def console_plan_link_clear():
+        if plan_links is None:
+            return refused("Not found", 404)
+        uid, bad = target(body())
+        if bad:
+            return bad
+        return admin_call(lambda: plan_links.unlink(uid, now=clock(), actor=actor()))
 
     @app.route(API_BASE + "/users/end-sessions", methods=["POST"])
     def console_end_sessions():

@@ -9602,12 +9602,6 @@
       "scope": "inside-function"
     },
     {
-      "name": "lastBuildOk",
-      "file": "frontend/js/dashboard_source_truth_banners.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
       "name": "planLoaded",
       "file": "frontend/js/dashboard_source_truth_banners.js",
       "kind": "read",

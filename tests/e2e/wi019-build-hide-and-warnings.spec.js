@@ -78,6 +78,8 @@ test('hiding a running build: honest button, no forced navigation, warnings show
 
   // The action opens the results (with the warnings banner) on request.
   // (keyboard activation: at this viewport the help drawer overlaps the toast's right edge)
+  // Messages live in the header notice panel (Wave 6): open it from the chip first.
+  if (await page.locator('#noticePanel').isHidden()) await page.locator('#noticeChip').click();
   const viewResults = page.getByRole('button', { name: 'View Impact & Build History' });
   await viewResults.focus();
   await page.keyboard.press('Enter');

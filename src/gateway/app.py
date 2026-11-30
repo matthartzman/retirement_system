@@ -35,7 +35,7 @@ from .viewer_routes import NOT_AVAILABLE_BODY, STATUS_RULE, VIEWER_HOME, viewer_
 LOG = logging.getLogger("retirement.gateway")
 COOKIE_NAME = "__Host-rp_session"
 PAGES_DIR = Path(__file__).resolve().parent / "pages"
-PAGES = {"login": "login.html", "enrol": "enrol.html", "account": "account.html", "users": "users.html"}
+PAGES = {"login": "login.html", "enrol": "enrol.html", "account": "account.html"}
 # Deny by default: every path under these prefixes (compared case-insensitively, and as a prefix so a sibling such as
 # /gateway/administrator is refused too) needs an active admin session. The gate checks this before any route runs.
 ADMIN_PREFIXES = ("/gateway/admin", "/api/auth/admin", "/gateway/users")
@@ -433,7 +433,7 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
 
     @app.route("/gateway/users", methods=["GET"])
     def users_page():
-        """The old Users page: kept (admin only) until phase 3; people are managed in the Admin console now."""
+        """The old Users page was removed (Wave 6): people are managed in the Admin console; old links land there."""
         return _redirect("/gateway/admin#users")
 
     def _file_page(path: Path, ctype: str) -> Response:
@@ -771,10 +771,19 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
             limit = 200
         return _json({"success": True, "events": store.read_audit(limit=limit)})
 
+    def _plan_links():
+        """Plan links need the supervisor's workspaces; a gateway without --data-root has none."""
+        if lifecycle is None or not hasattr(lifecycle, "workspace") or not hasattr(lifecycle, "config"):
+            return None
+        from .plan_links import PlanLinks  # noqa: PLC0415
+        return PlanLinks(store, data_root=lifecycle.config.data_root, workspace=lifecycle.workspace,
+                         stop_worker=lifecycle.stop)
+
     register_admin_console(app, store, clock=clock, actor=_actor, admin_call=_admin_call, notify=_notify,
                            refused=_refused, page=_page, file_page=_file_page, json_response=_json,
                            delete_account=_delete_account, shared_views=cfg.shared_views,
-                           max_viewers_per_sponsor=cfg.max_viewers_per_sponsor, enrol_fields=_enrol_code_fields)
+                           max_viewers_per_sponsor=cfg.max_viewers_per_sponsor, enrol_fields=_enrol_code_fields,
+                           plan_links=_plan_links())
     register_viewer_api(app, store, shares, enabled=cfg.shared_views, clock=clock, actor=_actor, page=_page,
                         file_page=_file_page, json_response=_json)
     register_share_routes(app, store, shares, publisher, enabled=cfg.shared_views, clock=clock, actor=_actor,

@@ -31,7 +31,7 @@ from .secret_box import SecretBox, default_secret_box
 
 LOG = logging.getLogger("retirement.gateway.store")
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 ROLES = ("admin", "user")
 # Phase 9: an account is a planner member or a low-privilege viewer of shared Financial Insight views. Anything but
 # exactly "member" is treated as a viewer everywhere (fail closed); the column's CHECK admits these two only.
@@ -190,6 +190,16 @@ _MIGRATIONS: list[tuple[int, list[str]]] = [
     (6, [
         "ALTER TABLE users ADD COLUMN enrol_code_hash TEXT",
         "ALTER TABLE users ADD COLUMN enrol_code_expires REAL",
+    ]),
+    # Plan links (Wave 6): which owner plan file was copied to which member (src/gateway/plan_links.py).
+    (7, [
+        """CREATE TABLE plan_links (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            source_name TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
+            linked_at REAL NOT NULL,
+            linked_by TEXT NOT NULL
+        )""",
     ]),
 ]
 

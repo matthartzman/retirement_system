@@ -131,12 +131,12 @@ export function updatePlanStateBanner() {
   layoutStatusRegion();
 }
 
-// ── Status region (W2-03 follow-up): one notice at a time, "n more" for the rest, and a one-day
-// snooze. A snoozed notice comes back early when its text changes. Warnings come first.
+// ── Per-notice snooze (W2-03 follow-up, Wave 5). The notices live in the header notice panel (Wave 6,
+// notice_tray.js), whose chip already shows one notice with "+n more"; here a notice can be put off for a day.
+// A snoozed notice comes back early when its text changes. Unsaved edits are never offered a snooze.
 const SNOOZE_KEY = "statusRegionSnooze";
-let statusExpanded = false;
 function noticeSig(el) {
-  return `${el.className}|${(el.textContent || "").trim().slice(0, 80)}`;
+  return `${el.className.replace(/\s*sr-snoozed/g, "")}|${(el.textContent || "").trim().slice(0, 80)}`;
 }
 function readSnoozes() {
   try { return JSON.parse(localStorage.getItem(SNOOZE_KEY) || "{}") || {}; } catch (e) { return {}; }
@@ -149,46 +149,16 @@ export function snoozeNotice(id) {
   try { localStorage.setItem(SNOOZE_KEY, JSON.stringify(all)); } catch (e) { /* page-only snooze */ }
   layoutStatusRegion();
 }
-export function toggleStatusMore() {
-  statusExpanded = !statusExpanded;
-  layoutStatusRegion();
-}
 export function layoutStatusRegion() {
-  const region = document.getElementById("statusRegion");
+  const region = document.getElementById("noticePanel");
   if (!region || !region.children) return;
   const snoozes = readSnoozes();
   const now = Date.now();
-  const shown = [];
   for (const el of region.children) {
-    if (!el.id || el.id === "statusMore") continue;
+    if (!el.id) continue;
     const s = snoozes[el.id];
-    const snoozed = !!(s && s.until > now && s.sig === noticeSig(el));
-    el.classList.toggle("sr-snoozed", snoozed);
-    if (!snoozed && (el.textContent || "").trim()) shown.push(el);
+    el.classList.toggle("sr-snoozed", !!(s && s.until > now && s.sig === noticeSig(el)));
   }
-  const urgent = (el) => /\b(warn|bad)\b/.test(el.className) || !!el.querySelector('[role="alert"]');
-  shown.sort((a, b) => urgent(b) - urgent(a));
-  shown.forEach((el, i) => {
-    el.classList.toggle("sr-folded", i > 0 && !statusExpanded);
-    el.style.order = String(i);
-  });
-  let more = document.getElementById("statusMore");
-  if (shown.length < 2) {
-    if (more) more.remove();
-    return;
-  }
-  if (!more) {
-    more = document.createElement("button");
-    more.id = "statusMore";
-    more.type = "button";
-    more.className = "btn status-more";
-    more.setAttribute("data-on-click", "toggleStatusMore()");
-    more.setAttribute("aria-controls", "statusRegion");
-    region.appendChild(more);
-  }
-  more.style.order = String(shown.length);
-  more.setAttribute("aria-expanded", statusExpanded ? "true" : "false");
-  more.textContent = statusExpanded ? "Show less" : `${shown.length - 1} more notice${shown.length > 2 ? "s" : ""}`;
 }
 
 export async function refreshBuildStatus() {
@@ -391,4 +361,4 @@ Object.assign(window, {
   overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
   reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice, toggleStatusMore });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice });

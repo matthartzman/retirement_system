@@ -136,6 +136,7 @@ export function renderSaveErrorSummary(moveFocus) {
   box.setAttribute("aria-labelledby", "saveErrorSummaryTitle");
   box.hidden = false;
   if (moveFocus && box.focus) {
+    if (typeof CustomEvent === "function" && document.dispatchEvent) document.dispatchEvent(new CustomEvent("rp:open-notices"));  // the summary lives in the header notice panel (synchronous)
     if (box.scrollIntoView) box.scrollIntoView({ block: "start" });
     box.focus();
   }

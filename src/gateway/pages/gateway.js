@@ -228,110 +228,7 @@
     });
   }
 
-  /* ---------- users ---------- */
-  var BASE = "/api/auth/admin/users";
-
-  function fmtTime(sec) {
-    return sec ? new Date(sec * 1000).toLocaleString() : "never";
-  }
-
-  function act(path, body) {
-    return api("POST", path, body || {}).then(function (r) {
-      if (r.status === 401 && !r.json.error) { toLogin(); return; }
-      if (r.status !== 200 || r.json.success === false) { say(errText(r)); }
-      else { say(""); }
-      return loadUsers();
-    }).catch(function () { say("Network error. Please try again."); });
-  }
-
-  function actionButton(cell, label, cls, fn) {
-    var b = el("button", label, "small " + cls);
-    b.type = "button";
-    b.addEventListener("click", fn);
-    cell.appendChild(b);
-  }
-
-  function userRow(u) {
-    var tr = document.createElement("tr");
-    var st = [];
-    if (u.disabled) { st.push("disabled"); }
-    if (u.locked) { st.push("locked"); }
-    if (u.must_change) { st.push("must change"); }
-    [u.display_name, u.username, u.role, st.join(", ") || "ok", u.totp, fmtTime(u.last_login_at)]
-      .forEach(function (t) { tr.appendChild(el("td", t)); });
-    var td = document.createElement("td");
-    var p = BASE + "/" + encodeURIComponent(u.id);
-    actionButton(td, u.role === "admin" ? "Make user" : "Make admin", "secondary", function () {
-      act(p + "/role", { role: u.role === "admin" ? "user" : "admin" });
-    });
-    actionButton(td, u.disabled ? "Enable" : "Disable", "secondary", function () {
-      act(p + "/disabled", { disabled: !u.disabled });
-    });
-    if (u.locked) {
-      actionButton(td, "Unlock", "secondary", function () { act(p + "/unlock"); });
-    }
-    actionButton(td, "Reset password", "secondary", function () {
-      var t = window.prompt("Temporary password for " + u.username + " (at least 12 characters):");
-      if (t === null) { return; }
-      if (t.length < 12) { say("The temporary password must be at least 12 characters."); return; }
-      act(p + "/reset-password", { temp_password: t });
-    });
-    actionButton(td, "Reset two-factor", "secondary", function () { act(p + "/reset-totp"); });
-    actionButton(td, "Delete", "danger", function () {
-      if (window.confirm("Delete user " + u.username + "? This cannot be undone.")) {
-        act(p + "/delete");
-      }
-    });
-    tr.appendChild(td);
-    return tr;
-  }
-
-  function fill(id, rows) {
-    var body = $(id);
-    while (body.firstChild) { body.removeChild(body.firstChild); }
-    rows.forEach(function (r) { body.appendChild(r); });
-  }
-
-  function loadUsers() {
-    return api("GET", BASE).then(function (r) {
-      if (r.status === 401) { toLogin(); return; }
-      if (r.status !== 200) { say(errText(r)); return; }
-      fill("users-body", (r.json.users || []).map(userRow));
-    });
-  }
-
-  function loadAudit() {
-    return api("GET", "/api/auth/admin/audit?limit=200").then(function (r) {
-      if (r.status !== 200) { return; }
-      fill("audit-body", (r.json.events || []).map(function (e) {
-        var tr = document.createElement("tr");
-        var d = e.details;
-        if (d && typeof d === "object") { d = JSON.stringify(d); }
-        [fmtTime(e.at), e.actor_username || "", e.event, e.target_username || "", d || "",
-          (e.client_ip || "") + (e.listener ? " (" + e.listener + ")" : "")]
-          .forEach(function (t) { tr.appendChild(el("td", t)); });
-        return tr;
-      }));
-    });
-  }
-
-  function initUsers() {
-    loadUsers().then(loadAudit).catch(function () { say("Could not load users."); });
-    onSubmit($("create-form"), function () {
-      return api("POST", BASE, {
-        username: $("c-username").value.trim(),
-        display_name: $("c-display").value.trim(),
-        role: $("c-role").value,
-        temp_password: $("c-temp").value
-      }).then(function (r) {
-        if (r.status === 401 && !r.json.error) { toLogin(); return; }
-        if (r.status !== 200 || r.json.success === false) { say(errText(r)); return; }
-        say("User created.", true);
-        $("create-form").reset();
-        return loadUsers().then(loadAudit);
-      });
-    });
-  }
+  /* People are managed in the Admin console (/gateway/admin); the old Users page and its script were removed. */
 
   // ---- show/hide (eye) button on every password field, including ones a page adds later (the Admin console's dialogs).
   // The value is only ever read and written by the browser's own input; nothing here stores, logs or sends it.
@@ -393,7 +290,7 @@
   }, true);
   window.addEventListener("pageshow", function (e) { if (e.persisted) { hideAllPasswords(); } });
 
-  var pages = { login: initLogin, enrol: initEnrol, account: initAccount, users: initUsers };
+  var pages = { login: initLogin, enrol: initEnrol, account: initAccount };
   var page = document.body.getAttribute("data-page");
   if (pages[page]) { pages[page](); }
 })();

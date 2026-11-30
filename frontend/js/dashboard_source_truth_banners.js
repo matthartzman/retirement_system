@@ -8,9 +8,8 @@
   // spending_dashboard, spending_core, system_configuration,
   // detailed_results) had their banner removed outright -- several of those
   // duplicated guidance already shown elsewhere (spendingFlowHtml() covers
-  // the spending steps' workflow order; addStaleAdvisorNotice() below
-  // already shows a conditional, implementation-noun-free staleness warning
-  // on detailed_results/build_impact/review when the plan is actually
+  // the spending steps' workflow order; the header notice
+  // tray already shows "Reports may be stale" when the plan is actually
   // stale). Only build_impact and review carried a genuine, always-relevant
   // "this reflects your last build" warning, so those two are kept and
   // rewritten in outcome language instead.
@@ -485,20 +484,6 @@
     if (control) control.focus();
   }
 
-  function addStaleAdvisorNotice() {
-    const step = currentStep();
-    if (!["review", "build_impact", "detailed_results"].includes(step)) return;
-    let stale = false;
-    try {
-      stale = !lastBuildOk && hasUnsavedPlanChanges && hasUnsavedPlanChanges();
-    } catch (_e) {}
-    if (!stale) return;
-    insertAfterPaneHead(
-      '<div class="advisor-ready-disabled" data-roadmap11="stale-advisor"><b>Advisor-ready disabled:</b> plan inputs changed after the last successful build. Save and rebuild before treating reports as final.</div>',
-      "stale-advisor",
-    );
-  }
-
   function decorateGlossary(root) {
     if (!root) return;
     const terms = glossaryTerms();
@@ -590,7 +575,6 @@
       detailedResultsEnhancements(step),
       "detail-readability",
     );
-    addStaleAdvisorNotice();
     liveOptimizerRowBadges();
     liveOptimizerSectionBanners();
     decorateGlossary(mainPane());

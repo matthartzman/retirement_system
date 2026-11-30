@@ -1,5 +1,5 @@
-// Status region (system review 2026-11-28, W2-03 follow-up): one notice at a time with "n more",
-// a one-day snooze, and a plain-language lint over every notice the region can show. The notices
+// Notices (system review 2026-11-28, W2-03 follow-up; moved into the header notice panel in Wave 6): a one-day
+// per-notice snooze, and a plain-language lint over every notice the panel can show. The notices
 // are rendered in the dashboard sandbox, not pattern-matched in the source.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
@@ -76,14 +76,15 @@ describe("notice copy lint", () => {
   });
 });
 
-describe("layoutStatusRegion", () => {
+// The notices sit in the header notice panel (Wave 6); its chip shows one with "+n more". What stays here is
+// the per-notice one-day snooze: a snoozed host carries .sr-snoozed, which the chip and the panel skip.
+describe("per-notice snooze in the notice panel", () => {
   function el(id, className, text) {
     const classes = new Set();
     return {
       id, className, textContent: text, style: {},
       classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) },
       querySelector: () => null,
-      remove() { region.children = region.children.filter((x) => x !== this); },
       setAttribute(k, v) { this[k] = v; },
     };
   }
@@ -91,39 +92,25 @@ describe("layoutStatusRegion", () => {
   function setup(snoozeStore) {
     const conv = el("conversionNotice", "", "One-time update. Your plan is stored in the old file format.");
     const banner = el("planStateBanner", "plan-state-banner warn", "No current report package");
-    region = { children: [conv, banner], appendChild(c) { this.children.push(c); } };
+    region = { children: [conv, banner] };
     const store = snoozeStore || new Map();
     sb.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
-    sb.document.getElementById = (id) => (id === "statusRegion" ? region : region.children.find((c) => c.id === id) || null);
-    sb.document.createElement = () => el("", "", "");
+    sb.document.getElementById = (id) => (id === "noticePanel" ? region : region.children.find((c) => c.id === id) || null);
     return { conv, banner, store };
   }
 
-  test("two notices: the warning shows, the other folds behind '1 more'", () => {
+  test("nothing is snoozed until asked", () => {
     const { conv, banner } = setup();
     sb.layoutStatusRegion();
-    assert.equal(banner.classList.contains("sr-folded"), false);
-    assert.equal(conv.classList.contains("sr-folded"), true);
-    const more = region.children.find((c) => c.id === "statusMore");
-    assert.equal(more.textContent, "1 more notice");
-    assert.equal(more["aria-expanded"], "false");
+    assert.equal(banner.classList.contains("sr-snoozed"), false);
+    assert.equal(conv.classList.contains("sr-snoozed"), false);
   });
 
-  test("'1 more' unfolds every notice and offers 'Show less'", () => {
-    const { conv } = setup();
-    sb.layoutStatusRegion();
-    sb.toggleStatusMore();
-    assert.equal(conv.classList.contains("sr-folded"), false);
-    assert.equal(region.children.find((c) => c.id === "statusMore").textContent, "Show less");
-    sb.toggleStatusMore();
-  });
-
-  test("a snoozed notice hides for a day and the '1 more' button goes away", () => {
+  test("a snoozed notice hides for a day; the others stay", () => {
     const { banner, conv, store } = setup();
     sb.snoozeNotice("planStateBanner");
     assert.equal(banner.classList.contains("sr-snoozed"), true);
-    assert.equal(conv.classList.contains("sr-folded"), false);
-    assert.equal(region.children.some((c) => c.id === "statusMore"), false);
+    assert.equal(conv.classList.contains("sr-snoozed"), false);
     const saved = JSON.parse(store.get("statusRegionSnooze")).planStateBanner;
     assert.ok(saved.until - Date.now() > 23 * 3600 * 1000);
   });

@@ -53,6 +53,6 @@ explicitly. Folders:
 | `archive/legacy/` | 13 |
 | `archive/multi-user/` | 21 |
 | `archive/readme/` | 6 |
-| `archive/reference/` | 63 |
+| `archive/reference/` | 79 |
 | `archive/reports/` | 46 |
 | `archive/superpowers/` | 113 |
