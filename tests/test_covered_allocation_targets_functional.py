@@ -89,35 +89,37 @@ class CoveredAllocationTargetsTests(unittest.TestCase):
         self.assertIn('Short-Term Bonds', out['diagnostics'].get('covered_existing_asset_classes') or [])
         self.assertAlmostEqual(sum((out.get('liquid_targets') or {}).values()), 1.0, places=8)
 
-    def test_workbook_summary_explains_covered_initial_targets_and_no_under_for_no_target_home_equity(self):
-        # Wave 4.10 (system review 2026-08-04): build_sheet_asset_allocation's content moved
-        # from sheets_summary.py (deleted) into sheets_allocation_helpers.py.
-        source = (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
-        self.assertIn('Orange italic percentages show the initial target', source)
-        self.assertIn('excluded from the 100% liquid target completeness', source)
-        self.assertIn('Shown for context; no liquid target', source)
+    def _allocation_sheet_text(self, mode):
+        from openpyxl import Workbook
 
-    def test_rebalancing_collapses_unrepresented_sleeves_to_one_etf_per_account(self):
-        source = (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
-        self.assertIn('single ETF per account', source)
-        self.assertIn('_single_etf_for_unrepresented_bucket', source)
-        self.assertIn('single ETF selected for this account', source)
-        self.assertNotIn('alternatives: {", ".join(_alts)}', source)
+        from src.plan_config import ensure_engine_config
+        from src.reporting.sheets_allocation_helpers import build_sheet_asset_allocation
+        from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
+        c = ensure_engine_config(self._config(), source='test')
+        c['allocation_selection_mode'] = mode
+        ws = Workbook().active
+        with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
+            build_sheet_asset_allocation(ws, c)
+        return ws, [str(v) for row in ws.iter_rows(values_only=True) for v in row if v not in (None, '')]
 
-    def test_workbook_notes_selected_allocation_recommendation_source(self):
-        # Split across sheets_summary_builder.py (Sheet 2's Asset Items table)
-        # and sheets_allocation_helpers.py (Sheet 4's own header/note) since
-        # Wave 4.10 -- both sheets surface the same recommendation source.
-        source = (
-            (ROOT / 'src' / 'reporting' / 'sheets_summary_builder.py').read_text(encoding='utf-8')
-            + (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
-        )
-        self.assertIn('Asset Allocation Recommendation Source', source)
-        self.assertIn('Recommendation Source', source)
-        self.assertIn('User-defined allocation', source)
-        self.assertIn('Optimizer-defined allocation', source)
-        self.assertIn('Asset allocation recommendation source:', source)
+    def test_allocation_sheet_explains_covered_initial_targets(self):
+        _ws, cells = self._allocation_sheet_text('user_target')
+        self.assertTrue(any(v.startswith('Orange italic percentages show the initial target') and 'excluded from the 100% liquid target completeness' in v for v in cells))
+
+    def test_non_liquid_row_without_a_target_is_context_not_under(self):
+        from src.reporting.sheets_allocation_helpers import _after_status_for_total_mix
+
+        self.assertEqual(_after_status_for_total_mix('Home Equity', 'Non-liquid', 0.2, 0, False, False), 'Shown for context; no liquid target')
+        self.assertEqual(_after_status_for_total_mix('Home Equity', 'Non-liquid', 0.2, 0.1, False, False), '✓ Covered')
+
+    def test_allocation_sheet_names_the_selected_recommendation_source(self):
+        for mode, label in (('user_target', 'User-defined allocation'), (ap.ALLOCATION_MODE_OPTIMIZER, 'Optimizer-defined allocation')):
+            ws, cells = self._allocation_sheet_text(mode)
+            self.assertEqual(ws.cell(row=2, column=1).value, 'Asset Allocation Recommendation Source')
+            self.assertEqual(ws.cell(row=3, column=1).value, label)
+            self.assertEqual(ws.cell(row=4, column=1).value, 'Workbook Pricing Source')
+            self.assertTrue(any(v.startswith(f'Asset allocation recommendation source: {label}.') for v in cells), mode)
 
     def test_market_data_summary_reports_cache_as_of_timestamp(self):
         with tempfile.TemporaryDirectory() as td:
@@ -140,21 +142,51 @@ class CoveredAllocationTargetsTests(unittest.TestCase):
             self.assertRegex(summary['note'], r'\d{2}:\d{2} (AM|PM)')
             self.assertIn('Cached quotes were used as of', summary['note'])
 
-    def test_workbook_notes_pricing_source_and_mode(self):
-        # Split across sheets_summary_builder.py (Sheets 1/2) and
-        # sheets_allocation_helpers.py (_workbook_pricing_source_label, Sheet
-        # 4) since Wave 4.10.
-        source = (
-            (ROOT / 'src' / 'reporting' / 'sheets_summary_builder.py').read_text(encoding='utf-8')
-            + (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
-        )
-        self.assertIn('Workbook Pricing Source', source)
-        self.assertIn('Workbook pricing source:', source)
-        self.assertIn('CACHE — as of', source)
-        self.assertIn('LIVE — provider quote(s) used during workbook build', source)
-        self.assertIn('OFFLINE — cost-basis/cash fallback pricing', source)
-        builder = (ROOT / 'src' / 'reporting' / 'workbook_builder.py').read_text(encoding='utf-8')
-        self.assertIn('report_pricing_diagnostics', builder)
+    def test_executive_summary_names_the_workbook_pricing_source(self):
+        from unittest import mock
+
+        from openpyxl import Workbook
+
+        from src.planning_engines import project
+        from src.plan_config import ensure_engine_config
+        from src.reporting import sheets_allocation_helpers as sah
+        from src.reporting.sheets_summary_builder import build_sheet_executive_summary
+        from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
+
+        c = ensure_engine_config(self._config(), source='test')
+        ws = Workbook().active
+        with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES), \
+                mock.patch.object(sah, 'pricing_source_summary', return_value={'category': 'LIVE'}):
+            build_sheet_executive_summary(ws, c, project(c), {})
+        cells = [str(v) for row in ws.iter_rows(values_only=True) for v in row if v not in (None, '')]
+        label = 'LIVE — provider quote(s) used during workbook build'
+        self.assertIn('Workbook Pricing Source', cells)
+        self.assertIn(label, cells)
+        self.assertTrue(any(v.startswith(f'Workbook pricing source: {label}.') for v in cells))
+
+    def test_rebalancing_collapses_unrepresented_sleeves_to_one_etf_per_account(self):
+        # Intentionally kept as a source check (W4-04): _single_etf_for_unrepresented_bucket is a
+        # closure inside _plan_rebalancing_trades, and the frozen fixture has no unrepresented sleeve,
+        # so no built sheet shows the note. A behaviour test needs a fixture with one (follow-up).
+        source = (ROOT / 'src' / 'reporting' / 'sheets_allocation_helpers.py').read_text(encoding='utf-8')
+        self.assertIn('single ETF per account', source)
+        self.assertIn('_single_etf_for_unrepresented_bucket', source)
+        self.assertIn('single ETF selected for this account', source)
+        self.assertNotIn('alternatives: {", ".join(_alts)}', source)
+
+    def test_workbook_pricing_source_label_names_the_category(self):
+        from unittest import mock
+
+        from src.reporting import sheets_allocation_helpers as sah
+
+        cases = [
+            ({'category': 'CACHE', 'cache_as_of_local': '06/09/2026 07:34 AM'}, 'CACHE — as of 06/09/2026 07:34 AM'),
+            ({'category': 'LIVE'}, 'LIVE — provider quote(s) used during workbook build'),
+            ({'category': 'OFFLINE', 'pricing_mode': 'LIVE'}, 'OFFLINE — cost-basis/cash fallback pricing (configured mode: LIVE)'),
+        ]
+        for summary, label in cases:
+            with mock.patch.object(sah, 'pricing_source_summary', return_value=summary):
+                self.assertEqual(sah._workbook_pricing_source_label()[0], label)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 # Operations runbook
 
-Last verified: 2026-11-28
+Last verified: 2026-11-30
 Audience: the owner and operator of this install (the person who runs the apps, the server and the yearly
 upkeep). Household users start with the root `README.md`; maintainers and assistants with the contributor guide.
 
@@ -21,6 +21,8 @@ Never put a password, key, token or full account number in a command line, a tic
 6. Golden-master recovery (when the frozen-fixture pins fail)
 7. Monarch manual run (refresh transactions and balances by hand)
 8. Entry points (every launcher and operator command, in one table)
+9. Backup and restore drill (what is verified, how to restore from each backup, known gaps)
+10. Release signing and verification (checksums, attestations, the optional code-signing certificate)
 
 ## 1. Annual maintenance
 
@@ -1211,3 +1213,143 @@ here when you add one. On the server `$PY` is the runtime's Python (section 3).
 The other operator commands (`src.gateway.ops` backup-key, key, backup, restore, migrate-all, funnel and power;
 `src.gateway.service` install, remove, start, stop and status; `src.gateway.cli` create-admin and break-glass;
 `python -m admin_app create-admin`) are shown where they are used in sections 2 and 3.
+
+## 9. Backup and restore drill
+
+Source: system review 2026-11-28, W4-09 (written 2026-11-30).
+
+There are three backups. The restore drill for all three is an automated test,
+`tests/test_backup_restore_drill_integration.py`, so it runs on every PR and nightly. It works only on copies built
+from the fictional frozen fixture (`tests/fixtures/csv_exchange/sample_plan_frozen/`) in temporary folders. It never
+reads a real plan file, `local_state\`, the OneDrive folder or a real key or passphrase.
+
+| Backup | Tool | What it holds | Where it goes |
+|---|---|---|---|
+| Desktop plan auto-backup | the planner (`/api/plan/backups/run`, `src/local_backup_scheduler.py`) | A copy of the active plan file, taken with the SQLite backup API; its SHA-256 is recorded in `local_state\app.db` | `saved_plans\auto_backups\` by default (same disk), newest 7 kept |
+| Project backup | `python tools/backup_to_onedrive.py` (also run by every `python build.py`) | Code and tooling only by default. With `--include-data`, also plan files, `local_state\`, `input\` and Financial Insight logs, as one encrypted `.zip.enc` (scrypt and AES-256-GCM, passphrase) | `RP_BACKUP_DIR`, then `<OneDrive>\Retirement Planning\Backups`, then `%USERPROFILE%\RetirementPlannerBackups`; newest 10 of each kind kept |
+| Gateway data backup | the gateway (`src.gateway.ops backup run`) | Every user's `app.db`, plan files and insight files, plus `gateway.db`, as an encrypted `.rpbak` (key file) | The gateway backup folder (section 3.4) |
+
+### What the drill verifies (2026-11-30, all passing)
+
+- **The overrides are real.** The drill first runs the project backup with `--source` and `--dest` while
+  `PROJECT_ROOT`, `RP_BACKUP_DIR` and `OneDrive` point at sentinel folders. Nothing is read from or written to those
+  folders.
+- **Desktop auto-backup:** the backup copy matches the SHA-256 recorded for it. Copied to a fresh folder, it opens
+  as a plan and holds the same rows in every table (count and content hash). A damaged copy no longer matches the
+  recorded hash.
+- **Project backup with data:** the archive has no readable plaintext. `--verify` passes. `--decrypt`, then
+  unzipping into a fresh folder, gives a plan that opens with the same row counts and content hash. The golden-master
+  measurement run on the restored plan gives exactly the pinned figures (terminal net worth 4,189,206.24, lifetime
+  tax 830,452.61), and `python tools/regen_golden_master.py measure` on the fixture reports MATCH.
+- **Gateway backup:** `verify_archive` passes, and `restore_user` into a fresh data root gives a plan with the same
+  row counts and content hash.
+- **Failure paths.** Each of these is refused, with no output file and no change to the live plan:
+  - a corrupt archive (one byte flipped);
+  - a truncated archive (an interrupted copy);
+  - a wrong passphrase or a wrong key.
+
+  A backup interrupted while it is written (an error, or Ctrl+C) leaves neither an archive nor a `.tmp` or
+  `.partial` file.
+
+### Fixed during the review
+
+- `tools/backup_to_onedrive.py` had no way to point it at another folder from the command line. `--source` and
+  `--dest` now do that.
+- A data backup copied a live plan file byte for byte. A plan file runs in WAL mode, so the copy could miss the
+  newest changes or be torn. Each SQLite file is now archived as a backup-API snapshot.
+- A plain (unencrypted, code-only) backup included `plan.rpx-wal`, `plan.rpx-shm` and `app.db-wal`. These hold
+  recent plan pages, so plan data could leave the machine unencrypted. They are now excluded.
+- Code-only and data backups were pruned together. Ten builds deleted the only encrypted data backup. Each kind
+  now keeps its own newest 10.
+- A project backup was never read back. Each archive is now verified (decrypted, every member CRC-checked) before
+  it is accepted, and `--verify <file>` checks any old one.
+- Ctrl+C during a backup left a `.tmp` file. It is now removed.
+- A file that could not be read (locked) was skipped silently, and the run still said "complete". It now ends
+  with a WARNING and a count.
+
+### Restore procedure
+
+Always restore into a new folder first and check the result before anything replaces the live plan. Close the
+planner (and the Financial Insight app) before you swap a plan file.
+
+**Project backup (`retirement_v10_<stamp>.zip.enc`):**
+
+1. Pick the newest archive in the backup folder (or the one from before the problem).
+2. Check it: `python tools/backup_to_onedrive.py --verify <archive>` and type the passphrase. "Verify FAILED"
+   means a wrong passphrase or a damaged file; try the next older archive.
+3. Decrypt it to a local folder that is **not** synced: `python tools/backup_to_onedrive.py --decrypt <archive>
+   C:\Restore\backup.zip`.
+4. Unzip `C:\Restore\backup.zip` into a fresh folder, for example `C:\Restore\unpacked\`.
+5. Rename the live plan file aside (for example `plan.rpx` to `plan.rpx.before-restore`), with its `-wal` and `-shm`
+   files if present. Copy the restored `plan.rpx` into its place. Copy `local_state\` only if that is what you lost.
+6. Start the planner, open the plan, and check that the household, accounts and a projection look as expected.
+7. Delete `C:\Restore\`: it holds your data unencrypted.
+
+**Desktop auto-backup (`saved_plans\auto_backups\*.rpx`):**
+
+1. With the planner running, open `/api/plan/backups` and note the `sha256` of the backup you want.
+2. Close the planner. Run `Get-FileHash -Algorithm SHA256 <backup file>` and compare. If it differs, do not use
+   that file.
+3. Rename the live plan file aside, as in step 5 above, and copy the backup into its place under the live name.
+4. Start the planner and check the plan, as in step 6 above.
+
+**Gateway backup:** follow section 3.4 ("Restore one user").
+
+### Gaps left open (follow-ups)
+
+- Desktop auto-backups sit on the same disk as the plan and are not encrypted. There is no verify-and-restore
+  command; the hash check above is manual.
+- Household data reaches off-machine storage only when the owner runs
+  `backup_to_onedrive.py --include-data` by hand. `build.py` backs up code only, and nothing schedules a data
+  backup.
+- If the project-backup passphrase is lost, the archives cannot be opened, and there is no recovery. Keep it
+  with the gateway's offline key copy.
+- A data file that cannot be read is reported with a WARNING, but the run still exits 0. Failing the run
+  outright would be stricter.
+- The drill restores on the same machine. A restore of `gateway.db` on a rebuilt machine (DPAPI) is still only the
+  manual procedure in section 3.4.
+
+## 10. Release signing and verification
+
+Source: system review 2026-11-28, W4-08 (written 2026-11-30).
+
+**What every build carries.** `python build.py` writes `dist\retirement_planner\SHA256SUMS.txt`: the SHA-256 of
+every file in the bundle. CI checks it after the smoke test. The release workflow also writes `SHA256SUMS.txt` for
+the release zip. The bundle is not UPX-packed, so the bytes that are hashed and signed are the bytes that run.
+
+**How a release is made.** `.github/workflows/release.yml` runs when you push a tag `v<version>`, or by hand from
+the Actions tab. It does the following, in order:
+
+1. builds from the hash-locked `requirements-build.lock`;
+2. smoke-tests the executable;
+3. checks the manifest;
+4. zips the bundle;
+5. signs it with a GitHub artifact attestation;
+6. creates a **draft** GitHub release.
+
+Nothing is published until you open the draft, read it and choose Publish. The attestation is Sigstore
+keyless signing through the workflow's own identity. There is no private key, certificate or secret in the
+repository, and none is needed.
+
+**Owner steps.**
+
+- **Attestations need a public repository.** On a private repository they need GitHub Enterprise Cloud, so the
+  workflow skips that step there and logs a notice. Once the code is published as a public repository (P-01),
+  attestations run with no further setup.
+- **Optional Authenticode signing.** This removes the Windows SmartScreen "unknown publisher" warning, and it
+  needs a code-signing certificate that you buy (from any public CA, or Azure Trusted Signing). The workflow's
+  signing step runs only when both of these repository secrets exist, and is skipped otherwise:
+  - `AUTHENTICODE_PFX_BASE64`: the `.pfx` file, base64-encoded;
+  - `AUTHENTICODE_PFX_PASSWORD`: its password.
+
+  Add them under Settings → Secrets and variables → Actions. Never commit the certificate or its password.
+
+**Verifying a download.**
+
+```powershell
+Get-FileHash -Algorithm SHA256 retirement_planner-<version>-win64.zip   # compare with SHA256SUMS.txt from the same release
+gh attestation verify retirement_planner-<version>-win64.zip --repo <owner>/<repository>   # public repository only
+```
+
+After unzipping, `python tools/release_manifest.py verify retirement_planner\SHA256SUMS.txt` (from a checkout)
+checks every file in the bundle. Git Bash's `sha256sum -c SHA256SUMS.txt` reads the same format.

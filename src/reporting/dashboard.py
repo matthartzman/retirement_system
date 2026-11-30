@@ -385,6 +385,27 @@ def _find_workbook_charts_sheet(wb):
     return None
 
 
+# The "Σ Income" and "Σ Spend+Tax" columns of the hidden chart-data sheet with every optional
+# series off (build_sheet_charts_dashboard's INC/EXP total columns); used when a header is missing.
+INCOME_TOTAL_FALLBACK_COL = 27
+EXPENSE_TOTAL_FALLBACK_COL = 44
+
+
+def chart_total_columns(ws) -> tuple[int, int]:
+    """The income and expense total columns of the chart-data sheet ``ws``, found by their row-4 header.
+
+    WP12.7: with Rental Properties on, the income table has one more series and the expense table two,
+    so the later columns shift. A header that is not found falls back to the feature-off position.
+    """
+    def header_col(text, default):
+        for col in range(1, min(ws.max_column, 80) + 1):
+            if str(ws.cell(row=4, column=col).value or '').strip() == text:
+                return col
+        return default
+
+    return header_col('Σ Income', INCOME_TOTAL_FALLBACK_COL), header_col('Σ Spend+Tax', EXPENSE_TOTAL_FALLBACK_COL)
+
+
 def build_html_dashboard(xlsx_path, html_path, rows, c):
     import math, openpyxl as _oxl
 
@@ -464,16 +485,7 @@ def build_html_dashboard(xlsx_path, html_path, rows, c):
         inc_years, inc_labels, inc_ser = [], [], {}
         exp_years, exp_labels, exp_ser = [], [], {}
     else:
-        # WP12.7: with Rental Properties on, the income table has one more series and the
-        # expense table two, so the later columns shift. Find the two total columns by their
-        # header (row 4); the historic positions (27 and 44) are the fallback.
-        def _header_col(text, default):
-            for col in range(1, min(chart_data_ws.max_column, 80) + 1):
-                if _cell_text(chart_data_ws.cell(row=4, column=col).value) == text:
-                    return col
-            return default
-        inc_total_col = _header_col('Σ Income', 27)
-        exp_total_col = _header_col('Σ Spend+Tax', 44)
+        inc_total_col, exp_total_col = chart_total_columns(chart_data_ws)
         years, nw_labels, nw_ser = _extract_chart_block(chart_data_ws, year_col=1, first_series_col=2, total_col=9)
         inc_years, inc_labels, inc_ser = _extract_chart_block(chart_data_ws, year_col=11, first_series_col=12, total_col=inc_total_col)
         # total_col must equal sheets_projection_charts.py::build_sheet_charts_dashboard's

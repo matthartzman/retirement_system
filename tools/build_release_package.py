@@ -14,6 +14,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from release_manifest import write_files_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT.parent / f"{ROOT.name}.zip"
 EXCLUDED_DIR_NAMES = {
@@ -192,7 +194,10 @@ def main() -> int:
         _copy_clean_tree(stage)
         _run_prepackage_checks(stage)
         _zip_tree(stage, args.output)
+    # Checksum beside the zip (sha256sum format); verify with tools/release_manifest.py verify <zip>.sha256
+    checksum = write_files_manifest(Path(f"{args.output}.sha256"), [args.output])
     print(f"Built clean package: {args.output}")
+    print(f"SHA-256 manifest: {checksum}")
     print("Verified: input/ Plan Data folder is excluded.")
     return 0
 

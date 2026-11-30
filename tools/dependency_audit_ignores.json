@@ -1,0 +1,4 @@
+{
+  "_comment": "Known vulnerabilities the dependency audit (tools/dependency_audit.py) may skip. Every entry needs ecosystem (pip or npm), id (the advisory id: PYSEC-, GHSA- or CVE-), package, reason and expires (YYYY-MM-DD, at most 90 days out). An expired entry fails the audit again. Keep this list empty when a fixed version with a Windows cp314 wheel exists: upgrade in the lock instead.",
+  "ignores": []
+}

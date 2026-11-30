@@ -173,7 +173,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,                  # never UPX-pack: attested bytes are the bytes that run, and AV heuristics flag UPX
     console=True,               # keep console visible so server logs are readable
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -188,7 +188,7 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,                  # never UPX-pack: attested bytes are the bytes that run, and AV heuristics flag UPX
     upx_exclude=[],
     name="retirement_planner",  # dist/retirement_planner/
 )
