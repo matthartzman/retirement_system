@@ -489,6 +489,370 @@ class _RunContext:
     ss_funding_factor: Callable
 
 
+def _step_cash_gap(run, st, yf, tx):
+    """Stage 10 #0: working-balance transfers and the year's spending gap."""
+    c = run.c
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    # ── Spending gap and withdrawal cascade (design doc Stage 10, sub-stage #0) ──
+    yf.other_cash_need_yr = float(row.get('other_cash_need_yr', 0.0) or 0.0)
+    # Checking accounts and credit cards move to the year's standard balance (src/working_balances.py). The
+    # cash need is the part the withdrawal order funds; the part freed goes to the first taxable account.
+    if (c.get('checking_std_balance') is not None or c.get('checking_change_pct')
+            or c.get('cc_std_balance') is not None or c.get('cc_change_pct')):
+        _wb_need = _working_balance_transfer.apply_working_balance_transfers(
+            c, bal, year, account_deposits=row['_account_deposits'],
+            account_deposit_sources=row['_account_deposit_sources'], account_withdrawals=row['_account_withdrawals'])
+        row['working_balance_cash_need'] = _wb_need
+        yf.other_cash_need_yr += _wb_need
+    tx.gap = _apply_gap_assembly(
+        c, bal, row,
+        year=year, h_ss=yf.h_ss, w_ss=yf.w_ss, pension=yf.pension,
+        wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
+        h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann,
+        note_princ_yr=yf.note_princ_yr, note_int_yr=yf.note_int_yr,
+        rmd_taxable_total=yf.rmd_taxable_total, earned_base=yf.earned_base,
+        equity_events=yf.equity_events, di_cash=yf.di_cash,
+        total_spend_need=yf.total_spend_need, total_tax=tx.total_tax,
+        other_cash_need_yr=yf.other_cash_need_yr, rec_extra=yf.rec_extra, lump_yr=yf.lump_yr,
+        heloc_draw_yr=yf.heloc_draw_yr, heloc_interest_yr=yf.heloc_interest_yr,
+        heloc_repayment_principal_yr=yf.heloc_repayment_principal_yr,
+        rental_cash=None if yf.rental_year is None else _rental.net_cash_flow(yf.rental_year),
+        pretax_contributions=yf.pretax_contributions_yr,
+    )
+
+
+def _step_hsa_draws(run, st, yf, tx):
+    """Stage 10 #1-#3: HSA priority draws and the HSA-reimbursement medical-deduction correction."""
+    c = run.c
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    # ── Withdrawal Cascade — order matches client_data.csv Withdrawal Policy ──
+    # Priority 1: RMD  (handled above, already applied to income)
+    # Priority 2: HSA  (scheduled window draw, not gap-dependent)
+    # Priority 3: IRA elective (gross-up; draws down pre-tax before forced RMDs grow)
+    # Priority 4: Taxable/trust (above reserve floor; pro-rata by spouse/member)
+    # Priority 5: Roth (tax-free last resort; maximise tax-free growth)
+    # Priority 6: Home equity tap
+
+    buf_yrs = liquidity_buffer_years_for_year(c, year)
+
+    # ── Priorities 1b + 2: HSA priority draws (design doc Stage 10, sub-stages #1-#2) ──
+    _hsa_priority = _apply_hsa_priority_draws(
+        c, bal, row,
+        year=year, medical_expense_yr=tx.medical_expense_yr,
+        hsa_bank_balance=st.hsa_bank_balance, gap=tx.gap, spend=yf.spend,
+    )
+    tx.gap = _hsa_priority.gap
+    st.hsa_bank_balance = _hsa_priority.hsa_bank_balance
+    cl_hsa_wd = _hsa_priority.cl_hsa_wd
+    yf.hsa_wd = _hsa_priority.hsa_wd
+
+    # ── HSA-reimbursement medical-deduction correction (design doc Stage 10, sub-stage #3) ──
+    # See withdrawal_cascade_hsa_reimbursement_correction.py's
+    # apply_hsa_reimbursement_correction docstring for the full
+    # rationale, including the load-bearing positional precondition
+    # (must run after Priority 2, before Priority 3) and the two
+    # historical regression bugs this exact position guards against.
+    _hsa_reimb = _apply_hsa_reimbursement_correction(
+        row, year=year, filing=st.filing_status, hsa_wd=yf.hsa_wd,
+        medical_expense_yr=tx.medical_expense_yr, medical_ded=tx.medical_ded, agi=tx.agi,
+        item_ded=tx.item_ded, ded=tx.ded, std_ded=tx.std_ded, qbi_ded=tx.qbi_ded, qbi_elig=c['qbi_elig'],
+        fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
+        home_sale_ltcg_tax=tx.home_sale_ltcg_tax, taxable_inc=tx.taxable_inc,
+        total_tax_pre_niit=tx.total_tax_pre_niit, total_tax=tx.total_tax, gap=tx.gap,
+        total_spend_need=yf.total_spend_need, other_cash_need_yr=yf.other_cash_need_yr,
+        brk_inf=c['brk_inf'], compute_fed_tax_fn=run.compute_fed_tax_path,
+        other_fixed_tax=tx.other_fixed_tax,
+    )
+    tx.gap = _hsa_reimb.gap
+    tx.fed_tax = _hsa_reimb.fed_tax
+    tx.taxable_inc = _hsa_reimb.taxable_inc
+    tx.total_tax_pre_niit = _hsa_reimb.total_tax_pre_niit
+    tx.total_tax = _hsa_reimb.total_tax
+    tx.item_ded = _hsa_reimb.item_ded
+    tx.ded = _hsa_reimb.ded
+    tx.medical_ded = _hsa_reimb.medical_ded
+
+
+def _step_pretax_and_taxable_draws(run, st, yf, tx):
+    """Stage 10 #4-#5: Priority 3 pre-tax elective draw, then Priority 4 taxable/trust draw."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    yf.early_dist_fn = run.early_dist_tax_fn_for_year(year)
+    # ── Priority 3: Pre-tax elective withdrawal (design doc Stage 10, sub-stage #4) ──
+    yf.priority3 = _apply_priority_3_pretax_elective(
+        c, bal, row,
+        year=year, filing=st.filing_status, gap=tx.gap, agi=tx.agi, taxable_inc=tx.taxable_inc,
+        fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
+        total_tax_pre_niit=tx.total_tax_pre_niit, irmaa_magi_current=tx.irmaa_magi_current,
+        retirement_dist=tx.retirement_dist, rmd_h=yf.rmd_h, rmd_w=yf.rmd_w, spend=yf.spend,
+        ss_taxable=tx.ss_taxable, earned_net=tx.earned_net, note_int_yr=yf.note_int_yr,
+        portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
+        nonqual_ann=tx.nonqual_ann, roth_conv=yf.roth_conv, h_over_65=tx.h_over_65,
+        brk_inf=c['brk_inf'], inflate_brackets_fn=run.inflate_brackets_path,
+        ira_elective_tax_delta_fn=run.ira_elective_ordinary_tax_delta,
+        other_fixed_tax=tx.other_fixed_tax,
+        early_dist_tax_fn=yf.early_dist_fn,
+    )
+    tx.gap = yf.priority3.gap
+    tx.agi = yf.priority3.agi
+    tx.taxable_inc = yf.priority3.taxable_inc
+    tx.fed_tax = yf.priority3.fed_tax
+    tx.state_tax = yf.priority3.state_tax
+    tx.total_tax_pre_niit = yf.priority3.total_tax_pre_niit
+    tx.irmaa_magi_current = yf.priority3.irmaa_magi_current
+    yf.ira_wd = yf.priority3.ira_wd
+    yf.h_ira_elective = yf.priority3.h_ira_elective
+    yf.w_ira_elective = yf.priority3.w_ira_elective
+    yf.pretax_by_account = yf.priority3.pretax_by_account
+    yf.ira_tax_true_up_iterations = yf.priority3.ira_tax_true_up_iterations
+    # Reused unchanged by Priority 4b (sub-stage #7) below -- only ever
+    # computed here, when this sub-stage's own `gap > 0` guard fires.
+    yf.top_24_yr = yf.priority3.top_24_yr
+    yf.irmaa_thr_yr = yf.priority3.irmaa_thr_yr
+    yf.marg = yf.priority3.marg
+    yf.ira_taxable_inc_orig = yf.priority3.ira_taxable_inc_orig
+    yf.ira_retirement_dist_orig = yf.priority3.ira_retirement_dist_orig
+
+    # ── Priority 4: Taxable/trust withdrawal (design doc Stage 10, sub-stage #5) ──
+    _taxable_trust = _apply_taxable_trust_withdrawal(
+        c, bal, row, year=year, gap=tx.gap, spend=yf.spend, emit=emit,
+    )
+    tx.gap = _taxable_trust.gap
+    yf.trust_wd = _taxable_trust.trust_wd
+    yf.ht_wd = _taxable_trust.ht_wd
+    yf.wt_wd = _taxable_trust.wt_wd
+    yf.trust_by_account = _taxable_trust.trust_by_account
+
+
+def _step_investment_tax(run, st, yf, tx):
+    """Stage 10 #6: the LTCG/NIIT fixed point on taxable draws, with its Social Security and state-tax addends."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    bal_basis_free = st.basis_free_balances
+    # ── LTCG/NIIT fixed-point funding on taxable withdrawals ────────────
+    # A taxable draw can create LTCG and NIIT; paying those taxes can in turn
+    # require another taxable draw.  Earlier versions added the first LTCG/
+    # NIIT result to the gap and let the next bucket fund it, which subtly
+    # shifted depletion into pre-tax/Roth.  This bounded loop re-solves the
+    # taxable-draw/investment-tax coupling before moving on.
+    # (design doc Stage 10, sub-stage #6 -- see
+    # withdrawal_cascade_investment_tax.py's apply_investment_tax_cascade
+    # docstring, and cap_loss_carryforward's threading note on
+    # WithdrawalCascadeInvestmentTaxResult specifically.)
+    def _aca_ptc_with_gain(extra_magi, _agi=tx.agi + tx.sale_gain_in_agi):
+        return _gain_stacking.aca_ptc_with_gain(c, year, extra_magi, _agi, yf.portfolio_tax_exempt, tx.ss_total,
+                                                tx.ss_taxable, yf.bridge_people)
+
+    def _ss_extra_from_gain(extra_gain, _non_ss=tx.agi - tx.ss_taxable + tx.sale_gain_in_agi):
+        return _gain_stacking.ss_extra_from_gain(tx.ss_total, _non_ss, extra_gain, yf.portfolio_tax_exempt, st.filing_status)
+
+    _inv_tax = _apply_investment_tax_cascade(
+        c, bal, bal_basis_free, row,
+        year=year, gap=tx.gap, agi=tx.agi + tx.sale_gain_in_agi, taxable_inc=tx.taxable_inc, filing=st.filing_status,
+        total_tax_pre_niit=tx.total_tax_pre_niit, total_spend_need=yf.total_spend_need,
+        other_cash_need_yr=yf.other_cash_need_yr,
+        home_sale_ltcg_tax=tx.home_sale_ltcg_tax, home_sale_ltcg_gain=tx.home_sale_ltcg_gain,
+        niit=tx.niit, cap_loss_carryforward=st.cap_loss_carryforward,
+        trust_wd=yf.trust_wd, ht_wd=yf.ht_wd, wt_wd=yf.wt_wd, trust_by_account=yf.trust_by_account,
+        note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
+        portfolio_qualified=yf.portfolio_qualified, spend=yf.spend, emit=emit,
+        bracket_factor_fn=run.bracket_factor_for_year, compute_fed_tax_fn=run.compute_fed_tax_path,
+        aca_ptc_fn=_aca_ptc_with_gain if yf.bridge_people > 0 else None,
+        ss_extra_fn=_ss_extra_from_gain if tx.ss_total > 0 else None,
+        # The stage-9 state base carries no capital gain: the cascade adds state tax on the
+        # year's net gain (home sale, ledger, brokerage draws), stacked above the rental sale's
+        # long-term gain, which apply_sale_tax already state-taxed.
+        # The stacked (short-term / collectible) gains were state-taxed on that same base, so they sit
+        # under this gain too.
+        state_gain_tax_fn=(lambda g, _b=tx.state_investment_inc + tx.rental_state_taxed_gain
+                           + tx.stack_gains.stacked_gain:
+                           tx.state_tax_at(_b + g) - tx.state_tax_at(_b)),
+        state_taxed_gain_already=tx.rental_state_taxed_gain,
+        # Schedule D: long-term gain is stacked on all ordinary income, the stacked gains included.
+        ltcg_stack_extra=tx.stack_gains.stacked_gain,
+    )
+    tx.gap = _inv_tax.gap
+    tx.ltcg_gain = _inv_tax.ltcg_gain
+    tx.ltcg_tax = _inv_tax.ltcg_tax
+    tx.niit = _inv_tax.niit
+    tx.tlh_ordinary_credit = _inv_tax.tlh_ordinary_credit
+    st.cap_loss_carryforward = _inv_tax.cap_loss_carryforward
+    yf.trust_wd = _inv_tax.trust_wd
+    yf.ht_wd = _inv_tax.ht_wd
+    yf.wt_wd = _inv_tax.wt_wd
+    yf.trust_by_account = _inv_tax.trust_by_account
+    tx.total_tax = _inv_tax.total_tax
+    investment_tax_iterations = _inv_tax.investment_tax_iterations
+    investment_tax_funded_by_taxable = _inv_tax.investment_tax_funded_by_taxable
+    # WI-024 phase 2 (Social Security): extra taxable benefit caused by the brokerage
+    # gain, and the ordinary tax on it, kept through every later recombination.
+    tx.ss_gain_extra = _inv_tax.ss_extra_taxable
+    if tx.ss_gain_extra > 0:
+        tx.total_tax_pre_niit += _inv_tax.ss_extra_tax
+        tx.other_fixed_tax += _inv_tax.ss_extra_tax
+        tx.ss_taxable += tx.ss_gain_extra
+        row['ss_taxable'] = tx.ss_taxable
+        row['ss_extra_taxable_from_brokerage_gain'] = tx.ss_gain_extra
+        row['ss_extra_tax_from_brokerage_gain'] = _inv_tax.ss_extra_tax
+    # State tax on the year's capital gain: a fixed addend through every later recombination.
+    if _inv_tax.state_gain_tax > 0:
+        tx.total_tax_pre_niit += _inv_tax.state_gain_tax
+        tx.other_fixed_tax += _inv_tax.state_gain_tax
+
+
+def _step_final_pretax_draw(run, st, yf, tx):
+    """Stage 10 #7: Priority 4b final pre-tax draw, IRMAA MAGI, gain-stack true-ups and reported AGI."""
+    c = run.c
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    # ── Priority 4b: Final pre-tax draw before any Roth withdrawal ───────
+    # (design doc Stage 10, sub-stage #7 -- near-duplicate of sub-stage
+    # #4 above; see withdrawal_cascade_ira_true_up.py's
+    # apply_priority_4b_final_pretax_draw docstring)
+    _priority4b = _apply_priority_4b_final_pretax_draw(
+        c, bal, row,
+        year=year, filing=st.filing_status, gap=tx.gap, agi=tx.agi, taxable_inc=tx.taxable_inc,
+        fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
+        total_tax_pre_niit=tx.total_tax_pre_niit, ltcg_tax=tx.ltcg_tax, niit=tx.niit,
+        tlh_ordinary_credit=tx.tlh_ordinary_credit, total_spend_need=yf.total_spend_need,
+        other_cash_need_yr=yf.other_cash_need_yr, irmaa_magi_current=tx.irmaa_magi_current,
+        retirement_dist=tx.retirement_dist, rmd_h=yf.rmd_h, rmd_w=yf.rmd_w, spend=yf.spend,
+        ss_taxable=tx.ss_taxable, earned_net=tx.earned_net, note_int_yr=yf.note_int_yr,
+        portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
+        nonqual_ann=tx.nonqual_ann, roth_conv=yf.roth_conv, h_over_65=tx.h_over_65,
+        ira_wd=yf.ira_wd, h_ira_elective=yf.h_ira_elective, w_ira_elective=yf.w_ira_elective,
+        pretax_by_account=yf.pretax_by_account, ira_tax_true_up_iterations=yf.ira_tax_true_up_iterations,
+        top_24_yr=yf.top_24_yr, irmaa_thr_yr=yf.irmaa_thr_yr, marg=yf.marg,
+        ira_taxable_inc_orig=yf.ira_taxable_inc_orig, ira_retirement_dist_orig=yf.ira_retirement_dist_orig,
+        brk_inf=c['brk_inf'], inflate_brackets_fn=run.inflate_brackets_path,
+        ira_elective_tax_delta_fn=run.ira_elective_ordinary_tax_delta,
+        other_fixed_tax=tx.other_fixed_tax,
+        early_dist_tax_fn=yf.early_dist_fn,
+        early_dist_tax_in=yf.priority3.early_dist_tax,
+    )
+    tx.gap = _priority4b.gap
+    tx.agi = _priority4b.agi
+    tx.taxable_inc = _priority4b.taxable_inc
+    tx.fed_tax = _priority4b.fed_tax
+    tx.state_tax = _priority4b.state_tax
+    tx.total_tax_pre_niit = _priority4b.total_tax_pre_niit
+    tx.total_tax = _priority4b.total_tax
+    tx.irmaa_magi_current = _priority4b.irmaa_magi_current
+    # WI-024 phase 1 / FIN-001: the net gain realized by selling taxable
+    # (brokerage) holdings in the cascade is part of AGI, hence of IRMAA MAGI
+    # (read two years later by the lookback). Net of the capital-loss usage
+    # against gains, and excluding the home/rental sale gain already added
+    # above (``sale_gain_in_agi``). IRMAA only: NIIT, ACA and Social Security
+    # taxation (phase 2) are deliberately unchanged. ``agi`` is not changed.
+    _brokerage_gain = max(0.0, float(tx.ltcg_gain or 0.0))
+    _brokerage_used = min(max(0.0, float(row.get('cap_loss_used') or 0.0)), _brokerage_gain)
+    _brokerage_net_gain = max(0.0, _brokerage_gain - _brokerage_used - tx.sale_gain_in_agi)
+    if tx.ss_gain_extra > 0:
+        tx.irmaa_magi_current += tx.ss_gain_extra
+        row['agi'] = row['agi'] + tx.ss_gain_extra
+        row['irmaa_magi_current'] = tx.irmaa_magi_current
+    if _brokerage_net_gain > 0:
+        tx.irmaa_magi_current += _brokerage_net_gain
+        row['irmaa_magi_current'] = tx.irmaa_magi_current
+        row['brokerage_gain_in_irmaa_magi'] = _brokerage_net_gain
+    yf.ira_wd = _priority4b.ira_wd
+    yf.h_ira_elective = _priority4b.h_ira_elective
+    yf.w_ira_elective = _priority4b.w_ira_elective
+    yf.pretax_by_account = _priority4b.pretax_by_account
+    yf.ira_tax_true_up_iterations = _priority4b.ira_tax_true_up_iterations
+    if _priority4b.early_dist_tax > 0.0:
+        row['early_dist_tax'] = _priority4b.early_dist_tax
+    if yf.rental_year is not None:
+        # The elective draws above sit under the unrecaptured 1250 gain in
+        # the stack, so re-cap it at the converged taxable income.
+        _cap_delta = _rental.true_up_1250_cap(
+            row, yf.rental_year, run.rental_book, year=year, filing=st.filing_status, taxable_inc=tx.taxable_inc,
+            fed_brackets=run.fed_brackets_path(year, st.filing_status), compute_fed_tax_fn=run.ordinary_fed_tax_path,
+            qualified_dividends=yf.portfolio_qualified)
+        if _cap_delta:
+            tx.total_tax_pre_niit += _cap_delta
+            tx.total_tax += _cap_delta
+            tx.gap += _cap_delta
+            row['total_tax'] = tx.total_tax
+            row['total_cash_need'] = yf.total_spend_need + tx.total_tax + yf.other_cash_need_yr
+    if tx.stack_gains.stacked_gain > 0:
+        # The elective draws sized above sit under the collectible / short-term gain in the stack: re-tax it at
+        # the converged taxable income (as the rental 1250 cap is), and fund the difference.
+        _oa_delta = tx.oa_stacked_tax(tx.taxable_inc, tx.agi).total - tx.stack_tax_total
+        if abs(_oa_delta) > 1e-9:
+            tx.stack_tax_total += _oa_delta
+            if tx.oa_gains.items:
+                row['other_asset_sale_stacked_tax'] = tx.stack_tax_total * (1.0 - tx.note_stack_share)
+            if tx.note_gains.total > 0:
+                row['note_gain_stacked_tax'] = tx.stack_tax_total * tx.note_stack_share
+            tx.other_fixed_tax += _oa_delta
+            tx.total_tax_pre_niit += _oa_delta
+            tx.total_tax += _oa_delta
+            tx.gap += _oa_delta
+            row['total_tax'] = tx.total_tax
+            row['total_cash_need'] = yf.total_spend_need + tx.total_tax + yf.other_cash_need_yr
+
+    if tx.sale_gain_in_agi > 0:
+        # Reported AGI = the ordinary-income AGI the brackets ran on + the sale gain.
+        row['agi_ordinary'] = row['agi']
+        row['agi'] = row['agi'] + tx.sale_gain_in_agi
+    if tx.stack_gains.stacked_gain > 0:
+        # The collectible / short-term gain is income too (taxed above as a fixed amount, not in the brackets).
+        row.setdefault('agi_ordinary', row['agi'])
+        row['agi'] = row['agi'] + tx.stack_gains.stacked_gain
+
+
+def _step_daf_makeup_and_final_sweep(run, st, yf, tx):
+    """Stage 10 #8 on: DAF carryforward make-up, Priority 4c, Priority 5 and the unfunded-gap or surplus sweep."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    (tx.char, st.daf_deduction_carryforward, tx.daf_deduction_yr, tx.ded, tx.fed_tax, tx.gap, st.hsa_bank_balance, yf.hsa_wd,
+     tx.item_ded, tx.taxable_inc, tx.total_tax) = _year_daf_makeup_and_final_sweep(
+        _compute_fed_tax_path=run.compute_fed_tax_path, agi=tx.agi, bal=bal, c=c, char=tx.char,
+        daf_agi_limit=tx.daf_agi_limit, daf_agi_limit_pct=tx.daf_agi_limit_pct,
+        daf_deduction_carryforward=st.daf_deduction_carryforward, daf_deduction_yr=tx.daf_deduction_yr,
+        ded=tx.ded, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, gap=tx.gap, hsa_bank_balance=st.hsa_bank_balance,
+        hsa_wd=yf.hsa_wd, item_ded=tx.item_ded, other_cash_need_yr=yf.other_cash_need_yr, qbi_ded=tx.qbi_ded,
+        row=row, spend=yf.spend, std_ded=tx.std_ded, taxable_inc=tx.taxable_inc,
+        total_spend_need=yf.total_spend_need, total_tax=tx.total_tax, year=year)
+
+
+def _step_post_pass(run, st, yf, tx):
+    """AMT and equity-comp true-up, effective marginal rate, cash flow, growth and net worth; appends the row."""
+    c = run.c
+    emit = run.emit
+    rows = run.rows
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    st.amt_credit_carry, tx.total_tax = _year_post_pass_and_net_worth(
+        _compute_fed_tax_path=run.compute_fed_tax_path, _equity_events=yf.equity_events,
+        _equity_on=run.equity_on, _irmaa_tier_path=run.irmaa_tier_path, agi=tx.agi,
+        amt_credit_carry=st.amt_credit_carry, autos_val=st.autos_value, bal=bal, c=c, cst_balance=st.cst_balance,
+        ded=tx.ded, earned_net=tx.earned_net, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, h_alive=yf.h_alive,
+        h_over_65=tx.h_over_65, home_equity=yf.home_equity, home_val=st.home_value, ira_wd=yf.ira_wd,
+        irmaa_magi_current=tx.irmaa_magi_current, mort_bal_yr=yf.mort_bal_yr, n_medicare=tx.n_medicare,
+        nonqual_ann=tx.nonqual_ann, note_bal=st.note_balance, note_int_yr=yf.note_int_yr,
+        portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
+        portfolio_tax_exempt=yf.portfolio_tax_exempt, retirement_dist=tx.retirement_dist, roth_conv=yf.roth_conv,
+        row=row, rows=rows, ss_taxable=tx.ss_taxable, ss_total=tx.ss_total, startup=st.startup_value,
+        taxable_inc=tx.taxable_inc, total_tax=tx.total_tax, w_alive=yf.w_alive, year=year)
+
+
 def run_deterministic_projection_stage(c):
     """Primary year-by-year projection implementation.
 
@@ -532,7 +896,7 @@ def run_deterministic_projection_stage(c):
          'strategy and lifetime tax estimates materially.'))
 
     # The year loop's values live on three objects (year_state.py, and
-    # documentation/DESIGN.md section 6.6): ``st`` carries what crosses a year
+    # documentation/DESIGN.md section 6.7): ``st`` carries what crosses a year
     # boundary, ``yf`` and ``tx`` hold one year's values and are fresh each year.
     # ``run`` holds what is fixed for the whole run.
     st: MutableYearState = create_initial_year_state(c)
@@ -1150,311 +1514,16 @@ def run_deterministic_projection_stage(c):
         # ── Apply Trust portfolio growth BEFORE withdrawal cascade ────────────
         # (Trust growth is now applied at end-of-year with all other accounts below)
 
-        # ── Spending gap and withdrawal cascade (design doc Stage 10, sub-stage #0) ──
-        yf.other_cash_need_yr = float(row.get('other_cash_need_yr', 0.0) or 0.0)
-        # Checking accounts and credit cards move to the year's standard balance (src/working_balances.py). The
-        # cash need is the part the withdrawal order funds; the part freed goes to the first taxable account.
-        if (c.get('checking_std_balance') is not None or c.get('checking_change_pct')
-                or c.get('cc_std_balance') is not None or c.get('cc_change_pct')):
-            _wb_need = _working_balance_transfer.apply_working_balance_transfers(
-                c, bal, year, account_deposits=row['_account_deposits'],
-                account_deposit_sources=row['_account_deposit_sources'], account_withdrawals=row['_account_withdrawals'])
-            row['working_balance_cash_need'] = _wb_need
-            yf.other_cash_need_yr += _wb_need
-        tx.gap = _apply_gap_assembly(
-            c, bal, row,
-            year=year, h_ss=yf.h_ss, w_ss=yf.w_ss, pension=yf.pension,
-            wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
-            h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann,
-            note_princ_yr=yf.note_princ_yr, note_int_yr=yf.note_int_yr,
-            rmd_taxable_total=yf.rmd_taxable_total, earned_base=yf.earned_base,
-            equity_events=yf.equity_events, di_cash=yf.di_cash,
-            total_spend_need=yf.total_spend_need, total_tax=tx.total_tax,
-            other_cash_need_yr=yf.other_cash_need_yr, rec_extra=yf.rec_extra, lump_yr=yf.lump_yr,
-            heloc_draw_yr=yf.heloc_draw_yr, heloc_interest_yr=yf.heloc_interest_yr,
-            heloc_repayment_principal_yr=yf.heloc_repayment_principal_yr,
-            rental_cash=None if yf.rental_year is None else _rental.net_cash_flow(yf.rental_year),
-            pretax_contributions=yf.pretax_contributions_yr,
-        )
+        _step_cash_gap(run, st, yf, tx)
 
-        # ── Withdrawal Cascade — order matches client_data.csv Withdrawal Policy ──
-        # Priority 1: RMD  (handled above, already applied to income)
-        # Priority 2: HSA  (scheduled window draw, not gap-dependent)
-        # Priority 3: IRA elective (gross-up; draws down pre-tax before forced RMDs grow)
-        # Priority 4: Taxable/trust (above reserve floor; pro-rata by spouse/member)
-        # Priority 5: Roth (tax-free last resort; maximise tax-free growth)
-        # Priority 6: Home equity tap
+        _step_hsa_draws(run, st, yf, tx)
 
-        buf_yrs = liquidity_buffer_years_for_year(c, year)
+        _step_pretax_and_taxable_draws(run, st, yf, tx)
 
-        # ── Priorities 1b + 2: HSA priority draws (design doc Stage 10, sub-stages #1-#2) ──
-        _hsa_priority = _apply_hsa_priority_draws(
-            c, bal, row,
-            year=year, medical_expense_yr=tx.medical_expense_yr,
-            hsa_bank_balance=st.hsa_bank_balance, gap=tx.gap, spend=yf.spend,
-        )
-        tx.gap = _hsa_priority.gap
-        st.hsa_bank_balance = _hsa_priority.hsa_bank_balance
-        cl_hsa_wd = _hsa_priority.cl_hsa_wd
-        yf.hsa_wd = _hsa_priority.hsa_wd
+        _step_investment_tax(run, st, yf, tx)
 
-        # ── HSA-reimbursement medical-deduction correction (design doc Stage 10, sub-stage #3) ──
-        # See withdrawal_cascade_hsa_reimbursement_correction.py's
-        # apply_hsa_reimbursement_correction docstring for the full
-        # rationale, including the load-bearing positional precondition
-        # (must run after Priority 2, before Priority 3) and the two
-        # historical regression bugs this exact position guards against.
-        _hsa_reimb = _apply_hsa_reimbursement_correction(
-            row, year=year, filing=st.filing_status, hsa_wd=yf.hsa_wd,
-            medical_expense_yr=tx.medical_expense_yr, medical_ded=tx.medical_ded, agi=tx.agi,
-            item_ded=tx.item_ded, ded=tx.ded, std_ded=tx.std_ded, qbi_ded=tx.qbi_ded, qbi_elig=c['qbi_elig'],
-            fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
-            home_sale_ltcg_tax=tx.home_sale_ltcg_tax, taxable_inc=tx.taxable_inc,
-            total_tax_pre_niit=tx.total_tax_pre_niit, total_tax=tx.total_tax, gap=tx.gap,
-            total_spend_need=yf.total_spend_need, other_cash_need_yr=yf.other_cash_need_yr,
-            brk_inf=c['brk_inf'], compute_fed_tax_fn=run.compute_fed_tax_path,
-            other_fixed_tax=tx.other_fixed_tax,
-        )
-        tx.gap = _hsa_reimb.gap
-        tx.fed_tax = _hsa_reimb.fed_tax
-        tx.taxable_inc = _hsa_reimb.taxable_inc
-        tx.total_tax_pre_niit = _hsa_reimb.total_tax_pre_niit
-        tx.total_tax = _hsa_reimb.total_tax
-        tx.item_ded = _hsa_reimb.item_ded
-        tx.ded = _hsa_reimb.ded
-        tx.medical_ded = _hsa_reimb.medical_ded
+        _step_final_pretax_draw(run, st, yf, tx)
 
-        yf.early_dist_fn = run.early_dist_tax_fn_for_year(year)
-        # ── Priority 3: Pre-tax elective withdrawal (design doc Stage 10, sub-stage #4) ──
-        yf.priority3 = _apply_priority_3_pretax_elective(
-            c, bal, row,
-            year=year, filing=st.filing_status, gap=tx.gap, agi=tx.agi, taxable_inc=tx.taxable_inc,
-            fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
-            total_tax_pre_niit=tx.total_tax_pre_niit, irmaa_magi_current=tx.irmaa_magi_current,
-            retirement_dist=tx.retirement_dist, rmd_h=yf.rmd_h, rmd_w=yf.rmd_w, spend=yf.spend,
-            ss_taxable=tx.ss_taxable, earned_net=tx.earned_net, note_int_yr=yf.note_int_yr,
-            portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
-            nonqual_ann=tx.nonqual_ann, roth_conv=yf.roth_conv, h_over_65=tx.h_over_65,
-            brk_inf=c['brk_inf'], inflate_brackets_fn=run.inflate_brackets_path,
-            ira_elective_tax_delta_fn=run.ira_elective_ordinary_tax_delta,
-            other_fixed_tax=tx.other_fixed_tax,
-            early_dist_tax_fn=yf.early_dist_fn,
-        )
-        tx.gap = yf.priority3.gap
-        tx.agi = yf.priority3.agi
-        tx.taxable_inc = yf.priority3.taxable_inc
-        tx.fed_tax = yf.priority3.fed_tax
-        tx.state_tax = yf.priority3.state_tax
-        tx.total_tax_pre_niit = yf.priority3.total_tax_pre_niit
-        tx.irmaa_magi_current = yf.priority3.irmaa_magi_current
-        yf.ira_wd = yf.priority3.ira_wd
-        yf.h_ira_elective = yf.priority3.h_ira_elective
-        yf.w_ira_elective = yf.priority3.w_ira_elective
-        yf.pretax_by_account = yf.priority3.pretax_by_account
-        yf.ira_tax_true_up_iterations = yf.priority3.ira_tax_true_up_iterations
-        # Reused unchanged by Priority 4b (sub-stage #7) below -- only ever
-        # computed here, when this sub-stage's own `gap > 0` guard fires.
-        yf.top_24_yr = yf.priority3.top_24_yr
-        yf.irmaa_thr_yr = yf.priority3.irmaa_thr_yr
-        yf.marg = yf.priority3.marg
-        yf.ira_taxable_inc_orig = yf.priority3.ira_taxable_inc_orig
-        yf.ira_retirement_dist_orig = yf.priority3.ira_retirement_dist_orig
-
-        # ── Priority 4: Taxable/trust withdrawal (design doc Stage 10, sub-stage #5) ──
-        _taxable_trust = _apply_taxable_trust_withdrawal(
-            c, bal, row, year=year, gap=tx.gap, spend=yf.spend, emit=emit,
-        )
-        tx.gap = _taxable_trust.gap
-        yf.trust_wd = _taxable_trust.trust_wd
-        yf.ht_wd = _taxable_trust.ht_wd
-        yf.wt_wd = _taxable_trust.wt_wd
-        yf.trust_by_account = _taxable_trust.trust_by_account
-
-        # ── LTCG/NIIT fixed-point funding on taxable withdrawals ────────────
-        # A taxable draw can create LTCG and NIIT; paying those taxes can in turn
-        # require another taxable draw.  Earlier versions added the first LTCG/
-        # NIIT result to the gap and let the next bucket fund it, which subtly
-        # shifted depletion into pre-tax/Roth.  This bounded loop re-solves the
-        # taxable-draw/investment-tax coupling before moving on.
-        # (design doc Stage 10, sub-stage #6 -- see
-        # withdrawal_cascade_investment_tax.py's apply_investment_tax_cascade
-        # docstring, and cap_loss_carryforward's threading note on
-        # WithdrawalCascadeInvestmentTaxResult specifically.)
-        def _aca_ptc_with_gain(extra_magi, _agi=tx.agi + tx.sale_gain_in_agi):
-            return _gain_stacking.aca_ptc_with_gain(c, year, extra_magi, _agi, yf.portfolio_tax_exempt, tx.ss_total,
-                                                    tx.ss_taxable, yf.bridge_people)
-
-        def _ss_extra_from_gain(extra_gain, _non_ss=tx.agi - tx.ss_taxable + tx.sale_gain_in_agi):
-            return _gain_stacking.ss_extra_from_gain(tx.ss_total, _non_ss, extra_gain, yf.portfolio_tax_exempt, st.filing_status)
-
-        _inv_tax = _apply_investment_tax_cascade(
-            c, bal, bal_basis_free, row,
-            year=year, gap=tx.gap, agi=tx.agi + tx.sale_gain_in_agi, taxable_inc=tx.taxable_inc, filing=st.filing_status,
-            total_tax_pre_niit=tx.total_tax_pre_niit, total_spend_need=yf.total_spend_need,
-            other_cash_need_yr=yf.other_cash_need_yr,
-            home_sale_ltcg_tax=tx.home_sale_ltcg_tax, home_sale_ltcg_gain=tx.home_sale_ltcg_gain,
-            niit=tx.niit, cap_loss_carryforward=st.cap_loss_carryforward,
-            trust_wd=yf.trust_wd, ht_wd=yf.ht_wd, wt_wd=yf.wt_wd, trust_by_account=yf.trust_by_account,
-            note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
-            portfolio_qualified=yf.portfolio_qualified, spend=yf.spend, emit=emit,
-            bracket_factor_fn=run.bracket_factor_for_year, compute_fed_tax_fn=run.compute_fed_tax_path,
-            aca_ptc_fn=_aca_ptc_with_gain if yf.bridge_people > 0 else None,
-            ss_extra_fn=_ss_extra_from_gain if tx.ss_total > 0 else None,
-            # The stage-9 state base carries no capital gain: the cascade adds state tax on the
-            # year's net gain (home sale, ledger, brokerage draws), stacked above the rental sale's
-            # long-term gain, which apply_sale_tax already state-taxed.
-            # The stacked (short-term / collectible) gains were state-taxed on that same base, so they sit
-            # under this gain too.
-            state_gain_tax_fn=(lambda g, _b=tx.state_investment_inc + tx.rental_state_taxed_gain
-                               + tx.stack_gains.stacked_gain:
-                               tx.state_tax_at(_b + g) - tx.state_tax_at(_b)),
-            state_taxed_gain_already=tx.rental_state_taxed_gain,
-            # Schedule D: long-term gain is stacked on all ordinary income, the stacked gains included.
-            ltcg_stack_extra=tx.stack_gains.stacked_gain,
-        )
-        tx.gap = _inv_tax.gap
-        tx.ltcg_gain = _inv_tax.ltcg_gain
-        tx.ltcg_tax = _inv_tax.ltcg_tax
-        tx.niit = _inv_tax.niit
-        tx.tlh_ordinary_credit = _inv_tax.tlh_ordinary_credit
-        st.cap_loss_carryforward = _inv_tax.cap_loss_carryforward
-        yf.trust_wd = _inv_tax.trust_wd
-        yf.ht_wd = _inv_tax.ht_wd
-        yf.wt_wd = _inv_tax.wt_wd
-        yf.trust_by_account = _inv_tax.trust_by_account
-        tx.total_tax = _inv_tax.total_tax
-        investment_tax_iterations = _inv_tax.investment_tax_iterations
-        investment_tax_funded_by_taxable = _inv_tax.investment_tax_funded_by_taxable
-        # WI-024 phase 2 (Social Security): extra taxable benefit caused by the brokerage
-        # gain, and the ordinary tax on it, kept through every later recombination.
-        tx.ss_gain_extra = _inv_tax.ss_extra_taxable
-        if tx.ss_gain_extra > 0:
-            tx.total_tax_pre_niit += _inv_tax.ss_extra_tax
-            tx.other_fixed_tax += _inv_tax.ss_extra_tax
-            tx.ss_taxable += tx.ss_gain_extra
-            row['ss_taxable'] = tx.ss_taxable
-            row['ss_extra_taxable_from_brokerage_gain'] = tx.ss_gain_extra
-            row['ss_extra_tax_from_brokerage_gain'] = _inv_tax.ss_extra_tax
-        # State tax on the year's capital gain: a fixed addend through every later recombination.
-        if _inv_tax.state_gain_tax > 0:
-            tx.total_tax_pre_niit += _inv_tax.state_gain_tax
-            tx.other_fixed_tax += _inv_tax.state_gain_tax
-
-        # ── Priority 4b: Final pre-tax draw before any Roth withdrawal ───────
-        # (design doc Stage 10, sub-stage #7 -- near-duplicate of sub-stage
-        # #4 above; see withdrawal_cascade_ira_true_up.py's
-        # apply_priority_4b_final_pretax_draw docstring)
-        _priority4b = _apply_priority_4b_final_pretax_draw(
-            c, bal, row,
-            year=year, filing=st.filing_status, gap=tx.gap, agi=tx.agi, taxable_inc=tx.taxable_inc,
-            fed_tax=tx.fed_tax, state_tax=tx.state_tax, payroll_tax=yf.payroll_tax, irmaa_yr=tx.irmaa_yr,
-            total_tax_pre_niit=tx.total_tax_pre_niit, ltcg_tax=tx.ltcg_tax, niit=tx.niit,
-            tlh_ordinary_credit=tx.tlh_ordinary_credit, total_spend_need=yf.total_spend_need,
-            other_cash_need_yr=yf.other_cash_need_yr, irmaa_magi_current=tx.irmaa_magi_current,
-            retirement_dist=tx.retirement_dist, rmd_h=yf.rmd_h, rmd_w=yf.rmd_w, spend=yf.spend,
-            ss_taxable=tx.ss_taxable, earned_net=tx.earned_net, note_int_yr=yf.note_int_yr,
-            portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
-            nonqual_ann=tx.nonqual_ann, roth_conv=yf.roth_conv, h_over_65=tx.h_over_65,
-            ira_wd=yf.ira_wd, h_ira_elective=yf.h_ira_elective, w_ira_elective=yf.w_ira_elective,
-            pretax_by_account=yf.pretax_by_account, ira_tax_true_up_iterations=yf.ira_tax_true_up_iterations,
-            top_24_yr=yf.top_24_yr, irmaa_thr_yr=yf.irmaa_thr_yr, marg=yf.marg,
-            ira_taxable_inc_orig=yf.ira_taxable_inc_orig, ira_retirement_dist_orig=yf.ira_retirement_dist_orig,
-            brk_inf=c['brk_inf'], inflate_brackets_fn=run.inflate_brackets_path,
-            ira_elective_tax_delta_fn=run.ira_elective_ordinary_tax_delta,
-            other_fixed_tax=tx.other_fixed_tax,
-            early_dist_tax_fn=yf.early_dist_fn,
-            early_dist_tax_in=yf.priority3.early_dist_tax,
-        )
-        tx.gap = _priority4b.gap
-        tx.agi = _priority4b.agi
-        tx.taxable_inc = _priority4b.taxable_inc
-        tx.fed_tax = _priority4b.fed_tax
-        tx.state_tax = _priority4b.state_tax
-        tx.total_tax_pre_niit = _priority4b.total_tax_pre_niit
-        tx.total_tax = _priority4b.total_tax
-        tx.irmaa_magi_current = _priority4b.irmaa_magi_current
-        # WI-024 phase 1 / FIN-001: the net gain realized by selling taxable
-        # (brokerage) holdings in the cascade is part of AGI, hence of IRMAA MAGI
-        # (read two years later by the lookback). Net of the capital-loss usage
-        # against gains, and excluding the home/rental sale gain already added
-        # above (``sale_gain_in_agi``). IRMAA only: NIIT, ACA and Social Security
-        # taxation (phase 2) are deliberately unchanged. ``agi`` is not changed.
-        _brokerage_gain = max(0.0, float(tx.ltcg_gain or 0.0))
-        _brokerage_used = min(max(0.0, float(row.get('cap_loss_used') or 0.0)), _brokerage_gain)
-        _brokerage_net_gain = max(0.0, _brokerage_gain - _brokerage_used - tx.sale_gain_in_agi)
-        if tx.ss_gain_extra > 0:
-            tx.irmaa_magi_current += tx.ss_gain_extra
-            row['agi'] = row['agi'] + tx.ss_gain_extra
-            row['irmaa_magi_current'] = tx.irmaa_magi_current
-        if _brokerage_net_gain > 0:
-            tx.irmaa_magi_current += _brokerage_net_gain
-            row['irmaa_magi_current'] = tx.irmaa_magi_current
-            row['brokerage_gain_in_irmaa_magi'] = _brokerage_net_gain
-        yf.ira_wd = _priority4b.ira_wd
-        yf.h_ira_elective = _priority4b.h_ira_elective
-        yf.w_ira_elective = _priority4b.w_ira_elective
-        yf.pretax_by_account = _priority4b.pretax_by_account
-        yf.ira_tax_true_up_iterations = _priority4b.ira_tax_true_up_iterations
-        if _priority4b.early_dist_tax > 0.0:
-            row['early_dist_tax'] = _priority4b.early_dist_tax
-        if yf.rental_year is not None:
-            # The elective draws above sit under the unrecaptured 1250 gain in
-            # the stack, so re-cap it at the converged taxable income.
-            _cap_delta = _rental.true_up_1250_cap(
-                row, yf.rental_year, run.rental_book, year=year, filing=st.filing_status, taxable_inc=tx.taxable_inc,
-                fed_brackets=run.fed_brackets_path(year, st.filing_status), compute_fed_tax_fn=run.ordinary_fed_tax_path,
-                qualified_dividends=yf.portfolio_qualified)
-            if _cap_delta:
-                tx.total_tax_pre_niit += _cap_delta
-                tx.total_tax += _cap_delta
-                tx.gap += _cap_delta
-                row['total_tax'] = tx.total_tax
-                row['total_cash_need'] = yf.total_spend_need + tx.total_tax + yf.other_cash_need_yr
-        if tx.stack_gains.stacked_gain > 0:
-            # The elective draws sized above sit under the collectible / short-term gain in the stack: re-tax it at
-            # the converged taxable income (as the rental 1250 cap is), and fund the difference.
-            _oa_delta = tx.oa_stacked_tax(tx.taxable_inc, tx.agi).total - tx.stack_tax_total
-            if abs(_oa_delta) > 1e-9:
-                tx.stack_tax_total += _oa_delta
-                if tx.oa_gains.items:
-                    row['other_asset_sale_stacked_tax'] = tx.stack_tax_total * (1.0 - tx.note_stack_share)
-                if tx.note_gains.total > 0:
-                    row['note_gain_stacked_tax'] = tx.stack_tax_total * tx.note_stack_share
-                tx.other_fixed_tax += _oa_delta
-                tx.total_tax_pre_niit += _oa_delta
-                tx.total_tax += _oa_delta
-                tx.gap += _oa_delta
-                row['total_tax'] = tx.total_tax
-                row['total_cash_need'] = yf.total_spend_need + tx.total_tax + yf.other_cash_need_yr
-
-        if tx.sale_gain_in_agi > 0:
-            # Reported AGI = the ordinary-income AGI the brackets ran on + the sale gain.
-            row['agi_ordinary'] = row['agi']
-            row['agi'] = row['agi'] + tx.sale_gain_in_agi
-        if tx.stack_gains.stacked_gain > 0:
-            # The collectible / short-term gain is income too (taxed above as a fixed amount, not in the brackets).
-            row.setdefault('agi_ordinary', row['agi'])
-            row['agi'] = row['agi'] + tx.stack_gains.stacked_gain
-
-        (tx.char, st.daf_deduction_carryforward, tx.daf_deduction_yr, tx.ded, tx.fed_tax, tx.gap, st.hsa_bank_balance, yf.hsa_wd,
-         tx.item_ded, tx.taxable_inc, tx.total_tax) = _year_daf_makeup_and_final_sweep(
-            _compute_fed_tax_path=run.compute_fed_tax_path, agi=tx.agi, bal=bal, c=c, char=tx.char,
-            daf_agi_limit=tx.daf_agi_limit, daf_agi_limit_pct=tx.daf_agi_limit_pct,
-            daf_deduction_carryforward=st.daf_deduction_carryforward, daf_deduction_yr=tx.daf_deduction_yr,
-            ded=tx.ded, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, gap=tx.gap, hsa_bank_balance=st.hsa_bank_balance,
-            hsa_wd=yf.hsa_wd, item_ded=tx.item_ded, other_cash_need_yr=yf.other_cash_need_yr, qbi_ded=tx.qbi_ded,
-            row=row, spend=yf.spend, std_ded=tx.std_ded, taxable_inc=tx.taxable_inc,
-            total_spend_need=yf.total_spend_need, total_tax=tx.total_tax, year=year)
-        st.amt_credit_carry, tx.total_tax = _year_post_pass_and_net_worth(
-            _compute_fed_tax_path=run.compute_fed_tax_path, _equity_events=yf.equity_events,
-            _equity_on=run.equity_on, _irmaa_tier_path=run.irmaa_tier_path, agi=tx.agi,
-            amt_credit_carry=st.amt_credit_carry, autos_val=st.autos_value, bal=bal, c=c, cst_balance=st.cst_balance,
-            ded=tx.ded, earned_net=tx.earned_net, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, h_alive=yf.h_alive,
-            h_over_65=tx.h_over_65, home_equity=yf.home_equity, home_val=st.home_value, ira_wd=yf.ira_wd,
-            irmaa_magi_current=tx.irmaa_magi_current, mort_bal_yr=yf.mort_bal_yr, n_medicare=tx.n_medicare,
-            nonqual_ann=tx.nonqual_ann, note_bal=st.note_balance, note_int_yr=yf.note_int_yr,
-            portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
-            portfolio_tax_exempt=yf.portfolio_tax_exempt, retirement_dist=tx.retirement_dist, roth_conv=yf.roth_conv,
-            row=row, rows=rows, ss_taxable=tx.ss_taxable, ss_total=tx.ss_total, startup=st.startup_value,
-            taxable_inc=tx.taxable_inc, total_tax=tx.total_tax, w_alive=yf.w_alive, year=year)
+        _step_daf_makeup_and_final_sweep(run, st, yf, tx)
+        _step_post_pass(run, st, yf, tx)
     return rows
