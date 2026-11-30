@@ -1,6 +1,6 @@
 # Security model
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 Audience: the owner and external auditors. The trust boundaries, the positive controls, the authoritative
 finding register with its status, the remediation status, recorded decisions and the review's limitations.
 
@@ -141,6 +141,20 @@ Tests added in wave 1: `test_trends_guest_view_only_contract`, `test_trends_bala
 **Owner check (SEC-08), elevated PowerShell on the server host:** `& $PY -m src.gateway.ops key check --config <gateway.json>` (safe: `sealed with DPAPI: yes`, `only the expected accounts can read it`, exit 0; unsafe: a `PROBLEM:` line or `plain file`). Then `Get-Content <key file> -TotalCount 1` must show `RPSEAL1`, never a base64 line. From a non-administrator account (`runas /user:<worker account> powershell`) `Get-Content <key file>` must be denied, and copying the sealed file to another machine and running `ops key check` there must say the sealed key cannot be opened. After `key rotate` and a service restart, `ops backup verify --archive <an archive made before the rotation>` must still print OK. Unsafe: verify fails with a wrong-key error.
 
 **Owner check (SEC-02/03), PowerShell, elevated, on the server host after deploying; use a throw-away user:** the junction tests of section 9.2 now exercise the open-handle check. Run steps 2 to 4 of 9.2 again. Safe: the backup report (`python -m src.gateway.ops backup run` output, or the `errors` in the archive manifest) says `link inside the workspace, skipped` and nothing is written under `victim`. The `acl setup` refusal is covered by tests (`tests/test_gateway_acl_setup_guard_regression.py`) and is not worth running on the live server: with the service running and a user folder holding files, `acl setup` without `--workers-stopped` stops before changing anything ("N user folder(s) have files and their workers may be running ... Nothing was changed"); with the service stopped and `--workers-stopped` it runs. (A first version of the guard refused only at the user-folder step, after the data-root and users-folder resets, which recurse into every user folder; it now refuses first.) Unsafe: files appear under `victim` during the race loop of 9.2 step 4.
+
+### 6b. Plan links (Wave 6, 2026-11-30)
+
+The owner can give one remote member a plan from the server host (`src/gateway/plan_links.py`; admin console routes `/api/auth/admin/console/plan-links`, `/plan-links/set`, `/plan-links/clear`).
+
+| Question | Decision |
+|---|---|
+| Copy or pointer? | **Copy.** The owner places `.rpx` files in `<data-root>\linkable_plans`. Linking copies the chosen file into the member's own workspace as `saved_plans\linked_plan.rpx`, verified by SHA-256 after the copy. A pointer would break workspace confinement (every worker path goes through `confine_path` / the registry's workspace check) and would let two people write one SQLite file. |
+| Who can write it? | Only that member, through their own worker. The owner's source file is read once by the gateway and never written. No other member's workspace is touched, and no worker can reach `linkable_plans`, which sits beside `users\`, not inside a workspace. |
+| The member's existing plan | Untouched and still listed. The worker registers the copy and makes it active at its next start (it reads `local_state\plan_link.json`), and remembers the plan that was active before. Re-linking keeps the previous copy as `linked_plan.replaced_<time>.rpx`. Removing the link takes the copy off the member's plan list and reactivates their previous plan; the file is kept, never deleted. |
+| Who can link? | Admins only, behind the gateway's admin prefix gate (session, two-factor, CSRF and Origin checks as for every console write). Viewers cannot receive a plan (they have no planner). The browser sends a file name; the server accepts only a plain `.rpx` name in that folder, refuses separators, `..`, symlinks and non-SQLite files. |
+| What is audited? | `plan linked` (file name and the first 12 hex digits of its SHA-256) and `plan unlinked` (file name), with the acting admin, the target account and the source address. Plan contents and paths are never logged. |
+
+Residual risk: the link copies whatever the owner placed in `linkable_plans`, which may be real household data. It travels only into the chosen member's workspace, which has the same protection as any other workspace (per-user Windows account and ACLs, section 9). The worker stops at link time, so any unsaved edit in that member's open planner session is lost; the console says so before linking. Tests: `tests/test_gateway_plan_links_functional.py` (admin-only access, one workspace per link, name validation, viewers refused, audit content, the worker applying and releasing only its own copy).
 
 ---
 

@@ -225,12 +225,20 @@ def main(argv: list[str] | None = None) -> int:
 
     run_startup_bootstrap()
 
+    from src.gateway.plan_links import apply_plan_link  # noqa: PLC0415 - stdlib only; changes this workspace's registry
+
+    try:
+        plan_link = apply_plan_link(workspace)
+    except Exception as exc:  # noqa: BLE001 - a bad link must not stop the planner; the user's own plan stays active
+        plan_link = "failed"
+        sys.stderr.write(f"remote worker: the linked plan was not applied: {type(exc).__name__}\n")
+
     from src.http_runtime.host_guard import assert_safe_to_bind  # noqa: PLC0415
     from src.server import create_app  # noqa: PLC0415
 
     assert_safe_to_bind("127.0.0.1", remote_mode.worker_token())
     server = _exclusive_server_class()(("127.0.0.1", 0), build_app(workspace, create_app()))
-    info = {"port": int(server.server_address[1]), "pid": os.getpid(), "provisioned": provisioned}
+    info = {"port": int(server.server_address[1]), "pid": os.getpid(), "provisioned": provisioned, "plan_link": plan_link}
     if args.port_file:
         _write_port_file(Path(args.port_file), info)
     sys.stdout.write(READY_PREFIX + json.dumps(info) + "\n")

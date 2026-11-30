@@ -9,6 +9,7 @@ The password is a throwaway test value that exists only in this temp gateway dat
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,10 @@ PASSWORD = "remote e2e test password 1"
 def main() -> int:
     base = Path(tempfile.mkdtemp(prefix="gateway_e2e_"))
     db, ready_file = base / "gateway.db", base / "ready.json"
+    # Plan links (tests/e2e_gateway/admin-console.spec.js): the shipped fictional demo plan, offered for linking.
+    linkable = base / "data" / "linkable_plans"
+    linkable.mkdir(parents=True)
+    shutil.copyfile(ROOT / "src" / "reference" / "demo_seed.rpx", linkable / "Demo household.rpx")
     store = GatewayStore(db, scrypt_n=2**12)
     now = time.time()
     uid = store.create_user("carol", "Carol", "user", PASSWORD, now=now, actor=Actor(None, "e2e"), must_change=False)
