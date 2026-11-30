@@ -125,7 +125,7 @@ export function updatePlanStateBanner() {
   }
   // Unsaved edits are never snoozed: hiding them could lose work.
   const snooze = planLoaded && !unsaved
-    ? `<button class="btn" type="button" data-on-click="snoozeNotice('planStateBanner')">Hide for a day</button>` : "";
+    ? `<button class="btn" type="button" data-on-click="snoozeNotice('planStateBanner')">Remind me tomorrow</button>` : "";
   el.className = cls;
   el.innerHTML = `<div><b>${esc(title)}</b><span>${esc(detail)}</span></div><div class="plan-state-actions"><span>${esc(planSource || "Local database")}</span>${action}${snooze}</div>`;
   layoutStatusRegion();
@@ -388,7 +388,7 @@ export function renderSteps() {
   updateUnsaved();
 }
 Object.assign(window, {
-  layoutStatusRegion, overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
+  overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
   reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice, toggleStatusMore });

@@ -307,7 +307,7 @@ export function rothGuardrailPanelHtml(g, ctx) {
     })
     .join("");
   return (
-    `<div id="rothGuardrailPanel" class="rg-panel" data-help-section="roth_conversion.guardrails"><div class="group-title">Conversion guardrails — from the last build</div>` +
+    `<div id="rothGuardrailPanel" class="rg-panel" data-help-section="roth_conversion.guardrails"><div class="group-title">Conversion guardrails — from the last build ${window.RPHelp?.sectionButtonHtml("roth_conversion.guardrails") || ""}</div>` +
     `<div class="rg-bar-top"><label>Plan year <select aria-label="Plan year" data-on-change="rothGuardrailSetYear(this.value)">${yearOpts}</select></label>` +
     `<button class="btn" type="button" aria-pressed="${ctx.manual ? "false" : "true"}" data-on-click="rothGuardrailAuto()">Auto-sort by dollars</button>` +
     `<span class="rg-note">${ctx.manual ? "Using your order." : "Sorted by dollars, lowest first."}</span></div>` +

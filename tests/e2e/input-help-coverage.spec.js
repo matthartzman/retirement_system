@@ -9,11 +9,14 @@
 //   (`[data-help-section-btn]`), or in a container that carries its own help opener
 //   (`[aria-controls="helpPanel"]`) for the controls inside it (`[data-help-scope]`).
 import { test, expect } from './fixtures.js';
-import { openCurrentPlan } from './helpers.js';
+import { ensureWorkbookBuilt, openCurrentPlan } from './helpers.js';
 
 test('every rendered input on every step has a help control', async ({ page }) => {
-  test.setTimeout(240_000);
+  // Built-only panels (Results Explorer tools, strategy levers) render inputs only after a build, so
+  // build first: the check must not depend on whether another spec built on this worker.
+  test.setTimeout(420_000);
   await openCurrentPlan(page);
+  await ensureWorkbookBuilt(page);
   const stepIds = await page.locator('[data-step-id]').evaluateAll((els) =>
     [...new Set(els.map((el) => el.getAttribute('data-step-id')))],
   );

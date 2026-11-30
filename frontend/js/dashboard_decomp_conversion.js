@@ -2,6 +2,7 @@
 // needs the one-time conversion, a check (dry run), progress, the verified result and, when a
 // check blocked it, the differing key NAMES with the choices the 10.3 safeguard allows. Nothing
 // converts by itself. Helpers are bare globals; loadAll() calls refreshConversionNotice().
+import { layoutStatusRegion } from "./dashboard_decomp_step_stats.js";
 let conversionState = null;
 let conversionBusy = false;
 let conversionDismissed = (() => { try { return localStorage.getItem("conversionNoticeDismissed") === "1"; } catch (e) { return false; } })();
@@ -79,7 +80,7 @@ export function conversionNoticeHtml(state, busy) {
 export function renderConversionNotice() {
   const host = document.getElementById("conversionNotice");
   if (host) host.innerHTML = conversionNoticeHtml(conversionState, conversionBusy);
-  if (typeof window.layoutStatusRegion === "function") window.layoutStatusRegion();
+  layoutStatusRegion();
 }
 
 export async function refreshConversionNotice() {

@@ -3144,31 +3144,31 @@ function fieldConnection(row) {
 }
 // The "likely impact" sentence, one per kind of field, in plain words (system review 2026-11-28,
 // W2-02 follow-up). It follows the field's own curated impact text.
-const IMPACT_BY_KIND = {
-  cost: "A higher amount leaves less money each year and less at the end of the plan. A lower amount does the opposite.",
-  gain: "A higher amount means more money to spend and more left at the end, though it can raise your taxes.",
-  money: "Rebuild the plan after a change to see how much the results move.",
-  percent: "A higher rate makes this effect bigger. A lower rate makes it smaller.",
-  yesno: "Yes turns this on in the plan and No turns it off. Rebuild to see the change.",
-  year: "A different year moves when this starts or stops in the plan.",
-  choice: "Each choice changes how the plan handles this. Rebuild to compare them.",
-  other: "Rebuild the plan after a change to see what it moves.",
-};
-function impactKind(row) {
-  const kind = valueKind(row), l = norm(row.label), type = String(row.schema?.type || "").toLowerCase();
-  if (kind === "currency") {
-    if (hasAny(l, ["expense", "spending", "premium", "tax", "mortgage", "debt", "liability", "cost", "fee"])) return "cost";
-    if (hasAny(l, ["income", "salary", "benefit", "asset", "balance", "value", "contribution"])) return "gain";
-    return "money";
-  }
-  if (kind === "percent" || kind === "percent_fraction") return "percent";
-  if (type === "boolean" || /^(yes\/no|true\/false)$/i.test(String(row.units || ""))) return "yesno";
-  if (type === "choice") return "choice";
-  if (isDateField(row) || type === "year" || l.endsWith("_year")) return "year";
-  return "other";
-}
 function fieldLikelyImpact(row, g) {
-  return [g.impact, IMPACT_BY_KIND[impactKind(row)], g.consider].filter(Boolean).join(" ");
+  const IMPACT_BY_KIND = {
+    cost: "A higher amount leaves less money each year and less at the end of the plan. A lower amount does the opposite.",
+    gain: "A higher amount means more money to spend and more left at the end, though it can raise your taxes.",
+    money: "Rebuild the plan after a change to see how much the results move.",
+    percent: "A higher rate makes this effect bigger. A lower rate makes it smaller.",
+    yesno: "Yes turns this on in the plan and No turns it off. Rebuild to see the change.",
+    year: "A different year moves when this starts or stops in the plan.",
+    choice: "Each choice changes how the plan handles this. Rebuild to compare them.",
+    other: "Rebuild the plan after a change to see what it moves.",
+  };
+  const kind = (() => {
+    const vk = valueKind(row), l = norm(row.label), type = String(row.schema?.type || "").toLowerCase();
+    if (vk === "currency") {
+      if (hasAny(l, ["expense", "spending", "premium", "tax", "mortgage", "debt", "liability", "cost", "fee"])) return "cost";
+      if (hasAny(l, ["income", "salary", "benefit", "asset", "balance", "value", "contribution"])) return "gain";
+      return "money";
+    }
+    if (vk === "percent" || vk === "percent_fraction") return "percent";
+    if (type === "boolean" || /^(yes\/no|true\/false)$/i.test(String(row.units || ""))) return "yesno";
+    if (type === "choice") return "choice";
+    if (isDateField(row) || type === "year" || l.endsWith("_year")) return "year";
+    return "other";
+  })();
+  return [g.impact, IMPACT_BY_KIND[kind], g.consider].filter(Boolean).join(" ");
 }
 async function fetchWithTimeout(url, opts = {}, timeoutMs = 1200) {
   const controller = new AbortController();
@@ -3732,29 +3732,29 @@ Object.assign(window, {
   fieldFinderCategoryOrder, fieldLabelNoteHtml, fieldLikelyImpact, fieldSizeClass, fieldTooltipHtml,
   fieldTooltipPreview, finiteOrNull, focusYtdAccountMoney, focusableEntries, getStrategyTab,
   groupModelData, hideSpendingModelLoadOverlay, hideUnusedTemplateCategories, hideYtdLoadOverlay,
-  humanizeGroupKey, impactKind, leverPctPoints, loadCanonicalGlossary, loadDetailedResults,
-  makeYtdAccountRow, mergeDetailedSheetMeta, moneyNegativeClass, moveToNextEntry,
-  normalizePlanningCaseRunType, normalizePlanningCaseSource, normalizeValueForSave,
-  noteSessionFieldChange, noteSpecialSessionChange, numberDisplayDecimals, openExitModal,
-  openNavDrawer, openNextCollapsedSectionFrom, optionalModuleState, pageHelp, pageSaveMode,
-  pageSaveModeHtml, pageStatusHtml, parseCsvLine, parseDollarLike, percentDisplayDecimals,
-  percentRaw, personCellInput, personNickPlaceholder, personTokenLabel, planningCaseActiveId,
-  planningCaseAdopt, planningCaseArchive, planningCaseBaseSnapshotId, planningCaseCardsHtml,
-  planningCaseCreate, planningCaseDelete, planningCaseId, planningCaseMatrixHtml,
-  planningCaseMetricSummary, planningCaseNowIso, planningCaseOverrideFromRow,
-  planningCaseOverrideTable, planningCaseOverridesForSource, planningCaseReadAll,
-  planningCaseSaveAll, planningCaseSourceButtons, planningWorkbenchBuildImpactHtml,
-  planningWorkbenchStressSelectorHtml, primaryActionForStep, promotePlanningCase,
-  recoverPriorSpendingBudget, recoverYtdAccountSetup, rememberBuildCompare, renderAssetsCashReserves,
-  renderDetailedResultsNav, renderDetailedResultsProgressTick, renderEstateWithAnnuityLink,
-  renderFieldFinderGroups, renderHouseholdPeople, renderMeta, renderNav,
-  renderSpendingDashboardOrLoad, renderSpendingWorkflowBanner, renderStrategyTabs,
-  renderWithdrawalOrderTable, renderWorkspaceSubtabsNav, resetAllocationPreview,
-  restoreGroupBudgetModes, restoreWorkbookViewState, revertLastBuildChanges, rollForwardYtdAccounts,
-  rowConfigValue, rowIsRetirementWellness, saveAndExit, saveChanges, saveValueForRow,
-  saveYtdAccountSetup, saveYtdPending, scenarioRowKeyFromParts, sectionFlagEnabled,
-  setAllDetailColumnGroups, setCombinedSearch, setDetailedResultSheet, setDetailedResultsNavOpen,
-  setNavSearch, setPlanningCaseActive, setSearchScope, setStrategyTab, showPlanDataFileManifest,
+  humanizeGroupKey, leverPctPoints, loadCanonicalGlossary, loadDetailedResults, makeYtdAccountRow,
+  mergeDetailedSheetMeta, moneyNegativeClass, moveToNextEntry, normalizePlanningCaseRunType,
+  normalizePlanningCaseSource, normalizeValueForSave, noteSessionFieldChange,
+  noteSpecialSessionChange, numberDisplayDecimals, openExitModal, openNavDrawer,
+  openNextCollapsedSectionFrom, optionalModuleState, pageHelp, pageSaveMode, pageSaveModeHtml,
+  pageStatusHtml, parseCsvLine, parseDollarLike, percentDisplayDecimals, percentRaw, personCellInput,
+  personNickPlaceholder, personTokenLabel, planningCaseActiveId, planningCaseAdopt,
+  planningCaseArchive, planningCaseBaseSnapshotId, planningCaseCardsHtml, planningCaseCreate,
+  planningCaseDelete, planningCaseId, planningCaseMatrixHtml, planningCaseMetricSummary,
+  planningCaseNowIso, planningCaseOverrideFromRow, planningCaseOverrideTable,
+  planningCaseOverridesForSource, planningCaseReadAll, planningCaseSaveAll,
+  planningCaseSourceButtons, planningWorkbenchBuildImpactHtml, planningWorkbenchStressSelectorHtml,
+  primaryActionForStep, promotePlanningCase, recoverPriorSpendingBudget, recoverYtdAccountSetup,
+  rememberBuildCompare, renderAssetsCashReserves, renderDetailedResultsNav,
+  renderDetailedResultsProgressTick, renderEstateWithAnnuityLink, renderFieldFinderGroups,
+  renderHouseholdPeople, renderMeta, renderNav, renderSpendingDashboardOrLoad,
+  renderSpendingWorkflowBanner, renderStrategyTabs, renderWithdrawalOrderTable,
+  renderWorkspaceSubtabsNav, resetAllocationPreview, restoreGroupBudgetModes,
+  restoreWorkbookViewState, revertLastBuildChanges, rollForwardYtdAccounts, rowConfigValue,
+  rowIsRetirementWellness, saveAndExit, saveChanges, saveValueForRow, saveYtdAccountSetup,
+  saveYtdPending, scenarioRowKeyFromParts, sectionFlagEnabled, setAllDetailColumnGroups,
+  setCombinedSearch, setDetailedResultSheet, setDetailedResultsNavOpen, setNavSearch,
+  setPlanningCaseActive, setSearchScope, setStrategyTab, showPlanDataFileManifest,
   showSpendingModelLoadOverlay, showYtdLoadOverlay, sleep, startDetailedResultsProgress,
   stepHelpLinkHtml, stepIdForRow, stepSearchText, stopDetailedResultsProgress, stressHomeSaleYearRow,
   stripUiLabelPrefix, summaryFromApiPayload, takeBuildSnapshot, toggleDetailColGroup,
