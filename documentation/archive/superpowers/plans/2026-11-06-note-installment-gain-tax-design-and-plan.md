@@ -6,7 +6,7 @@ Date: 2026-11-06. Decisions confirmed by the user in chat the same day (section 
 
 ## 1. Intent and decisions
 
-The RedMane Note was received for stock the household sold. Each principal payment is partly a return of
+The Quillfeather Note was received for stock the household sold. Each principal payment is partly a return of
 basis and partly capital gain, reported each year on Form 8949 under the installment method. The plan today
 treats all principal as tax-free, so it under-taxes 2026–2033 by roughly $51.8K of gain a year.
 
@@ -104,7 +104,7 @@ The parser adds to each note item:
 ```
 total = st_proceeds + lt_proceeds
 if total <= 0: no gain modeled (st_share = lt_share = 0)
-st_share = st_proceeds / total             # 0.180 for RedMane
+st_share = st_proceeds / total             # 0.180 for Quillfeather
 lt_share = lt_proceeds / total             # 0.820
 st_gain_ratio = max(0, st_proceeds - st_basis) / st_proceeds   (0 if st_proceeds == 0)   # 1.000
 lt_gain_ratio = max(0, lt_proceeds - lt_basis) / lt_proceeds   (0 if lt_proceeds == 0)   # 0.8457
@@ -151,10 +151,10 @@ interest matrix in the UI already renders whatever rows exist.
 - **Interest years outside the plan.** Interest rows for years before `plan_start` are ignored; years after it
   are read through the note's last payment year. Consumers of `note_interest` are grepped during the build and
   any 8-year assumption removed.
-- **Verification data.** A new test fixture carries the RedMane figures (section 1) and pins 2026 gains of
+- **Verification data.** A new test fixture carries the Quillfeather figures (section 1) and pins 2026 gains of
   10,671 ST / 41,111 LT and 2033 gains of 10,679 ST / 41,143 LT.
 - **The user's live plan** (user's decision, 2026-11-06): the build enters the 2025 Form 8949 figures into the
-  RedMane note (`Note 1`) of the active plan through the store layer: `st_proceeds` $10,671, `st_basis` $0,
+  Quillfeather note (`Note 1`) of the active plan through the store layer: `st_proceeds` $10,671, `st_basis` $0,
   `lt_proceeds` $48,611, `lt_basis` $7,500. The demo and frozen sample plans are not touched.
 
 ## 5. Left to the builder
@@ -178,7 +178,7 @@ total ($635,913).
 > superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Tax each year's Note Receivable installment gain (short-term at ordinary rates, long-term at LTCG
-rates) from four 8949 inputs per note, and enter the RedMane figures into the live plan.
+rates) from four 8949 inputs per note, and enter the Quillfeather figures into the live plan.
 
 **Architecture:** A small fields module owns the four plan rows (add payload + backfill, as
 `src/other_asset_tax.py` does). The parser turns them into per-note ratios. A pure projection-stage function
@@ -233,7 +233,7 @@ expected: note rows render generically).
 - [ ] **Step 1: Write failing tests**
 
 ```python
-def test_redmane_ratios():
+def test_quillfeather_ratios():
     st, lt = nit.gain_ratios(10_671, 0, 48_611, 7_500)
     assert st * 59_281.62 == pytest.approx(10_671, abs=1)
     assert lt * 59_281.62 == pytest.approx(41_111, abs=1)
@@ -288,7 +288,7 @@ def test_add_payload_and_backfill_write_four_rows():
 
 ```python
 def test_year_gains_sums_notes():                      # pure
-def test_engine_taxes_note_gain(runs):                 # RedMane-like note on baseline_balanced_couple
+def test_engine_taxes_note_gain(runs):                 # Quillfeather-like note on baseline_balanced_couple
     row = taxed[2027]
     assert row["note_gain_st"] == pytest.approx(10_671, abs=1)
     assert row["note_gain_lt"] == pytest.approx(41_111, abs=1)
@@ -325,7 +325,7 @@ def test_note_gain_in_aca_magi(runs):
 - [ ] `pytest -m "not slow" -v -rfE > <scratchpad>/pytest_fast.txt 2>&1` in the background → PASS.
 - [ ] `npm test` → PASS (no frontend change expected; confirms nothing broke).
 
-### Task 4: Enter the RedMane figures and confirm in the live plan
+### Task 4: Enter the Quillfeather figures and confirm in the live plan
 
 - [ ] Start the app once (or call the backfill directly) so Note 1 has the four rows; confirm with
   `peek_plan_data()['Note Receivable']['Note 1']`.

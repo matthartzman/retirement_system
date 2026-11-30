@@ -17,6 +17,11 @@ data-bearing zip is never written in the clear. ``--decrypt <file> <out.zip>`` r
 
 Every archive is read back (decrypted and CRC-checked) before it is accepted; ``--verify <file>`` re-checks one.
 ``--source <folder>`` backs up another folder instead of this project (a restore drill points it at a copy).
+``--also <path>`` (repeatable, data backups only) adds a plan file or folder that lives outside the source folder,
+such as an active plan kept in the user profile; it is archived under ``also/<name>``.
+``--fail-on-unreadable`` exits 3 when any file could not be read (the archive is still kept), so a scheduled run
+reports it instead of a WARNING nobody sees. ``--passphrase-stdin`` reads the passphrase from the first line of
+standard input (the weekly scheduled task, ``tools/register_weekly_backup_task.ps1``, uses it).
 
 Backup destination is resolved in this order:
   0. --dest <folder>                              (command-line override)
@@ -122,6 +127,20 @@ def iter_files(root: Path, include_data: bool = False):
             yield fpath
 
 
+def _archive_entries(source: Path, also: list[Path], include_data: bool):
+    """(file, archive name) pairs: the source tree under ``<source name>/``, then each ``--also`` path under
+    ``also/<name>/`` (a file directly, a folder walked with the data rules)."""
+    for fpath in iter_files(source, include_data=include_data):
+        yield fpath, (Path(source.name) / fpath.relative_to(source)).as_posix()
+    for extra in also:
+        if extra.is_file():
+            if not _is_sqlite_sidecar(extra):
+                yield extra, f"also/{extra.name}"
+            continue
+        for fpath in iter_files(extra, include_data=True):
+            yield fpath, (Path("also") / extra.name / fpath.relative_to(extra)).as_posix()
+
+
 def _is_sqlite(path: Path) -> bool:
     try:
         with open(path, "rb") as fh:
@@ -193,8 +212,10 @@ def decrypt_file(src: Path, dest: Path, passphrase: str) -> None:
             tmp.unlink(missing_ok=True)
 
 
-def read_passphrase(path: Path | None) -> str:
-    if path is not None:
+def read_passphrase(path: Path | None, *, stdin: bool = False) -> str:
+    if stdin:
+        value = sys.stdin.readline().strip("\r\n")
+    elif path is not None:
         value = path.read_text(encoding="utf-8").strip("\r\n")
     else:
         value = getpass.getpass("Backup passphrase: ")
@@ -245,6 +266,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--include-data", action="store_true",
                     help="also archive plan and financial data; the archive is then encrypted")
     ap.add_argument("--passphrase-file", type=Path, help="file whose first line is the passphrase (default: ask)")
+    ap.add_argument("--passphrase-stdin", action="store_true",
+                    help="read the passphrase from the first line of standard input (scheduled runs)")
+    ap.add_argument("--also", type=Path, action="append", default=[], metavar="PATH",
+                    help="with --include-data: also archive this file or folder (under also/<name>); repeatable")
+    ap.add_argument("--fail-on-unreadable", action="store_true",
+                    help="exit 3 when any file could not be read (the archive is kept)")
     ap.add_argument("--decrypt", nargs=2, metavar=("ENCRYPTED", "OUT_ZIP"), type=Path,
                     help="decrypt an encrypted backup to a zip and exit")
     ap.add_argument("--verify", type=Path, metavar="BACKUP",
@@ -254,12 +281,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dest", type=Path, default=None,
                     help="backup folder (default: RP_BACKUP_DIR, then the OneDrive folder, then the home fallback)")
     args = ap.parse_args(argv)
+    if args.also and not args.include_data:
+        print("--also needs --include-data: it adds household data, which is only ever archived encrypted.",
+              file=sys.stderr)
+        return 2
     if args.verify:
         try:
             pw = None
             if args.verify.name.endswith(".zip.enc"):
-                pw = (read_passphrase(args.passphrase_file) if args.passphrase_file
-                      else getpass.getpass("Backup passphrase: "))
+                pw = (read_passphrase(args.passphrase_file, stdin=args.passphrase_stdin)
+                      if args.passphrase_file or args.passphrase_stdin else getpass.getpass("Backup passphrase: "))
             members = verify_backup(args.verify, pw)
         except Exception as exc:  # noqa: BLE001
             print(f"Verify FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -268,8 +299,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.decrypt:
         try:
-            decrypt_file(args.decrypt[0], args.decrypt[1], read_passphrase(args.passphrase_file)
-                         if args.passphrase_file else getpass.getpass("Backup passphrase: "))
+            decrypt_file(args.decrypt[0], args.decrypt[1],
+                         read_passphrase(args.passphrase_file, stdin=args.passphrase_stdin)
+                         if args.passphrase_file or args.passphrase_stdin else getpass.getpass("Backup passphrase: "))
         except Exception as exc:  # noqa: BLE001
             print(f"Decrypt FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
             return 1
@@ -277,12 +309,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     passphrase = None
     if args.include_data:
-        if args.passphrase_file is None and not sys.stdin.isatty():
-            print("--include-data needs --passphrase-file when there is no terminal: a data backup is never written "
-                  "in the clear.", file=sys.stderr)
+        if args.passphrase_file is None and not args.passphrase_stdin and not sys.stdin.isatty():
+            print("--include-data needs --passphrase-file or --passphrase-stdin when there is no terminal: a data "
+                  "backup is never written in the clear.", file=sys.stderr)
             return 2
         try:
-            passphrase = read_passphrase(args.passphrase_file)
+            passphrase = read_passphrase(args.passphrase_file, stdin=args.passphrase_stdin)
         except (OSError, ValueError) as exc:
             print(f"Refused: {exc}", file=sys.stderr)
             return 2
@@ -290,6 +322,11 @@ def main(argv: list[str] | None = None) -> int:
     source = Path(args.source).resolve() if args.source else PROJECT_ROOT
     if not source.is_dir():
         print(f"--source is not a folder: {source}", file=sys.stderr)
+        return 2
+    also = [Path(a).resolve() for a in args.also]
+    missing = [str(a) for a in also if not a.exists()]
+    if missing:
+        print(f"--also path not found: {', '.join(missing)}", file=sys.stderr)
         return 2
     backup_dir = resolve_backup_dir(args.dest)
     backup_dir.mkdir(parents=True, exist_ok=True)
@@ -313,11 +350,10 @@ def main(argv: list[str] | None = None) -> int:
             raw, sink, target = None, None, tmp_path
         try:
             with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-                for fpath in iter_files(source, include_data=args.include_data):
+                for fpath, arc in _archive_entries(source, also, include_data=args.include_data):
                     # never include a backup-in-progress if root ever overlapped
                     if fpath == tmp_path:
                         continue
-                    arc = (Path(source.name) / fpath.relative_to(source)).as_posix()
                     try:
                         if args.include_data and _is_sqlite(fpath):
                             image = sqlite_snapshot(fpath)
@@ -354,6 +390,9 @@ def main(argv: list[str] | None = None) -> int:
         f"-> {size_mb:.1f} MB {'encrypted ' if passphrase else ''}archive"
     )
     prune_old(backup_dir)
+    if skipped and args.fail_on_unreadable:
+        print(f"FAILED (--fail-on-unreadable): {skipped} file(s) missing from {final_path.name}.", file=sys.stderr)
+        return 3
     return 0
 
 

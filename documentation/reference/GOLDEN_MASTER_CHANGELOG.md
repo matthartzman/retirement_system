@@ -2673,7 +2673,7 @@ The per-item history that used to live in the test body is preserved below.
 
 
 ## 2026-06-13 - YTD Income Category Whitelist Fix
-- Changed YTD income classification to use only the explicit income categories: Paychecks, RedMane Annual Note P&I, Dividends and Capital Gains, other Income, and Interest.
+- Changed YTD income classification to use only the explicit income categories: Paychecks, Quillfeather Annual Note P&I, Dividends and Capital Gains, other Income, and Interest.
 - Treated positive cash/spending-account transactions outside those categories as refunds that reduce spending by category.
 - Kept Transfer, Buy, Sell, and other ignored flows out of YTD income.
 - Exposed the allowed income-category list in the YTD summary and added it to the YTD income chart helper text.

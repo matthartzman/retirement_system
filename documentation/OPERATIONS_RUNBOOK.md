@@ -1287,25 +1287,59 @@ planner (and the Financial Insight app) before you swap a plan file.
 
 **Desktop auto-backup (`saved_plans\auto_backups\*.rpx`):**
 
-1. With the planner running, open `/api/plan/backups` and note the `sha256` of the backup you want.
-2. Close the planner. Run `Get-FileHash -Algorithm SHA256 <backup file>` and compare. If it differs, do not use
-   that file.
-3. Rename the live plan file aside, as in step 5 above, and copy the backup into its place under the live name.
+1. `python tools/plan_backups.py verify` checks every recorded backup: its SHA-256 against the one recorded when
+   it was made, SQLite `integrity_check`, and that it is a plan file. `list` shows them, newest last.
+2. `python tools/plan_backups.py restore <backup file> C:\Restore\plan` copies a verified backup into a new
+   folder as `plan.rpx` and checks the copy. It refuses a damaged backup or a folder that is not empty, and it
+   never touches the live plan.
+3. Close the planner. Rename the live plan file aside, as in step 5 above, and copy the restored `plan.rpx` into
+   its place under the live name.
 4. Start the planner and check the plan, as in step 6 above.
+
+To keep a copy of one auto-backup off this disk, `python tools/plan_backups.py encrypt <backup file> --dest
+<folder>` writes an encrypted, verified `<name>.zip.enc` (the project-backup format, so
+`backup_to_onedrive.py --verify` and `--decrypt` open it). The weekly task below already includes the whole
+`saved_plans\` folder.
 
 **Gateway backup:** follow section 3.4 ("Restore one user").
 
+### Weekly encrypted data backup (owner step)
+
+Registered once by the owner; nothing in the repository registers it. Run in your own, non-elevated PowerShell
+from the repository folder:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\register_weekly_backup_task.ps1 -Also <path of the active plan>
+```
+
+- It asks for the backup passphrase twice (12 characters or more). The passphrase is stored only as a DPAPI blob
+  for your Windows account at `%LOCALAPPDATA%\RetirementPlanner\weekly_backup_passphrase.dpapi`, outside the
+  repository. Write the passphrase down and keep it offline with the gateway's key copy: without it the archives
+  cannot be opened.
+- `-Also` adds a plan file kept outside the repository folder, such as the active plan in your user profile (the
+  plan switcher shows its path). Separate several with commas. The repository's `local_state\`, `input\`,
+  `saved_plans\` and plan files are always included.
+- Options: `-DayOfWeek` (default Sunday), `-At` (default 03:00), `-Destination` (default `RP_BACKUP_DIR`, then
+  `OneDrive\Retirement Planning\Backups`), `-RunNow` (one run straight away), `-Unregister` (removes the task and
+  the stored passphrase).
+- Each run (`tools\run_weekly_backup.ps1`) writes one `.zip.enc` with `--include-data --fail-on-unreadable`,
+  passes the passphrase on standard input, reads the new archive back with `--verify`, and appends one line to
+  `%LOCALAPPDATA%\RetirementPlanner\weekly_backup.log`. The task's Last Run Result is 0 when the backup was
+  written and verified, 3 when some files could not be read (the archive is kept), 4 when verification failed,
+  1 or 5 for other failures.
+- The task runs only while you are signed in (DPAPI needs your logon). A missed run starts at the next sign-in.
+
+Check after registering: run it with `-RunNow`, then confirm the log says `OK` and that
+`python tools/backup_to_onedrive.py --verify <newest .zip.enc>` passes with your passphrase.
+
 ### Gaps left open (follow-ups)
 
-- Desktop auto-backups sit on the same disk as the plan and are not encrypted. There is no verify-and-restore
-  command; the hash check above is manual.
-- Household data reaches off-machine storage only when the owner runs
-  `backup_to_onedrive.py --include-data` by hand. `build.py` backs up code only, and nothing schedules a data
-  backup.
+- Desktop auto-backups themselves still sit on the same disk as the plan, unencrypted. The weekly task carries
+  an encrypted copy of them off the machine, and `plan_backups.py encrypt` does it for one file on demand.
 - If the project-backup passphrase is lost, the archives cannot be opened, and there is no recovery. Keep it
   with the gateway's offline key copy.
-- A data file that cannot be read is reported with a WARNING, but the run still exits 0. Failing the run
-  outright would be stricter.
+- A hand-run `backup_to_onedrive.py` still exits 0 when a file could not be read (with a WARNING), so a build's
+  backup never fails the build. `--fail-on-unreadable` (the weekly task uses it) makes it exit 3.
 - The drill restores on the same machine. A restore of `gateway.db` on a rebuilt machine (DPAPI) is still only the
   manual procedure in section 3.4.
 

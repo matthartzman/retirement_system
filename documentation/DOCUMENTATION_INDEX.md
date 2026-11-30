@@ -52,7 +52,7 @@ explicitly. Folders:
 | `archive/help-work/` | 9 |
 | `archive/legacy/` | 13 |
 | `archive/multi-user/` | 21 |
-| `archive/readme/` | 5 |
+| `archive/readme/` | 6 |
 | `archive/reference/` | 79 |
 | `archive/reports/` | 46 |
 | `archive/superpowers/` | 113 |

@@ -38,7 +38,7 @@ def test_ytd_re_tax_income_and_growth_rules(tmp_path):
         {'Date':'2025-06-01','Merchant':'County','Category':'Real Estate Taxes','Account':'Checking','Original Statement':'DUPAGE CO TAX','Notes':'','Amount':'-2000','Tags':'','Owner':'Shared'},
         {'Date':'2025-09-01','Merchant':'County','Category':'Real Estate Taxes','Account':'Checking','Original Statement':'DUPAGE CO TAX','Notes':'','Amount':'-2000','Tags':'','Owner':'Shared'},
         {'Date':'2026-06-30','Merchant':'Employer','Category':'Paychecks','Account':'Checking','Original Statement':'payroll','Notes':'','Amount':'40000','Tags':'','Owner':'Shared'},
-        {'Date':'2026-06-30','Merchant':'RedMane','Category':'RedMane Annual Note P&I','Account':'Checking','Original Statement':'note payment','Notes':'','Amount':'12000','Tags':'','Owner':'Shared'},
+        {'Date':'2026-06-30','Merchant':'Quillfeather','Category':'Quillfeather Annual Note P&I','Account':'Checking','Original Statement':'note payment','Notes':'','Amount':'12000','Tags':'','Owner':'Shared'},
         {'Date':'2026-06-30','Merchant':'Broker','Category':'Dividends and Capital Gains','Account':'Investment Tx','Original Statement':'dividend','Notes':'','Amount':'1000','Tags':'','Owner':'Shared'},
     ], ['Date','Merchant','Category','Account','Original Statement','Notes','Amount','Tags','Owner'])
     write_csv(root/'ytd_account_setup.csv', [

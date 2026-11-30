@@ -155,8 +155,6 @@ CASH_WITHDRAWAL_RE = re.compile(r"\b(atm|cash withdrawal)\b", re.I)
 
 ALLOWED_INCOME_CATEGORY_KINDS = {
     "paychecks": "earned_income",
-    "redmane annual note p&i": "note_receivable_income",
-    "redmane annual note p and i": "note_receivable_income",
     "dividends and capital gains": "investment_income",
     "other income": "other_income",
     "interest": "investment_income",
@@ -164,7 +162,7 @@ ALLOWED_INCOME_CATEGORY_KINDS = {
 
 ALLOWED_INCOME_CATEGORIES = [
     "Paychecks",
-    "RedMane Annual Note P&I",
+    "<note name> Annual Note P&I",
     "Dividends and Capital Gains",
     "other Income",
     "Interest",
@@ -839,14 +837,19 @@ def _income_category_key(value: Any) -> str:
     text = _norm_label(value)
     text = re.sub(r"\s*&\s*", " and ", text)
     text = re.sub(r"\s+", " ", text).strip()
-    if text == "redmane annual note p and i":
-        return "redmane annual note p and i"
     return text
+
+
+# A note receivable's payments arrive as "<note name> Annual Note P&I", the note's own name first.
+NOTE_INCOME_CATEGORY_RE = re.compile(r"\bannual note p and i$")
 
 
 def income_kind_for_category(row: dict[str, Any]) -> str | None:
     """Return the YTD income bucket for explicit income categories only."""
-    return ALLOWED_INCOME_CATEGORY_KINDS.get(_income_category_key(row.get("Category")))
+    key = _income_category_key(row.get("Category"))
+    if NOTE_INCOME_CATEGORY_RE.search(key):
+        return "note_receivable_income"
+    return ALLOWED_INCOME_CATEGORY_KINDS.get(key)
 
 
 def is_cash_withdrawal(row: dict[str, Any]) -> bool:

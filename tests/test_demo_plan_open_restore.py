@@ -15,6 +15,7 @@ import pytest
 
 from src import active_plan, plan_registry
 from src.server_services.demo_plan_service import DemoPlanService, DemoPlanServiceContext
+from tools.check_personal_data import local_identifiers  # the real names stay in the uncommitted list
 from src.stores import PlanStore
 from src.workspace_context import active_plan_id, workspace_output_dir
 
@@ -203,8 +204,8 @@ def test_demo_ytd_fixture_files_exist_and_are_fictional():
         assert p.exists(), f"input/demo/{name} is missing"
         text = p.read_text(encoding="utf-8-sig")
         assert text.strip(), f"input/demo/{name} is empty"
-        for real_marker in ("Max and Benny", "Hartzman", "RedMane"):
-            assert real_marker not in text, f"input/demo/{name} leaks real data: {real_marker!r}"
+        for real_marker in ("Hartzman", *local_identifiers()):
+            assert real_marker.lower() not in text.lower(), f"input/demo/{name} leaks real data: {real_marker!r}"
 
 
 def test_no_demo_file_swapping_code_is_left():

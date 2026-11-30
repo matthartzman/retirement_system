@@ -167,10 +167,10 @@ describe("liveViewHtml", () => {
     assert.match(html, /Flat 25% \/ 15% rates would give \$90,000/);
   });
   test("a note receivable's future interest gets its own tax line and treatment label", () => {
-    const data = { ...DATA, non_liquid: { ...DATA.non_liquid, rows: [{ name: "RedMane Note Jan 2026", kind: "Fixed Income", value: 512848, share: 1, tax_treatment: "note_interest" }] },
-      tax: { ...DATA.tax, note_interest: 120349, note_rows: [{ name: "RedMane Note Jan 2026", note: "RedMane Note", interest: 120349 }] } };
+    const data = { ...DATA, non_liquid: { ...DATA.non_liquid, rows: [{ name: "Quillfeather Note Jan 2026", kind: "Fixed Income", value: 512848, share: 1, tax_treatment: "note_interest" }] },
+      tax: { ...DATA.tax, note_interest: 120349, note_rows: [{ name: "Quillfeather Note Jan 2026", note: "Quillfeather Note", interest: 120349 }] } };
     const html = liveViewHtml(data);
-    assert.match(html, /Note interest still to be paid \(RedMane Note Jan 2026\)<\/th><td class="num">\$120,349/);
+    assert.match(html, /Note interest still to be paid \(Quillfeather Note Jan 2026\)<\/th><td class="num">\$120,349/);
     assert.match(html, /Interest taxed/);
   });
   test("no note line when there is no note interest", () => {

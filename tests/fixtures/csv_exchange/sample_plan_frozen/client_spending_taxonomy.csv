@@ -3,7 +3,7 @@ Income,Income,dividends_capital_gains,Dividends & Capital Gains,transaction,acti
 Income,Income,interest,Interest,transaction,active,Promoted from legacy spending_category_map.csv during unified spending migration
 Income,Income,other_income,Other Income,transaction,active,Promoted from legacy spending_category_map.csv during unified spending migration
 Income,Income,paychecks,Paychecks,transaction,active,Promoted from legacy spending_category_map.csv during unified spending migration
-Income,Income,redmane_annual_note_p_i,RedMane Annual Note P&I,transaction,active,Promoted from legacy spending_category_map.csv during unified spending migration
+Income,Income,quillfeather_annual_note_p_i,Quillfeather Annual Note P&I,transaction,active,Promoted from legacy spending_category_map.csv during unified spending migration
 Income,Investment Income,capital_gains,Capital Gains,template,deleted,Realized short- and long-term capital gains
 Income,Investment Income,dividends,Dividends,template,deleted,Stock and fund dividend payments
 Income,Investment Income,interest_income,Interest Income,template,deleted,Bank and bond interest

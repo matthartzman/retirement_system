@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from tools.check_personal_data import local_identifiers  # the real names stay in the uncommitted list
+
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "input" / "demo"
 LIVE = ROOT / "input"
@@ -126,7 +128,7 @@ def test_no_holding_lot_is_shared_with_live_plan():
     assert not shared, f"demo holdings share {len(shared)} real lot(s): {sorted(shared)[:3]}"
 
 
-BANNED_REAL_NAMES = ["redmane", "hensley", "cubs tickets", "gifts - family 12"]
+BANNED_REAL_NAMES = ["hensley", "cubs tickets", "gifts - family 12", *(i.lower() for i in local_identifiers())]
 
 
 def _demo_applied_files() -> list[str]:
