@@ -489,6 +489,192 @@ class _RunContext:
     ss_funding_factor: Callable
 
 
+def _step_roth_conversion(run, st, yf, tx):
+    """Stage 8: Roth conversion, between the rental passive-loss sizing preview and its final settlement."""
+    c = run.c
+    emit = run.emit
+    rows = run.rows
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    bal_basis_free = st.basis_free_balances
+    # ── Rental passive-loss limit, conversion-sizing preview (WP12.2) ───
+    # Design 2026-10-05 section 4: the conversion is sized with the rental
+    # allowance at the MAGI before the conversion; the final step below
+    # uses the actual MAGI and logs the (bounded) difference.
+    if yf.rental_year is not None:
+        yf.rental_magi_terms = dict(
+            net_earned_taxable=yf.net_earned_taxable, sehi_ded=yf.sehi_ded,
+            rmd_taxable_total=yf.rmd_taxable_total, pension=yf.pension,
+            wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
+            h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, note_int_yr=yf.note_int_yr,
+            portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
+            equity_ordinary_income=yf.equity_events['ordinary_income'], di_taxable=yf.di_taxable,
+            capital_gains=(float(row.get('_home_sale_taxable_gain_pending', 0.0) or 0.0)
+                           + yf.rental_year.total('unrecaptured_1250_gain')
+                           + yf.rental_year.total('capital_gain')))
+        yf.rental_sizing_magi = _rental_passive_magi(c, roth_conv=0.0, **yf.rental_magi_terms)
+        yf.rental_sizing = run.rental_book.passive_result(yf.rental_year, yf.rental_sizing_magi, st.filing_status)
+        yf.conv_portfolio_ordinary = yf.portfolio_ordinary + _rental.ordinary_income(yf.rental_year, yf.rental_sizing)
+    else:
+        yf.conv_portfolio_ordinary = yf.portfolio_ordinary
+
+    # ── Roth Conversions (design doc Stage 8, extracted) ────────────────
+    # See roth_conversion_and_agi_tax.py's apply_roth_conversion_stage
+    # docstring for why the DAF in-kind gift is bundled into the same
+    # function/call.
+    _stage8 = _apply_roth_conversion_stage(
+        c, bal, bal_basis_free, row,
+        year=year, filing=st.filing_status, h_age=yf.h_age, w_age=yf.w_age,
+        h_alive=yf.h_alive, w_alive=yf.w_alive,
+        earned_base=yf.earned_base, net_earned_taxable=yf.net_earned_taxable,
+        pretax_contributions=yf.pretax_contributions_yr,
+        half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded, h_ss=yf.h_ss, w_ss=yf.w_ss,
+        rmd_taxable_total=yf.rmd_taxable_total, pension=yf.pension,
+        wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
+        h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann,
+        note_int_yr=yf.note_int_yr, note_princ_yr=yf.note_princ_yr,
+        total_spend_need=yf.total_spend_need, spend=yf.spend,
+        portfolio_ordinary=yf.conv_portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
+        portfolio_tax_exempt=yf.portfolio_tax_exempt, bridge_people=yf.bridge_people,
+        daf_is_inkind=yf.daf_is_inkind, daf_gift_requested=yf.daf_gift_requested,
+        daf_contrib_yr=yf.daf_contrib_yr,
+        inflate_brackets_fn=run.inflate_brackets_path, standard_deduction_fn=run.standard_deduction_path,
+        compute_fed_tax_fn=run.compute_fed_tax_path, emit=emit,
+        rows=rows, medicare_fraction_people=yf.medicare_fraction_people,
+        h_medicare_frac=yf.h_medicare_frac, w_medicare_frac=yf.w_medicare_frac,
+        irmaa_surcharge_fn=run.irmaa_surcharge_path,
+    )
+    yf.roth_conv = _stage8.roth_conv
+    yf.daf_contrib_yr = _stage8.daf_contrib_yr
+
+    # ── Rental passive-loss limit, final (WP12.2) ───────────────────────
+    # Actual MAGI (with the conversion); commits the suspended-loss
+    # carryforward. The allowed Schedule E amount, the unrecaptured 1250
+    # gain and a 1231 sale loss are ordinary income of the investment kind
+    # (AGI, state, NII), so they ride on portfolio_ordinary from here on;
+    # the spending stage's own row['portfolio_ordinary_income'] is unchanged.
+    if yf.rental_year is not None:
+        _rental_magi = _rental_passive_magi(c, roth_conv=yf.roth_conv, **yf.rental_magi_terms)
+        _rental_passive = run.rental_book.settle_passive(yf.rental_year, _rental_magi, st.filing_status)
+        yf.portfolio_ordinary = yf.portfolio_ordinary + _rental.ordinary_income(yf.rental_year, _rental_passive)
+        _rental.write_passive_fields(row, _rental_passive, _rental_magi, yf.rental_sizing, yf.rental_sizing_magi)
+
+
+def _step_agi_and_tax(run, st, yf, tx):
+    """Stage 9: AGI, deductions and the provisional tax stack the withdrawal cascade re-solves."""
+    c = run.c
+    emit = run.emit
+    rows = run.rows
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    # ── AGI / Tax (design doc Stage 9, extracted) ────────────────────────
+    # See roth_conversion_and_agi_tax.py's apply_agi_and_tax docstring:
+    # total_tax (and the agi/taxable_inc/fed_tax/state_tax it is built
+    # from) is provisional here -- the still-inline withdrawal cascade
+    # below both mutates agi/taxable_inc further and finalizes total_tax
+    # only after its own LTCG/NIIT fixed point converges.
+    _stage9 = _apply_agi_and_tax(
+        c, bal, row, rows,
+        year=year, filing=st.filing_status, h_age=yf.h_age, w_age=yf.w_age,
+        h_alive=yf.h_alive, w_alive=yf.w_alive, n_alive=yf.n_alive,
+        home_val=st.home_value, payroll_tax=yf.payroll_tax,
+        net_earned_taxable=yf.net_earned_taxable, half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded,
+        rmd_taxable_total=yf.rmd_taxable_total, roth_conv=yf.roth_conv, pension=yf.pension,
+        wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
+        h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, h_ss=yf.h_ss, w_ss=yf.w_ss,
+        note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
+        portfolio_qualified=yf.portfolio_qualified, portfolio_tax_exempt=yf.portfolio_tax_exempt,
+        equity_events=yf.equity_events, di_taxable=yf.di_taxable, qbi_ded=tx.qbi_ded,
+        bridge_people=yf.bridge_people, aca_ptc_pre_conversion=yf.aca_ptc_pre_conversion,
+        aca_ptc_yr=yf.aca_ptc_yr, bridge_premium_gross=yf.bridge_premium_gross,
+        partb_yr=yf.partb_yr, partd_yr=yf.partd_yr, partg_yr=yf.partg_yr,
+        wellness_transaction_premium_yr=yf.wellness_transaction_premium_yr,
+        wellness_detail_budget_yr=yf.wellness_detail_budget_yr,
+        wellness_premium_yr=yf.wellness_premium_yr, wellness_base_yr=yf.wellness_base_yr,
+        total_spend_need=yf.total_spend_need,
+        spend=yf.spend, rec_extra=yf.rec_extra, lump_yr=yf.lump_yr, mort_yr=yf.mort_yr,
+        rent_yr=yf.rent_yr, housing_operating_yr=yf.housing_operating_yr, re_tax_yr=yf.re_tax_yr,
+        ltc_prem_yr=yf.ltc_prem_yr, wellness_shock_yr=yf.wellness_shock_yr,
+        heloc_interest_yr=yf.heloc_interest_yr, heloc_repayment_principal_yr=yf.heloc_repayment_principal_yr,
+        business_expenses_yr=yf.business_expenses_yr,
+        wellness_medical_yr=yf.wellness_medical_yr, wellness_dental_yr=yf.wellness_dental_yr,
+        wellness_vision_yr=yf.wellness_vision_yr, wellness_rx_otc_yr=yf.wellness_rx_otc_yr,
+        wellness_other_yr=yf.wellness_other_yr, qcd_total_yr=yf.qcd_total_yr, daf_grant_yr=yf.daf_grant_yr,
+        daf_contrib_yr=yf.daf_contrib_yr, daf_deduction_carryforward=st.daf_deduction_carryforward,
+        medicare_fraction_people=yf.medicare_fraction_people, h_medicare_frac=yf.h_medicare_frac,
+        w_medicare_frac=yf.w_medicare_frac,
+        standard_deduction_fn=run.standard_deduction_path, compute_fed_tax_fn=run.compute_fed_tax_path,
+        irmaa_surcharge_fn=run.irmaa_surcharge_path, irmaa_tier_fn=run.irmaa_tier_path, emit=emit,
+    )
+    # Multi-year state: must be reassigned here, same reasoning as every
+    # other cross-year local in this loop (Stage 3's cst_balance/startup,
+    # Stage 6's lifetime_exemption_used/spend_guardrail_state, ...).
+    st.daf_deduction_carryforward = _stage9.daf_deduction_carryforward
+    # This-year outputs read by the still-inline withdrawal cascade
+    # (agi/taxable_inc/fed_tax/state_tax/total_tax/... are re-mutated
+    # there as its elective-withdrawal sizing loop and LTCG/NIIT fixed
+    # point run), by the already-extracted Stage 11 (AMT/equity-comp)
+    # and Stage 12 (effective marginal rate) which run after it, and by
+    # the still-inline DAF-carryforward make-up pass further down.
+    yf.total_spend_need = _stage9.total_spend_need
+    tx.ss_taxable = _stage9.ss_taxable
+    tx.ss_total = _stage9.ss_total
+    tx.agi = _stage9.agi
+    tx.taxable_inc = _stage9.taxable_inc
+    tx.fed_tax = _stage9.fed_tax
+    tx.state_tax = _stage9.state_tax
+    tx.niit = _stage9.niit
+    tx.irmaa_yr = _stage9.irmaa_yr
+    irmaa_magi = _stage9.irmaa_magi
+    tx.irmaa_magi_current = _stage9.irmaa_magi_current
+    tx.n_medicare = _stage9.n_medicare
+    tx.total_tax_pre_niit = _stage9.total_tax_pre_niit
+    tx.total_tax = _stage9.total_tax
+    tx.std_ded = _stage9.std_ded
+    tx.item_ded = _stage9.item_ded
+    tx.medical_ded = _stage9.medical_ded
+    tx.medical_expense_yr = _stage9.medical_expense_yr
+    tx.ded = _stage9.ded
+    tx.qbi_ded = _stage9.qbi_ded
+    yf.sehi_ded = _stage9.sehi_ded
+    tx.char = _stage9.char
+    tx.daf_agi_limit_pct = _stage9.daf_agi_limit_pct
+    tx.daf_agi_limit = _stage9.daf_agi_limit
+    tx.daf_deduction_yr = _stage9.daf_deduction_yr
+    tx.retirement_dist = _stage9.retirement_dist
+    tx.earned_net = _stage9.earned_net
+    tx.nonqual_ann = _stage9.nonqual_ann
+    tx.h_over_65 = _stage9.h_over_65
+    tx.home_sale_ltcg_gain = _stage9.home_sale_ltcg_gain
+    tx.home_sale_ltcg_tax = _stage9.home_sale_ltcg_tax
+    gross_income = _stage9.gross_income
+    net_income = _stage9.net_income
+
+
+def _step_sale_gain_stack(run, st, yf, tx):
+    """Rental, other-asset, note and ledger sale gains stacked on the brackets, with their tax."""
+    c = run.c
+    year = yf.year
+    row = yf.row
+    (tx.note_gains, tx.note_stack_share, tx.oa_gains, tx.oa_stacked_tax, tx.other_fixed_tax,
+     tx.rental_state_taxed_gain, tx.stack_gains, tx.stack_tax_total, tx.state_investment_inc, tx.state_tax_at,
+     tx.home_sale_ltcg_gain, tx.home_sale_ltcg_tax, tx.irmaa_magi_current, tx.sale_gain_in_agi, tx.total_tax,
+     tx.total_tax_pre_niit) = _year_rental_sale_and_gain_stack_tax(
+        _compute_fed_tax_path=run.compute_fed_tax_path, _fed_brackets_path=run.fed_brackets_path,
+        _note_paid=yf.note_paid, _ordinary_fed_tax_path=run.ordinary_fed_tax_path, _rental_book=run.rental_book,
+        _rental_year=yf.rental_year, _seed_yr=yf.seed_yr, agi=tx.agi, c=c, earned_net=tx.earned_net, filing=st.filing_status,
+        h_over_65=tx.h_over_65, home_sale_ltcg_gain=tx.home_sale_ltcg_gain,
+        home_sale_ltcg_tax=tx.home_sale_ltcg_tax, irmaa_magi_current=tx.irmaa_magi_current,
+        nonqual_ann=tx.nonqual_ann, note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
+        portfolio_qualified=yf.portfolio_qualified, retirement_dist=tx.retirement_dist, roth_conv=yf.roth_conv,
+        row=row, ss_taxable=tx.ss_taxable, state_tax=tx.state_tax, taxable_inc=tx.taxable_inc,
+        total_tax=tx.total_tax, total_tax_pre_niit=tx.total_tax_pre_niit, year=year)
+    # ── Apply Trust portfolio growth BEFORE withdrawal cascade ────────────
+    # (Trust growth is now applied at end-of-year with all other accounts below)
+
+
 def _step_cash_gap(run, st, yf, tx):
     """Stage 10 #0: working-balance transfers and the year's spending gap."""
     c = run.c
@@ -1353,166 +1539,11 @@ def run_deterministic_projection_stage(c):
         yf.daf_is_inkind = _spending_rmd.daf_is_inkind
         yf.daf_grant_yr = _spending_rmd.daf_grant_yr
 
-        # ── Rental passive-loss limit, conversion-sizing preview (WP12.2) ───
-        # Design 2026-10-05 section 4: the conversion is sized with the rental
-        # allowance at the MAGI before the conversion; the final step below
-        # uses the actual MAGI and logs the (bounded) difference.
-        if yf.rental_year is not None:
-            yf.rental_magi_terms = dict(
-                net_earned_taxable=yf.net_earned_taxable, sehi_ded=yf.sehi_ded,
-                rmd_taxable_total=yf.rmd_taxable_total, pension=yf.pension,
-                wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
-                h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, note_int_yr=yf.note_int_yr,
-                portfolio_ordinary=yf.portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
-                equity_ordinary_income=yf.equity_events['ordinary_income'], di_taxable=yf.di_taxable,
-                capital_gains=(float(row.get('_home_sale_taxable_gain_pending', 0.0) or 0.0)
-                               + yf.rental_year.total('unrecaptured_1250_gain')
-                               + yf.rental_year.total('capital_gain')))
-            yf.rental_sizing_magi = _rental_passive_magi(c, roth_conv=0.0, **yf.rental_magi_terms)
-            yf.rental_sizing = run.rental_book.passive_result(yf.rental_year, yf.rental_sizing_magi, st.filing_status)
-            yf.conv_portfolio_ordinary = yf.portfolio_ordinary + _rental.ordinary_income(yf.rental_year, yf.rental_sizing)
-        else:
-            yf.conv_portfolio_ordinary = yf.portfolio_ordinary
+        _step_roth_conversion(run, st, yf, tx)
 
-        # ── Roth Conversions (design doc Stage 8, extracted) ────────────────
-        # See roth_conversion_and_agi_tax.py's apply_roth_conversion_stage
-        # docstring for why the DAF in-kind gift is bundled into the same
-        # function/call.
-        _stage8 = _apply_roth_conversion_stage(
-            c, bal, bal_basis_free, row,
-            year=year, filing=st.filing_status, h_age=yf.h_age, w_age=yf.w_age,
-            h_alive=yf.h_alive, w_alive=yf.w_alive,
-            earned_base=yf.earned_base, net_earned_taxable=yf.net_earned_taxable,
-            pretax_contributions=yf.pretax_contributions_yr,
-            half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded, h_ss=yf.h_ss, w_ss=yf.w_ss,
-            rmd_taxable_total=yf.rmd_taxable_total, pension=yf.pension,
-            wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
-            h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann,
-            note_int_yr=yf.note_int_yr, note_princ_yr=yf.note_princ_yr,
-            total_spend_need=yf.total_spend_need, spend=yf.spend,
-            portfolio_ordinary=yf.conv_portfolio_ordinary, portfolio_qualified=yf.portfolio_qualified,
-            portfolio_tax_exempt=yf.portfolio_tax_exempt, bridge_people=yf.bridge_people,
-            daf_is_inkind=yf.daf_is_inkind, daf_gift_requested=yf.daf_gift_requested,
-            daf_contrib_yr=yf.daf_contrib_yr,
-            inflate_brackets_fn=run.inflate_brackets_path, standard_deduction_fn=run.standard_deduction_path,
-            compute_fed_tax_fn=run.compute_fed_tax_path, emit=emit,
-            rows=rows, medicare_fraction_people=yf.medicare_fraction_people,
-            h_medicare_frac=yf.h_medicare_frac, w_medicare_frac=yf.w_medicare_frac,
-            irmaa_surcharge_fn=run.irmaa_surcharge_path,
-        )
-        yf.roth_conv = _stage8.roth_conv
-        yf.daf_contrib_yr = _stage8.daf_contrib_yr
+        _step_agi_and_tax(run, st, yf, tx)
 
-        # ── Rental passive-loss limit, final (WP12.2) ───────────────────────
-        # Actual MAGI (with the conversion); commits the suspended-loss
-        # carryforward. The allowed Schedule E amount, the unrecaptured 1250
-        # gain and a 1231 sale loss are ordinary income of the investment kind
-        # (AGI, state, NII), so they ride on portfolio_ordinary from here on;
-        # the spending stage's own row['portfolio_ordinary_income'] is unchanged.
-        if yf.rental_year is not None:
-            _rental_magi = _rental_passive_magi(c, roth_conv=yf.roth_conv, **yf.rental_magi_terms)
-            _rental_passive = run.rental_book.settle_passive(yf.rental_year, _rental_magi, st.filing_status)
-            yf.portfolio_ordinary = yf.portfolio_ordinary + _rental.ordinary_income(yf.rental_year, _rental_passive)
-            _rental.write_passive_fields(row, _rental_passive, _rental_magi, yf.rental_sizing, yf.rental_sizing_magi)
-
-        # ── AGI / Tax (design doc Stage 9, extracted) ────────────────────────
-        # See roth_conversion_and_agi_tax.py's apply_agi_and_tax docstring:
-        # total_tax (and the agi/taxable_inc/fed_tax/state_tax it is built
-        # from) is provisional here -- the still-inline withdrawal cascade
-        # below both mutates agi/taxable_inc further and finalizes total_tax
-        # only after its own LTCG/NIIT fixed point converges.
-        _stage9 = _apply_agi_and_tax(
-            c, bal, row, rows,
-            year=year, filing=st.filing_status, h_age=yf.h_age, w_age=yf.w_age,
-            h_alive=yf.h_alive, w_alive=yf.w_alive, n_alive=yf.n_alive,
-            home_val=st.home_value, payroll_tax=yf.payroll_tax,
-            net_earned_taxable=yf.net_earned_taxable, half_se_ded=yf.half_se_ded, sehi_ded=yf.sehi_ded,
-            rmd_taxable_total=yf.rmd_taxable_total, roth_conv=yf.roth_conv, pension=yf.pension,
-            wife_single_ann=yf.wife_single_ann, wife_joint_ann=yf.wife_joint_ann,
-            h_single_ann=yf.h_single_ann, h_joint_ann=yf.h_joint_ann, h_ss=yf.h_ss, w_ss=yf.w_ss,
-            note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
-            portfolio_qualified=yf.portfolio_qualified, portfolio_tax_exempt=yf.portfolio_tax_exempt,
-            equity_events=yf.equity_events, di_taxable=yf.di_taxable, qbi_ded=tx.qbi_ded,
-            bridge_people=yf.bridge_people, aca_ptc_pre_conversion=yf.aca_ptc_pre_conversion,
-            aca_ptc_yr=yf.aca_ptc_yr, bridge_premium_gross=yf.bridge_premium_gross,
-            partb_yr=yf.partb_yr, partd_yr=yf.partd_yr, partg_yr=yf.partg_yr,
-            wellness_transaction_premium_yr=yf.wellness_transaction_premium_yr,
-            wellness_detail_budget_yr=yf.wellness_detail_budget_yr,
-            wellness_premium_yr=yf.wellness_premium_yr, wellness_base_yr=yf.wellness_base_yr,
-            total_spend_need=yf.total_spend_need,
-            spend=yf.spend, rec_extra=yf.rec_extra, lump_yr=yf.lump_yr, mort_yr=yf.mort_yr,
-            rent_yr=yf.rent_yr, housing_operating_yr=yf.housing_operating_yr, re_tax_yr=yf.re_tax_yr,
-            ltc_prem_yr=yf.ltc_prem_yr, wellness_shock_yr=yf.wellness_shock_yr,
-            heloc_interest_yr=yf.heloc_interest_yr, heloc_repayment_principal_yr=yf.heloc_repayment_principal_yr,
-            business_expenses_yr=yf.business_expenses_yr,
-            wellness_medical_yr=yf.wellness_medical_yr, wellness_dental_yr=yf.wellness_dental_yr,
-            wellness_vision_yr=yf.wellness_vision_yr, wellness_rx_otc_yr=yf.wellness_rx_otc_yr,
-            wellness_other_yr=yf.wellness_other_yr, qcd_total_yr=yf.qcd_total_yr, daf_grant_yr=yf.daf_grant_yr,
-            daf_contrib_yr=yf.daf_contrib_yr, daf_deduction_carryforward=st.daf_deduction_carryforward,
-            medicare_fraction_people=yf.medicare_fraction_people, h_medicare_frac=yf.h_medicare_frac,
-            w_medicare_frac=yf.w_medicare_frac,
-            standard_deduction_fn=run.standard_deduction_path, compute_fed_tax_fn=run.compute_fed_tax_path,
-            irmaa_surcharge_fn=run.irmaa_surcharge_path, irmaa_tier_fn=run.irmaa_tier_path, emit=emit,
-        )
-        # Multi-year state: must be reassigned here, same reasoning as every
-        # other cross-year local in this loop (Stage 3's cst_balance/startup,
-        # Stage 6's lifetime_exemption_used/spend_guardrail_state, ...).
-        st.daf_deduction_carryforward = _stage9.daf_deduction_carryforward
-        # This-year outputs read by the still-inline withdrawal cascade
-        # (agi/taxable_inc/fed_tax/state_tax/total_tax/... are re-mutated
-        # there as its elective-withdrawal sizing loop and LTCG/NIIT fixed
-        # point run), by the already-extracted Stage 11 (AMT/equity-comp)
-        # and Stage 12 (effective marginal rate) which run after it, and by
-        # the still-inline DAF-carryforward make-up pass further down.
-        yf.total_spend_need = _stage9.total_spend_need
-        tx.ss_taxable = _stage9.ss_taxable
-        tx.ss_total = _stage9.ss_total
-        tx.agi = _stage9.agi
-        tx.taxable_inc = _stage9.taxable_inc
-        tx.fed_tax = _stage9.fed_tax
-        tx.state_tax = _stage9.state_tax
-        tx.niit = _stage9.niit
-        tx.irmaa_yr = _stage9.irmaa_yr
-        irmaa_magi = _stage9.irmaa_magi
-        tx.irmaa_magi_current = _stage9.irmaa_magi_current
-        tx.n_medicare = _stage9.n_medicare
-        tx.total_tax_pre_niit = _stage9.total_tax_pre_niit
-        tx.total_tax = _stage9.total_tax
-        tx.std_ded = _stage9.std_ded
-        tx.item_ded = _stage9.item_ded
-        tx.medical_ded = _stage9.medical_ded
-        tx.medical_expense_yr = _stage9.medical_expense_yr
-        tx.ded = _stage9.ded
-        tx.qbi_ded = _stage9.qbi_ded
-        yf.sehi_ded = _stage9.sehi_ded
-        tx.char = _stage9.char
-        tx.daf_agi_limit_pct = _stage9.daf_agi_limit_pct
-        tx.daf_agi_limit = _stage9.daf_agi_limit
-        tx.daf_deduction_yr = _stage9.daf_deduction_yr
-        tx.retirement_dist = _stage9.retirement_dist
-        tx.earned_net = _stage9.earned_net
-        tx.nonqual_ann = _stage9.nonqual_ann
-        tx.h_over_65 = _stage9.h_over_65
-        tx.home_sale_ltcg_gain = _stage9.home_sale_ltcg_gain
-        tx.home_sale_ltcg_tax = _stage9.home_sale_ltcg_tax
-        gross_income = _stage9.gross_income
-        net_income = _stage9.net_income
-
-        (tx.note_gains, tx.note_stack_share, tx.oa_gains, tx.oa_stacked_tax, tx.other_fixed_tax,
-         tx.rental_state_taxed_gain, tx.stack_gains, tx.stack_tax_total, tx.state_investment_inc, tx.state_tax_at,
-         tx.home_sale_ltcg_gain, tx.home_sale_ltcg_tax, tx.irmaa_magi_current, tx.sale_gain_in_agi, tx.total_tax,
-         tx.total_tax_pre_niit) = _year_rental_sale_and_gain_stack_tax(
-            _compute_fed_tax_path=run.compute_fed_tax_path, _fed_brackets_path=run.fed_brackets_path,
-            _note_paid=yf.note_paid, _ordinary_fed_tax_path=run.ordinary_fed_tax_path, _rental_book=run.rental_book,
-            _rental_year=yf.rental_year, _seed_yr=yf.seed_yr, agi=tx.agi, c=c, earned_net=tx.earned_net, filing=st.filing_status,
-            h_over_65=tx.h_over_65, home_sale_ltcg_gain=tx.home_sale_ltcg_gain,
-            home_sale_ltcg_tax=tx.home_sale_ltcg_tax, irmaa_magi_current=tx.irmaa_magi_current,
-            nonqual_ann=tx.nonqual_ann, note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
-            portfolio_qualified=yf.portfolio_qualified, retirement_dist=tx.retirement_dist, roth_conv=yf.roth_conv,
-            row=row, ss_taxable=tx.ss_taxable, state_tax=tx.state_tax, taxable_inc=tx.taxable_inc,
-            total_tax=tx.total_tax, total_tax_pre_niit=tx.total_tax_pre_niit, year=year)
-        # ── Apply Trust portfolio growth BEFORE withdrawal cascade ────────────
-        # (Trust growth is now applied at end-of-year with all other accounts below)
+        _step_sale_gain_stack(run, st, yf, tx)
 
         _step_cash_gap(run, st, yf, tx)
 
