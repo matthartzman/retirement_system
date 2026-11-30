@@ -14,8 +14,6 @@ def test_user_helper_uses_educational_page_and_field_sections():
         "Value options and how to choose",
         "How it relates to this page",
         "Likely impact of changing it",
-        "Higher values generally",
-        "Changing No to Yes usually",
     ]:
         assert token in js
     for old in ["<h3>Purpose</h3>", "What it impacts", "Questions to ask before changing", "Common mistakes"]:

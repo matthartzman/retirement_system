@@ -3142,53 +3142,33 @@ function fieldConnection(row) {
     return "This connects simulation assumptions, build time, probability of success, downside wealth ranges, and liquidity-failure diagnostics.";
   return `This value sits in ${esc(friendlyGroup(row))}. Review nearby fields in the same page because they are usually read together when the projection, workbook, or recommendation is built.`;
 }
-function fieldLikelyImpact(row, g) {
-  const base = String(g.impact || "");
-  const consider = String(g.consider || "");
-  const kind = valueKind(row);
-  const l = norm(row.label);
-  let directional = "";
+// The "likely impact" sentence, one per kind of field, in plain words (system review 2026-11-28,
+// W2-02 follow-up). It follows the field's own curated impact text.
+const IMPACT_BY_KIND = {
+  cost: "A higher amount leaves less money each year and less at the end of the plan. A lower amount does the opposite.",
+  gain: "A higher amount means more money to spend and more left at the end, though it can raise your taxes.",
+  money: "Rebuild the plan after a change to see how much the results move.",
+  percent: "A higher rate makes this effect bigger. A lower rate makes it smaller.",
+  yesno: "Yes turns this on in the plan and No turns it off. Rebuild to see the change.",
+  year: "A different year moves when this starts or stops in the plan.",
+  choice: "Each choice changes how the plan handles this. Rebuild to compare them.",
+  other: "Rebuild the plan after a change to see what it moves.",
+};
+function impactKind(row) {
+  const kind = valueKind(row), l = norm(row.label), type = String(row.schema?.type || "").toLowerCase();
   if (kind === "currency") {
-    if (
-      hasAny(l, [
-        "expense",
-        "spending",
-        "premium",
-        "tax",
-        "mortgage",
-        "debt",
-        "liability",
-      ])
-    )
-      directional =
-        "Higher values generally reduce free cash flow, terminal net worth, and probability of success; lower values generally improve them, unless the reduction removes needed protection.";
-    else if (
-      hasAny(l, [
-        "income",
-        "salary",
-        "benefit",
-        "asset",
-        "balance",
-        "value",
-        "contribution",
-      ])
-    )
-      directional =
-        "Higher values generally improve cash flow or net worth, though they may also increase taxes, IRMAA exposure, or concentration risk depending on the field.";
-  } else if (kind === "percent") {
-    directional =
-      "Higher percentages magnify the related assumption. Higher return or contribution rates may improve TNW, while higher inflation, tax, volatility, spending growth, or premium growth usually hurts success and/or lifetime taxes.";
-  } else if (
-    /boolean/i.test(String(row.schema?.type || "")) ||
-    /yes\/no/i.test(String(row.units || ""))
-  ) {
-    directional =
-      "Changing No to Yes usually activates this assumption in the build; changing Yes to No usually removes it. Review the affected report section after rebuilding.";
+    if (hasAny(l, ["expense", "spending", "premium", "tax", "mortgage", "debt", "liability", "cost", "fee"])) return "cost";
+    if (hasAny(l, ["income", "salary", "benefit", "asset", "balance", "value", "contribution"])) return "gain";
+    return "money";
   }
-  if (!directional)
-    directional =
-      "Changing this value can affect cash flow, terminal net worth, lifetime taxes, interim liquidity, risk metrics, recommendations, or workbook narratives depending on how the field is used.";
-  return [base, directional, consider].filter(Boolean).join(" ");
+  if (kind === "percent" || kind === "percent_fraction") return "percent";
+  if (type === "boolean" || /^(yes\/no|true\/false)$/i.test(String(row.units || ""))) return "yesno";
+  if (type === "choice") return "choice";
+  if (isDateField(row) || type === "year" || l.endsWith("_year")) return "year";
+  return "other";
+}
+function fieldLikelyImpact(row, g) {
+  return [g.impact, IMPACT_BY_KIND[impactKind(row)], g.consider].filter(Boolean).join(" ");
 }
 async function fetchWithTimeout(url, opts = {}, timeoutMs = 1200) {
   const controller = new AbortController();
