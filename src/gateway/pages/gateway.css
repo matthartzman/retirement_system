@@ -16,7 +16,6 @@ header.top {
 header.top h1 { margin: 0; font-size: 1.1rem; }
 nav a { margin-left: 14px; }
 main { max-width: 720px; margin: 0 auto; padding: 16px; }
-body[data-page="users"] main { max-width: 1000px; }
 section, form.card {
   background: var(--card); border: 1px solid var(--line);
   border-radius: 8px; padding: 16px; margin-bottom: 16px;
