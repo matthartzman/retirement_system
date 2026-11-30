@@ -621,7 +621,7 @@ def _step_note_receivable(run, st, yf, tx):
     c = run.c
     year = yf.year
     # Note Receivable — sum principal/interest across every note, since
-    # each note (e.g. "RedMane Note") can have its own face value,
+    # each note (e.g. "Quillfeather Note") can have its own face value,
     # payment schedule, and interest-by-year detail.
     yf.note_princ_yr = 0.0
     yf.note_int_yr = 0.0
@@ -1438,7 +1438,7 @@ def run_deterministic_projection_stage(c):
                 continue
             bal['_liability_balances'][_li_key] = float(_li.get('balance', 0.0) or 0.0)
     # Per-note remaining balances (Note Receivable is repeatable — one or more
-    # named notes, e.g. "RedMane Note"). Each note amortizes on its own
+    # named notes, e.g. "Quillfeather Note"). Each note amortizes on its own
     # first/last payment schedule; st.note_balance is only the aggregate
     # remaining balance shown on the balance sheet.
     _note_items = c.get('note_items') or []

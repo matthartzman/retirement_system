@@ -313,16 +313,16 @@ def _dyn_workspace(tmp_path):
                                           ("Other Asset 2", "Art", "Art", "$10,000", "06/30/2026")):
             for label, v in (("type", typ), ("name", name), ("value", val), ("as_of_date", when)):
                 store.set_value("Other Assets", sub, label, v)
-        store.set_value("Note Receivable", "Note 1", "name", "RedMane Note")
+        store.set_value("Note Receivable", "Note 1", "name", "Quillfeather Note")
         store.set_value("Note Receivable", "Note 1", "face_value", "$320,000")
         store.liabilities.replace_all([{"liability_id": "1", "type": "HELOC", "label": "HELOC", "balance": "199000"}])
         m = store.monarch
         m.upsert_balances([(d, k, n, b) for d in ("2026-10-13", "2026-10-14") for k, n, b in
                            (("kia", "2016 KIA Optima EX", 9800.0), ("art", "Masterworks Art", 12000.0),
-                            ("redmane", "RedMane Note Jan 2026", 300000.0), ("heloc", "Home Equity Line", -150000.0))])
+                            ("quillfeather", "Quillfeather Note Jan 2026", 300000.0), ("heloc", "Home Equity Line", -150000.0))])
         m.set_mapping("kia", "pending", "Other Assets and Liabilities|Auto - 2016 Kia Optima", "auto")
         m.set_mapping("art", "pending", "Other Assets and Liabilities|Art", "ask")
-        m.set_mapping("redmane", "pending", "Other Assets and Liabilities|RedMane Note - Face Value", "ask")
+        m.set_mapping("quillfeather", "pending", "Other Assets and Liabilities|Quillfeather Note - Face Value", "ask")
         m.set_mapping("heloc", "pending", "Other Assets and Liabilities|Liabilities - HELOC Balance", "ask")
     return base
 

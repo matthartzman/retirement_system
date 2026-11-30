@@ -17,7 +17,7 @@ One source: an annuity or pension account the plan can identify is valued at the
 Trends app shows Monarch balances (Current Snapshot non-liquid rows and totals, the Net Worth chart, the daily
 log's Monarch figures, the percent-of-net-worth basis). Anything the plan cannot identify keeps its Monarch balance.
 
-Non-goals: changing the engine's valuation; editing Monarch; valuing the RedMane note or other private assets
+Non-goals: changing the engine's valuation; editing Monarch; valuing the Quillfeather note or other private assets
 from the plan (separate decision).
 
 ## How
