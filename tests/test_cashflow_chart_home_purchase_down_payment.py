@@ -41,7 +41,12 @@ from openpyxl import Workbook
 from src.data_io import load_csv, parse_client
 from src.plan_config import ensure_engine_config
 from src.planning_engines import project
-from src.reporting.dashboard import build_html_dashboard
+from src.reporting.dashboard import (
+    EXPENSE_TOTAL_FALLBACK_COL,
+    INCOME_TOTAL_FALLBACK_COL,
+    build_html_dashboard,
+    chart_total_columns,
+)
 from src.reporting.sheets_projection_charts import build_sheet_charts_dashboard
 from tests.golden_pricing import FROZEN_GOLDEN_MASTER_PRICES, frozen_holdings_prices
 
@@ -137,18 +142,26 @@ def test_dashboard_expense_extraction_total_col_matches_actual_sheet_layout():
         col for col in range(30, 80)
         if data.cell(row=header_row, column=col).value == "Σ Spend+Tax"
     )
-    src = (ROOT / "src/reporting/dashboard.py").read_text(encoding="utf-8")
-    # WP12.7: with Rental Properties on the table has more series, so dashboard.py finds the total
-    # column by its header (row 4) and keeps the historic column only as the fallback; that
-    # fallback must still equal the real column of the feature-off layout.
-    m = re.search(r"_header_col\('Σ Spend\+Tax', (\d+)\)", src)
-    assert m, "could not find dashboard.py's expense total-column lookup"
-    assert int(m.group(1)) == total_col, (
-        f"dashboard.py's expense fallback total_col={m.group(1)} does not match the actual "
+    # WP12.7: dashboard.py finds the total column by its header (row 4) and keeps the historic
+    # column only as the fallback; that fallback must still equal the real column of the
+    # feature-off layout, and the lookup must find the real column when the header is there.
+    assert chart_total_columns(data)[1] == total_col
+    assert EXPENSE_TOTAL_FALLBACK_COL == total_col, (
+        f"dashboard.py's expense fallback total_col={EXPENSE_TOTAL_FALLBACK_COL} does not match the actual "
         f"Sigma Spend+Tax column ({total_col}) -- series between them are silently "
         "dropped from the HTML dashboard chart"
     )
-    assert re.search(r"exp_years, exp_labels, exp_ser = _extract_chart_block\([^)]*total_col=exp_total_col", src)
+    inc_col = next(col for col in range(1, 80) if data.cell(row=header_row, column=col).value == "Σ Income")
+    assert chart_total_columns(data)[0] == inc_col == INCOME_TOTAL_FALLBACK_COL
+
+
+def test_chart_total_columns_follow_a_shifted_header_and_fall_back_without_one():
+    wb = Workbook()
+    ws = wb.active
+    ws.cell(row=4, column=28, value="Σ Income")
+    ws.cell(row=4, column=46, value="Σ Spend+Tax")
+    assert chart_total_columns(ws) == (28, 46)
+    assert chart_total_columns(Workbook().active) == (INCOME_TOTAL_FALLBACK_COL, EXPENSE_TOTAL_FALLBACK_COL)
 
 
 def test_html_dashboard_expense_chart_includes_all_series_with_matching_colors(tmp_path):
