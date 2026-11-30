@@ -29,7 +29,7 @@
 .notice-panel-foot button[hidden]{display:none}
 @media(max-width:600px){
   .notice-chip{max-width:none;min-height:44px;padding:4px 8px}
-  .notice-text{display:none}
+  .notice-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}  /* still read aloud */
   .notice-more-word{display:none}
   .notice-panel{right:8px;width:calc(100vw - 16px)}
 }

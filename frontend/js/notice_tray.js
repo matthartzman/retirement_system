@@ -59,9 +59,9 @@ function render() {
   const more = notices.length - 1;
   const moreHtml = more > 0 ? "+" + Number(more) + '<span class="notice-more-word"> more</span>' : "";  // a number only
   put(chip.querySelector(".notice-more"), "innerHTML", moreHtml);
-  const label = (snoozed ? "Notices snoozed" : LEVEL_WORD[top.level] + ": " + oneLine(top.text)) +
-    (more > 0 ? ", and " + more + " more notice" + (more === 1 ? "" : "s") : "") + ". Show notices";
-  if (chip.getAttribute("aria-label") !== label) chip.setAttribute("aria-label", label);
+  // The accessible name is the chip's own content (level word for screen readers, text, "+n more"), not an
+  // aria-label: an aria-label repeating the notice would make the chip answer to the label of the field it names.
+  put(chip.querySelector(".notice-level"), "textContent", snoozed ? "" : LEVEL_WORD[top.level] + ": ");
   // The message writer announces its own text; the other hosts are announced once per change of headline.
   const headline = top.own ? "" : top.level + oneLine(top.text);
   if (headline && headline !== lastAnnounced && !snoozed && top.level !== "ok") {
