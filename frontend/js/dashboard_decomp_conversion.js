@@ -18,7 +18,7 @@ const REASONS = {
   plan_changed_during_conversion: "Your plan changed while converting. Try again.",
   plan_backup_failed: "The copy of your current plan could not be made.",
   swap_failed: "The converted plan could not be put in place.",
-  busy: "A conversion is already running.",
+  busy: "The update is already running.",
   internal_error: "The conversion stopped unexpectedly.",
 };
 const ACCEPTABLE = ["verification_differences", "tier_mapping_changes_results", "verification_error"];
@@ -79,6 +79,7 @@ export function conversionNoticeHtml(state, busy) {
 export function renderConversionNotice() {
   const host = document.getElementById("conversionNotice");
   if (host) host.innerHTML = conversionNoticeHtml(conversionState, conversionBusy);
+  if (typeof window.layoutStatusRegion === "function") window.layoutStatusRegion();
 }
 
 export async function refreshConversionNotice() {
