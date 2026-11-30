@@ -53,6 +53,7 @@ ALLOWLIST: dict[str, str] = {
     "src/gateway/share_store.py": "stores and serves published shared-view records under <data_root>/shares (Phase 9); never opens a plan",
     "src/gateway/backup_store.py": "writes and reads encrypted backup archives and restores a user's files from them; not a plan-data reader or writer",
     "src/gateway/logs.py": "trims worker console logs; not plan data",
+    "src/gateway/plan_links.py": "copies an owner-chosen plan file into one member's workspace and writes its link marker; never reads plan rows (the worker applies the link through plan_registry)",
     "src/gateway/ops.py": "operator CLI: key, report and state files; not plan data",
     "src/gateway/power.py": "saves and restores the power-plan values file; not plan data",
     "src/gateway/service.py": "reads the gateway service's own JSON config (its command line); not plan data",

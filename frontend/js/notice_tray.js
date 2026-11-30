@@ -89,6 +89,7 @@ function init() {
   const chip = byId("noticeChip"), panel = byId("noticePanel"), tray = byId("noticeTray");
   if (!chip || !panel || !tray) return;
   chip.addEventListener("click", () => setOpen(panel.hidden));
+  document.addEventListener("rp:open-notices", () => setOpen(true));  // e.g. the save-error summary, before it takes focus
   const snooze = byId("noticeSnoozeBtn");
   if (snooze) snooze.addEventListener("click", () => {
     try { sessionStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (_e) { /* page-only */ }
@@ -105,6 +106,5 @@ function init() {
   render();
 }
 
-window.openNoticePanel = openNoticePanel;
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
