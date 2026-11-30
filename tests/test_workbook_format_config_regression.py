@@ -11,7 +11,6 @@ import openpyxl
 import pytest
 
 from src.reporting import workbook_format_config as wf
-from tests._decomp_dashboard import dashboard_js_text
 from tests.route_modules import patch_route_modules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,17 +127,21 @@ def test_merge_alignments_deletes_only_the_named_column(tmp_path):
     assert merged == {"Sheet A": {"A": "left"}}
 
 
-def test_route_uses_merge_not_replace():
-    """Regression guard: the POST route must call merge_overrides/
-    merge_alignments (non-destructive), never save_overrides/save_alignments
-    (whole-file replace) -- reverting to the replace-based calls silently
-    reintroduces the "editing one sheet deletes every other sheet" bug."""
-    src = (ROOT / "src" / "server" / "workbook_routes.py").read_text(encoding="utf-8")
-    handler = src.split("def save_workbook_format", 1)[1]
-    assert "_wf.merge_overrides(" in handler
-    assert "_wf.merge_alignments(" in handler
-    assert "_wf.save_overrides(" not in handler
-    assert "_wf.save_alignments(" not in handler
+def test_route_merges_each_patch_instead_of_replacing(monkeypatch, tmp_path):
+    """Regression guard: the POST route merges a patch (merge_overrides / merge_alignments); a whole-file replace
+    reintroduced the "editing one sheet deletes every other sheet" bug. Two saves for two sheets must both stay."""
+    from src.server import app
+
+    monkeypatch.setenv("RETIREMENT_SYSTEM_APP_DB", str(tmp_path / "app.db"))  # WP8.3: overrides live in app.db
+    client = app.test_client()
+    headers = {"X-User-Role": "admin"}
+    for body in ({"overrides": {"Sheet A": {"A": 12}}, "alignments": {"Sheet A": {"A": "left"}}},
+                 {"overrides": {"Sheet B": {"C": 20}}, "alignments": {"Sheet B": {"C": "right"}}}):
+        resp = client.post("/api/workbook-format", headers=headers, json=body)
+        assert resp.status_code == 200
+    out = resp.get_json()
+    assert out["overrides"] == {"Sheet A": {"A": 12.0}, "Sheet B": {"C": 20.0}}
+    assert out["alignments"] == {"Sheet A": {"A": "left"}, "Sheet B": {"C": "right"}}
 
 
 def test_apply_overrides_sets_widths(tmp_path):
@@ -223,26 +226,14 @@ def test_align_node_reflects_saved_override(tmp_path):
     assert flags["A"][1] is False
 
 
-def test_routes_and_ui_wired():
-    routes = (ROOT / "src" / "server" / "workbook_routes.py").read_text(encoding="utf-8")
-    assert '"/api/workbook-format", methods=["GET"]' in routes
-    assert '"/api/workbook-format", methods=["POST"]' in routes
-    # renderWorkbookFormatting/setWorkbookColAlign live in
-    # dashboard_decomp_workbook_formatting.js, a sibling module loaded alongside
-    # dashboard.js (see frontend/index.html); the STEPS nav entry and dispatch
-    # stayed in dashboard.js itself.
-    js = dashboard_js_text()
-    js += (ROOT / "frontend" / "js" / "dashboard_decomp_workbook_formatting.js").read_text(encoding="utf-8")
-    assert "function renderWorkbookFormatting" in js
-    # Item 192 (Option 4 Phase 2): Workbook Formatting is a first-class Settings
-    # nav page rather than a card button in the Settings hub.
-    assert 'id: "workbook_formatting"' in js
-    assert 'activeStep === "workbook_formatting"' in js
-    assert "/api/workbook-format" in js
-    assert "alignments" in routes
-    assert "function setWorkbookColAlign" in js
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
-    assert "workbook_formatting" in nav
+def test_routes_are_declared():
+    """Both routes exist; the page that calls them (the Workbook Formatting Settings step, its renderer and its
+    alignment setter) is checked in tests/frontend/workbook_formatting_page.test.mjs."""
+    import src.server  # noqa: F401 - registers the routes
+    from src.server import route_registry
+
+    for method in ("GET", "POST"):
+        assert route_registry.declaration(method, "/api/workbook-format") is not None, method
 
 
 def _seed_built_workbook(output: Path) -> Path:

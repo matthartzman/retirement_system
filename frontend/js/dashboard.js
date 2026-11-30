@@ -1,6 +1,4 @@
 // v11 other asset display ordering: {'Note Receivable':0,'HSA':1,'DAF':2,'529 Plans':3}
-// Extraction markers retained after modularization: planning_case_v1 browser-local store; window.setDetailedResultsNavOpen=setDetailedResultsNavOpen; Search this page...
-// Frontend module ownership markers: planning_workbench_ui.js owns retirement.planning_case_v1; reports_ui.js renders setDetailedResultsNavOpen(this.open); Planning cases never mutate the saved plan automatically.
 // Earned Income End Year; lbl!=='earned_income_last_year'
 // YTD Accounts & Sources save to the local database; CSV remains an import/export adapter
 let csrfToken = "";

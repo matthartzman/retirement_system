@@ -24,7 +24,8 @@ def test_user_and_admin_navigation_have_single_scope_toggle_search_and_status_of
     assert 'setSearchScope(\'nav\')' in user_html and 'setSearchScope(\'page\')' in user_html
     assert 'id="adminCombinedSearch"' in admin_html
     assert 'setAdminSearchScope(\'nav\')' in admin_html and 'setAdminSearchScope(\'page\')' in admin_html
-    assert 'Search this page...' in user_js and 'Search this page...' in admin_js
+    # the page-search placeholder is set by navigation.js (a dashboard.js marker comment used to repeat it)
+    assert 'Search this page...' in read('frontend/js/navigation.js') and 'Search this page...' in admin_js
     # The dead-code sweep ahead of the dashboard.js ES-module conversion
     # (2026-08-06) removed APP_UNAVAILABLE_MESSAGE -- a constant nothing ever
     # actually read (setAppControls just disables data-requires-app="1"
