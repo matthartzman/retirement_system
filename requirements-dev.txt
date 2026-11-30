@@ -13,3 +13,5 @@ pytest-xdist>=3.5,<4
 pytest-timeout>=2.3,<3
 ruff>=0.6,<1
 mypy>=1.10,<2
+# Dependency audit (tools/dependency_audit.py; the CI dependency-audit job fails on a known vulnerability).
+pip-audit>=2.9,<3

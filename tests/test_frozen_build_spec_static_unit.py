@@ -86,7 +86,7 @@ def test_dropped_packages_are_not_imported_anywhere_in_project_code():
     assert offenders == []
 
 
-@pytest.mark.parametrize("fname", ["requirements.txt", "pyproject.toml"])
+@pytest.mark.parametrize("fname", ["requirements.txt", "requirements-build.lock", "pyproject.toml"])
 def test_manifests_do_not_list_dropped_packages(fname):
     text = (ROOT / fname).read_text(encoding="utf-8").lower()
     for pkg in ("matplotlib", "pillow", "cryptography", "reportlab"):

@@ -49,11 +49,11 @@ jobs:
       with:
         python-version: '3.14'
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt -r requirements-gateway.txt -r requirements-dev.txt
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     # A handful of the source-text-only files below (test_dashboard_codemod_*,
     # test_dashboard_extract_module_tool, test_dashboard_js_module_bridge_*)
@@ -122,11 +122,11 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt -r requirements-gateway.txt -r requirements-dev.txt
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     # Several pytest tests shell out to the tools/js_codemod/*.mjs codemods
     # (tests/test_dashboard_codemod_census_report_regression.py,
@@ -301,11 +301,11 @@ jobs:
         # shipped executable is built on. 2026-09-15 CI-time profiling.
         python-version: '3.14'
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - name: Install Python dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements.lock
 
     - uses: actions/setup-node@v6
       with:
@@ -357,12 +357,11 @@ jobs:
       with:
         python-version: '3.14'
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install pyinstaller
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-build.lock
 
     - name: Build executable
       run: |
@@ -371,6 +370,11 @@ jobs:
     - name: Smoke-test the frozen executable
       run: |
         python scripts/pyinstaller_smoke.py --skip-build --dist dist/retirement_planner
+
+    # build.py wrote dist/retirement_planner/SHA256SUMS.txt; this also proves the smoke run left the bundle as built.
+    - name: Verify the checksum manifest
+      run: |
+        python tools/release_manifest.py verify dist/retirement_planner/SHA256SUMS.txt
 
     - name: Upload build artifact
       uses: actions/upload-artifact@v7
@@ -390,8 +394,10 @@ jobs:
           exit 1
         }
 
-  # F-16: report-only dependency audit. It never fails the build on its first runs (continue-on-error); read the log,
-  # then drop continue-on-error once the findings are triaged. Not a merge gate yet.
+  # F-16 / ARC-06: fails on any known vulnerability in the pip locks (pip-audit) and on high or critical npm
+  # advisories (npm audit). Dated exceptions live in tools/dependency_audit_ignores.json; an expired one fails.
+  # npm audit reads package-lock.json, so no npm ci is needed. The nightly workflow repeats the audit so an
+  # advisory published between PRs still surfaces.
   dependency-audit:
     runs-on: windows-latest
     steps:
@@ -403,17 +409,15 @@ jobs:
       with:
         python-version: '3.14'
         cache: 'pip'
+        cache-dependency-path: 'requirements*.lock'
 
     - uses: actions/setup-node@v6
       with:
         node-version: "22"
 
-    - name: pip-audit (report only)
-      continue-on-error: true
+    - name: Install dependencies (pip-audit comes from the dev lock)
       run: |
-        python -m pip install --upgrade pip pip-audit
-        pip-audit -r requirements.txt -r requirements-gateway.txt
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
-    - name: npm audit (report only)
-      continue-on-error: true
-      run: npm audit --omit=dev
+    - name: Dependency audit (pip locks and npm)
+      run: python tools/dependency_audit.py
