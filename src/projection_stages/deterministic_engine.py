@@ -489,6 +489,159 @@ class _RunContext:
     ss_funding_factor: Callable
 
 
+def _step_deaths(run, st, yf, tx):
+    """Stage 3: deaths and filing status, spousal rollover, CST funding, appreciation, divorce, QLAC."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    bal_basis_free = st.basis_free_balances
+    (st.autos_value, st.cst_balance, st.cst_funded_total, st.filing_status, st.first_death_done, yf.h_alive,
+     yf.n_alive, st.startup_value, yf.w_alive) = _year_deaths_rollover_and_appreciation(
+        bal=bal, bal_basis_free=bal_basis_free, c=c, cst_balance=st.cst_balance,
+        cst_funded_total=st.cst_funded_total, emit=emit, filing=st.filing_status,
+        first_death_done=st.first_death_done, row=row, startup=st.startup_value, year=year)
+
+
+def _step_home_and_housing_sales(run, st, yf, tx):
+    """Stage 4: home appreciation or sale, the first-death basis step-up, and next-housing sales."""
+    c = run.c
+    emit = run.emit
+    year = yf.year
+    row = yf.row
+    bal = st.balances
+    bal_basis_free = st.basis_free_balances
+    # ── Home value appreciation & planned sale (extracted stage) ─────────
+    # Appreciate or sell the home, pay off HELOC/mortgage at sale, and
+    # route sale proceeds. See home_sale.py for the full step-by-step
+    # breakdown and for why report fields are written directly onto
+    # `row` (in place) rather than bundled into the return value: the
+    # legacy engine sets a different subset of row keys depending on
+    # which branch runs, and the full-row snapshot regression test
+    # pins that exact key set. home_val/home_equity/mort_bal_yr ARE
+    # plain floats returned via HomeSaleResult and must be reassigned
+    # here -- same caveat as the appreciation/divorce/QLAC stage above.
+    yf.sec121_survivor_window = _surviving_spouse_sec121_window(
+        c, year=year, first_death_yr=run.first_death_home_yr)
+    # WP12.3: a home converted to a rental is sold with the converted-home
+    # rules (recapture, dual basis, two-of-five test); None otherwise.
+    _home_val_before_sale = st.home_value
+    _converted_home_terms = (
+        run.rental_book.converted_home_sale_terms(year, st.filing_status)
+        if run.rental_book is not None and st.home_value > 0
+        and year in (int(c.get('home_sale_yr') or 0), run.second_death_yr) else None)
+    _stage4 = _apply_home_sale(
+        c,
+        row,
+        year=year,
+        home_val=st.home_value,
+        filing=st.filing_status,
+        second_death_yr=run.second_death_yr,
+        bal=bal,
+        bal_basis_free=bal_basis_free,
+        emit=emit,
+        adjusted_basis=st.home_basis_adjusted,
+        surviving_spouse_window=yf.sec121_survivor_window,
+        converted_home=_converted_home_terms,
+    )
+    if run.rental_book is not None and _home_val_before_sale > 0 and _stage4.home_val <= 0:
+        run.rental_book.record_home_sale(year, _stage4.economics)
+    st.home_value = _stage4.home_val
+    yf.home_equity = _stage4.home_equity
+    yf.mort_bal_yr = _stage4.mort_bal_yr
+
+    # WI-308 / FIN-008: first-death §1014 adjustment of the deceased's
+    # share of the home, at this year's (end-of-year, post-appreciation)
+    # value -- the FMV a sale next year is priced from. Jointly held, so
+    # decedent_owned=False: half under common law (§2040(b)), full under
+    # community property. Recorded on the row for audit.
+    if run.first_death_home_yr is not None and year == run.first_death_home_yr:
+        _home_step_frac = run.basis_stepup_fraction(decedent_owned=False)
+        if st.home_value > 0:
+            _home_basis_before = float(c.get('home_basis', 0) or c['home_val'] * 0.5)
+            st.home_basis_adjusted = _first_death_home_basis(
+                _home_basis_before, st.home_value, _home_step_frac)
+            row['home_basis_first_death_step_up'] = st.home_basis_adjusted - _home_basis_before
+            row['home_basis_after_first_death'] = st.home_basis_adjusted
+        for _nh_step in c.get('next_housing_steps', []) or []:
+            if str(_nh_step.get('type') or 'purchase').strip().lower() != 'purchase':
+                continue
+            try:
+                _nh_price = float(_nh_step.get('purchase_price', 0.0) or 0.0)
+                _nh_start = int(_nh_step.get('start_year') or 0)
+                _nh_end = int(_nh_step.get('end_year') or 0)
+                _nh_sale = int(_nh_step.get('sale_year') or 0)
+            except (TypeError, ValueError) as _exc:
+                _log_fallback("next_housing_step.fields", _exc, year=year)
+                continue
+            if (_nh_price <= 0 or not _nh_start or year < _nh_start
+                    or (_nh_end and year > _nh_end) or (_nh_sale and year >= _nh_sale)):
+                continue
+            _nh_fmv = _nh_price * ((1.0 + float(c.get('home_appr', 0.0) or 0.0)) ** max(0, year - _nh_start + 1))
+            st.next_housing_basis_adjusted[id(_nh_step)] = _first_death_home_basis(
+                _nh_price, _nh_fmv, _home_step_frac)
+
+    # ── Second-home sale (next_housing_steps `sale_year`) ────────────────
+    # A next_housing_steps purchase step can itself be sold with a real
+    # gain/§121/cascade-visible deposit, the same treatment the original
+    # home gets above -- see home_sale.py's apply_next_housing_sale
+    # docstring for why this needs no cross-year state (unlike
+    # home_val/mort_bal_yr just above, a step's own value/mortgage
+    # balance is a pure function of its config and the year).
+    for _nh_step in c.get('next_housing_steps', []) or []:
+        try:
+            _nh_sale_year = int(_nh_step.get('sale_year') or 0)
+        except Exception:
+            _nh_sale_year = 0
+        if _nh_sale_year != year:
+            continue
+        _nh_inputs = _housing_next.next_housing_sale_inputs(c, _nh_step, _nh_sale_year)
+        if _nh_inputs is None:
+            continue
+        _nh_gross, _nh_mort_payoff = _nh_inputs
+        _apply_next_housing_sale(
+            c, row,
+            year=year,
+            step_id=str(_nh_step.get('id') or 'next_housing'),
+            gross_proceeds=_nh_gross,
+            mort_payoff=_nh_mort_payoff,
+            basis=st.next_housing_basis_adjusted.get(
+                id(_nh_step), float(_nh_step.get('purchase_price', 0.0) or 0.0)),
+            filing=st.filing_status,
+            bal=bal,
+            bal_basis_free=bal_basis_free,
+            emit=emit,
+            surviving_spouse_window=yf.sec121_survivor_window,
+        )
+
+
+def _step_note_receivable(run, st, yf, tx):
+    """Note receivable principal and interest for the year, and the remaining note balances."""
+    c = run.c
+    year = yf.year
+    # Note Receivable — sum principal/interest across every note, since
+    # each note (e.g. "RedMane Note") can have its own face value,
+    # payment schedule, and interest-by-year detail.
+    yf.note_princ_yr = 0.0
+    yf.note_int_yr = 0.0
+    yf.note_paid = []  # (note, principal paid this year), for the installment-sale gain
+    for _nitem in run.note_items:
+        _nfirst = _nitem.get('first_payment_year', c['plan_start'])
+        _nlast = _nitem.get('last_payment_year', c['plan_start'])
+        if _nfirst <= year <= _nlast:
+            _nprinc_yr = _nitem.get('annual_principal', 0.0) if year < _nlast else _nitem.get('final_principal', 0.0)
+            yf.note_paid.append((_nitem, _nprinc_yr))
+            yf.note_princ_yr += _nprinc_yr
+            yf.note_int_yr += _nitem.get('interest_by_year', {}).get(year, 0)
+            st.note_balances[id(_nitem)] = max(0.0, st.note_balances[id(_nitem)] - _nprinc_yr)
+        if year >= _nlast:
+            # No payment is received after the last one, so nothing is left to count in net worth (a face value
+            # above the scheduled principal would otherwise sit in net worth for every later year).
+            st.note_balances[id(_nitem)] = 0.0
+    st.note_balance = sum(st.note_balances.values()) if run.note_items else max(0, st.note_balance - yf.note_princ_yr)
+
+
 def _step_income(run, st, yf, tx):
     """Stage 5: earned, payroll, Social Security, annuity, note, disability and rental income."""
     c = run.c
@@ -1181,13 +1334,13 @@ def _step_daf_makeup_and_final_sweep(run, st, yf, tx):
     year = yf.year
     row = yf.row
     bal = st.balances
-    (tx.char, st.daf_deduction_carryforward, tx.daf_deduction_yr, tx.ded, tx.fed_tax, tx.gap, st.hsa_bank_balance, yf.hsa_wd,
-     tx.item_ded, tx.taxable_inc, tx.total_tax) = _year_daf_makeup_and_final_sweep(
+    (tx.char, st.daf_deduction_carryforward, tx.daf_deduction_yr, tx.ded, tx.fed_tax, tx.gap,
+     st.hsa_bank_balance, yf.hsa_wd, tx.item_ded, tx.taxable_inc, tx.total_tax) = _year_daf_makeup_and_final_sweep(
         _compute_fed_tax_path=run.compute_fed_tax_path, agi=tx.agi, bal=bal, c=c, char=tx.char,
         daf_agi_limit=tx.daf_agi_limit, daf_agi_limit_pct=tx.daf_agi_limit_pct,
         daf_deduction_carryforward=st.daf_deduction_carryforward, daf_deduction_yr=tx.daf_deduction_yr,
-        ded=tx.ded, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, gap=tx.gap, hsa_bank_balance=st.hsa_bank_balance,
-        hsa_wd=yf.hsa_wd, item_ded=tx.item_ded, other_cash_need_yr=yf.other_cash_need_yr, qbi_ded=tx.qbi_ded,
+        ded=tx.ded, emit=emit, fed_tax=tx.fed_tax, filing=st.filing_status, gap=tx.gap,
+        hsa_bank_balance=st.hsa_bank_balance, hsa_wd=yf.hsa_wd, item_ded=tx.item_ded, other_cash_need_yr=yf.other_cash_need_yr, qbi_ded=tx.qbi_ded,
         row=row, spend=yf.spend, std_ded=tx.std_ded, taxable_inc=tx.taxable_inc,
         total_spend_need=yf.total_spend_need, total_tax=tx.total_tax, year=year)
 
@@ -1427,155 +1580,22 @@ def run_deterministic_projection_stage(c):
         row['_account_growth'] = {}
         yf.row = row
 
-        (st.autos_value, st.cst_balance, st.cst_funded_total, st.filing_status, st.first_death_done, yf.h_alive, yf.n_alive, st.startup_value,
-         yf.w_alive) = _year_deaths_rollover_and_appreciation(
-            bal=bal, bal_basis_free=bal_basis_free, c=c, cst_balance=st.cst_balance,
-            cst_funded_total=st.cst_funded_total, emit=emit, filing=st.filing_status, first_death_done=st.first_death_done,
-            row=row, startup=st.startup_value, year=year)
-        # ── Home value appreciation & planned sale (extracted stage) ─────────
-        # Appreciate or sell the home, pay off HELOC/mortgage at sale, and
-        # route sale proceeds. See home_sale.py for the full step-by-step
-        # breakdown and for why report fields are written directly onto
-        # `row` (in place) rather than bundled into the return value: the
-        # legacy engine sets a different subset of row keys depending on
-        # which branch runs, and the full-row snapshot regression test
-        # pins that exact key set. home_val/home_equity/mort_bal_yr ARE
-        # plain floats returned via HomeSaleResult and must be reassigned
-        # here -- same caveat as the appreciation/divorce/QLAC stage above.
-        yf.sec121_survivor_window = _surviving_spouse_sec121_window(
-            c, year=year, first_death_yr=run.first_death_home_yr)
-        # WP12.3: a home converted to a rental is sold with the converted-home
-        # rules (recapture, dual basis, two-of-five test); None otherwise.
-        _home_val_before_sale = st.home_value
-        _converted_home_terms = (
-            run.rental_book.converted_home_sale_terms(year, st.filing_status)
-            if run.rental_book is not None and st.home_value > 0
-            and year in (int(c.get('home_sale_yr') or 0), run.second_death_yr) else None)
-        _stage4 = _apply_home_sale(
-            c,
-            row,
-            year=year,
-            home_val=st.home_value,
-            filing=st.filing_status,
-            second_death_yr=run.second_death_yr,
-            bal=bal,
-            bal_basis_free=bal_basis_free,
-            emit=emit,
-            adjusted_basis=st.home_basis_adjusted,
-            surviving_spouse_window=yf.sec121_survivor_window,
-            converted_home=_converted_home_terms,
-        )
-        if run.rental_book is not None and _home_val_before_sale > 0 and _stage4.home_val <= 0:
-            run.rental_book.record_home_sale(year, _stage4.economics)
-        st.home_value = _stage4.home_val
-        yf.home_equity = _stage4.home_equity
-        yf.mort_bal_yr = _stage4.mort_bal_yr
-
-        # WI-308 / FIN-008: first-death §1014 adjustment of the deceased's
-        # share of the home, at this year's (end-of-year, post-appreciation)
-        # value -- the FMV a sale next year is priced from. Jointly held, so
-        # decedent_owned=False: half under common law (§2040(b)), full under
-        # community property. Recorded on the row for audit.
-        if run.first_death_home_yr is not None and year == run.first_death_home_yr:
-            _home_step_frac = run.basis_stepup_fraction(decedent_owned=False)
-            if st.home_value > 0:
-                _home_basis_before = float(c.get('home_basis', 0) or c['home_val'] * 0.5)
-                st.home_basis_adjusted = _first_death_home_basis(
-                    _home_basis_before, st.home_value, _home_step_frac)
-                row['home_basis_first_death_step_up'] = st.home_basis_adjusted - _home_basis_before
-                row['home_basis_after_first_death'] = st.home_basis_adjusted
-            for _nh_step in c.get('next_housing_steps', []) or []:
-                if str(_nh_step.get('type') or 'purchase').strip().lower() != 'purchase':
-                    continue
-                try:
-                    _nh_price = float(_nh_step.get('purchase_price', 0.0) or 0.0)
-                    _nh_start = int(_nh_step.get('start_year') or 0)
-                    _nh_end = int(_nh_step.get('end_year') or 0)
-                    _nh_sale = int(_nh_step.get('sale_year') or 0)
-                except (TypeError, ValueError) as _exc:
-                    _log_fallback("next_housing_step.fields", _exc, year=year)
-                    continue
-                if (_nh_price <= 0 or not _nh_start or year < _nh_start
-                        or (_nh_end and year > _nh_end) or (_nh_sale and year >= _nh_sale)):
-                    continue
-                _nh_fmv = _nh_price * ((1.0 + float(c.get('home_appr', 0.0) or 0.0)) ** max(0, year - _nh_start + 1))
-                st.next_housing_basis_adjusted[id(_nh_step)] = _first_death_home_basis(
-                    _nh_price, _nh_fmv, _home_step_frac)
-
-        # ── Second-home sale (next_housing_steps `sale_year`) ────────────────
-        # A next_housing_steps purchase step can itself be sold with a real
-        # gain/§121/cascade-visible deposit, the same treatment the original
-        # home gets above -- see home_sale.py's apply_next_housing_sale
-        # docstring for why this needs no cross-year state (unlike
-        # home_val/mort_bal_yr just above, a step's own value/mortgage
-        # balance is a pure function of its config and the year).
-        for _nh_step in c.get('next_housing_steps', []) or []:
-            try:
-                _nh_sale_year = int(_nh_step.get('sale_year') or 0)
-            except Exception:
-                _nh_sale_year = 0
-            if _nh_sale_year != year:
-                continue
-            _nh_inputs = _housing_next.next_housing_sale_inputs(c, _nh_step, _nh_sale_year)
-            if _nh_inputs is None:
-                continue
-            _nh_gross, _nh_mort_payoff = _nh_inputs
-            _apply_next_housing_sale(
-                c, row,
-                year=year,
-                step_id=str(_nh_step.get('id') or 'next_housing'),
-                gross_proceeds=_nh_gross,
-                mort_payoff=_nh_mort_payoff,
-                basis=st.next_housing_basis_adjusted.get(
-                    id(_nh_step), float(_nh_step.get('purchase_price', 0.0) or 0.0)),
-                filing=st.filing_status,
-                bal=bal,
-                bal_basis_free=bal_basis_free,
-                emit=emit,
-                surviving_spouse_window=yf.sec121_survivor_window,
-            )
-
-        # Note Receivable — sum principal/interest across every note, since
-        # each note (e.g. "RedMane Note") can have its own face value,
-        # payment schedule, and interest-by-year detail.
-        yf.note_princ_yr = 0.0
-        yf.note_int_yr = 0.0
-        yf.note_paid = []  # (note, principal paid this year), for the installment-sale gain
-        for _nitem in run.note_items:
-            _nfirst = _nitem.get('first_payment_year', c['plan_start'])
-            _nlast = _nitem.get('last_payment_year', c['plan_start'])
-            if _nfirst <= year <= _nlast:
-                _nprinc_yr = _nitem.get('annual_principal', 0.0) if year < _nlast else _nitem.get('final_principal', 0.0)
-                yf.note_paid.append((_nitem, _nprinc_yr))
-                yf.note_princ_yr += _nprinc_yr
-                yf.note_int_yr += _nitem.get('interest_by_year', {}).get(year, 0)
-                st.note_balances[id(_nitem)] = max(0.0, st.note_balances[id(_nitem)] - _nprinc_yr)
-            if year >= _nlast:
-                # No payment is received after the last one, so nothing is left to count in net worth (a face value
-                # above the scheduled principal would otherwise sit in net worth for every later year).
-                st.note_balances[id(_nitem)] = 0.0
-        st.note_balance = sum(st.note_balances.values()) if run.note_items else max(0, st.note_balance - yf.note_princ_yr)
-
+        # The year's stages, in order. Each reads and writes run/st/yf/tx (DESIGN.md section 6.7).
+        _step_deaths(run, st, yf, tx)
+        _step_home_and_housing_sales(run, st, yf, tx)
+        _step_note_receivable(run, st, yf, tx)
         _step_income(run, st, yf, tx)
-
         _step_spending_and_rmd(run, st, yf, tx)
-
         _step_roth_conversion(run, st, yf, tx)
-
         _step_agi_and_tax(run, st, yf, tx)
-
         _step_sale_gain_stack(run, st, yf, tx)
-
+        # Stage 10: the withdrawal cascade.
         _step_cash_gap(run, st, yf, tx)
-
         _step_hsa_draws(run, st, yf, tx)
-
         _step_pretax_and_taxable_draws(run, st, yf, tx)
-
         _step_investment_tax(run, st, yf, tx)
-
         _step_final_pretax_draw(run, st, yf, tx)
-
         _step_daf_makeup_and_final_sweep(run, st, yf, tx)
+        # AMT/equity-comp true-up, growth and net worth; appends this year's row.
         _step_post_pass(run, st, yf, tx)
     return rows
