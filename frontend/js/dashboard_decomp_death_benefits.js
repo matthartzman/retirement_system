@@ -28,7 +28,7 @@ export function renderYearMatrix(section, title, opts = {}) {
   const years = matrixYears(rs);
   const policies = matrixPolicies(rs);
   const frozen = opts.frozenLabel || "Policy";
-  let html = `<div class="holdings"${opts.helpKey ? ` data-help-section="${opts.helpKey}"` : ""}><h3 class="group-title">${esc(title)}</h3>`;
+  let html = `<div class="holdings"${opts.helpKey ? ` data-help-section="${opts.helpKey}"` : ""}><h3 class="group-title">${esc(title)} ${opts.helpKey ? window.RPHelp?.sectionButtonHtml(opts.helpKey) || "" : ""}</h3>`;
   html += `<div class="table-actions"><button class="btn" type="button" data-on-click="openActiveStepHelp()">How to use this table</button></div>`;
   html += `<div class="matrix-wrap" role="region" aria-label="${esc(title)} matrix" tabindex="0"><table class="matrix-table"><thead><tr><th>${esc(frozen)}</th>${years.map((y) => `<th>${esc(y)}</th>`).join("")}</tr></thead><tbody>`;
   policies.forEach((pol) => {

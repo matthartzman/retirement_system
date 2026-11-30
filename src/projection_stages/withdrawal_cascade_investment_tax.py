@@ -16,15 +16,12 @@ class WithdrawalCascadeInvestmentTaxResult(NamedTuple):
     """Everything sub-stage #6 (design doc addendum, "step 4") produces
     that code outside it still needs.
 
-    ``cap_loss_carryforward`` is genuine *cross-year* state (seeded once
-    before the outer per-year loop in ``deterministic_engine.py``, from
-    ``year_state.cap_loss_carryforward``) -- it is never written back into
-    ``year_state`` and instead persists only because it is a local variable
-    in the caller's enclosing per-year loop, exactly the same mechanism
-    ``hsa_bank_balance`` already relies on (see
-    ``withdrawal_cascade_final_draws.py``). The caller MUST reassign its own
-    local from this field on every call, or next year's capital-loss
-    waterfall silently reads a stale (in practice, always-zero) value.
+    ``cap_loss_carryforward`` is genuine *cross-year* state, carried on
+    ``MutableYearState.cap_loss_carryforward`` (seeded by
+    ``create_initial_year_state``), as ``hsa_bank_balance`` is. The caller
+    (``deterministic_engine._step_investment_tax``) MUST write this field
+    back to that state on every call, or next year's capital-loss waterfall
+    silently reads a stale (in practice, always-zero) value.
 
     ``ltcg_tax``/``niit``/``tlh_ordinary_credit`` are returned individually
     rather than only as the recombined ``total_tax`` -- sub-stage #7

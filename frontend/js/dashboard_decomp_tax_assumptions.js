@@ -139,7 +139,7 @@ export function taxNoticesHtml(notices) {
 }
 
 export function taxAssumptionsCardHtml(p, drafts, err, loading) {
-  let h = `<div class="holdings" id="taxAssumptionsCard" data-help-section="economic_tax_assumptions.tax_assumptions"><h3 class="group-title">Tax Assumptions</h3>`;
+  let h = `<div class="holdings" id="taxAssumptionsCard" data-help-section="economic_tax_assumptions.tax_assumptions"><h3 class="group-title">Tax Assumptions ${window.RPHelp?.sectionButtonHtml("economic_tax_assumptions.tax_assumptions") || ""}</h3>`;
   if (!p) {
     return h + `<div class="small">${esc(err || (loading ? "Loading tax assumptions..." : "Tax assumptions are not available."))}</div></div>`;
   }

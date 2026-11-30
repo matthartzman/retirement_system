@@ -84,7 +84,7 @@ export function slHeadHtml() {
   return `<label>Year <select id="slYear" data-on-change="slSetYear(this.value)">${slYearOptionsHtml(slYears, slYear)}</select></label> ` +
     `<label${cls}><input type="checkbox" id="slTaxableBox"${dis} ${hc.disabled || slTaxableOnly() ? "checked" : ""} data-on-change="slSetTaxableOnly(this.checked)"> Taxable accounts only</label>` +
     `${names ? ` <span class="muted" id="slTaxableNames">${esc(names)}</span>` : ""} ` +
-    `<a href="#" class="sl-voided-link" id="slVoidedLink" aria-pressed="${slShowVoided}" data-on-click="slSetShowVoided(${!slShowVoided});return false">${slHiddenText()}</a>`;
+    `<a href="#" class="sl-voided-link" id="slVoidedLink" aria-pressed="${slShowVoided}" data-on-click="slSetShowVoided(${!slShowVoided});return false">${slHiddenText()}</a> ${window.RPHelp?.sectionButtonHtml("sales_ledger.filters") || ""}`;
 }
 function slListHtml() {
   const msg = panelMsgHtml("sl", slMessage);
@@ -164,7 +164,7 @@ function slBodyHtml() {
   const panel = (id, body) => window.slTabPanelHtml(id, body, active);
   const fix = slHpHtml() + slSection("queue", "Sales waiting for lots", "renderSalesQueue", "slQueueStateText") + slHealthSlotHtml() + slSection("wash", "Wash sales", "renderSalesWash", "swStateText");
   const ledger = slSection("ledger", "Sales", "slLedgerBodyHtml");
-  return `<div id="slHeadRoot">${slHeadHtml()}</div>${window.slLiveHtml()}<div id="slStripRoot">${window.slStripHtml(window.slSummaries())}</div>` +
+  return `<div id="slHeadRoot" data-help-section="sales_ledger.filters">${slHeadHtml()}</div>${window.slLiveHtml()}<div id="slStripRoot">${window.slStripHtml(window.slSummaries())}</div>` +
     `<div id="slTabsRoot">${slTabsHtml(active)}</div>` +
     panel("fix", fix) + panel("ledger", ledger) +
     panel("tax", slSection("tax", "Tax year", "renderSalesTaxYear") + slSection("b1099", "Import a 1099-B", "renderSalesBroker1099b", "bbStateText"));

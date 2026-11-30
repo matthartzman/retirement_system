@@ -324,7 +324,7 @@
 
   function detailedResultsEnhancements(step) {
     if (step !== "detailed_results") return "";
-    return '<div class="detail-readability-tools" data-roadmap11="detail-readability"><b>Workbook readability</b><span>Use sheet search, summaries, and quick jumps to inspect important rows before sending reports.</span><input id="roadmap11DetailJumpSearch" class="search" placeholder="Jump to row text…" data-on-input="filterDetailJump(this.value)"><div id="roadmap11DetailJumps" class="detail-jump-list"></div></div>';
+    return '<div class="detail-readability-tools" data-roadmap11="detail-readability" data-help-section="detailed_results.workbook"><b>Workbook readability ' + ((window.RPHelp && window.RPHelp.sectionButtonHtml("detailed_results.workbook")) || "") + '</b><span>Use sheet search, summaries, and quick jumps to inspect important rows before sending reports.</span><input id="roadmap11DetailJumpSearch" class="search" placeholder="Jump to row text…" data-on-input="filterDetailJump(this.value)"><div id="roadmap11DetailJumps" class="detail-jump-list"></div></div>';
   }
 
   // #329 §4.7 (W10b): row badge + section banner for values that are live

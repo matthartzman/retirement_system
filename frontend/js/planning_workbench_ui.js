@@ -399,7 +399,7 @@
           ),
       )
       .join("");
-    return `<div class="feature-card" data-help-section="strategy_workbench.stress_suite"><h3>Stress suite target</h3><label class="small">Apply stress assumptions to</label><select class="compact-input" data-on-change="selectPlanningCase(this.value)">${opts}</select><div class="pane-actions"><button class="btn" type="button" data-step-id="monte_carlo_options">Configure Stress Suite</button><button class="btn" type="button" data-on-click="planningCaseCreate('stress')">Save stress case</button></div></div>`;
+    return `<div class="feature-card" data-help-section="strategy_workbench.stress_suite"><h3>Stress suite target ${window.RPHelp?.sectionButtonHtml("strategy_workbench.stress_suite") || ""}</h3><label class="small">Apply stress assumptions to</label><select class="compact-input" data-on-change="selectPlanningCase(this.value)">${opts}</select><div class="pane-actions"><button class="btn" type="button" data-step-id="monte_carlo_options">Configure Stress Suite</button><button class="btn" type="button" data-on-click="planningCaseCreate('stress')">Save stress case</button></div></div>`;
   }
   function renderBuildImpactContext(ctx) {
     const cases = readAll().filter((c) => !c.archived);

@@ -5,7 +5,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
 sys.path.insert(0, str(ROOT))
 from src.version import VERSION
 
@@ -31,15 +30,14 @@ class PricingUiReleaseTests(unittest.TestCase):
 
     def test_admin_and_user_help_panels_are_purpose_impact_consider_not_boilerplate(self):
         admin = (ROOT/'admin_app/frontend/admin.js').read_text(encoding='utf-8') + (ROOT/'frontend/js/settings_renderer.js').read_text(encoding='utf-8')
-        user = dashboard_js_text()
-        user += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
         self.assertIn('What this page controls', admin)
         self.assertIn('Value options and how to choose', admin)
         self.assertIn('Likely planning or system impact', admin)
         self.assertNotIn('Keyboard behavior', admin)
         self.assertNotIn('Input model</h3>', admin)
         self.assertIn('Cost basis is now only a fallback when no cached quote exists', admin)
-        self.assertIn('Cost basis is now a last-resort estimate only when there is no cached quote', user)
+        # The planner's pricing-mode text lived in a fieldGuidance category branch, removed 2026-11-30 (W2-02):
+        # field help now comes from reference_src/field_help.json.
 
     def test_visible_release_surfaces_are_current(self):
         for rel in ['frontend/index.html','admin_app/frontend/index.html','src/version.py']:

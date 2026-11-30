@@ -565,11 +565,12 @@ direction).
 projection_stage(c)` (imported as `project()` via `planning_engines.py`) is
 the actual year-by-year loop from `plan_start` to `plan_end`. As of ticket
 3.10 (engine decomposition, PRs #102–#106), the loop body itself is no
-longer one large inline function: `deterministic_engine.py` (~1,300 lines)
-drives the per-year sequence by calling out to real, independently-defined
+longer one large inline function: `deterministic_engine.py` (~1,600 lines;
+the year loop itself is about 40 lines of `_step_*` calls, §6.7) drives the
+per-year sequence by calling out to real, independently-defined
 stage functions in ~17 sibling modules under `src/projection_stages/`,
-sharing per-year mutable state via `year_state.py`
-(`MutableYearState`/`create_initial_year_state`). Roughly:
+sharing per-year state via `year_state.py` (`MutableYearState` carried
+across years, `YearFlow` and `TaxStack` for one year; see §6.7). Roughly:
 `deaths_and_spousal_rollover.py` (death/filing transitions),
 `appreciation_divorce_qlac.py` (asset appreciation, one-time divorce/QDRO
 split, QLAC premium logic), `income.py` (earned, equity comp, disability,
@@ -686,6 +687,47 @@ alimony/support modeling), and a stackable Combined Stress Test.
   tax-treatment/type traits rather than hardcoded account names, with an
   optional per-account draw-priority override that stable-sorts the cascade
   without disturbing unprioritized accounts.
+
+#### 6.7 Per-year state in the year loop
+
+The year loop in `run_deterministic_projection_stage` runs about twenty
+stages a year that share roughly 150 values. Those values live on four
+objects, split by how long each lasts (`src/projection_stages/year_state.py`,
+and `_RunContext` in `deterministic_engine.py`):
+
+| Object | Lifetime | Holds |
+| --- | --- | --- |
+| `_RunContext` (`run`) | the whole run, frozen | `c`, the output `rows` and event sink, module switches (equity comp, disability, rental book), the first and second death years, and the path helpers bound to `c` (tax brackets, inflation and Social Security paths, spending factors) |
+| `MutableYearState` (`st`) | carried across years | account balances and basis-free balances, home, autos, startup and note values, per-note balances, filing status and first death, CST balances, the capital-loss, DAF-deduction and ISO-credit carryforwards, the HSA expense bank, lifetime gift exemption used, the spending-guardrail state, recent gift totals, and the post-first-death home bases |
+| `YearFlow` (`yf`) | one year, fresh each year | ages, the row being built, alive flags, home equity, note receipts, income, spending and health premiums, RMDs, the portfolio income split, DAF and QCD, the rental passive-loss preview, the Roth conversion, and the withdrawal cascade's draws |
+| `TaxStack` (`tx`) | one year, fresh each year | AGI, taxable income, federal and state tax, NIIT, IRMAA MAGI, deductions, the total-tax figures, the stacked sale gains and their fixed tax addends, and the cash gap |
+
+**The rule.** A value that must survive a year boundary goes on
+`MutableYearState`; nothing on `YearFlow` or `TaxStack` reaches the next year.
+`TaxStack` is separate from `YearFlow` because its figures are not settled
+when their stage ends: stage 9 sets them, and the withdrawal cascade, the
+gain-stack and true-up passes, the DAF make-up and the post-pass keep
+re-solving them. `YearFlow` values are fixed once their stage has run (a few
+are revised by the next stage, for example `portfolio_ordinary` by the rental
+passive-loss settlement). Both per-year classes use slots and start every
+field at `None`, so a stage that reads a value before the stage that sets it
+fails loudly instead of reading zero.
+
+**The loop.** Each stage is a `_step_*(run, st, yf, tx)` function in
+`deterministic_engine.py`; the loop opens the year (`yf`, `tx` and the row)
+and calls the steps in order. A step's body reads and writes the state
+objects directly, and binds the most common names (`c`, `row`, `year`, `bal`)
+as locals at its top. The stage modules (`income.py`, `spending_and_rmd.py`,
+the `withdrawal_cascade_*.py` modules and the rest) are unchanged: they still
+take keyword arguments and return result objects, and the steps unpack those
+results onto `yf`, `tx` and `st`. Their signatures stay explicit, so each one
+can be tested on its own without building the state objects.
+
+**What is not moved.** The order of operations, every expression and its
+arithmetic order are the ones the loop had before the state objects existed
+(the golden masters pin this to the last bit). Stage-local temporaries stay
+locals in their step. The four `_year_*` helpers W4-01 split out keep their
+keyword-argument signatures; their steps pass the state fields to them.
 
 ### 7. Frontend architecture
 

@@ -652,6 +652,12 @@ export const HELP_SECTIONS = {
     title: "Accounts and sources",
     body: "Where the money came from or is held. Transaction accounts are added automatically from uploaded transactions. This section does not assign spending categories; it identifies account or source type, prior-year balance, current value and any mapped investment account. Add non-transaction sources for annuities, pensions, Social Security, offline assets, real estate, notes, credit cards, loans or other manual assets and liabilities. Investment current value is derived from mapped Holdings accounts, and the mapping dropdowns stay blank until holdings are loaded. Add account/source adds the typed account with the selected type, no pop-up. Recover previous setup is a one-time recovery from a previous SQLite mirror, local Plan Data folder or sibling extracted package. If there are no accounts yet, upload transactions to seed transaction accounts automatically, or use the inline account/source controls to add manual rows.",
   },
+  "actual_spending.transactions": { pageId: "actual_spending", title: "Transactions", body: "Each row is one payment in or out, from your import or typed in. Set the date, account, category and amount. Use the search box to find a row. These rows add up to this year's actual spending." },
+  "actual_spending.income_expense": { pageId: "actual_spending", title: "Transactions by year", body: "Pick the year to show. Import a file of transactions first, then check that each one has the right category." },
+  "start.closeout": { pageId: "start", title: "Plan closeout checklist", body: "Tick each step when it is done. The list is only a reminder: it never locks the plan." },
+  "start.auto_load": { pageId: "start", title: "Auto-load", body: "When this is ticked, the app opens this plan by itself the next time it starts." },
+  "cash_accounts.add": { pageId: "cash_accounts", title: "Add an account", body: "Type the account name, its balance and the date of that balance. If the account comes from your account import, pick it so the import keeps the balance up to date." },
+  "sales_ledger.filters": { pageId: "sales_ledger", title: "Year and accounts shown", body: "Pick the year of sales to show. Tick Taxable accounts only to hide sales in retirement accounts, where a sale is not taxed. These choices change what you see, not the plan." },
   "reports_and_review.build_impact": {
     pageId: "reports_and_review",
     title: "Build impact",

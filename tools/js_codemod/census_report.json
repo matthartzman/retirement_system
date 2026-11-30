@@ -7424,6 +7424,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "planLoaded",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "planSource",
       "file": "frontend/js/dashboard_decomp_step_stats.js",
       "kind": "read",

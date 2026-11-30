@@ -20,6 +20,7 @@
 .notice-panel{position:absolute;top:100%;right:12px;z-index:45;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-1)}
 .notice-panel[hidden]{display:none}
 .notice-panel>div:empty{display:none}
+.notice-panel>.sr-snoozed{display:none}
 .notice-panel .message{position:static;transform:none;max-width:none;width:100%;box-shadow:none;border-radius:var(--radius-sm)}
 .notice-panel .message.hidden{display:none}
 .notice-panel .error-summary{margin:0;max-width:none}

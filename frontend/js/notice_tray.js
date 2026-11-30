@@ -18,7 +18,9 @@ function snoozedUntil() {
   try { return Number(sessionStorage.getItem(SNOOZE_KEY)) || 0; } catch (_e) { return 0; }
 }
 
-// Each host becomes zero or one notice: {level, text, rank}. Lower rank wins the chip.
+// Each host becomes zero or one notice: {level, text, rank}. Lower rank wins the chip. A notice put off with
+// "Remind me tomorrow" (snoozeNotice in dashboard_decomp_step_stats.js) carries .sr-snoozed and is skipped.
+const notSnoozed = (el) => el && !el.classList.contains("sr-snoozed");
 function collectNotices() {
   const out = [];
   const msg = byId("actionMessage");
@@ -29,12 +31,12 @@ function collectNotices() {
   const sum = byId("saveErrorSummary");
   if (sum && !sum.hidden && oneLine(sum.textContent)) out.push({ level: "bad", text: textOf(sum, "h2"), rank: 1 });
   const conv = byId("conversionNotice");
-  if (conv && oneLine(conv.textContent)) {
+  if (notSnoozed(conv) && oneLine(conv.textContent)) {
     const blocked = !!conv.querySelector(".conversion-blocked");
     out.push({ level: blocked ? "bad" : "info", text: textOf(conv, "strong"), rank: blocked ? 1 : 4 });
   }
   const plan = byId("planStateBanner");
-  if (plan && oneLine(plan.textContent)) {
+  if (notSnoozed(plan) && oneLine(plan.textContent)) {
     const warn = plan.classList.contains("warn");
     out.push({ level: warn ? "warn" : plan.classList.contains("ok") ? "ok" : "info", text: textOf(plan, "b"), rank: warn ? 3 : 5 });
   }
