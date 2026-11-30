@@ -12,7 +12,6 @@ Step 6.4:
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import subprocess
 import sys
 import time
@@ -220,7 +219,8 @@ def test_default_db_handle_probe_is_false_when_unlocked(tmp_path):
 
 
 def _run_rename_script(tmp_path, pid, old, new):
-    """Write the generated helper to tmp_path and run it (Windows PowerShell); returns its output."""
+    """Write the generated helper to tmp_path and run it with Windows PowerShell (CI is Windows only); returns
+    its output."""
     script = tmp_path / "rename_helper.ps1"
     script.write_text(bv._build_rename_script(pid, old, new), encoding="utf-8")
     out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
@@ -228,7 +228,6 @@ def _run_rename_script(tmp_path, pid, old, new):
     return script, out.stdout + out.stderr
 
 
-@pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell"), reason="the helper is PowerShell")
 def test_rename_script_moves_the_folder_reports_it_and_deletes_itself(tmp_path):
     old, new = tmp_path / "Version 10", tmp_path / "Version 11"
     (old / "launchers").mkdir(parents=True)
@@ -242,7 +241,6 @@ def test_rename_script_moves_the_folder_reports_it_and_deletes_itself(tmp_path):
     assert not script.exists(), "the helper deletes itself"
 
 
-@pytest.mark.skipif(sys.platform != "win32" or not shutil.which("powershell"), reason="the helper is PowerShell")
 def test_rename_script_failure_moves_nothing_rolls_nothing_back_and_still_deletes_itself(tmp_path):
     old, new = tmp_path / "Version 10", tmp_path / "Version 11"
     old.mkdir()
