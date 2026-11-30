@@ -17,7 +17,7 @@ The locks target the CI platform: Windows, CPython 3.14. Run this with that inte
     py -3.14 tools/lock_requirements.py --upgrade    # move every pin to the newest allowed version
     py -3.14 tools/lock_requirements.py --upgrade-package cryptography
 
-Afterwards, prove the locks install from wheels only and audit clean (see CONTRIBUTING.md,
+Afterwards, prove the locks install (pip --no-cache-dir) and audit clean (see CONTRIBUTING.md,
 "Hash-locked requirements").
 """
 from __future__ import annotations

@@ -53,7 +53,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     # A handful of the source-text-only files below (test_dashboard_codemod_*,
     # test_dashboard_extract_module_tool, test_dashboard_js_module_bridge_*)
@@ -126,7 +126,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     # Several pytest tests shell out to the tools/js_codemod/*.mjs codemods
     # (tests/test_dashboard_codemod_census_report_regression.py,
@@ -305,7 +305,7 @@ jobs:
 
     - name: Install Python dependencies
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements.lock
 
     - uses: actions/setup-node@v6
       with:
@@ -361,7 +361,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-build.lock
 
     - name: Build executable
       run: |
@@ -417,7 +417,7 @@ jobs:
 
     - name: Install dependencies (pip-audit comes from the dev lock)
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     - name: Dependency audit (pip locks and npm)
       run: python tools/dependency_audit.py

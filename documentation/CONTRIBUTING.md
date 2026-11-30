@@ -33,7 +33,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 `pytest`, `pytest-cov`, `pytest-timeout`, `ruff`, `mypy` and `pip-audit` for local development.
 CI and the release build install the hash-locked `*.lock` files instead (section 3, "Hash-locked
 requirements and the dependency audit"); on Windows with Python 3.14 you can do the same:
-`pip install --require-hashes --only-binary=:all: -r requirements-dev.lock`.
+`pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock`.
 
 ### Running the app
 
@@ -326,7 +326,7 @@ All jobs run on `windows-latest` with Python 3.14 and Node 22. There is no Linux
 | `build` | PyInstaller build (`python build.py --no-backup`, from `requirements-build.lock`), a smoke test of the frozen executable (`scripts/pyinstaller_smoke.py`), a check of the bundle's `SHA256SUMS.txt` (which also proves the smoke run left the bundle as built), and a 3-day artifact upload. Runs in parallel with `test`, not after it. |
 | `dependency-audit` | `python tools/dependency_audit.py`: fails on any known vulnerability in the pip locks and on high or critical npm advisories, minus the dated ignores in `tools/dependency_audit_ignores.json`. |
 
-Every job installs Python packages only from a hash-locked file with `pip install --require-hashes --only-binary=:all: -r <lock>` (`tests/test_requirements_lock_contract.py` fails a workflow line that does not).
+Every job installs Python packages only from a hash-locked file with `pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r <lock>` (`tests/test_requirements_lock_contract.py` fails a workflow line that does not).
 
 `nightly.yml` runs daily at 09:00 UTC (and on `workflow_dispatch`): the complete suite including `slow` and `nightly`, with coverage uploaded to Codecov, the same `input/` mutation check, and the dependency audit (so an advisory published between PRs turns the nightly red). On failure it opens or comments on a single `nightly-failure` issue.
 
@@ -354,17 +354,21 @@ py -3.14 tools/lock_requirements.py --upgrade-package NAME   # move one package
 py -3.14 tools/lock_requirements.py --upgrade                # move everything
 ```
 
-Then prove the locks install from wheels only and audit clean, in a throwaway venv:
+Then prove the locks install and audit clean, in a throwaway venv. Use `--no-cache-dir`: a wheel pip once
+built locally from an sdist sits in its cache and would hide a package that has no published wheel.
 
 ```
 py -3.14 -m venv %TEMP%\lockcheck
-%TEMP%\lockcheck\Scripts\python -m pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
-%TEMP%\lockcheck\Scripts\python -m pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+%TEMP%\lockcheck\Scripts\python -m pip install --no-cache-dir --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
+%TEMP%\lockcheck\Scripts\python -m pip install --no-cache-dir --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-build.lock
 %TEMP%\lockcheck\Scripts\python tools\dependency_audit.py
 ```
 
 `--only-binary=:all:` makes a version that ships only an sdist (as `lxml 6.2.1` did) fail at lock time
-instead of in CI. `tests/test_requirements_lock_contract.py` fails when an input requirement is not satisfied
+instead of in CI. The one exception is `proxy-tools` (a pywebview dependency), which has only ever been
+published as a 3 kB sdist, so `--no-binary=proxy-tools` lets pip build that one package from its hashed source.
+Add a package to that exception only when it has no wheel at all, and change every workflow line and
+`tests/test_requirements_lock_contract.py` with it. `tests/test_requirements_lock_contract.py` fails when an input requirement is not satisfied
 by its lock (an input edited without re-locking), a pin has no hash, two locks disagree on a version, or a
 workflow installs from anything but a lock.
 

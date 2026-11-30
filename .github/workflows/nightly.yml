@@ -38,7 +38,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-dev.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-dev.lock
 
     - uses: actions/setup-node@v6
       with:

@@ -44,7 +44,7 @@ jobs:
 
     - name: Install build dependencies (hash-locked)
       run: |
-        pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+        pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements-build.lock
 
     - name: Build executable (writes dist/retirement_planner/SHA256SUMS.txt)
       run: python build.py --no-backup

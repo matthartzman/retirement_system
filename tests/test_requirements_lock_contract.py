@@ -77,6 +77,6 @@ def test_workflows_install_python_packages_only_from_hash_locked_files():
     for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
         for n, line in enumerate(workflow.read_text(encoding="utf-8").splitlines(), start=1):
             if re.search(r"\bpip install\b", line) and not re.search(
-                    r"pip install --require-hashes --only-binary=:all: -r requirements[\w-]*\.lock\s*$", line):
+                    r"pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements[\w-]*\.lock\s*$", line):
                 offenders.append(f"{workflow.name}:{n}: {line.strip()}")
     assert not offenders, "every CI pip install must use a hash-locked file:\n" + "\n".join(offenders)
