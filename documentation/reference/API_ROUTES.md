@@ -172,9 +172,6 @@ only computes); a rule with no remote decision is listed as `not classified`.
 
 | Route | Write class | Remote decision |
 |---|---|---|
-| `/api/conversion/status` | read | GET: refused (one-time conversion of an old desktop install) |
-| `/api/conversion/check` | ungated | POST: refused (one-time conversion of an old desktop install) |
-| `/api/conversion/run` | ungated | POST: refused (one-time conversion of an old desktop install) |
 | `/api/plans` | read | GET: allowed |
 | `/api/plans/switch` | plan_write | POST: allowed |
 | `/api/plans/rename` | plan_write | POST: allowed |
@@ -352,4 +349,4 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/ytd/account-setup/roll-forward` | plan_write | POST: allowed |
 | `/api/ytd/transactions/bulk` | plan_write | PUT: allowed |
 
-247 routes in 19 modules.
+244 routes in 19 modules.

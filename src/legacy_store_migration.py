@@ -25,8 +25,8 @@ natural key (build events, price history) would gain duplicates, and retention h
 the snapshot tables. It gets the backup and the record only.
 
 ``client_files`` is not moved: the plan file is the source of truth for the flat datasets, and
-writing older text over it would undo the owner's edits. Only the owner-run legacy conversion
-(``src/legacy_conversion/``) still reads it, and the backup keeps it.
+writing older text over it would undo the owner's edits. Nothing reads it now that the one-time
+legacy converter is gone; the backup keeps it.
 """
 
 from datetime import datetime, UTC

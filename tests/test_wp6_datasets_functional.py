@@ -1,5 +1,5 @@
-"""WP6.1/6.2: holdings, liabilities, HSA schedule and targets live in plan.db tables; conversion
-step C4a fills them from the legacy files; the product readers see the active plan's tables."""
+"""WP6.1/6.2: holdings, liabilities, HSA schedule and targets live in plan.db tables;
+the product readers see the active plan's tables."""
 import csv
 import io
 
@@ -7,34 +7,12 @@ import pytest
 
 from tests.plan_fixture import fixture_dir, make_plan
 from src.csv_exchange import FLAT_DATASET_FILES, dataset_csv_text
-from src.legacy_conversion.steps import c4a_datasets
 from src.stores import PlanStore
 
 
 def _csv_rows(path):
     with open(path, newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
-
-
-def test_c4a_converts_the_fixture_files_and_is_idempotent(tmp_path):
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4a_datasets.run(fixture_dir("sample_frozen"), store)
-        assert not report.skipped
-        for name in c4a_datasets.DATASETS:
-            src = fixture_dir("sample_frozen") / FLAT_DATASET_FILES[name]
-            expected = len(_csv_rows(src)) if src.is_file() else 0
-            assert store.dataset(name).count() == expected == report.rows_written.get(name, 0)
-        assert store.spending.taxonomy.count() == 0  # the spending set is step C4b's
-        assert store.get_meta(c4a_datasets.MARKER_KEY)
-        assert c4a_datasets.run(fixture_dir("sample_frozen"), store).skipped
-
-
-def test_converted_holdings_equal_the_file_cell_for_cell(tmp_path):
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        c4a_datasets.run(fixture_dir("sample_frozen"), store)
-        got = list(csv.DictReader(io.StringIO(dataset_csv_text(store.holdings))))
-    want = _csv_rows(fixture_dir("sample_frozen") / "client_holdings.csv")
-    assert [{k: r[k] for k in w} for r, w in zip(got, want)] == want and len(got) == len(want)
 
 
 @pytest.mark.parametrize("fixture", ["sample_frozen", "demo"])

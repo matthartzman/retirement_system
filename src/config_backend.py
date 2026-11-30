@@ -7,8 +7,8 @@ The plan rows are read from the active plan file (``plan.rpx``, ``src/active_pla
 Nothing mirrors plan data into CSV, JSON or YAML files any more (WP4.5); CSV import/export
 is ``csv_exchange`` (WP9). The legacy local database is not read here any more: its
 snapshots, prices and build events move into ``app.db`` once at startup
-(``src/legacy_store_migration.py``, R1128-ARC-03), and only the owner-run legacy conversion
-reads its ``client_files``. Compatibility functions keep older route call sites working, but all
+(``src/legacy_store_migration.py``, R1128-ARC-03); its ``client_files`` are not read
+(the one-time legacy converter was removed in Wave 5). Compatibility functions keep older route call sites working, but all
 identity/client arguments are ignored and resolved to the single local plan.
 """
 

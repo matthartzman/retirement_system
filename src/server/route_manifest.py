@@ -104,8 +104,8 @@ ROUTE_MODULES = {
         "/api/spending/budget", "/api/spending/budget-lines", "/api/spending/budget-lines/defaults",
     ],
     "plan_registry": [
-        "/api/conversion/status", "/api/conversion/check", "/api/conversion/run", "/api/plans", "/api/plans/switch",
-        "/api/plans/rename", "/api/plans/create", "/api/plans/duplicate", "/api/plans/delete", "/api/plans/forget",
+        "/api/plans", "/api/plans/switch", "/api/plans/rename", "/api/plans/create", "/api/plans/duplicate",
+        "/api/plans/delete", "/api/plans/forget",
     ],
     "import_export": [
         "/api/import/preview", "/api/import/commit", "/api/export/plan-set", "/api/export/<dataset>",

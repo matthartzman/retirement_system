@@ -45,7 +45,6 @@ REMOTE_OK = "allowed"
 REFUSED_PROCESS = Refused("stops or restarts the server process")
 REFUSED_OPERATOR = Refused("server configuration belongs to the operator, not to a remote user")
 REFUSED_MONARCH = Refused("machine-wide Monarch scheduled task and extractor (replaced per user in Phase 4)")
-REFUSED_CONVERSION = Refused("one-time conversion of an old desktop install")
 REFUSED_SECRETS = Refused("the OS credential store is not a remote user's (Phase 4)")
 REFUSED_SERVER_PATH = Refused("takes a server-side file path; use upload and download instead")
 REFUSED_SSE = Refused("event stream buffers until the build ends and pins a thread; poll the progress route")

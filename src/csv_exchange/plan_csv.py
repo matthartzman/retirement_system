@@ -30,7 +30,7 @@ row into an empty plan, in one transaction. Rules:
   ``client_policy.csv`` Scenarios rows). ``sort_order`` counts per section in read order and
   row ids are allocated in read order, so ``PlanStore.sectioned_data()`` reproduces
   ``load_csv`` over the same files exactly.
-* No legacy renames: those are conversion step C3 (``src/legacy_conversion``).
+* No legacy renames: pre-v10 layouts were renamed by the one-time converter, removed in Wave 5.
 """
 from __future__ import annotations
 

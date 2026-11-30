@@ -1,5 +1,5 @@
 """WP6.4: the YTD transactions, account setup and import history live in plan.db tables
-(schema v6); conversion step C4c fills them from the legacy files; the YTD readers and writers,
+(schema v6); the YTD readers and writers,
 the Monarch import and the plan-data file routes use the plan's tables."""
 import csv
 import io
@@ -9,7 +9,6 @@ import pytest
 
 from src import ytd_tracking as ytd
 from src.csv_exchange import FLAT_DATASET_FILES, dataset_csv_text, replace_dataset_from_csv_text
-from src.legacy_conversion.steps import c4c_ytd
 from src.stores import PlanStore
 from src.stores import db
 from src.stores.plan_store import _SCHEMA_V1
@@ -58,37 +57,6 @@ def test_ytd_tables_round_trip_lossless_in_file_order_with_extra_columns(tmp_pat
         assert rows[0]["Merchant"] == " Spaced " and rows[0]["Original Statement"] == "STMT, with comma"
         assert repo.extra_columns() == ["MappedCategoryId"] and rows[0]["MappedCategoryId"] == "groceries"
         assert list(csv.DictReader(io.StringIO(dataset_csv_text(repo)))) == list(csv.DictReader(io.StringIO(text)))
-
-
-# ------------------------------------------------------------------ conversion
-def test_c4c_converts_the_fixture_files_cell_for_cell_and_is_idempotent(tmp_path):
-    src = fixture_dir("sample_frozen")
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4c_ytd.run(src, store)
-        assert not report.skipped
-        for name, file in FILES.items():
-            want = _csv_rows(src / file)
-            got = store.dataset(name).rows()
-            assert len(got) == len(want) == report.rows_written[name] > 0 or name == "ytd_import_history"
-            assert [{k: r[k] for k in w} for r, w in zip(got, want)] == want
-        assert store.get_meta(c4c_ytd.MARKER_KEY).startswith("rows=")
-        store.dataset("ytd_transactions").replace_all([])
-        assert c4c_ytd.run(src, store).skipped  # the marker makes the second run a no-op
-        assert store.dataset("ytd_transactions").count() == 0
-
-
-def test_c4c_keeps_a_bom_and_missing_files_leave_tables_empty(tmp_path):
-    folder = tmp_path / "in"
-    folder.mkdir()
-    (folder / "ytd_transactions.csv").write_bytes("﻿".encode("utf-8") + (TX_HEADER + "2026-01-02,A,B,C,,,-1,,\n").encode())
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4c_ytd.run(folder, store)
-        assert report.rows_written == {"ytd_transactions": 1}
-        assert store.dataset("ytd_transactions").rows()[0]["Date"] == "2026-01-02"  # BOM not in the header
-        assert store.dataset("ytd_account_setup").count() == 0 and store.dataset("ytd_import_history").count() == 0
-    with PlanStore.open(tmp_path / "q.rpx") as store:
-        assert c4c_ytd.run(tmp_path / "nothing_here", store).rows_written == {}
-        assert store.get_meta(c4c_ytd.MARKER_KEY) == "rows="
 
 
 # ------------------------------------------------------- readers and writers

@@ -211,8 +211,6 @@ def test_demo_ytd_fixture_files_exist_and_are_fictional():
 def test_no_demo_file_swapping_code_is_left():
     offenders = []
     for f in (ROOT / "src").rglob("*.py"):
-        if "legacy_conversion" in f.parts:
-            continue  # the one-time converter names the old files it reads
         text = f.read_text(encoding="utf-8")
         for needle in ("before_demo", "demo_mode_marker", "DEMO_SLOT_DIR", "restore_current_payload"):
             if needle in text:

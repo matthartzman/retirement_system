@@ -157,20 +157,3 @@ def test_the_grid_get_shows_backfilled_rows(ws, client):
     status, out = _get(client, "/api/config/rows")
     assert status == 200
     assert [r for r in out["rows"] if r["label"] == "mc_engine_mode" and r["value"] == "quick_vectorized"]
-
-
-# --------------------------------------------------------------------- conversion (C3)
-def test_step_c3_converts_the_liquidity_and_split_blocks_the_endpoints_read(tmp_path):
-    """The legacy CSV blocks reach plan_rows through the one C3 step (no step of its own is
-    needed for these sections); the service reads the converted rows as it read the CSV."""
-    from src.legacy_conversion.steps import c3_plan_rows
-    from tests.plan_fixture import fixture_dir
-    from tests.strategy_service_rows import service_over_rows
-
-    service, store, _events = service_over_rows(tmp_path, [])
-    with store:
-        c3_plan_rows.run(fixture_dir("sample_frozen"), store)
-        payload, status = service.liquidity_buffers_payload()
-        assert status == 200 and payload["buffers"] == [
-            {"start_year": "2027", "end_year": "2029", "years_of_expenses": "2", "reserve_account": "Taxable/Trust"}]
-        assert service.home_sale_splits_payload()[0]["splits"] == []

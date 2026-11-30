@@ -1,14 +1,11 @@
-"""The plan registry (``/api/plans*``: list, switch, rename, create, duplicate, delete, forget) and the one-time
-conversion of an old desktop install (R1128-ARC-02).
+"""The plan registry (``/api/plans*``: list, switch, rename, create, duplicate, delete, forget).
 
 Each route states its remote-mode decision and write class in its ``route`` call (``route_registry.py``).
 """
-from .app_core import _audit, _require, jsonify, Path, platform_runtime
-from .route_helpers import _after_plan_switch, _json_obj, _service_json
-from .route_registry import PLAN_WRITE, READ, REFUSED_CONVERSION, REFUSED_FORGET, REMOTE_OK, route, UNGATED
+from .app_core import _audit, _require, jsonify, Path
+from .route_helpers import _after_plan_switch, _json_obj
+from .route_registry import PLAN_WRITE, READ, REFUSED_FORGET, REMOTE_OK, route
 from .. import plan_limits, plan_manage, plan_registry, remote_mode
-from ..active_plan import active_plan_path
-from ..server_services import conversion_service
 
 ROUTE_DOMAIN = "plan_registry"
 
@@ -38,44 +35,6 @@ def _build_running() -> bool:
     from .workbook_routes import _BUILD_JOBS  # noqa: PLC0415 - the build registry lives with the build routes
 
     return bool(_BUILD_JOBS.has_running())
-
-
-_CONVERSION_SERVICE = None
-
-
-def _conversion_feature_service() -> conversion_service.ConversionService:
-    global _CONVERSION_SERVICE
-    if _CONVERSION_SERVICE is None:
-        _CONVERSION_SERVICE = conversion_service.ConversionService(
-            platform_runtime.workspace_root, after_run=lambda: _after_plan_switch(active_plan_path()), audit=_audit)
-    return _CONVERSION_SERVICE
-
-
-@route("/api/conversion/status", methods=["GET"], remote=REFUSED_CONVERSION, writes=READ)
-def conversion_status():
-    """First-launch conversion: is one needed, what was found, the last result (names and counts only)."""
-    denied = _require("read_config")
-    if denied:
-        return denied
-    return jsonify({"success": True, **_conversion_feature_service().status()})
-
-
-@route("/api/conversion/check", methods=["POST"], remote=REFUSED_CONVERSION, writes=UNGATED)
-def conversion_check():
-    """Dry run: what a conversion would do. Writes nothing."""
-    denied = _require("write_config")
-    if denied:
-        return denied
-    return _service_json(_conversion_feature_service().start(_json_obj(), dry_run=True))
-
-
-@route("/api/conversion/run", methods=["POST"], remote=REFUSED_CONVERSION, writes=UNGATED)
-def conversion_run():
-    """Start the one-time conversion (backup, staging, verification, swap); poll the status route."""
-    denied = _require("write_config")
-    if denied:
-        return denied
-    return _service_json(_conversion_feature_service().start(_json_obj(), dry_run=False))
 
 
 @route("/api/plans", methods=["GET"], remote=REMOTE_OK, writes=READ)
