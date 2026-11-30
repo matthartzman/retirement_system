@@ -13,7 +13,16 @@ button.field-info-i{flex:0 0 auto}
 label:has(> button.field-info-i:last-child){display:inline-flex;align-items:flex-start;gap:2px}
 
 @media(min-width:1181px){
-  .field-list:not(.inline-row,.roth-compact)>.field:is(.paired,.flow){grid-template-columns:minmax(0,1fr);gap:4px}
+  .field-list:not(.inline-row,.roth-compact)>.field:is(.paired,.flow),
+  .field-finder-row>.field:is(.paired,.flow){grid-template-columns:minmax(0,1fr);gap:4px}  /* Find a Field wraps each field in a row */
+}
+/* With the help column open (1181-1499px) the page is about 550-950px wide: the Roth panel's compact rows give
+   their label more than the old 240px control column (rates and percentages need about 9 characters), and an
+   inline row of small fields lets each one take at least 170px, wrapping to a second row instead of a second line
+   per label. */
+@media(min-width:601px){
+  .roth-compact .field{grid-template-columns:minmax(0,1fr) minmax(90px,150px)}
+  .field-list.inline-row>.field{flex:1 1 170px}
 }
 /* Phones: the page and the field list give their side padding to the labels, and an inline row of small fields
    becomes one field per line (side by side they left each label about 100px). */
