@@ -341,6 +341,63 @@ def prune_backups(base_dir: str | Path, policy: dict[str, Any]) -> list[str]:
     return pruned
 
 
+def verify_backup_file(path: str | Path, expected_sha256: str | None = None) -> dict[str, Any]:
+    """Check one auto-backup without changing it: it exists, its SHA-256 matches the one recorded when it was
+    made (when there is one), and it opens read-only as an intact plan file (``integrity_check`` and the plan
+    file's ``application_id``). Returns ``{"path", "ok", "problems"}``; ``problems`` is empty when ``ok``."""
+    from .stores.plan_store import PLAN_APPLICATION_ID  # noqa: PLC0415
+
+    p = Path(path)
+    problems: list[str] = []
+    if not p.is_file():
+        return {"path": str(p), "ok": False, "problems": ["the file is missing"]}
+    if expected_sha256 and sha256_file(p) != str(expected_sha256).lower():
+        problems.append("its SHA-256 does not match the one recorded when it was made")
+    if not _is_sqlite_file(p):
+        problems.append("it is not a SQLite database")
+    else:
+        try:
+            conn = sqlite3.connect(f"file:{p.resolve().as_posix()}?mode=ro&immutable=1", uri=True)
+            try:
+                check = conn.execute("PRAGMA integrity_check").fetchone()
+                app_id = conn.execute("PRAGMA application_id").fetchone()[0]
+            finally:
+                conn.close()
+            if not check or check[0] != "ok":
+                problems.append("SQLite integrity_check failed")
+            if app_id != PLAN_APPLICATION_ID:
+                problems.append("it is not a plan file")
+        except sqlite3.Error as exc:
+            problems.append(f"it does not open: {exc}")
+    return {"path": str(p), "ok": not problems, "problems": problems}
+
+
+def verify_backups(base_dir: str | Path) -> list[dict[str, Any]]:
+    """``verify_backup_file`` for every recorded auto-backup of the workspace, oldest first."""
+    return [{**verify_backup_file(b["path"], b.get("sha256")), "created_at": b.get("created_at")}
+            for b in list_backups(base_dir)]
+
+
+def restore_backup_to_folder(path: str | Path, dest_dir: str | Path, *, expected_sha256: str | None = None,
+                             name: str = "plan.rpx") -> Path:
+    """Copy a verified auto-backup into a NEW (absent or empty) folder as ``name`` and check the copy. It never
+    replaces a live plan: the owner swaps the restored file in by hand after checking it (runbook section 9).
+    Raises ``ValueError`` when the backup fails verification or the folder is not empty."""
+    report = verify_backup_file(path, expected_sha256)
+    if not report["ok"]:
+        raise ValueError("the backup failed verification: " + "; ".join(report["problems"]))
+    dest = Path(dest_dir)
+    if dest.exists() and any(dest.iterdir()):
+        raise ValueError(f"{dest} is not empty: restore into a new folder")
+    dest.mkdir(parents=True, exist_ok=True)
+    target = dest / name
+    shutil.copy2(str(path), str(target))
+    if sha256_file(target) != sha256_file(path):
+        target.unlink(missing_ok=True)
+        raise ValueError("the restored copy does not match the backup")
+    return target
+
+
 def run_backup(
     base_dir: str | Path,
     db_path: str | Path,
