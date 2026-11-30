@@ -142,7 +142,7 @@ export function renderAccountTitlingTable() {
   titlingRows.forEach((r) => {
     (bySub[r.subsection] || (bySub[r.subsection] = [])).push(r);
   });
-  let html = `<details data-help-section="estate.beneficiary_titling"><summary>Beneficiary &amp; Titling</summary><div class="field-list">`;
+  let html = `<details data-help-section="estate.beneficiary_titling"><summary>Beneficiary &amp; Titling ${window.RPHelp?.sectionButtonHtml("estate.beneficiary_titling") || ""}</summary><div class="field-list">`;
   const subs = Object.keys(bySub).sort();
   if (!subs.length) {
     html += `<p class="small" data-kind="state">No accounts found in Holdings yet.</p>`;
@@ -460,7 +460,7 @@ export function policyTypeRow(rs) {
 export function policyTypeSelect(r, current, choices) {
   if (!r) return `<span class="small">${esc(current)}</span>`;
   const opts = choices || INSURANCE_POLICY_TYPES;
-  return `<select data-on-click="event.stopPropagation()" data-on-change="editValue(${r.row_index},this.value,this)">${opts.map((t) => `<option value="${esc(t)}" ${norm(current) === norm(t) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+  return `<select aria-label="Policy type" data-on-click="event.stopPropagation()" data-on-change="editValue(${r.row_index},this.value,this)">${opts.map((t) => `<option value="${esc(t)}" ${norm(current) === norm(t) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
 }
 export function renderInsurancePolicyGroup(opts) {
   const { stepId, rs, title, addLabel } = opts;
@@ -480,7 +480,7 @@ export function renderInsurancePolicyGroup(opts) {
   policyRows.forEach((r) => {
     (bySub[r.subsection] || (bySub[r.subsection] = [])).push(r);
   });
-  let html = `<div class="holdings" data-help-section="annuity_death_benefits.policies"><h3 class="group-title">${esc(title)} ${window.RPHelp?.sectionButtonHtml("annuity_death_benefits.policies") || ""}</h3><div class="table-actions"><select data-on-change="setNewInsurancePolicyType(this.value)">${types.map((t) => `<option value="${esc(t)}" ${t === newInsurancePolicyType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="addInsurancePolicy()">${esc(addLabel)}</button></div></div>`;
+  let html = `<div class="holdings" data-help-section="annuity_death_benefits.policies"><h3 class="group-title">${esc(title)} ${window.RPHelp?.sectionButtonHtml("annuity_death_benefits.policies") || ""}</h3><div class="table-actions"><select data-on-change="setNewInsurancePolicyType(this.value)">${types.map((t) => `<option value="${esc(t)}" ${t === newInsurancePolicyType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><button class="btn" type="button" data-requires-app="1" data-on-click="addInsurancePolicy()">${esc(addLabel)}</button></div>`;
   let counters = {};
   Object.keys(bySub)
     .sort()
@@ -505,6 +505,7 @@ export function renderInsurancePolicyGroup(opts) {
         .join("");
       html += `<details><summary><span>${esc(typ)} ${counters[k]} · ${esc(sub)}</span> ${policyTypeSelect(typeRow, typ, types)} ${deleteIconBtn(`deleteInsurancePolicy(event,'${escJs(sub)}')`)}</summary><div class="field-list">${budgetNote}${body}</div></details>`;
     });
+  html += "</div>";
   if (counts.length)
     html += renderEstateSection(
       "Policy counts / coverage inventory",

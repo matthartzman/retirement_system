@@ -18,9 +18,10 @@ HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 SMALL_TEXT = re.compile(r"font-size:\s*(?:[0-9]|10(?:\.\d+)?)px")
 
 # Measured 2026-11-29 after the W2-04 replacement pass (before: planner CSS 635, planner JS 219,
-# inline style= 116, other apps 217).
+# inline style= 116, other apps 217). 2026-11-30: planner JS 219 -> 216 (the deleted fieldGuidance branches
+# carried three "#219"-style ticket references the pattern counted).
 PLANNER_CSS_HEX_CEILING = 46
-PLANNER_JS_HEX_CEILING = 219
+PLANNER_JS_HEX_CEILING = 216
 PLANNER_JS_INLINE_STYLE_CEILING = 116
 OTHER_APPS_HEX_CEILING = 99
 
