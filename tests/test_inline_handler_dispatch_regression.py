@@ -17,7 +17,10 @@ TOOL = ROOT / "tools" / "js_codemod" / "inline_handlers.mjs"
 
 # Distinct names frontend/js assigns to window. Ratchet DOWN only, in the commit that moves callers to imports.
 # 2026-11-29 (W3-01): 1,672 measured after the inline handlers became data-on-* lists.
-WINDOW_GLOBALS_CEILING = 1_672
+# 2026-11-30 (Wave 5 item 9): 1,672 -> 1,289. The converter's notice left, and 377 names came off the modules'
+# Object.assign(window, {...}) bridges: names no other file, page or test mentions, never quoted (so no window[name]
+# lookup) and never read as window.name. Markup reaches them through the action registry; the module calls them bare.
+WINDOW_GLOBALS_CEILING = 1_289
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None or not (ROOT / "node_modules" / "@babel" / "parser").exists(),
                                 reason="needs node and npm ci")

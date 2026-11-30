@@ -65,5 +65,5 @@ export async function caDelete(account) {
   await caLoad();
 }
 
-Object.assign(window, { renderCashAccounts, caHtml, caLoad, caSetDraft, caAdd, caDelete });
+Object.assign(window, { renderCashAccounts, caHtml, caDelete });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { caAdd, caDelete, caSetDraft });

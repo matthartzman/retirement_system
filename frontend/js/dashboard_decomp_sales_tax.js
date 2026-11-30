@@ -162,5 +162,5 @@ export function stSaveCarryforward() {
   const pick = (id) => { const el = document.getElementById(id); return el ? el.value : (d[id] ?? ""); };
   return stPost("/api/sales/carryforward", { year: stData.year, carryforward_short: pick("stCfShort"), carryforward_long: pick("stCfLong") }, "Carryforward saved.", () => { stCfDraft = null; });
 }
-Object.assign(window, { stRepaint: stPaint, stTilesHtml, st1099bStatusRowHtml, stYearEndLinkHtml, stSummary, stNettingHtml, stTaxHtml, stCarryforwardHtml, stCfDraftSet, stOnShown, stIncomeHtml, stSetSymbolType, renderSalesTaxYear, loadSalesTaxYear, stSaveCarryforward });
+Object.assign(window, { stRepaint: stPaint, stTilesHtml, st1099bStatusRowHtml, stYearEndLinkHtml, stSummary, stNettingHtml, stTaxHtml, stCarryforwardHtml, stCfDraftSet, stOnShown, stIncomeHtml, renderSalesTaxYear, loadSalesTaxYear, stSaveCarryforward });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { stCfDraftSet, stSaveCarryforward, stSetSymbolType });

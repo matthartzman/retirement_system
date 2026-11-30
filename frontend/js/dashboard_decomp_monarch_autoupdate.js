@@ -65,7 +65,7 @@ function monarchAutoUpdateControlsHtml() {
   );
   const busy = monarchAutoUpdateSaving || monarchAutoUpdateRunning;
   const disabledAttr = busy ? " disabled" : "";
-  const statusSuffix = monarchAutoUpdateSaving ? ' <span class="small" style="color:var(--muted)">Saving…</span>' : "";
+  const statusSuffix = monarchAutoUpdateSaving ? ' <span class="small">Saving…</span>' : "";
   const runLabel = monarchAutoUpdateRunning ? "Importing…" : "Import now";
   const chk = (id, on, label) =>
     `<label class="small"><input type="checkbox" id="${id}" ${on ? "checked" : ""}${disabledAttr} data-on-change="event.stopPropagation();saveMonarchAutoUpdatePolicy()"> ${label}</label>`;
@@ -163,7 +163,6 @@ async function runMonarchAutoUpdateNow() {
 // identifiers, not window.-prefixed.
 Object.assign(window, {
   monarchAutoUpdateStatusLine,
-  monarchAutoUpdateBalancesStatusLine,
   monarchAutoUpdateFreshnessWarningHtml,
   monarchAutoUpdateControlsHtml,
   refreshMonarchAutoUpdateStatus,

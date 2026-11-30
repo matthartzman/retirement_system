@@ -333,7 +333,8 @@ export function renderSteps() {
     );
     const badge = gMissing ? `<span class="badge bad">${gMissing}</span>` : "";
     const todo = g.steps.filter((s) => statsOf(s.id).missing.length).length;
-    const count = `<span class="nav-group-count">${todo ? `${todo} to do` : `${g.steps.length} ${g.steps.length === 1 ? "page" : "pages"}`}</span>`;
+    const countWord = todo ? " to do" : g.steps.length === 1 ? " page" : " pages";  // the word hides in a narrow sidebar (CSS)
+    const count = `<span class="nav-group-count">${todo || g.steps.length}<span class="ngc-word">${countWord}</span></span>`;
     const open = isActive || navGroupsOpenedByUser.has(g.name) ? "open" : "";
     html += `<details class="nav-group" data-group="${esc(g.name)}" ${open}><summary class="nav-group-summary"><span class="nav-group-name">${esc(g.name)}${badge}</span>${count}${window.RPNav ? window.RPNav.iconHtml(g.name) : ""}</summary><div class="nav-group-steps">`;
     g.steps.forEach((s) => {

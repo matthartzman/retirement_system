@@ -9,9 +9,9 @@ const row = (label) => ({ section: "Note Receivable", subsection: "Note 1", labe
 
 describe("note installment labels", () => {
   test("the four 8949 fields name their part and column", () => {
-    assert.equal(humanLabel("st_proceeds", row("st_proceeds")), "Short-term proceeds per payment (8949 Part I)");
-    assert.equal(humanLabel("st_basis", row("st_basis")), "Short-term basis per payment (8949 Part I)");
-    assert.equal(humanLabel("lt_proceeds", row("lt_proceeds")), "Long-term proceeds per payment (8949 Part II)");
-    assert.equal(humanLabel("lt_basis", row("lt_basis")), "Long-term basis per payment (8949 Part II)");
+    assert.equal(humanLabel("st_proceeds", row("st_proceeds")), "Short-term proceeds (8949 Part I)");
+    assert.equal(humanLabel("st_basis", row("st_basis")), "Short-term basis (8949 Part I)");
+    assert.equal(humanLabel("lt_proceeds", row("lt_proceeds")), "Long-term proceeds (8949 Part II)");
+    assert.equal(humanLabel("lt_basis", row("lt_basis")), "Long-term basis (8949 Part II)");
   });
 });

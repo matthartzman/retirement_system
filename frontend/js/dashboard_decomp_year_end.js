@@ -41,5 +41,5 @@ export function renderYearEndBanner(now = new Date()) {
   return (m === 12 && d >= 15) || m === 1
     ? `<div class="section-note" data-kind="state"><b>Year-end:</b> a checklist is ready. <a href="#" data-on-click="setStep('year_end');return false">Open Year-End Transition</a></div>` : "";
 }
-Object.assign(window, { renderYearEnd, yeHtml, yeGo, yeLoad, yeConfirm, renderYearEndBanner });
+Object.assign(window, { renderYearEnd, yeHtml, yeGo, yeConfirm, renderYearEndBanner });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { yeConfirm, yeGo, setStep: (...a) => window.setStep(...a) });

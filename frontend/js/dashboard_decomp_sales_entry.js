@@ -169,6 +169,6 @@ export function seEdit(sale) {
   seOpenId = seRows[0].id;
   seRepaintCard();
 }
-Object.assign(window, { seFill, seRowState, seCanSave, seKeyAction, seBatchRows, seChooserHtml, renderSalesEntry, seSetAccounts, seOpen, seClose, seAddRow, seDel, seKeydown, seSet, seToggle, seTick, seSellShares, seFillRow, seBlankSet, seAddBlankLot, seSave, seEdit, seActivityLink });
+Object.assign(window, { seFill, seRowState, seCanSave, seKeyAction, seBatchRows, seChooserHtml, renderSalesEntry, seSetAccounts, seOpen, seClose, seSave, seEdit });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { seAddBlankLot, seAddRow, seBlankSet, seClose, seDel, seFillRow, seKeydown, seOpen,
   seSave, seSellShares, seSet, seTick, seToggle });

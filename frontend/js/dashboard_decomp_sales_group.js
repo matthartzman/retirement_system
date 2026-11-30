@@ -16,4 +16,4 @@ export function slGroupSales(rows) {
   }
   return [...out.values()].sort((a, b) => (a.sale_date < b.sale_date ? 1 : a.sale_date > b.sale_date ? -1 : a.key < b.key ? -1 : 1));
 }
-Object.assign(window, { slSaleKey, slGroupSales });
+Object.assign(window, { slGroupSales });

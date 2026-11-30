@@ -117,11 +117,8 @@ async function maybeRunLocalBackup(trigger) {
 // dashboard_decomp_row_model.js's maybeRunLocalBackup()) all reach these as
 // plain identifiers, not window.-prefixed.
 Object.assign(window, {
-  localBackupStatusLine,
   localBackupControlsHtml,
   refreshLocalBackupStatus,
-  saveLocalBackupPolicy,
-  runLocalBackupNow,
   maybeRunLocalBackup,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshLocalBackupStatus, runLocalBackupNow, saveLocalBackupPolicy });

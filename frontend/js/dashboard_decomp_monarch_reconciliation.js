@@ -436,10 +436,8 @@ export async function rcMap(accountKey, target) {
 
 Object.assign(window, {
   rcRestoreDismissed, rcMoney, rcDiffHtml, rcSummary, rcRowHtml, rcGroupsHtml, rcPreviewHtml, rcUnmatchedHtml, rcLogHtml, rcImportNote, rcBodyHtml,
-  renderMonarchReconciliation, loadMonarchReconciliation, rcToggle, rcSelectGroup, rcSetAsOf, rcSetTolerance, rcSetShowMatched,
-  rcPreviewCancel, rcPreview, rcApply, rcUndo, rcMap, rcUnmatch, rcIgnoredHtml,
-  rcPolicyHtml, rcParkedHtml, rcInboxItems, rcInboxRowHtml, rcInboxHtml, rcClosedHtml, rcAutoBannerHtml,
-  rcSetTab, rcSetPolicy, rcDecide, rcUndoAuto, rcImportCsv,
-});
+  renderMonarchReconciliation, loadMonarchReconciliation, rcToggle, rcSelectGroup, rcUndo, rcMap, rcUnmatch, rcIgnoredHtml,
+  rcPolicyHtml, rcParkedHtml, rcInboxItems, rcInboxHtml, rcClosedHtml, rcAutoBannerHtml,
+  rcSetTab, rcDecide, rcUndoAuto, });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadMonarchReconciliation, rcApply, rcDecide, rcImportCsv, rcMap, rcPreview,
   rcPreviewCancel, rcRestoreDismissed, rcSelectGroup, rcSetAsOf, rcSetPolicy, rcSetShowMatched, rcSetTolerance, rcToggle, rcUndo, rcUndoAuto, rcUnmatch });

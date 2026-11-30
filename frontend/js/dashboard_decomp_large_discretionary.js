@@ -188,7 +188,7 @@ export function renderLargeDiscretionaryBudgetPage() {
     '<div class="lot-table-wrap"><table class="lot-table large-disc-table"><thead><tr><th>Category</th><th>Amount</th><th>Year</th><th>Note</th><th>In budget</th><th>Actions</th></tr></thead><tbody>';
   if (!lines.length) {
     html +=
-      '<tr><td colspan="6" class="small" data-kind="state" style="padding:12px">No Large Discretionary rows.</td></tr>';
+      '<tr><td colspan="6" class="small empty-cell" data-kind="state">No Large Discretionary rows.</td></tr>';
   }
   lines.forEach(function (l) {
     const lid = esc(l.line_id);
@@ -205,15 +205,12 @@ export function renderLargeDiscretionaryBudgetPage() {
 Object.assign(window, {
   LARGE_DISC_TYPES,
   LARGE_DISC_CATEGORY_IDS,
-  largeDiscTypeLabel,
   updateLargeDiscLineMoney,
   renderTravelBudgetPage,
   largeDiscTypeFromLine,
-  largeDiscCategoryFromType,
   updateLargeDiscLine,
   addLargeDiscLine,
   deleteLargeDiscLine,
-  isLargeDiscLine,
   migrateLargeDiscLines,
   renderLargeDiscretionaryBudgetPage,
 });

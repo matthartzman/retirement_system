@@ -192,10 +192,6 @@ export async function clearPlanFinal() {
 // file's own inline onclick/oninput HTML attributes.
 Object.assign(window, {
   planKpiMetricsHtml,
-  getCloseoutState,
   closeoutChecklistHtml,
-  toggleCloseoutItem,
-  markPlanFinal,
-  clearPlanFinal,
-});
+  });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { clearPlanFinal, markPlanFinal, toggleCloseoutItem });

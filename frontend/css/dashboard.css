@@ -1432,3 +1432,10 @@ header .plan-switcher-host,header .text-size-ctl{color:var(--header-ink);display
 .more-plan-actions{margin:8px 0}.more-plan-actions summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0}
 /* W2-06: every form control is at least 24 px tall (WCAG 2.5.8). */
 #mainPane input:not([type=checkbox]):not([type=radio]):not([type=range]),#mainPane select{min-height:24px}
+/* Wave 5 item 15: small utilities that replace repeated inline style= attributes in the planner JS */
+.field-row-inline{display:flex;gap:12px;align-items:center;margin:6px 0}
+.empty-cell{padding:12px}
+.u-nowrap{white-space:nowrap}
+/* Wave 5 item 15: in the 240 px sidebar (help pane open, 1181-1499 px) long group names stay on one line */
+#steps{container-type:inline-size}
+@container (max-width:230px){#steps .nav-group-summary{letter-spacing:.04em}#steps .ngc-word{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}

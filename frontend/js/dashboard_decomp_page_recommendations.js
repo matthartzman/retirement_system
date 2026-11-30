@@ -503,14 +503,8 @@ export function pageRecommendationsHtml(stepId) {
 // Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
 // callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
-  recRowValue,
-  recStepRows,
-  recFindStepRow,
-  recFindBy,
-  recYes,
   revealAndFocus,
   jumpRecommendationSource,
-  recommendationSourceButton,
   rothPageRecommendations,
   allocationPageRecommendations,
   spendingPageRecommendations,

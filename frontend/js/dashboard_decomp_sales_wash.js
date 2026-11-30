@@ -70,5 +70,5 @@ export function swSave(i) {
 }
 export const swUndo = (i) => swPost("/api/sales/wash/review/clear", { sale_key: swData.reviewed[i].sale_key }, "Review undone; the sale is back in the list.");
 export const swRefresh = () => swPost("/api/sales/wash/refresh", {}, "Wash-sale check done.");
-Object.assign(window, { swWindowsHtml, swValidate, swCardHtml, swHtml, renderSalesWash, swSummary, swStateText, loadSalesWash, swOutcomeChanged, swSave, swUndo, swRefresh });
+Object.assign(window, { swWindowsHtml, swValidate, swCardHtml, swHtml, renderSalesWash, swSummary, swStateText, loadSalesWash, swUndo });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { swOutcomeChanged, swRefresh, swSave, swUndo });

@@ -228,7 +228,6 @@ if (typeof window !== "undefined") {
     esc,
     escJs,
     TRASH_SVG_ICON,
-    CALENDAR_SVG_ICON,
     deleteIconBtn,
     annualizeToggleBtn,
     fmtMoney,

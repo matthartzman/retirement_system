@@ -504,7 +504,6 @@ export function renderOptionalFunctions() {
 
 Object.assign(window, {
   demandHint,
-  offFeaturesForPage,
   featureKeptLabel,
   offFeaturesLineHtml,
   enteredRowCount,
@@ -517,8 +516,6 @@ Object.assign(window, {
   renderOptionalFunctions,
   planReinvestRow,
   planReinvestHtml,
-  setPlanFeatureKind,
-  togglePlanFeatureGroup,
-});
+  });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setPlanFeatureKind, togglePlanFeatureGroup,
   navigateTo: (...a) => window.navigateTo(...a) });

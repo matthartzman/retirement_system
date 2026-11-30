@@ -271,7 +271,7 @@ export function slSetTaxableOnly(on) {
 }
 Object.assign(window, {
   slMoney, slGainHtml, slHpHtml, slLotRowHtml, slSaleRowHtml, slTableHtml, slToggleSale, slKpiHtml, renderSalesLedger, slHashTarget, loadSalesLedger, slAfterEntry, slVoid, slUnvoid,
-  slSetYear, slSetShowVoided, slSetTaxableOnly, slCurrentYear, slTaxableOnly, slYearOptionsHtml, slHeadHtml, slEdit, slRequeue, slHealthSlotHtml, slHealthSlotInnerHtml, slQueueStateText, slHealthStateText, slLedgerBodyHtml, slHiddenVoidCount,
+  slSetYear, slSetShowVoided, slSetTaxableOnly, slCurrentYear, slTaxableOnly, slYearOptionsHtml, slEdit, slRequeue, slHealthSlotHtml, slHealthSlotInnerHtml, slQueueStateText, slHealthStateText, slLedgerBodyHtml, slHiddenVoidCount,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { slEdit, slRequeue, slSetShowVoided, slSetTaxableOnly, slSetYear, slToggleSale,
   slUnvoid, slVoid });

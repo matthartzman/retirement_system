@@ -563,7 +563,7 @@ function fieldLabelNoteHtml(row) {
     lbl === "dividend_rate" &&
     String(valOf(row) || "").trim()
   )
-    return ' <span class="field-label-note" title="This stream has its own dividend rate, so editing the plan-wide Default Annuity Dividend Rate will not change it."><em>(override — ignores plan-wide default)</em></span>';
+    return ' <span class="field-label-note" title="This stream has its own dividend rate, so editing the plan-wide Default Annuity Dividend Rate will not change it."><em>(own rate)</em></span>';
   return "";
 }
 // Display-only: rewrite "Member 1"/"Member 2"/"Husband"/"Wife" placeholder

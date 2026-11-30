@@ -36,7 +36,7 @@
       st.textContent = 'html.remote-mode :is(' + HIDE.join(',') + '){display:none!important}' +
         'html:not(.remote-mode) .remote-only{display:none!important}' +
         '#remoteSessionBanner{position:fixed;left:16px;right:16px;top:8px;z-index:100000;padding:10px 14px;' +
-        'background:#fff8e1;color:#4a3b00;border:1px solid #c9a227;border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';
+        'background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line);border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';
       doc.head.appendChild(st);
     }
     if (global.dispatchEvent && global.CustomEvent) global.dispatchEvent(new global.CustomEvent('retirement-remote-mode'));
