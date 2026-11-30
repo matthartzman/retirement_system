@@ -1,0 +1,35 @@
+/* Header notice tray (Wave 6, owner request 2026-11-30). Loaded after dashboard.css.
+   Every transient notice sits behind one chip in the header row; the panel is an overlay under the header,
+   so nothing pushes the page down. frontend/js/notice_tray.js fills the chip. */
+.notice-tray{display:flex;align-items:center;min-width:0}
+.notice-chip{display:inline-flex;align-items:center;gap:6px;max-width:min(34vw,420px);min-height:32px;padding:4px 10px;border-radius:var(--radius-pill);border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:var(--header-ink);font:inherit;font-size:var(--text-caption);font-weight:700;cursor:pointer;white-space:nowrap}
+.notice-chip[hidden]{display:none}
+.notice-chip:hover{background:rgba(255,255,255,.22)}
+.notice-chip:focus-visible{outline:3px solid var(--focus-dark);outline-offset:2px}
+.notice-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--surface);color:var(--ink);font-size:11px;font-weight:900;line-height:1}
+.notice-chip.level-bad .notice-icon{background:var(--danger-soft);color:var(--danger)}
+.notice-chip.level-warn .notice-icon{background:var(--warn-soft);color:var(--warn)}
+.notice-chip.level-ok .notice-icon{background:var(--ok-soft);color:var(--ok)}
+.notice-chip.level-bad{border-color:var(--danger-line)}
+.notice-chip.level-warn{border-color:var(--warn-line)}
+.notice-text{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.notice-more{flex:0 0 auto;font-weight:600;opacity:.85}
+.notice-more:empty{display:none}
+.notice-chip.snoozed .notice-text{font-weight:500;opacity:.8}
+/* The panel: anchored to the sticky header, under its right side. */
+.notice-panel{position:absolute;top:100%;right:12px;z-index:45;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-1)}
+.notice-panel[hidden]{display:none}
+.notice-panel>div:empty{display:none}
+.notice-panel .message{position:static;transform:none;max-width:none;width:100%;box-shadow:none;border-radius:var(--radius-sm)}
+.notice-panel .message.hidden{display:none}
+.notice-panel .error-summary{margin:0;max-width:none}
+.notice-panel .plan-state-banner{margin:0;max-width:none;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
+.notice-panel .plan-state-actions{justify-content:flex-start}
+.notice-panel-foot{display:flex;justify-content:flex-end}
+.notice-panel-foot button[hidden]{display:none}
+@media(max-width:600px){
+  .notice-chip{max-width:none;min-height:44px;padding:4px 8px}
+  .notice-text{display:none}
+  .notice-panel{right:8px;width:calc(100vw - 16px)}
+}
+@media print{.notice-tray{display:none!important}}

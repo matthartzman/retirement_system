@@ -90,7 +90,8 @@ test("Plan Data Summary offers print and expand-all; expand-all opens every sect
   assert.deepEqual(details.map((d) => d.open), [true, true]);
 });
 
-test("detailed results get row jumps, and a stale plan disables advisor-ready", () => {
+// A stale plan is a header notice now ("Reports may be stale", notice_tray.js); the page itself gains no band.
+test("detailed results get row jumps, and a stale plan adds no band to the page", () => {
   const html = load({
     activeStep: "detailed_results",
     lastBuildOk: false,
@@ -98,9 +99,7 @@ test("detailed results get row jumps, and a stale plan disables advisor-ready", 
   }).render();
   assert.match(html, /id="roadmap11DetailJumps"/);
   assert.match(html, /data-on-input="filterDetailJump\(this.value\)"/);
-  assert.match(html, /Advisor-ready disabled:/);
-  const fresh = load({ activeStep: "detailed_results", lastBuildOk: true, hasUnsavedPlanChanges: () => true });
-  assert.doesNotMatch(fresh.render(), /Advisor-ready disabled/);
+  assert.doesNotMatch(html, /Advisor-ready disabled/);
 });
 
 test("the review step labels its source of truth", () => {
