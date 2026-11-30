@@ -15,7 +15,11 @@ whole ``local_state/`` folder and the top-level ``input/`` folder are skipped. `
 passphrase is read from ``--passphrase-file`` or asked for twice. Without a passphrase the run refuses, so a
 data-bearing zip is never written in the clear. ``--decrypt <file> <out.zip>`` reverses it.
 
+Every archive is read back (decrypted and CRC-checked) before it is accepted; ``--verify <file>`` re-checks one.
+``--source <folder>`` backs up another folder instead of this project (a restore drill points it at a copy).
+
 Backup destination is resolved in this order:
+  0. --dest <folder>                              (command-line override)
   1. env var  RP_BACKUP_DIR                       (explicit override)
   2. <OneDriveCommercial or OneDrive>/Retirement Planning/Backups, when that "Retirement Planning" folder exists
   3. a local fallback under the current user's home directory, so this script never fails or needs configuration
@@ -27,10 +31,13 @@ import fnmatch
 import getpass
 import hashlib
 import os
+import sqlite3
 import sys
+import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 # --------------------------------------------------------------------------
 # Configuration
@@ -58,8 +65,13 @@ EXCLUDE_FILES = {"local_state/secrets.local.json"}
 # X-13: household data. Skipped unless --include-data (and then the archive is encrypted).
 DATA_DIRS = {"local_state"}
 DATA_ROOT_DIRS = {"input"}  # household CSVs: only the project's own top-level input/ (a fixture folder elsewhere is code)
+# "*-wal" / "*-shm" / "*-journal" siblings of a plan or app database hold recent pages of that data: a plain
+# (code-only) zip must skip them too. In a data backup they are skipped as well, because each SQLite file is
+# then archived as a consistent backup-API snapshot that already contains them.
 DATA_FILE_PATTERNS = ("identity.db", "app.db", "*.rpx", "*.rpx.*", "balances.csv", "monarch_balances*",
-                      "financial_trends_log*")
+                      "financial_trends_log*", "*.rpx-*", "identity.db-*", "app.db-*")
+SQLITE_SIDECAR_SUFFIXES = ("-wal", "-shm", "-journal")
+SQLITE_HEADER = b"SQLite format 3\x00"
 
 ENC_MAGIC = b"RPZP1\n"
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2 ** 15, 8, 1
@@ -70,7 +82,9 @@ KEEP_LAST = 10
 BACKUP_PREFIX = "retirement_v10_"
 
 
-def resolve_backup_dir() -> Path:
+def resolve_backup_dir(dest: Path | None = None) -> Path:
+    if dest is not None:
+        return Path(dest)
     override = os.environ.get("RP_BACKUP_DIR")
     if override:
         return Path(override)
@@ -103,7 +117,39 @@ def iter_files(root: Path, include_data: bool = False):
                 continue
             if not include_data and is_data_file(name):
                 continue
+            if include_data and _is_sqlite_sidecar(fpath):
+                continue  # folded into its database's snapshot
             yield fpath
+
+
+def _is_sqlite(path: Path) -> bool:
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(16) == SQLITE_HEADER
+    except OSError:
+        return False
+
+
+def _is_sqlite_sidecar(path: Path) -> bool:
+    for suffix in SQLITE_SIDECAR_SUFFIXES:
+        if path.name.endswith(suffix) and _is_sqlite(path.with_name(path.name[: -len(suffix)])):
+            return True
+    return False
+
+
+def sqlite_snapshot(path: Path) -> bytes:
+    """A consistent image of a SQLite file (committed WAL frames included), taken with the backup API, so a
+    database the app is writing is never archived torn or without its newest pages."""
+    src = sqlite3.connect(f"file:{quote(path.as_posix())}?mode=ro", uri=True)
+    try:
+        mem = sqlite3.connect(":memory:")
+        try:
+            src.backup(mem)
+            return mem.serialize()
+        finally:
+            mem.close()
+    finally:
+        src.close()
 
 
 def derive_key(passphrase: str, salt: bytes) -> bytes:
@@ -160,17 +206,38 @@ def read_passphrase(path: Path | None) -> str:
 
 
 def prune_old(backup_dir: Path) -> None:
-    zips = sorted(
-        [*backup_dir.glob(f"{BACKUP_PREFIX}*.zip"), *backup_dir.glob(f"{BACKUP_PREFIX}*.zip.enc")],
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    for stale in zips[KEEP_LAST:]:
-        try:
-            stale.unlink()
-            print(f"  pruned old backup: {stale.name}")
-        except OSError as exc:  # noqa: BLE001
-            print(f"  could not prune {stale.name}: {exc}", file=sys.stderr)
+    """Keep the newest KEEP_LAST of EACH kind. Code-only zips are written on every build, so pruning both kinds
+    together let ten builds silently delete the only encrypted data backup."""
+    for pattern in (f"{BACKUP_PREFIX}*.zip", f"{BACKUP_PREFIX}*.zip.enc"):
+        zips = sorted(backup_dir.glob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
+        for stale in zips[KEEP_LAST:]:
+            try:
+                stale.unlink()
+                print(f"  pruned old backup: {stale.name}")
+            except OSError as exc:  # noqa: BLE001
+                print(f"  could not prune {stale.name}: {exc}", file=sys.stderr)
+
+
+def verify_backup(path: Path, passphrase: str | None = None, *, encrypted: bool | None = None) -> int:
+    """Read a backup back completely: every zip member's CRC, and for ``.zip.enc`` the decryption and its
+    authentication tag first. Returns the member count; raises on any damage or a wrong passphrase. An
+    encrypted backup is decrypted into the system temp folder (never beside the backup, which may be a synced
+    folder) and that plaintext copy is deleted before returning."""
+    path = Path(path)
+    if encrypted is None:
+        encrypted = path.name.endswith(".zip.enc")
+    if encrypted:
+        if passphrase is None:
+            raise ValueError("an encrypted backup needs its passphrase to be verified")
+        with tempfile.TemporaryDirectory(prefix="rp_backup_verify_") as tmp:
+            plain = Path(tmp) / "verify.zip"
+            decrypt_file(path, plain, passphrase)
+            return verify_backup(plain)
+    with zipfile.ZipFile(path) as zf:
+        bad = zf.testzip()
+        if bad is not None:
+            raise zipfile.BadZipFile(f"member {bad} is damaged")
+        return len(zf.namelist())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -180,7 +247,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--passphrase-file", type=Path, help="file whose first line is the passphrase (default: ask)")
     ap.add_argument("--decrypt", nargs=2, metavar=("ENCRYPTED", "OUT_ZIP"), type=Path,
                     help="decrypt an encrypted backup to a zip and exit")
+    ap.add_argument("--verify", type=Path, metavar="BACKUP",
+                    help="read a backup back completely (decrypt with --passphrase-file for .zip.enc) and exit")
+    ap.add_argument("--source", type=Path, default=None,
+                    help="folder to back up (default: this project); a restore drill points it at a copy")
+    ap.add_argument("--dest", type=Path, default=None,
+                    help="backup folder (default: RP_BACKUP_DIR, then the OneDrive folder, then the home fallback)")
     args = ap.parse_args(argv)
+    if args.verify:
+        try:
+            pw = None
+            if args.verify.name.endswith(".zip.enc"):
+                pw = (read_passphrase(args.passphrase_file) if args.passphrase_file
+                      else getpass.getpass("Backup passphrase: "))
+            members = verify_backup(args.verify, pw)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Verify FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(f"Verified {args.verify}: {members} files, every one intact")
+        return 0
     if args.decrypt:
         try:
             decrypt_file(args.decrypt[0], args.decrypt[1], read_passphrase(args.passphrase_file)
@@ -202,7 +287,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Refused: {exc}", file=sys.stderr)
             return 2
 
-    backup_dir = resolve_backup_dir()
+    source = Path(args.source).resolve() if args.source else PROJECT_ROOT
+    if not source.is_dir():
+        print(f"--source is not a folder: {source}", file=sys.stderr)
+        return 2
+    backup_dir = resolve_backup_dir(args.dest)
     backup_dir.mkdir(parents=True, exist_ok=True)
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -210,11 +299,12 @@ def main(argv: list[str] | None = None) -> int:
     final_path = backup_dir / f"{BACKUP_PREFIX}{stamp}{suffix}"
     tmp_path = final_path.with_name(final_path.name + ".tmp")
 
-    print(f"Backing up {PROJECT_ROOT}" + ("" if args.include_data else " (code and tooling only; no household data)"))
+    print(f"Backing up {source}" + ("" if args.include_data else " (code and tooling only; no household data)"))
     print(f"        -> {final_path}")
 
     count = 0
     total = 0
+    skipped = 0
     try:
         if passphrase:
             sink, raw = open_encrypted_sink(tmp_path, passphrase)
@@ -223,28 +313,40 @@ def main(argv: list[str] | None = None) -> int:
             raw, sink, target = None, None, tmp_path
         try:
             with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-                for fpath in iter_files(PROJECT_ROOT, include_data=args.include_data):
+                for fpath in iter_files(source, include_data=args.include_data):
                     # never include a backup-in-progress if root ever overlapped
                     if fpath == tmp_path:
                         continue
-                    arc = Path(PROJECT_ROOT.name) / fpath.relative_to(PROJECT_ROOT)
+                    arc = (Path(source.name) / fpath.relative_to(source)).as_posix()
                     try:
-                        zf.write(fpath, arc.as_posix())
+                        if args.include_data and _is_sqlite(fpath):
+                            image = sqlite_snapshot(fpath)
+                            zf.writestr(zipfile.ZipInfo.from_file(fpath, arc), image, zipfile.ZIP_DEFLATED)
+                            total += len(image)
+                        else:
+                            zf.write(fpath, arc)
+                            total += fpath.stat().st_size
                         count += 1
-                        total += fpath.stat().st_size
-                    except (OSError, PermissionError) as exc:  # noqa: BLE001
+                    except (OSError, sqlite3.Error) as exc:  # noqa: BLE001
+                        skipped += 1
                         print(f"  skipped (locked?): {fpath.name}: {exc}", file=sys.stderr)
             if sink is not None:
                 sink.finish()
         finally:
             if raw is not None:
                 raw.close()
+        verify_backup(tmp_path, passphrase, encrypted=bool(passphrase))  # accepted only once it reads back
         tmp_path.replace(final_path)
-    except Exception as exc:  # noqa: BLE001
-        print(f"Backup FAILED: {exc}", file=sys.stderr)
+    except BaseException as exc:  # noqa: BLE001 - Ctrl-C too: never leave a partial archive behind
         if tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
+        if not isinstance(exc, Exception):
+            raise
+        print(f"Backup FAILED: {exc}", file=sys.stderr)
         return 1
+    if skipped:
+        print(f"WARNING: {skipped} file(s) could not be read and are NOT in this backup (see above).",
+              file=sys.stderr)
 
     size_mb = final_path.stat().st_size / (1024 * 1024)
     print(

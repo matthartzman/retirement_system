@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SPEC = ROOT / "retirement_planner.spec"
 BACKUP_SCRIPT = ROOT / "tools" / "backup_to_onedrive.py"
+MANIFEST_SCRIPT = ROOT / "tools" / "release_manifest.py"
 
 
 def run(cmd: list[str], cwd: Path) -> int:
@@ -52,6 +53,13 @@ def main() -> int:
         print(f"\nBuild reported success but exe is missing: {exe}", file=sys.stderr)
         return 1
     print(f"\nBuild OK: {exe}")
+
+    # SHA-256 of every file in the onedir bundle, written into it as SHA256SUMS.txt. CI and the release
+    # workflow verify it (tools/release_manifest.py verify) before uploading or attesting the bundle.
+    rc = run([sys.executable, str(MANIFEST_SCRIPT), "write", str(exe.parent)], ROOT)
+    if rc != 0:
+        print(f"\nBUILD FAILED: could not write the checksum manifest (exit code {rc}).", file=sys.stderr)
+        return rc
 
     if not do_backup:
         print("Skipping OneDrive backup (--no-backup).")
