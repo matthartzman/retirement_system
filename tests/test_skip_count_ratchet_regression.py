@@ -19,7 +19,7 @@ TESTS = Path(__file__).resolve().parent
 SELF = Path(__file__).name
 
 # Ratchet DOWN only.
-SKIP_CEILING = 37
+SKIP_CEILING = 36
 
 _SKIP = re.compile(
     r"\.skipTest\(|\bpytest\.skip\(|@pytest\.mark\.skipif\(|@unittest\.skip(?:If|Unless)?\(|"

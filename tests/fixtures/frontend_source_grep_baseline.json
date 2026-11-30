@@ -9,7 +9,6 @@
   "test_allocation_optimizer_preview_ui_functional.py",
   "test_allocation_policy_cleanup_functional.py",
   "test_allocation_ui_backfill_functional.py",
-  "test_batch_assumption_edit_tools_functional.py",
   "test_build_impact_narrative_links_functional.py",
   "test_build_overlay_simplified_progress.py",
   "test_build_progress_globals_and_packaging_functional.py",
