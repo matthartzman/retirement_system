@@ -6,7 +6,6 @@ const USER_PAGES = [
 ];
 // v11 admin note: Client-specific Plan Data is read-only here
 // v11 local-only system configuration area: Local reports
-// v11 admin UI compatibility marker: class="section-help-btn" onclick="showSectionHelp(event,this)" data-help-note
 // v11 admin UI marker: setting-help-btn
 // v11 nav descriptions use line-broken labels: <br><span class="step-desc"
 let adminAppReady = true;

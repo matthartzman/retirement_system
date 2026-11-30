@@ -1,23 +1,12 @@
-"""Despite the "exhaustive" name, this file is a MIX (system review
-2026-07-21, Q1 cross-check): some tests genuinely execute code and check
-real computed values (e.g. the tax-law dataset lookup, PlanConfig
-immutability), while others are pure source-text substring checks with no
-execution (e.g. the SSE-route / observability / money-boundary tests below
-just grep for a class or string). Read each test's body before trusting it
-as behavioral proof -- the file name alone doesn't tell you which kind it is.
+"""Architecture completion checks, run as behaviour (W4-04).
+
+Only the first test reads source: it checks with ``inspect`` that ``project()`` stays a thin facade
+(a size limit, which is structural).
 """
 from __future__ import annotations
 
 import inspect
-from pathlib import Path
 from types import MappingProxyType
-from tests.route_modules import route_source
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def read(rel: str) -> str:
-    return (ROOT / rel).read_text(encoding="utf-8")
 
 
 def test_projection_public_project_is_thin_and_stage_module_owns_math():
@@ -34,57 +23,72 @@ def test_projection_public_project_is_thin_and_stage_module_owns_math():
 
 
 def test_federal_tax_constants_are_loaded_from_dated_dataset_not_embedded_tables():
-    taxes = read("src/taxes.py")
-    assert "FEDERAL_BRACKETS_BASE_YEAR = {" not in taxes
-    assert "STANDARD_DEDUCTION_BASE_YEAR = {" not in taxes
-    assert "IRMAA_TIERS_BASE_YEAR = {\n" not in taxes
-    assert "LTCG_BRACKETS_BASE_YEAR = {" not in taxes
-    assert "_load_federal_tax_law_tables" in taxes
+    from src import taxes
     from src.tax_law import load_tax_law_dataset
-    ds = load_tax_law_dataset()
-    tables = ds.as_engine_tables(2025)
+
+    tables = load_tax_law_dataset().as_engine_tables(2025)
     assert tables["ordinary_brackets"]["MFJ"][0] == (0, 23850, 0.10)
     assert tables["irmaa_tiers"]["MFJ"][0][0] == 212000
+    # The engine's tables are the dataset's, loaded at import (no embedded copy to drift).
+    loaded, _provenance, source = taxes._load_federal_tax_law_tables(taxes.TAX_REFERENCE_YEAR)
+    assert source
+    assert loaded["ordinary_brackets"] == load_tax_law_dataset().as_engine_tables(taxes.TAX_REFERENCE_YEAR)["ordinary_brackets"]
+    assert taxes._FEDERAL_ENGINE_TABLES["ordinary_brackets"] == loaded["ordinary_brackets"]
 
 
-def test_optimizer_and_monte_carlo_share_vectorized_fast_core():
-    assert "vectorized_fast_core" in read("src/optimization.py")
-    assert "portfolio_moments" in read("src/planning_engines.py")
-    from src.vectorized_fast_core import portfolio_moments
-    assert callable(portfolio_moments)
+def test_optimizer_and_monte_carlo_share_vectorized_fast_core(monkeypatch):
+    from src import optimization, planning_engines, vectorized_fast_core
+
+    calls = []
+    for name in ("covariance_matrix", "portfolio_moments"):
+        real = getattr(vectorized_fast_core, name)
+        monkeypatch.setattr(vectorized_fast_core, name, lambda *a, _real=real, _n=name, **k: calls.append(_n) or _real(*a, **k))
+    optimization.build_covariance_matrix(["US Large Cap", "Bonds"])
+    assert calls == ["covariance_matrix"]
+    planning_engines._portfolio_asset_class_inputs({})
+    assert "portfolio_moments" in calls
 
 
-def test_async_local_build_queue_and_sse_event_routes_exist():
-    routes = route_source()
-    assert "/api/build/events/<job_id>" in routes
-    assert "text/event-stream" in routes
+def test_async_local_build_queue_and_sse_event_route_streams_events():
+    from src.server import app
+    from src.server.route_registry import declaration
+
+    assert declaration("GET", "/api/build/events/<job_id>") is not None
+    response = app.test_client().get("/api/build/events/no-such-job", headers={"X-User-Role": "admin"})
+    assert response.headers.get("Content-Type", "").startswith("text/event-stream")
+    assert "build job not found" in response.get_data(as_text=True)
 
 
-def test_database_backed_forms_are_first_class_runtime_routes():
-    routes = route_source()
-    assert "/api/plan/forms" in routes
-    assert "plan_forms_service.get_forms_payload" in routes
-    # WP4.2: the forms read and write the active plan file's rows.
-    service = read("src/server_services/plan_forms_service.py")
-    assert "active_plan_store" in service
-    assert 'BACKEND = "sqlite"' in service
+def test_database_backed_forms_read_the_active_plan_file():
+    from src.server import app
+
+    payload = app.test_client().get("/api/plan/forms", headers={"X-User-Role": "admin"}).get_json()
+    # WP4.2: the forms read and write the active plan file's rows. Route delegation is tested in
+    # test_service_extraction_functional.py.
+    assert payload["success"] is True and payload["backend"] == "sqlite"
 
 
 def test_structured_performance_observability_is_in_result_contract():
-    assert "class PerformanceEvent" in read("src/observability.py")
-    assert "summarize_performance_events" in read("src/observability.py")
-    result_contract = read("src/result_contract.py")
-    assert "performance_observability" in result_contract
+    from dataclasses import fields
+
+    from src.observability import PerformanceEvent, summarize_performance_events
+    from src.result_contract import PlanResult
+
+    event = PerformanceEvent("e1", "build", "engine", "span", "t0", duration_ms=5.0).to_dict()
+    summary = summarize_performance_events([{**event, "phase": "completed"}])
+    assert summary
+    assert "performance_observability" in {f.name for f in fields(PlanResult)}
 
 
 def test_money_boundaries_use_decimal_or_cents_and_execution_copy_is_explicit():
-    money = read("src/money.py")
-    data_io = read("src/data_io.py")
-    domain = read("src/domain_models.py")
-    assert "Decimal" in money and "cents_from_user_value" in money
-    assert "_money_decimal" in data_io
-    assert "current_value_cents" in domain
-    assert "annual_core_spending_cents" in domain
+    from dataclasses import fields
+
+    from src import data_io, domain_models, money
+
+    assert money.cents_from_user_value("$1,234.565") == 123457
+    assert data_io._money_decimal is money.decimal_from_user_value
+    assert "current_value_cents" in {f.name for f in fields(domain_models.Account)}
+    assert "annual_core_spending_cents" in {f.name for f in fields(domain_models.SpendingPolicy)}
 
 
 def test_run_config_is_immutable_and_year_state_is_separate():
@@ -98,5 +102,5 @@ def test_run_config_is_immutable_and_year_state_is_separate():
         mutated = False
     assert not mutated
     assert pc.as_engine_dict()["forced_roth"][2026] == 1000
-    year_state = read("src/projection_stages/year_state.py")
-    assert "class MutableYearState" in year_state
+    from src.projection_stages.year_state import MutableYearState
+    assert isinstance(MutableYearState, type)

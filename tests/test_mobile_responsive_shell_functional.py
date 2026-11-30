@@ -1,47 +1,16 @@
-from pathlib import Path
+"""Phone-layout CSS rules for the dashboard shell.
 
-from _decomp_dashboard import dashboard_js_text
-from tests._decomp_dashboard import dashboard_js_text
+Intentionally kept as text (W4-04): CSS rules have nothing to run. The drawer and help-sheet toggles,
+the shell elements in index.html, the mobile progress bar and the card-layout data-label cells run
+against the real modules in tests/frontend/mobile_responsive_shell.test.mjs.
+"""
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
-
-
-def test_mobile_shell_dom_hooks_present_in_index_html():
-    html = read("frontend/index.html")
-    assert 'id="navToggleBtn"' in html
-    assert 'data-on-click="toggleNavDrawer()"' in html
-    assert 'id="navBackdrop"' in html
-    assert 'data-on-click="closeNavDrawer()"' in html
-    assert 'id="sideNav"' in html
-    assert 'id="navCloseBtn"' in html
-    assert 'id="mobileProgress"' in html
-    assert 'id="mobileProgressBar"' in html
-    assert 'id="helpPane"' in html
-    assert 'data-on-click="toggleHelpSheet()"' in html
-
-
-def test_mobile_shell_toggle_functions_defined_in_dashboard_js():
-    js = dashboard_js_text()
-    assert "function openNavDrawer()" in js
-    assert "function closeNavDrawer()" in js
-    assert "function toggleNavDrawer()" in js
-    assert "function toggleHelpSheet()" in js
-    # Mobile progress bar stays in sync with the sidebar progress bar.
-    assert "mobileProgressBar" in js
-
-
-def test_holdings_and_liabilities_tables_carry_data_label_for_card_layout():
-    # Holdings rendering moved to dashboard_decomp_holdings.js (Wave 6.4);
-    # liabilities stayed in dashboard.js -- read the assembled text so this
-    # assertion targets both regardless of which file owns which table.
-    js = dashboard_js_text()
-    assert 'data-label="Cash balance"' in js   # the cash editor's cells; the liabilities table below uses ${lbl}
-    assert 'data-label="Actions"' in js
-    assert "data-label=\"${lbl}\"" in js
 
 
 def test_dashboard_css_has_phone_breakpoints_and_mobile_shell_rules():

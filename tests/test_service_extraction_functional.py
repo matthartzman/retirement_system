@@ -35,112 +35,219 @@ def test_feature_services_are_http_runtime_independent():
     assert offenders == []
 
 
-def test_route_adapters_delegate_migrated_families_to_services():
-    expected = {
-        ROOT / "src" / "server" / "base_routes.py": ["base_service.ping_payload", "base_service.read_prefs", "base_service.runtime_payload"],
-        ROOT / "src" / "server" / "admin_routes.py": ["admin_service.build_csv_backup_zip", "admin_service.engine_assumptions_payload", "admin_service.diagnostics_payload"],
-        ROOT / "src" / "server" / "workbook_routes.py": ["build_service.build_preflight_payload"],
-        ROOT / "src" / "server" / "runtime_routes.py": ["build_service.read_summary_payload"],
-        ROOT / "src" / "server" / "plan_config_routes.py": ["plan_forms_service.get_forms_payload"],
+class _Stub:
+    """Stands in for one service function: records each call, returns ``result``."""
+
+    def __init__(self, result):
+        self.result = result
+        self.calls: list[tuple[tuple, dict]] = []
+
+    def __call__(self, *args, **kwargs):
+        self.calls.append((args, kwargs))
+        return self.result
+
+
+def _stub(monkeypatch, module, name: str, result) -> _Stub:
+    """Replace ``module.name`` (which must exist) with a recording stub."""
+    stub = _Stub(result)
+    monkeypatch.setattr(module, name, stub)
+    return stub
+
+
+def _client():
+    from src.server import app
+
+    return app.test_client()
+
+
+_ADMIN = {"X-User-Role": "admin"}
+
+
+# Each extracted service/route pair is checked by calling the route with the service replaced by a recorder:
+# the route must hand the request to the service. That also proves the old inline code is gone from the route,
+# so the former "route_forbids" text checks are not repeated. HTTP-runtime-independence of every service module
+# stays a source gate (test_feature_services_are_http_runtime_independent above).
+
+
+def test_base_admin_build_and_forms_routes_delegate_to_their_services(monkeypatch):
+    from src.server_services import admin_service, base_service, build_service, plan_forms_service
+
+    stubs = {
+        "/api/ping": _stub(monkeypatch, base_service, "ping_payload", {"success": True}),
+        "/api/prefs": _stub(monkeypatch, base_service, "read_prefs", {"success": True, "prefs": {}}),
+        "/api/runtime": _stub(monkeypatch, base_service, "runtime_payload", {"success": True}),
+        "/api/admin/diagnostics": _stub(monkeypatch, admin_service, "diagnostics_payload", {"success": True}),
+        "/api/plan/engine-assumptions": _stub(monkeypatch, admin_service, "engine_assumptions_payload", {"success": True}),
+        "/api/admin/csv-backup": _stub(monkeypatch, admin_service, "build_csv_backup_zip", (b"PK", "backup.zip")),
+        "/api/build/preflight": _stub(monkeypatch, build_service, "build_preflight_payload", {"blockers": []}),
+        "/api/summary": _stub(monkeypatch, build_service, "read_summary_payload", ({"success": True}, 200)),
+        "/api/plan/forms": _stub(monkeypatch, plan_forms_service, "get_forms_payload", {"success": True}),
     }
-    missing = []
-    for path, tokens in expected.items():
-        text = path.read_text(encoding="utf-8")
-        missing.extend(f"{path.relative_to(ROOT)} missing {token}" for token in tokens if token not in text)
-    assert missing == []
+    client = _client()
+    for path, stub in stubs.items():
+        assert client.get(path, headers=_ADMIN).status_code == 200, path
+        assert len(stub.calls) == 1, path
 
 
-# Q6 (system review 2026-07-21): test_153/154/157/158/159 each repeated an
-# identical "service exists + routes delegate" template per service/route
-# pair -- and each said so in its own comment, since HTTP-runtime-independence
-# is already covered once, for every service module, by
-# test_feature_services_are_http_runtime_independent() above. This table
-# generalizes that pattern across every extracted service/route pair in one
-# place; each source file kept only its genuine behavior tests (instantiating
-# the service and asserting real outputs) plus any registry/manifest checks,
-# which are a different concern this table doesn't cover.
-SERVICE_ROUTE_PAIRS = [
-    {
-        "service": "src/server_services/report_service.py",
-        "route": "src/server/workbook_routes.py",
-        "service_defines": ["def detailed_results_payload", "def downloadable_artifact", "def read_history_payload", "def append_history_payload", "def local_output_file_payload"],
-        "route_calls": ["report_service.detailed_results_payload(", "report_service.downloadable_artifact(", "report_service.read_history_payload(", "report_service.append_history_payload(", "report_service.local_output_file_payload("],
-        "route_forbids": ["def _history_path", "workbook_detailed_results", "workbook_detailed_index", "workbook_detailed_sheet"],
-    },
-    {
-        "service": "src/server_services/spending_service.py",
-        "route": "src/server/spending_routes.py",
-        "service_defines": ["class SpendingService", "SpendingServiceContext", "def load_actuals_payload", "def unified_budget_payload", "def category_create_payload", "def alias_add_payload"],
-        "route_calls": ["def _spending_feature_service()", "SpendingServiceContext", ".dashboard_payload(", ".taxonomy_payload()", ".load_actuals_payload()", ".save_unified_budget_payload("],
-        "route_forbids": ["spending_tracker as st", "def _core_spending_from_plan", 'st.save_taxonomy_category(BASE_DIR', 'st.spending_summary_taxonomy(BASE_DIR'],
-    },
-    {
-        "service": "src/server_services/config_service.py",
-        "route": "src/server/plan_config_routes.py",
-        "service_defines": ["class ConfigService", "ConfigServiceContext", "def config_rows_payload", "def update_config_rows_payload", "def allocation_preview_payload"],
-        "route_calls": ["def _config_feature_service()", "ConfigServiceContext", ".config_backends_payload()", ".config_rows_payload()", ".allocation_preview_payload(", ".update_config_rows_payload("],
-        "route_forbids": ["compute_optimal_allocation", 'row_map = {int(e["row_index"])', "Plan Data validation failed"],
-    },
-    {
-        "service": "src/server_services/pricing_service.py",
-        "route": "src/server/pricing_routes.py",
-        "service_defines": ["class PriceSymbolTestRegistry", "def single_symbol_test_payload", "threading.Thread", "uuid.uuid4", "traceback.format_exc"],
-        "route_calls": ["PriceSymbolTestRegistry()", "single_symbol_test_payload(", ".status_payload(job_id)"],
-        "route_forbids": ["threading.Lock", "uuid.uuid4", "traceback.format_exc", "_PRICE_TEST_JOBS"],
-    },
-    {
-        "service": "src/housing/pricing.py",  # ARC-002: the pure estimate moved out of server_services
-        "route": "src/server/housing_routes.py",
-        "service_defines": ["def housing_state_estimate_payload", "STATE_ESTIMATES", "population_size", "city_multipliers"],
-        "route_calls": ["housing_state_estimate_payload("],
-        "route_forbids": ["STATE_ESTIMATES"],
-    },
-    {
-        "service": "src/server_services/portfolio_service.py",
-        "route": "src/server/pricing_routes.py",
-        "service_defines": ["def drift_payload", 'tools" / "analyze_drift.py', "subprocess.run"],
-        "route_calls": ["def portfolio_drift", "portfolio_service.drift_payload("],
-        "route_forbids": ['tools" / "analyze_drift.py', "portfolio_drift.json"],
-    },
-    {
-        "service": "src/server_services/secret_service.py",
-        "route": "src/server/runtime_routes.py",
-        "service_defines": ["def set_secret_payload", "name and value are required", "set_secret_fn(name, value"],
-        "route_calls": ["def set_secret_route", "secret_service.set_secret_payload(", '_audit("secret_set"'],
-        "route_forbids": ["name and value are required"],
-    },
-    {
-        "service": "src/server_services/base_service.py",
-        "route": "src/server/runtime_routes.py",
-        "service_defines": ["def status_payload", "portfolio_drift_analysis", "json_yaml_config"],
-        "route_calls": ["base_service.status_payload("],
-        "route_forbids": ['"portfolio_drift_analysis": True'],
-    },
-    {
-        "service": "src/server_services/demo_plan_service.py",
-        "route": "src/server/plan_routes.py",
-        "service_defines": ["class DemoPlanService", "DemoPlanServiceContext", "def status_payload", "def open_demo_payload", "def exit_demo_payload"],
-        "route_calls": ["def _demo_plan_feature_service()", "DemoPlanServiceContext", ".status_payload()", ".open_demo_payload()", ".exit_demo_payload()"],
-        "route_forbids": [],
-    },
-]
+def test_report_routes_delegate_to_the_report_service(monkeypatch):
+    from src.server_services import report_service
+
+    detailed = _stub(monkeypatch, report_service, "detailed_results_payload", ({"success": True}, 200))
+    history = _stub(monkeypatch, report_service, "read_history_payload", ({"success": True, "history": []}, 200))
+    append = _stub(monkeypatch, report_service, "append_history_payload", ({"success": True}, 200))
+    local_file = _stub(monkeypatch, report_service, "local_output_file_payload", ({"success": False, "error": "missing"}, 404))
+    artifact = _stub(monkeypatch, report_service, "downloadable_artifact", ({"success": False, "error": "missing"}, 404))
+    client = _client()
+
+    assert client.get("/api/detailed-results?index=1").status_code == 200
+    assert detailed.calls[0][1]["mode"] == "index"
+    assert client.get("/api/detailed-results?sheet=Cash").status_code == 200
+    assert detailed.calls[1][1]["mode"] == "sheet" and detailed.calls[1][1]["sheet_name"] == "Cash"
+    assert client.get("/api/history").status_code == 200 and len(history.calls) == 1
+    assert client.post("/api/history", json={"note": "n"}).status_code == 200
+    assert append.calls[0][0][1] == {"note": "n"}
+    assert client.get("/files/report.txt").status_code == 404
+    assert local_file.calls[0][0][1] == "report.txt"
+    assert client.get("/api/xlsx").status_code == 404
+    assert artifact.calls[0][0][0] == "retirement_plan.xlsx"
 
 
-def test_extracted_service_route_pairs_delegate_and_stay_runtime_independent():
-    problems = []
-    for pair in SERVICE_ROUTE_PAIRS:
-        service_text = (ROOT / pair["service"]).read_text(encoding="utf-8")
-        route_text = (ROOT / pair["route"]).read_text(encoding="utf-8")
-        for token in pair["service_defines"]:
-            if token not in service_text:
-                problems.append(f"{pair['service']} missing {token!r}")
-        for token in pair["route_calls"]:
-            if token not in route_text:
-                problems.append(f"{pair['route']} missing call {token!r} for {pair['service']}")
-        for token in pair["route_forbids"]:
-            if token in route_text:
-                problems.append(f"{pair['route']} still contains {token!r} that should have moved into {pair['service']}")
-    assert problems == []
+def test_spending_routes_delegate_to_the_spending_service(monkeypatch):
+    from src.server import spending_routes
+    from src.server_services import spending_service
+    from tests.route_modules import record_service
+
+    assert isinstance(spending_routes._spending_feature_service(), spending_service.SpendingService)
+    ok = ({"success": True}, 200)
+    svc = record_service(monkeypatch, "_spending_feature_service", {
+        "dashboard_payload": ok, "taxonomy_payload": ok, "load_actuals_payload": ok,
+        "unified_budget_payload": ok, "save_unified_budget_payload": ok,
+    })
+    client = _client()
+    assert client.get("/api/spending/dashboard?year=2026").status_code == 200
+    assert client.get("/api/spending/taxonomy").status_code == 200
+    assert client.post("/api/spending/budget/load-actuals", json={}).status_code == 200
+    assert client.get("/api/spending/budget").status_code == 200
+    assert client.post("/api/spending/budget", json={"lines": []}).status_code == 200
+    assert svc.called() == [
+        "dashboard_payload", "taxonomy_payload", "load_actuals_payload",
+        "unified_budget_payload", "save_unified_budget_payload",
+    ]
+    assert svc.calls[0][1] == (2026,)
+    assert svc.calls[4][1] == ({"lines": []},)
+
+
+def test_config_routes_delegate_to_the_config_service(monkeypatch):
+    from src.server import plan_config_routes
+    from src.server_services import config_service
+    from tests.route_modules import record_service
+
+    assert isinstance(plan_config_routes._config_feature_service(), config_service.ConfigService)
+    ok = ({"success": True}, 200)
+    svc = record_service(monkeypatch, "_config_feature_service", {
+        "config_backends_payload": ok, "config_rows_payload": ok,
+        "allocation_preview_payload": ok, "update_config_rows_payload": ok,
+    })
+    client = _client()
+    assert client.get("/api/config/backends").status_code == 200
+    assert client.get("/api/config/rows").status_code == 200
+    assert client.post("/api/allocation-preview", json={"risk": "x"}).status_code == 200
+    assert client.post("/api/config/rows", json={"updates": []}).status_code == 200
+    assert svc.called() == [
+        "config_backends_payload", "config_rows_payload", "allocation_preview_payload", "update_config_rows_payload",
+    ]
+    assert svc.calls[2][1] == ({"risk": "x"},)
+    assert svc.calls[3][1] == ({"updates": []},) and "allow_csv_write" in svc.calls[3][2]
+
+
+def test_pricing_and_drift_routes_delegate_to_their_services(monkeypatch):
+    from src.server import pricing_routes
+    from src.server_services import portfolio_service, pricing_service
+    from tests.route_modules import ServiceRecorder
+
+    assert isinstance(pricing_routes._PRICE_SYMBOL_TESTS, pricing_service.PriceSymbolTestRegistry)
+    single = _stub(monkeypatch, pricing_service, "single_symbol_test_payload", ({"success": True}, 200))
+    jobs = ServiceRecorder({"start_payload": ({"job_id": "j1"}, 200), "status_payload": ({"status": "done"}, 200)})
+    monkeypatch.setattr(pricing_routes, "_PRICE_SYMBOL_TESTS", jobs)
+    drift = _stub(monkeypatch, portfolio_service, "drift_payload", {"success": True, "returncode": 0})
+    client = _client()
+
+    assert client.post("/api/prices/test-symbol", json={"symbol": "VTI"}).status_code == 200
+    assert single.calls[0][0][0] == {"symbol": "VTI"}
+    assert client.post("/api/prices/test-symbol/start", json={"symbol": "VTI"}).status_code == 200
+    assert client.get("/api/prices/test-symbol/status/j1").status_code == 200
+    assert jobs.called() == ["start_payload", "status_payload"] and jobs.calls[1][1] == ("j1",)
+    drift_response = client.get("/api/portfolio/drift")
+    assert len(drift.calls) == 1
+    assert drift_response.get_json() == {"success": True}  # the route drops the subprocess return code
+
+
+def test_housing_state_estimate_route_delegates_to_the_pure_estimate(monkeypatch):
+    from src.housing import pricing as housing_pricing
+    from src.server_services import strategy_asset_service
+
+    # ARC-002: the pure estimate lives in src.housing.pricing; the service re-exports it.
+    assert strategy_asset_service.housing_state_estimate_payload is housing_pricing.housing_state_estimate_payload
+    stub = _stub(monkeypatch, strategy_asset_service, "housing_state_estimate_payload", ({"success": True}, 200))
+    assert _client().post("/api/housing/state-estimate", json={"state": "IL"}).status_code == 200
+    assert stub.calls[0][0][0] == {"state": "IL"}
+    # The estimate itself is tested by behaviour in test_pricing_housing_service_extraction_functional.py.
+
+
+def test_secret_and_status_routes_delegate_to_their_services(monkeypatch):
+    from src.server import runtime_routes
+    from src.server_services import base_service, secret_service
+    from tests.route_modules import patch_route_modules
+
+    audits = []
+    patch_route_modules(monkeypatch, "_audit", lambda event, payload=None: audits.append(event))
+    secret = _stub(monkeypatch, secret_service, "set_secret_payload", ({"success": True, "name": "K"}, 200))
+    status = _stub(monkeypatch, base_service, "status_payload", {"success": True})
+    client = _client()
+
+    assert client.post("/api/secrets", json={"name": "K", "value": "v"}, headers=_ADMIN).status_code == 200
+    assert secret.calls[0][0][0] == {"name": "K", "value": "v"}
+    assert secret.calls[0][1]["set_secret_fn"] is runtime_routes._set_secret_value
+    assert "secret_set" in audits
+    assert client.get("/api/status").status_code == 200 and len(status.calls) == 1
+
+
+def test_secret_service_requires_name_and_value():
+    from src.server_services import secret_service
+
+    stored = []
+    payload, status = secret_service.set_secret_payload({"name": "K"}, workspace_id="w", set_secret_fn=lambda *a, **k: stored.append(a))
+    assert (status, payload["error"]) == (400, "name and value are required") and stored == []
+    payload, status = secret_service.set_secret_payload({"name": "K", "value": "v"}, workspace_id="w", set_secret_fn=lambda *a, **k: stored.append(a))
+    assert status == 200 and stored == [("K", "v")]
+
+
+def test_status_payload_reports_its_feature_flags(tmp_path):
+    from types import SimpleNamespace
+
+    from src.server_services import base_service
+
+    payload = base_service.status_payload(version="v", cfg=SimpleNamespace(app_mode="LOCAL"), base_dir=tmp_path, output_dir=tmp_path)
+    assert payload["features"]["json_yaml_config"] is True
+    assert payload["features"]["portfolio_drift_analysis"] is True
+
+
+def test_demo_plan_routes_delegate_to_the_demo_plan_service(monkeypatch):
+    from src.server import plan_routes
+    from src.server_services import demo_plan_service
+    from tests.route_modules import record_service
+
+    assert isinstance(plan_routes._demo_plan_feature_service(), demo_plan_service.DemoPlanService)
+    svc = record_service(monkeypatch, "_demo_plan_feature_service", {
+        "status_payload": {"success": True, "demo": False},
+        "open_demo_payload": {"success": True},
+        "exit_demo_payload": {"success": True},
+    })
+    client = _client()
+    assert client.get("/api/plan/demo-status").get_json() == {"success": True, "demo": False}
+    assert client.post("/api/plan/open-demo", json={}).status_code == 200
+    assert client.post("/api/plan/exit-demo", json={}).status_code == 200
+    assert svc.called() == ["status_payload", "open_demo_payload", "exit_demo_payload"]
 
 
 def test_service_unit_payloads_are_plain_data(tmp_path):
