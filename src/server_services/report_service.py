@@ -72,7 +72,7 @@ def save_workbook_download_settings(body: dict[str, Any], config_path: Path | st
         root = "".join(c for c in str(body.get("filename_root") or "") if c.isprintable() and c not in '"\\/').strip()
         if not root:
             return {"success": False, "error": "filename_root cannot be blank"}, 400
-        upsert_system_setting(path, "Downloads", "filename_root", root, units="text", notes="Root name for downloaded workbook files.")
+        upsert_system_setting(path, "Downloads", "filename_root", root, units="text", notes="The start of the name given to downloaded workbooks.")
     if "desktop_download_folder" in body:
         folder = str(body.get("desktop_download_folder") or "").strip()
         upsert_system_setting(path, "Downloads", "desktop_download_folder", folder, units="path", notes="Desktop app only: folder workbook downloads are saved to. Blank uses the OS Downloads folder.")
