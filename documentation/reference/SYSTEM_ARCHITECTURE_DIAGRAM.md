@@ -763,7 +763,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/legacy_conversion/workspace.py` | `active_plan`, `app_state`, `legacy_conversion`, `legacy_conversion.result`, `legacy_conversion.steps`, `plan_db_replace` | — |
 | `src/legacy_store_migration.py` | `app_state`, `local_store`, `plan_db_replace` | — |
 | `src/limitation_notices.py` | `planning_engines`, `projection_stages.life_insurance_proceeds`, `stores.ref_getters.tax_law`, `stores.ref_getters.tax_update_dashboard`, `tax_law` | — |
-| `src/local_backup_scheduler.py` | `app_state`, `onedrive_guard`, `plan_db_replace`, `stores.plan_store` | — |
+| `src/local_backup_scheduler.py` | `app_state`, `onedrive_guard`, `plan_db_replace` | — |
 | `src/local_store.py` | `app_state`, `sqlite_util` | — |
 | `src/market_data.py` | `app_state`, `platform_runtime`, `secrets_store`, `security`, `version` | `requests` |
 | `src/module_catalog.py` | — | — |
