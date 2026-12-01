@@ -4,6 +4,12 @@
 // fields (active participation is a Standard field), Convert my home asks for rent only, and a
 // phone-width window shows cards instead of the table. Every route is the real one
 // (/api/rental/*); the plan is restored afterwards because a worker's server is shared.
+//
+// Restoring means putting back the plan's OWN switches, not picking a tier: applying a tier sets
+// every switch to that tier's preset, and the Expert preset has every feature on. The old cleanup
+// picked Expert, which switched on HELOC, 529 and equity compensation in the sample plan. Each later
+// spec on the same worker then saw two extra nav pages; wi015-navigation-baseline failed that way in
+// most CI runs (it sorts after this file, and passed on retry on a fresh worker).
 import { test, expect } from './fixtures.js';
 import { openCurrentPlan, navigateToStep } from './helpers.js';
 
@@ -21,6 +27,23 @@ async function wipeRentals(page) {
   for (const p of list.properties) await post(page, '/api/rental/property/delete', { name: p.name });
 }
 
+// The plan's stored switches, as the features the Expert preset would turn on and off (a preview
+// writes nothing). Expert has every feature on, so this names every switch that is off.
+async function switchesVsExpert(page) {
+  const preview = await post(page, '/api/plan/tier', { tier: 'expert', preview: true });
+  const keys = (items) => items.map((i) => i.key).sort();
+  return { off: keys(preview.turn_on), on: keys(preview.turn_off) };
+}
+
+// Put the switches back as switchesVsExpert() found them: Expert first, then each switch that
+// differed. The tier row then reads Expert, which is how a plan with no tier row is read already.
+async function restoreSwitches(page, saved) {
+  await post(page, '/api/plan/tier', { tier: 'expert' });
+  for (const key of saved.off) await post(page, '/api/plan/feature', { key, on: false });
+  for (const key of saved.on) await post(page, '/api/plan/feature', { key, on: true });
+  expect(await switchesVsExpert(page), 'plan switches after cleanup').toEqual(saved);
+}
+
 const navEntry = (page) => page.locator('[data-step-id="rental_properties"]');
 
 test('rental properties page: add, edit, advanced fields, convert, duplicate, remove, off state, phone cards', async ({ page }) => {
@@ -32,6 +55,7 @@ test('rental properties page: add, edit, advanced fields, convert, duplicate, re
   });
 
   await openCurrentPlan(page);
+  const savedSwitches = await switchesVsExpert(page);
   try {
     // Off with nothing entered: the page is not in the nav.
     await expect(navEntry(page)).toHaveCount(0);
@@ -144,7 +168,7 @@ test('rental properties page: add, edit, advanced fields, convert, duplicate, re
     expect(errors, `JS errors: ${errors.join(' | ')}`).toEqual([]);
   } finally {
     await wipeRentals(page).catch(() => {});
-    await post(page, '/api/plan/tier', { tier: 'expert' }).catch(() => {});
-    await post(page, '/api/plan/feature', { key: KEY, on: false }).catch(() => {});
+    // Not swallowed: a cleanup that fails leaks into every later spec on this worker.
+    await restoreSwitches(page, savedSwitches);
   }
 });
