@@ -93,6 +93,9 @@ test('leaving a required field blank marks it and says what to enter; refilling 
   });
   expect(idx, 'the fixture plan has a filled-in required text or number field').not.toBeNull();
   const control = page.locator(`#field-${idx}-ctl`);
+  await expect(control).toHaveCount(1);
+  // The field may sit in a closed section: open every disclosure around it, as a reader would.
+  await control.evaluate((el) => { for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; });
   await expect(control).toBeVisible();
   const original = await control.inputValue();
   await control.fill('');
