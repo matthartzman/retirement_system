@@ -22,7 +22,6 @@
   "test_large_discretionary_clean_ui_functional.py",
   "test_local_backup_scheduler_routes_ui_contract.py",
   "test_local_folder_save_and_cache_guard_functional.py",
-  "test_main_content_skip_link_accessibility_regression.py",
   "test_mobile_responsive_shell_functional.py",
   "test_offline_html_dashboard_charts.py",
   "test_optional_module_gating.py",
