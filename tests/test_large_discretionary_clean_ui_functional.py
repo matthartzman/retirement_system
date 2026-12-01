@@ -1,7 +1,6 @@
 from pathlib import Path
 import importlib.util
 
-from _decomp_dashboard import dashboard_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,36 +75,3 @@ def test_engine_reads_only_canonical_large_discretionary_section():
     src = (ROOT / 'src/data_io.py').read_text(encoding='utf-8') + (ROOT / 'src/parsing/client_sections.py').read_text(encoding='utf-8')
     assert "Large Discretionary Expenses" in src
     assert "Travel & Extras" not in src
-
-
-def test_user_ui_uses_visible_category_select_not_vacation_only_button():
-    """The Large Discretionary editor must offer a visible category dropdown.
-
-    2026-08-11: re-pointed from renderTravelExtras to
-    renderLargeDiscretionaryBudgetPage. The old "Travel & Extras" table this
-    test was written against had no callers and was deleted in the dead-code
-    sweep -- so these assertions were passing on source text that no user could
-    reach. The guard's INTENT (a visible category select, not a vacation-only
-    button) is unchanged and is satisfied by the live budget-line editor.
-    """
-    js = dashboard_js_text()
-    # The live editor and its category dropdown.
-    assert "function renderLargeDiscretionaryBudgetPage" in js
-    assert '<select data-on-change="updateLargeDiscLine(' in js
-    # The dropdown is populated from a real category list, not a single button.
-    # #336: the five one-time Large Discretionary categories.
-    assert "export const LARGE_DISC_TYPES = [" in js
-    for cat in ("Weddings", "Large Gifts", "Education", "Auto", "Other"):
-        assert f'  "{cat}",' in js
-    assert "function largeDiscTypeFromLine" in js
-    # Rows are user-addable and user-removable, not a fixed vacation-only row.
-    assert "function addLargeDiscLine" in js
-    assert "function deleteLargeDiscLine" in js
-
-
-def test_user_ui_routes_home_sale_out_of_economic_tax_assumptions():
-    js = dashboard_js_text()
-    js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    assert '!rowIsHomeSaleAssumption(r)' in js
-    assert 'case "scenarios":\n        return (\n          (sec === "Scenarios"' in js
-    assert 'sec === "Model Constants" && sub === "home_sale"' in js

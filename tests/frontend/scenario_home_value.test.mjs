@@ -42,3 +42,14 @@ test("Build Impact's model-used panel names the current home value", () => {
   const html = sb.modelHeardHtml({ model_heard_assumptions: { home_and_property_tax: { current_home_value: 650000 } } });
   assert.match(html, /Current Home Value is \$650,000/);
 });
+
+// Was a source grep in tests/test_large_discretionary_clean_ui_functional.py.
+test("home-sale assumptions route to Scenarios, not Economic & Tax Assumptions", () => {
+  const row = { row_index: 5, section: "Model Constants", subsection: "home_sale", label: "home_sale_year", value: "2035", editable: true };
+  const econ = { row_index: 6, section: "Economic Assumptions", subsection: "Inflation", label: "inflation_rate", value: "2.5%", editable: true };
+  sb.window.rows = [row, econ];
+  assert.ok(Array.from(sb.rawRowsForStep("scenarios")).some((r) => r.row_index === 5));
+  const econRows = Array.from(sb.rawRowsForStep("economic_tax_assumptions")).map((r) => r.row_index);
+  assert.ok(!econRows.includes(5));
+  assert.ok(econRows.includes(6));
+});
