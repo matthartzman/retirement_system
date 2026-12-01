@@ -576,17 +576,26 @@ def _default_git_status_dirty(root: Path) -> bool:
     return bool(r.stdout.strip())
 
 
+def _build_process_query(root: Path, own_pid: int) -> str:
+    """PowerShell query for processes whose executable or command line path into
+    ``root``. Excludes the query's own powershell.exe ($PID) and this Python
+    process: both carry ``root`` in their command line, and before 2026-11-30
+    the query matched itself and blocked every rename."""
+    root_str = str(root)
+    return (
+        'Get-CimInstance Win32_Process | '
+        f'Where-Object {{ $_.ProcessId -ne $PID -and $_.ProcessId -ne {own_pid} -and ('
+        f'($_.ExecutablePath -and $_.ExecutablePath -like "{root_str}*") -or '
+        f'($_.CommandLine -and $_.CommandLine -like "*{root_str}*")) }} | '
+        'ForEach-Object { "$($_.ProcessId):$($_.Name)" }'
+    )
+
+
 def _default_list_blocking_processes(root: Path) -> list[str]:
     """Processes whose executable or command line path into ``root``. Uses
     PowerShell's CIM process table rather than plain tasklist, since only CIM
     exposes CommandLine/ExecutablePath for matching a path substring."""
-    root_str = str(root)
-    ps = (
-        'Get-CimInstance Win32_Process | '
-        f'Where-Object {{ ($_.ExecutablePath -and $_.ExecutablePath -like "{root_str}*") -or '
-        f'($_.CommandLine -and $_.CommandLine -like "*{root_str}*") }} | '
-        'ForEach-Object { "$($_.ProcessId):$($_.Name)" }'
-    )
+    ps = _build_process_query(root, os.getpid())
     r = subprocess.run(
         ['powershell', '-NoProfile', '-Command', ps],
         text=True, capture_output=True,

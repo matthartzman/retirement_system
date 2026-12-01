@@ -303,6 +303,15 @@ def test_rename_folder_without_apply_fails_fast(tmp_path, monkeypatch, capsys):
     assert 'requires --apply' in capsys.readouterr().err
 
 
+def test_process_query_excludes_itself_and_this_python_process():
+    """2026-11-30 trial: the query's own powershell.exe has the folder path in its
+    command line, so without these exclusions preflight blocked every rename."""
+    query = bv._build_process_query(Path(r'C:\RetirementPlanning\Version 12'), own_pid=4242)
+    assert '$_.ProcessId -ne $PID' in query
+    assert '$_.ProcessId -ne 4242' in query
+    assert r'C:\RetirementPlanning\Version 12' in query
+
+
 def test_rename_only_rerun_works_once_the_bump_is_committed(monkeypatch, tmp_path):
     """The documented two-step flow (2026-11-30 trial): bump and sweep, commit,
     then re-run with just --rename-folder --apply. The rename moves ROOT itself,
