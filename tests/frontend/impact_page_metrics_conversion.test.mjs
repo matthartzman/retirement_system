@@ -169,3 +169,47 @@ describe("percentage-point deltas on the impact cards", () => {
     assert.equal(sb.fmtPctDelta("x"), "Not available");
   });
 });
+
+// Was tests/test_after_tax_roth_build_impact_functional.py (a source grep of buildImpactCardsHtml).
+describe("Build Impact card order, help and fallbacks", () => {
+  const before = { lcv: 10_000_000, npv_future_taxes: 400_000, terminal_nw_mc_p5: 3_000_000, eftr: 0.12 };
+  const after = { lcv: 11_000_000, npv_future_taxes: 350_000, terminal_nw_mc_p5: 3_500_000, eftr: 0.1 };
+
+  test("cards run LCV, worst case, NPV of future taxes, then EFTR, with notes under the grid", () => {
+    const html = sandbox.buildImpactCardsHtml(before, after);
+    const at = (s) => html.indexOf(s);
+    assert.ok(at("Expected After-Tax LCV") < at("Worst-Case Ending Wealth"));
+    assert.ok(at("Worst-Case Ending Wealth") < at("NPV of Future Taxes"));
+    assert.ok(at("NPV of Future Taxes") < at("Effective Future Tax Rate (EFTR)"));
+    assert.ok(at('<div class="impact-grid">') >= 0);
+    const notes = at("impact-notes");
+    if (notes >= 0) assert.ok(notes > html.lastIndexOf('<div class="impact-card">'), "notes sit below the cards");
+  });
+
+  test("a card's help is an info button, not inline text", () => {
+    const html = sandbox.impactCardHtml("LCV", 5, 1, 6, String, "What LCV means.");
+    assert.match(html, /<button type="button" class="field-info-i" title="What LCV means\."/);
+    assert.doesNotMatch(html, /<div class="small">What LCV means\.<\/div>/);
+  });
+
+  test("with no baseline a card shows the current build's value, and says when there is none", () => {
+    // No delta (undefined: a missing baseline), so the headline falls back to the current value.
+    const current = sandbox.impactCardHtml("LCV", undefined, undefined, 42, (v) => "USD " + v, "");
+    assert.match(current, /<b class="">USD 42<\/b><div class="impact-headline-label">Current build<\/div>/);
+    assert.match(sandbox.impactCardHtml("LCV", undefined, undefined, undefined, String, ""), /<b class="">Not available<\/b>/);
+  });
+});
+
+describe("KPI normalizers accept current and older field names", () => {
+  test("after-tax terminal net worth", () => {
+    assert.equal(sandbox.deriveAfterTaxTerminalNw({ after_tax_terminal_nw: 5 }), 5);
+    assert.equal(sandbox.deriveAfterTaxTerminalNw({ after_tax_terminal_net_worth: 6 }), 6);
+    assert.equal(sandbox.deriveAfterTaxTerminalNw({ terminal_nw: 10, terminal_deferred_pretax_tax: 3 }), 7);
+  });
+
+  test("total Roth conversions", () => {
+    assert.equal(sandbox.deriveTotalRothConversions({ total_roth_conversions: 1 }), 1);
+    assert.equal(sandbox.deriveTotalRothConversions({ roth_conversions_total: 2 }), 2);
+    assert.equal(sandbox.deriveTotalRothConversions({ total_conversions: 3 }), 3);
+  });
+});

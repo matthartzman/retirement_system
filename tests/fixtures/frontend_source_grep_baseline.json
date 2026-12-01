@@ -1,6 +1,5 @@
 [
   "test_admin_nav_structure_functional.py",
-  "test_after_tax_roth_build_impact_functional.py",
   "test_bump_version_comprehensiveness_regression.py",
   "test_cashflow_chart_home_purchase_down_payment.py",
   "test_dashboard_charts_renamed_sheet_build_functional.py",
@@ -9,7 +8,6 @@
   "test_dashboard_shared_helpers_load_order_regression.py",
   "test_dashboard_startup_race_and_script_order.py",
   "test_detailed_results_ui_functional.py",
-  "test_distribution_strategy_buttons_regression.py",
   "test_documentation_path_citations_regression.py",
   "test_field_list_third_track_ceiling_regression.py",
   "test_frontend_module_extraction_functional.py",
