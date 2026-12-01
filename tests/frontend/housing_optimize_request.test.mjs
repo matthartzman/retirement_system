@@ -441,4 +441,9 @@ describe("ZIP-radius search controls", () => {
     await local.previewHousingZipShortlist(1, { force: true });
     assert.deepEqual(calls[0], ["/api/housing/zip-screen", "POST"]);
   });
+
+  // Was a source grep in tests/test_housing_optimizer_panel_functional.py: field widths come from the stylesheet.
+  test("no field in the rendered panel carries an inline width", () => {
+    assert.doesNotMatch(html, /style="width:/);
+  });
 });

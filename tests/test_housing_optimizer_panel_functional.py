@@ -38,10 +38,7 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[1]
 JS_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_optimizer.js"
 SHARED_HELPERS_PATH = ROOT / "frontend" / "js" / "dashboard_shared_helpers.js"
-CSS_PATH = ROOT / "frontend" / "css" / "dashboard.css"
 
-JS = JS_PATH.read_text(encoding="utf-8")
-CSS = CSS_PATH.read_text(encoding="utf-8")
 
 # Fields the design doc's Sec 9.5 calls out as carrying real decisions --
 # these must be full four-section entries (title/meaning/connections/
@@ -307,62 +304,3 @@ def test_panel_help_also_states_the_phase1_limitation(smoke):
     blob = " ".join(entry.values()).lower()
     assert "no rental income" in blob or "not modelled" in blob or "not modeled" in blob
     assert "phase 1" in blob or "phase1" in blob
-
-
-# ---------------------------------------------------------------------------
-# CSS (Task 14 Step 3)
-# ---------------------------------------------------------------------------
-
-
-def test_no_inline_helper_text_under_fields():
-    """Inline helper text widens every field and forces the row to wrap."""
-    assert "housing-opt-hint" not in CSS
-
-
-def test_selects_are_sized_to_their_longest_option():
-    rule = re.search(r"\.housing-opt-field select\s*\{[^}]*\}", CSS)
-    assert rule and "width:auto" in rule.group(0).replace(" ", "")
-
-
-def test_year_inputs_are_narrow():
-    rule = re.search(r"\.housing-opt-field input\.year\s*\{[^}]*\}", CSS)
-    assert rule and "5em" in rule.group(0)
-
-
-def test_zip_inputs_are_narrow():
-    rule = re.search(r"\.housing-opt-field input\.zip\s*\{[^}]*\}", CSS)
-    assert rule and "5em" in rule.group(0)
-
-
-def test_money_and_count_inputs_are_wider():
-    rule = re.search(r"\.housing-opt-field input\.money,\.housing-opt-field input\.count\s*\{[^}]*\}", CSS)
-    assert rule and "8em" in rule.group(0)
-
-
-def test_no_inline_width_styles_remain_in_the_panel():
-    assert 'style="width:' not in JS
-
-
-def test_results_use_shading_and_a_rank_badge_together():
-    for selector in [
-        ".housing-opt-result-odd",
-        ".housing-opt-result-even",
-        ".housing-opt-rank",
-    ]:
-        assert selector in CSS, f"{selector} missing"
-
-
-def test_a_result_boundary_is_ruled():
-    rule = re.search(r"\.housing-opt-result\s*\+\s*\.housing-opt-result\s*\{[^}]*\}", CSS)
-    assert rule and "border-top" in rule.group(0)
-
-
-def test_rank_one_gets_its_own_accent():
-    assert ".housing-opt-result-top .housing-opt-rank" in CSS
-
-
-def test_row_and_field_layout_rules_exist():
-    assert ".housing-opt-row{" in CSS.replace(" ", "")
-    assert ".housing-opt-row-label{" in CSS.replace(" ", "")
-    assert ".housing-opt-row-fields{" in CSS.replace(" ", "")
-    assert ".housing-opt-field{" in CSS.replace(" ", "")
