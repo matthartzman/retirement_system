@@ -1,4 +1,4 @@
 # Build-only dependency: PyInstaller packages the Windows desktop app (build.py, retirement_planner.spec).
 # Not a runtime dependency. CI's build job installs the hash-locked requirements-build.lock, compiled from
 # requirements.txt plus this file (see documentation/CONTRIBUTING.md, "Hash-locked requirements").
-pyinstaller>=6.10,<7
+pyinstaller>=6.22.3,<7
