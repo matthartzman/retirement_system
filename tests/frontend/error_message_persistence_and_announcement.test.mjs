@@ -127,6 +127,35 @@ describe("showMessage(): raw exception text moves under Technical details", () =
   });
 });
 
+describe("showFailure(): what happened, then what to do next (W2-08 step 2)", () => {
+  const headline = () => msgEl.innerHTML.match(/<span class="msg-text">([\s\S]*?)<\/span>/)[1];
+
+  test("a plain-language reason sits between what happened and what to do", () => {
+    sandbox.showFailure("Could not save the budget.", "Check the amounts, then save again.", new Error("Amount must be a number"));
+    assert.equal(headline(), "Could not save the budget. Amount must be a number. Check the amounts, then save again.");
+    assert.doesNotMatch(msgEl.innerHTML, /Technical details/);
+    assert.equal(controlsById.rpAlert.textContent, headline());
+  });
+
+  test("a raw exception never shows on its own: it goes under Technical details", () => {
+    sandbox.showFailure("The build did not finish.", "Build again.", new Error("KeyError: 'plan_start'"));
+    assert.equal(headline(), "The build did not finish. Build again.");
+    const pre = msgEl.innerHTML.match(/<pre class="msg-detail-pre">([\s\S]*?)<\/pre>/)[1];
+    assert.match(pre, /KeyError/);
+  });
+
+  test("no error object: just what happened and what to do; the caller's own detail and action are kept", () => {
+    sandbox.showFailure("Could not load the spending tracker.", "Reload the page to try again.", null, {
+      technicalDetail: "row 3: bad value",
+      action: { label: "Go to field", fn: "goToInvalidField(3)" },
+    });
+    assert.equal(headline(), "Could not load the spending tracker. Reload the page to try again.");
+    assert.match(msgEl.innerHTML, /row 3: bad value/);
+    assert.match(msgEl.innerHTML, /Go to field/);
+    assert.equal(sandbox.failureText("Could not add the note.", "Try again.", "Server busy."), "Could not add the note. Server busy. Try again.");
+  });
+});
+
 describe("save validation errors are tied to their fields", () => {
   const ROWS = [
     { row_index: 7, section: "Household", subsection: "", label: "retirement_age", value: "abc", units: "", schema: { type: "number" } },

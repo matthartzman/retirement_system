@@ -1,3 +1,4 @@
+import { showFailure, splitRawErrorText } from "./dashboard_decomp_save_errors.js";
 // ── Row-model + app-shell core (Wave 6.4 domain-module-split, shared-core extraction) ──
 // Extracted from dashboard.js verbatim: the 172 functions every
 // other domain page's render logic is built on top of (section/norm/valOf/
@@ -32,26 +33,6 @@ export function saveWorkbookViewState() {
 
 export function apiUrl(p) {
   return (apiBase || "") + p;
-}
-
-// UX-003 (system review 2026-09-25, WI-504): callers routinely build error
-// toasts as "Error building: " + e.message, and an unhandled server
-// exception's message is the raw "<ExceptionClass>: <text>" string
-// (src/server/app_core.py _json_unhandled_error). Split that into a
-// plain-language summary plus the raw text, which showMessage then puts in
-// its existing "Technical details" disclosure instead of the headline.
-// Returns null when the message does not carry a raw exception string.
-const RAW_EXCEPTION_RE =
-  /^([\s\S]*?)\b([A-Z][A-Za-z0-9_]*(?:Error|Exception|Warning|Interrupt|Exit)):\s*([\s\S]*)$/;
-export function splitRawErrorText(msg) {
-  const text = String(msg ?? "");
-  const m = text.match(RAW_EXCEPTION_RE);
-  if (!m) return null;
-  const prefix = m[1].replace(/[\s:\-–—]+$/, "").trim();
-  const summary =
-    (prefix || "Something went wrong") +
-    ". The app reported an internal problem; open Technical details for the exact message, or try again.";
-  return { summary: summary, detail: (m[2] + ": " + m[3]).trim() };
 }
 
 export function showMessage(msg, kind = "info", opts) {
@@ -602,7 +583,7 @@ export async function loadAll(opts = {}) {
     renderMain();
     refreshBuildStatus().catch(() => {});
   } catch (e) {
-    showMessage("Error loading local database: " + e.message, "error");
+    showFailure("Could not load your plan.", "Reload the page; if it keeps failing, use Load Saved Plan to open a backup.", e);
     renderMain();
   } finally {
     hideBuildOverlay();

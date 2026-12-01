@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 /* Build History & "What the Model Heard": the saved build-history list (view,
    revert, delete an entry, provenance badges) and the latest-build impact
    summary (before/after KPI dials, the plain-language narrative, the
@@ -195,7 +196,7 @@ export async function revertToBuildHistoryEntry(id) {
       e && Array.isArray(e.errors) && e.errors.length
         ? " (" + e.errors.slice(0, 3).join("; ") + ")"
         : "";
-    showMessage("Error reverting to snapshot: " + e.message + detail, "error");
+    showFailure("Could not go back to the snapshot.", "Your current plan is unchanged; pick the snapshot and try again.", e, detail ? { technicalDetail: detail.slice(2, -1) } : undefined);
   }
 }
 

@@ -198,7 +198,7 @@ export function reportSaveFailure(e) {
     // aria-invalid on the control, and a "Go to" action for the first.
     const bad = markSaveValidationErrors(errs, e && e.fieldErrors);
     const first = bad.length ? rows.find((r) => r.row_index === bad[0]) : null;
-    showMessage("Error saving: " + e.message, "error", {
+    showFailure("Could not save your changes.", "Fix the fields marked in red, then save again.", e, {
       persistent: true,
       technicalDetail: errs.join("\n"),
       action: first
@@ -209,8 +209,41 @@ export function reportSaveFailure(e) {
         : undefined,
     });
   } else {
-    showMessage("Error saving: " + e.message, "error");
+    showFailure("Could not save your changes.", "Your edits are still on the page; try Save Changes again.", e);
   }
+}
+
+// UX-003 (system review 2026-09-25, WI-504): callers routinely build error
+// toasts as "Error building: " + e.message, and an unhandled server
+// exception's message is the raw "<ExceptionClass>: <text>" string
+// (src/server/app_core.py _json_unhandled_error). Split that into a
+// plain-language summary plus the raw text, which showMessage (row_model) then puts in
+// its existing "Technical details" disclosure instead of the headline.
+// Returns null when the message does not carry a raw exception string.
+const RAW_EXCEPTION_RE =
+  /^([\s\S]*?)\b([A-Z][A-Za-z0-9_]*(?:Error|Exception|Warning|Interrupt|Exit)):\s*([\s\S]*)$/;
+export function splitRawErrorText(msg) {
+  const text = String(msg ?? "");
+  const m = text.match(RAW_EXCEPTION_RE);
+  if (!m) return null;
+  const prefix = m[1].replace(/[\s:\-–—]+$/, "").trim();
+  const summary =
+    (prefix || "Something went wrong") +
+    ". The app reported an internal problem; open Technical details for the exact message, or try again.";
+  return { summary: summary, detail: (m[2] + ": " + m[3]).trim() };
+}
+
+// W2-08 step 2: a failure message says what happened, then what to do next. The error's own words follow when they
+// are plain language; a raw exception ("TypeError: ...") goes under Technical details, never on its own.
+const errorReason = (err) => (err == null ? "" : String((err && err.message) || err).trim());
+export function failureText(what, next, err) {
+  const reason = errorReason(err);
+  return `${what}${reason && !splitRawErrorText(reason) ? " " + reason.replace(/[.\s]+$/, "") + "." : ""} ${next}`;
+}
+export function showFailure(what, next, err, opts) {
+  const raw = splitRawErrorText(errorReason(err));
+  const detail = [raw && raw.detail, opts && opts.technicalDetail].filter(Boolean).join("\n");
+  showMessage(failureText(what, next, err), "error", detail ? { ...opts, technicalDetail: detail } : opts);
 }
 Object.assign(window, {
   reportSaveFailure, clearFieldSaveError, clearSaveValidationErrors, goToInvalidField, markSaveValidationErrors, rowIndexesForSaveErrors,

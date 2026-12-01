@@ -1,3 +1,4 @@
+import { failureText, showFailure } from "./dashboard_decomp_save_errors.js";
 /* Housing and scenarios: the housing spending page (rent vs own, home-sale
    assumptions, stress sell-home rows), the scenario manager (templates, saved
    scenario sets, current-override diffing), and the inactive-value reveal
@@ -346,7 +347,7 @@ export async function estimateHousingFromState(stepNum) {
         (e.note ? " " + e.note : ""),
     );
   } catch (err) {
-    showMessage("Error fetching estimate: " + err.message, "error");
+    showFailure("Could not fetch the cost estimate.", "Enter the amounts by hand, or try again later.", err);
   }
 }
 
@@ -504,7 +505,7 @@ export async function resolveHousingStepZip(stepNum, rawZip) {
   try {
     payload = await api("/api/housing/zip-lookup?zip=" + encodeURIComponent(zip));
   } catch (e) {
-    window.housingStepZipLookup[stepNum] = { error: "Error looking up ZIP: " + e.message, zip: zip };
+    window.housingStepZipLookup[stepNum] = { error: failureText("Could not look up that ZIP code.", "Check the five digits, or enter the city and state by hand.", e), zip: zip };
     renderMain();
     return;
   }
@@ -1399,7 +1400,7 @@ export async function seedHousingRows() {
       showMessage("Housing seed returned unexpected response.", "warn");
     }
   } catch (e) {
-    showMessage("Error seeding housing fields: " + e.message, "error");
+    showFailure("Could not fill in the housing fields.", "Reload the page and try again.", e);
   }
 }
 

@@ -99,7 +99,7 @@ describe("resolveHousingStepZip", () => {
     assert.equal(dirty.has(stateRow.row_index), false, "state must not be touched");
     assert.equal(
       sandbox.window.housingStepZipLookup[1].error,
-      "Error looking up ZIP: ZIP 00000 not recognized."
+      "Could not look up that ZIP code. ZIP 00000 not recognized. Check the five digits, or enter the city and state by hand."
     );
   });
 

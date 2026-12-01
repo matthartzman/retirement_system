@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 /* Estate planning and insurance-in-force UI, extracted verbatim from
    dashboard.js as part of the dashboard decomposition.
 
@@ -86,7 +87,7 @@ export async function addEstateState(state) {
     activeStep = "estate";
     showMessage(out.message || "State added.");
   } catch (e) {
-    showMessage("Error adding estate state: " + e.message, "error");
+    showFailure("Could not add the state.", "Reload the page and try again.", e);
   }
 }
 export async function addTrustAccount() {
@@ -109,7 +110,7 @@ export async function addTrustAccount() {
     activeStep = "estate";
     showMessage(out.message || "Trust account added.");
   } catch (e) {
-    showMessage("Error adding trust account: " + e.message, "error");
+    showFailure("Could not add the trust account.", "Reload the page and try again.", e);
   }
 }
 export function renderTrustAccountsTable() {
@@ -576,7 +577,7 @@ export async function addInsurancePolicy() {
     activeStep = isLife ? "annuity_death_benefits" : "estate";
     showMessage(out.message || "Policy added.");
   } catch (e) {
-    showMessage("Error adding policy: " + e.message, "error");
+    showFailure("Could not add the policy.", "Check the fields, then try again.", e);
   }
 }
 export async function deleteInsurancePolicy(evt, subsection) {
@@ -603,7 +604,7 @@ export async function deleteInsurancePolicy(evt, subsection) {
     renderMain();
     showMessage(out.message || "Policy deleted. Save Changes when ready.");
   } catch (e) {
-    showMessage("Error deleting policy: " + e.message, "error");
+    showFailure("Could not delete the policy.", "Reload the page and try again.", e);
   }
 }
 

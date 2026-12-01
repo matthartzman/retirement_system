@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // ── Build runner (runBuild, build warnings, workbook download) ──
 // Extracted verbatim from dashboard_decomp_row_model.js (W4-06, ARC-005); build-in-flight state stays private here.
 // WI-019: a build the user hid (hideBuildInBackground) is still running; a second one must not
@@ -216,7 +217,7 @@ export async function runBuild(queue = false, opts = {}) {
     // A hidden overlay is already closed; a delayed hide would close someone else's.
     if (!buildWasHiddenByUser()) setTimeout(hideBuildOverlay, 700);
     setBuildRunningChip(false);
-    showMessage("Error building: " + e.message, "error");
+    showFailure("The build did not finish.", "Fix anything the readiness list flags, then build again.", e);
   } finally {
     buildInFlight = false;
   }
@@ -232,7 +233,7 @@ export async function downloadWithBuild(url, label) {
     const ok = await runBuild(false, { fromDownload: true });
     if (ok) downloadFile(url);
   } catch (e) {
-    showMessage("Error building for download: " + e.message, "error");
+    showFailure("Could not build the workbook for download.", "Build on the Build & Results page, then download.", e);
   }
 }
 

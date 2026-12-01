@@ -1,3 +1,4 @@
+import { failureText, showFailure } from "./dashboard_decomp_save_errors.js";
 // ── Spending taxonomy and budget-line data/edit helpers ──
 // Extracted verbatim from dashboard_decomp_row_model.js (W4-06, ARC-005): taxonomy/budget loading and saving,
 // category detail sums and the domain budget page. Bare-global bridge below.
@@ -15,7 +16,7 @@ export async function loadTaxonomy(force) {
       taxonomyError = (out && out.error) || "Failed to load taxonomy.";
     }
   } catch (e) {
-    taxonomyError = e.message || "Error loading taxonomy.";
+    taxonomyError = failureText("Could not load the spending categories.", "Reload the page to try again.", e);
   }
   taxonomyLoading = false;
   renderMain();
@@ -39,7 +40,7 @@ export async function loadSpendingModel(force) {
     }
   } catch (e) {
     spendingModelData = null;
-    spendingModelError = e.message || "Error loading spending model.";
+    spendingModelError = failureText("Could not load the spending model.", "Reload the page to try again.", e);
     if (force) showMessage(spendingModelError, "error");
   }
   spendingModelLoading = false;
@@ -67,7 +68,7 @@ export async function saveMappingRulesData() {
     renderMain();
     showMessage("Advanced auto-mapping rules saved.");
   } catch (e) {
-    showMessage("Error saving rules: " + e.message, "error");
+    showFailure("Could not save the mapping rules.", "Check the rules, then save again.", e);
   }
 }
 
@@ -107,7 +108,7 @@ export async function loadTaxonomyBudget(force) {
   } catch (e) {
     taxBudget = {};
     if (force)
-      showMessage("Error loading category budgets: " + e.message, "error");
+      showFailure("Could not load the category budgets.", "Reload the page to try again.", e);
   }
   taxBudgetLoaded = true;
   taxBudgetChanged = false;
@@ -125,7 +126,7 @@ export async function saveBudgetLines() {
     renderMain();
     showMessage("Spending category changes saved.");
   } catch (e) {
-    showMessage("Error saving spending budget: " + e.message, "error");
+    showFailure("Could not save the spending budget.", "Check the amounts, then save again.", e);
   }
 }
 
@@ -270,7 +271,7 @@ export async function saveTaxonomyBudgetData() {
     renderMain();
     showMessage("Spending category changes saved.");
   } catch (e) {
-    showMessage("Error saving budget: " + e.message, "error");
+    showFailure("Could not save the budget.", "Check the amounts, then save again.", e);
   }
 }
 

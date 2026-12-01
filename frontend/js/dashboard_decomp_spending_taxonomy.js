@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 /* Spending setup and taxonomy: the category/group taxonomy manager, category
    mapping rules, domain budget tables, and the unified core-spending view --
    extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
@@ -282,7 +283,7 @@ export async function submitAddTaxonomy() {
     } else
       showMessage((out && out.error) || "Failed to add category.", "error");
   } catch (e) {
-    showMessage("Error: " + e.message, "error");
+    showFailure("Could not add the category.", "Reload the page and try again.", e);
   }
 }
 
@@ -304,7 +305,7 @@ export async function deleteTaxonomyCat(catId, label) {
       await Promise.all([loadTaxonomy(true), loadSpendingModel(true)]);
     } else showMessage((out && out.error) || "Failed to delete.", "error");
   } catch (e) {
-    showMessage("Error: " + e.message, "error");
+    showFailure("Could not delete the category.", "Reload the page and try again.", e);
   }
 }
 
@@ -328,7 +329,7 @@ export async function deleteTaxonomyGroup(tt, grp) {
     } else
       showMessage((out && out.error) || "Failed to delete group.", "error");
   } catch (e) {
-    showMessage("Error: " + e.message, "error");
+    showFailure("Could not delete the group.", "Reload the page and try again.", e);
   }
 }
 
@@ -564,7 +565,7 @@ export async function loadAnnualizedActuals() {
     );
     renderMain();
   } catch (e) {
-    showMessage("Error loading actuals: " + e.message, "error");
+    showFailure("Could not load the actual spending.", "Reload the page to try again.", e);
   }
 }
 
@@ -613,7 +614,7 @@ export function loadTemplateGroup(tt, grp) {
         );
     })
     .catch(function (e) {
-      showMessage("Error loading template categories: " + e.message, "error");
+      showFailure("Could not load the template categories.", "Reload the page to try again.", e);
     });
 }
 

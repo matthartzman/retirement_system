@@ -71,7 +71,7 @@ describe("add/delete/seed handlers save staged edits first", () => {
     const { sb, log } = setup({ saveThrows: err });
     await sb.addTrustAccount();
     assert.ok(!log.includes("api:/api/trust-account/add"));
-    assert.ok(sb.messages.some(([m, k]) => /Error saving/.test(m) && k === "error"));
+    assert.ok(sb.messages.some(([m, k]) => /Could not save your changes/.test(m) && k === "error"));
   });
 
   test("addTrustAccount saves before adding", async () => {

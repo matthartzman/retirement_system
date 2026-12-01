@@ -34,6 +34,9 @@ RETIRED: dict[str, tuple[re.Pattern[str], str]] = {
     "Plan Data": (re.compile(r"\bPlan Data\b"), "plan"),
     "planning case": (re.compile(r"\b[Pp]lanning [Cc]ases?\b"), "scenario"),
     "Save Case": (re.compile(r"\bSave (?:as )?[Cc]ase\b"), "Save Scenario"),
+    # W2-08 step 2: a failure says what happened and what to do next, through showFailure()/failureText() in
+    # frontend/js/dashboard_decomp_save_errors.js; an "Error: " + e.message string shows the raw error alone.
+    "Error...": (re.compile(r"^\s*Error\b\s*[:.\w]"), "showFailure(what happened, what to do next, error)"),
 }
 _TAG = re.compile(r"<[^>]*>")
 _SCRIPT_OR_STYLE = re.compile(r"<(script|style)\b.*?</\1>", re.S | re.I)

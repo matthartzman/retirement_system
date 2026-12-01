@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 /* Assets & Protection: liabilities, note receivables, 529 education accounts,
    and the "other assets" item table -- extracted from dashboard.js by
    tools/js_codemod/extract_module.mjs.
@@ -122,7 +123,7 @@ export async function addOtherAssetItem() {
     activeStep = "assets_special";
     showMessage(out.message || "Other asset added.");
   } catch (e) {
-    showMessage("Error adding other asset: " + e.message, "error");
+    showFailure("Could not add the asset.", "Check the fields, then try again.", e);
   }
 }
 
@@ -149,7 +150,7 @@ export async function deleteOtherAssetItem(subsection) {
     renderMain();
     showMessage(out.message || "Other asset deleted.");
   } catch (e) {
-    showMessage("Error deleting other asset: " + e.message, "error");
+    showFailure("Could not delete the asset.", "Reload the page and try again.", e);
   }
 }
 
@@ -230,7 +231,7 @@ export async function addNoteReceivable() {
     activeStep = "assets_special";
     showMessage(out.message || "Note added.");
   } catch (e) {
-    showMessage("Error adding note: " + e.message, "error");
+    showFailure("Could not add the note.", "Check the fields, then try again.", e);
   }
 }
 
@@ -257,7 +258,7 @@ export async function deleteNoteReceivable(subsection) {
     renderMain();
     showMessage(out.message || "Note deleted.");
   } catch (e) {
-    showMessage("Error deleting note: " + e.message, "error");
+    showFailure("Could not delete the note.", "Reload the page and try again.", e);
   }
 }
 
@@ -487,7 +488,7 @@ export async function addEducation529Section() {
     activeStep = "assets_special";
     showMessage(out.message || "529 section added.");
   } catch (e) {
-    showMessage("Error adding 529 section: " + e.message, "error");
+    showFailure("Could not add the 529 account.", "Reload the page and try again.", e);
   }
 }
 

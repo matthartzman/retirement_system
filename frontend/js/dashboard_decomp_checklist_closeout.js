@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 
 export function showConfigCardHelp(key) {
@@ -58,10 +59,7 @@ export async function saveWorkbookDownloadSettings() {
     showMessage("Workbook download settings saved.", "success");
     renderMain();
   } catch (e) {
-    showMessage(
-      "Error saving workbook download settings: " + (e && e.message ? e.message : e),
-      "error",
-    );
+    showFailure("Could not save the workbook download settings.", "Check the choices, then save again.", e);
   }
 }
 
@@ -545,7 +543,7 @@ export async function savePlanAs() {
         "error",
       );
   } catch (e) {
-    showMessage("Error saving plan: " + e.message, "error");
+    showFailure("Could not save the plan file.", "Check the name and folder, then try Save Plan As again.", e);
   }
 }
 
@@ -583,7 +581,7 @@ export async function openDemoPlan() {
         "error",
       );
   } catch (e) {
-    showMessage("Error opening demo plan: " + e.message, "error");
+    showFailure("Could not open the demo plan.", "Reload the page and try again.", e);
   }
 }
 
@@ -606,7 +604,7 @@ export async function openCurrentPlan() {
     await loadAll({ source: "Local database", preferLocal: false });
     renderMain();
   } catch (e) {
-    showMessage("Error opening current plan: " + e.message, "error");
+    showFailure("Could not open your plan.", "Reload the page, or use Load Saved Plan to pick the file.", e);
   }
 }
 
@@ -635,7 +633,7 @@ export async function resetDemoToDefaults() {
         "error",
       );
   } catch (e) {
-    showMessage("Error resetting demo: " + e.message, "error");
+    showFailure("Could not reset the demo plan.", "Reload the page and try again.", e);
   }
 }
 
@@ -680,7 +678,7 @@ export async function loadSavedPlan() {
         "error",
       );
   } catch (e) {
-    showMessage("Error loading plan: " + e.message, "error");
+    showFailure("Could not load the plan file.", "Check that it is a saved plan (.rpx), then try again.", e);
   }
 }
 
@@ -1346,7 +1344,7 @@ export async function startNewPlan() {
     renderMain();
     window.scrollTo({ top: 0 });
   } catch (e) {
-    showMessage("Error starting new plan: " + e.message, "error");
+    showFailure("Could not start a new plan.", "Reload the page and try again.", e);
   }
 }
 

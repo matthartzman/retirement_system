@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // v11 other asset display ordering: {'Note Receivable':0,'HSA':1,'DAF':2,'529 Plans':3}
 // Earned Income End Year; lbl!=='earned_income_last_year'
 // YTD Accounts & Sources save to the local database; CSV remains an import/export adapter
@@ -1091,7 +1092,7 @@ async function revertLastBuildChanges() {
     renderMain();
     showMessage("Changes reverted and saved to the app working copy.");
   } catch (e) {
-    showMessage("Error reverting changes: " + e.message, "error");
+    showFailure("Could not revert the changes.", "Your edits are still on the page; try Revert again.", e);
   }
 }
 
@@ -2122,7 +2123,7 @@ async function saveYtdAccountSetup() {
     renderMain();
     showMessage("Account setup saved.");
   } catch (e) {
-    showMessage("Error saving YTD account setup: " + e.message, "error");
+    showFailure("Could not save the account setup.", "Check the account rows, then save again.", e);
   }
 }
 async function recoverYtdAccountSetup() {
@@ -2153,7 +2154,7 @@ async function recoverYtdAccountSetup() {
         "warn",
       );
   } catch (e) {
-    showMessage("Error recovering YTD account setup: " + e.message, "error");
+    showFailure("Could not recover the account setup.", "Reload the page and try again.", e);
   }
 }
 function ytdStaleGrowthAccounts() {
@@ -2188,7 +2189,7 @@ async function rollForwardYtdAccounts() {
       "success",
     );
   } catch (e) {
-    showMessage("Error starting new-year tracking: " + e.message, "error");
+    showFailure("Could not start the new year's tracking.", "Save any open edits, then try again.", e);
   }
 }
 
@@ -2752,7 +2753,7 @@ async function recoverPriorSpendingBudget() {
     );
     renderMain();
   } catch (e) {
-    showMessage("Error recovering budget values: " + e.message, "error");
+    showFailure("Could not recover the budget values.", "Reload the page and try again.", e);
   }
 }
 
@@ -2780,7 +2781,7 @@ async function hideUnusedTemplateCategories() {
       loadBudgetLines(true);
     })
     .catch(function (e) {
-      showMessage("Error hiding templates: " + e.message, "error");
+      showFailure("Could not hide the unused categories.", "Reload the page and try again.", e);
     });
 }
 
@@ -2797,7 +2798,7 @@ function renderSpendingDashboardOrLoad() {
     };
     s.onerror = () => {
       window.__spendingDashboardLoading = false;
-      showMessage("Error loading spending tracker module.", "error");
+      showFailure("Could not load the spending tracker.", "Reload the page to try again.", null);
     };
     document.head.appendChild(s);
   }
@@ -3390,7 +3391,7 @@ async function saveAndExit() {
     closeExitModal();
     await shutdownAndClose();
   } catch (e) {
-    showMessage("Error saving before exit: " + e.message, "error");
+    showFailure("Could not save before closing.", "Save Changes again, or close without saving to discard the edits.", e);
   }
 }
 async function discardAndExit() {
