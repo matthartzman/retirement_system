@@ -185,3 +185,16 @@ test("a setting without a note gets a meaningful default definition; its own not
     assert.doesNotMatch(run(`adminDefaultMeaning(${JSON.stringify(key)}, "", "", "")`), /Defines the value the next build| is the /);
   }
 });
+
+// Was tests/test_admin_user_ui_model_functional.py (source text; W4-04): each Admin page gets the planner's guided
+// help panel, with the four headings, from ADMIN_HELP or from the nav item when a page has no entry.
+test("every Admin page's help panel has the four guided headings", () => {
+  const { run } = load();
+  const heads = (html) => [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  const html = run(`adminHelpMarkup(ADMIN_HELP[Object.keys(ADMIN_HELP)[0]])`);
+  assert.match(html, /^<div class="help-title">[^<]+<\/div><div class="help-body">/);
+  assert.deepEqual(heads(html), ["What this page controls", "How the settings work together", "How to choose values", "Likely planning or system impact"]);
+  const bare = run(`adminHelpMarkup({})`);
+  assert.match(bare, /<div class="help-title">Guided step<\/div>/);
+  assert.equal(heads(bare).length, 4);
+});
