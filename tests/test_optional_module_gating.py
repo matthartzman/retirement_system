@@ -15,7 +15,6 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
 from tests.build_output_helpers import built_file
 
 # Whole of section 4 (Risks) plus a couple of System/Comparisons sheets, so
@@ -117,9 +116,8 @@ def test_nav_gating_source_covers_monte_carlo():
     assert gates.get("survivor_stress") == "survivor_stress_test"
     assert gates.get("scenarios") == "what_if_analysis"
 
-    js = dashboard_js_text()
-    js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    assert "moduleGates.step_gates" in js, "dashboard.js must still consume the server-declared step gates"
+    # The frontend side (a step hides when its declared module is off) runs in
+    # tests/frontend/core_pages_switchable.test.mjs.
 
 
 def test_registry_covers_every_optional_sheet_module():

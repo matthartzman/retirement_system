@@ -112,3 +112,15 @@ describe("off-state", () => {
     assert.ok(!html.includes("housingOptPanel"));
   });
 });
+
+// Was a source grep in tests/test_housing_screen_parity_unit.py: the Next Housing Move inputs carry their
+// help section, and that help tells the reader what the location search carries across.
+test("the Next Housing Move inputs point at a help section that explains the search", async () => {
+  const sb = loadDashboardSandbox();
+  assert.match(sb.nextHousingMoveInputsHtml([]), /^<div data-help-section="spending_core\.next_housing_move">/);
+  globalThis.window = globalThis.window || globalThis;
+  const { HELP_SECTIONS } = await import("../../frontend/js/help_registry.js");
+  const text = JSON.stringify(HELP_SECTIONS["spending_core.next_housing_move"]);
+  assert.match(text, /Where to live search sweeps/);
+  for (const word of ["ZIP", "price", "distance"]) assert.ok(text.includes(word), word);
+});

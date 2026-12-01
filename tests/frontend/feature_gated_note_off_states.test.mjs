@@ -235,6 +235,12 @@ describe("no-hidden-data invariant: the Family & Business step renders the same 
     assert.ok(html.includes("is off"), "each off module must say so");
   });
 
+  // Was a source grep in tests/test_ui_tax_ss_cleanup.py.
+  test("the 529 group offers to add another 529 section", () => {
+    const html = sandbox.renderFamilyBusiness();
+    assert.match(html, /data-on-click="addEducation529Section\(\)">Add 529 section<\/button>/);
+  });
+
   test("it links back to the page the rows actually live on", () => {
     const html = sandbox.renderFamilyBusiness();
     assert.ok(html.includes('data-step-id="assets_special"'));

@@ -198,3 +198,37 @@ test("every Admin page's help panel has the four guided headings", () => {
   assert.match(bare, /<div class="help-title">Guided step<\/div>/);
   assert.equal(heads(bare).length, 4);
 });
+
+// Was a source grep in tests/test_ui_responsibility_split.py ("function setAdminNavSearch" exists).
+test("the Admin navigation search narrows the left nav, always keeping the open page", () => {
+  const { sandbox, steps, run } = load();
+  const titles = run("adminNavItems().map((i) => i.title)");
+  const target = titles.find((t) => /tax/i.test(t)) || titles[0];
+  sandbox.setAdminNavSearch(target);
+  assert.ok(steps.innerHTML.includes(target), target);
+  assert.ok((steps.innerHTML.match(/class="stepbtn/g) || []).length < titles.length);
+  sandbox.setAdminNavSearch("zzzz no such page");
+  assert.equal((steps.innerHTML.match(/class="stepbtn/g) || []).length, 1);
+  assert.match(steps.innerHTML, /aria-current="step"/);
+});
+
+// Was a source grep in tests/test_ui_tax_ss_cleanup.py: one search box, switched between the nav and the page.
+test("the Admin search box switches between navigation and page search", () => {
+  const { sandbox, steps } = load();
+  const box = { value: "", placeholder: "" };
+  sandbox.document.getElementById = (id) => (id === "adminCombinedSearch" ? box : id === "adminSteps" ? steps : null);
+  sandbox.filterActiveTable = () => {};
+  sandbox.setAdminSearchScope("page");
+  assert.equal(box.placeholder, "Search this page...");
+  sandbox.setAdminSearchScope("nav");
+  assert.equal(box.placeholder, "Search navigation...");
+});
+
+// Was a source grep in tests/test_pricing_ui_release.py: the Pricing page explains that cost basis is only a fallback.
+test("the Pricing help says cost basis is used only when no saved price exists", () => {
+  const { run } = load();
+  const html = run("adminHelpMarkup(ADMIN_HELP.pricing)");
+  assert.match(html, /<div class="help-title">Pricing \/ market data<\/div>/);
+  assert.match(html, /Cost basis is now only a fallback when no cached quote exists/);
+  assert.doesNotMatch(html, /Keyboard behavior|Input model/);
+});

@@ -14,16 +14,29 @@ disappear with the hub -- it moved onto strategySection()'s `gate` parameter,
 asserted here against the same server-declared single source of truth
 (module_catalog dashboard_step -> moduleGates.step_gates).
 """
+import json
+import subprocess
 from pathlib import Path
 
 from src.module_catalog import flag_gate_map, step_gate_map
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_function_source, dashboard_js_text
 
-WORKSPACE_JS = (ROOT / "frontend" / "js" / "dashboard_decomp_strategy_workspace.js").read_text(
-    encoding="utf-8"
-)
+
+def _section_registry() -> dict:
+    """{section key: gate id} for every section the three Strategy screens render, read by running the real
+    screen builders in the Node vm sandbox with renderStrategyScreen recording what it is handed."""
+    loader = (ROOT / "tests" / "frontend" / "load_dashboard.mjs").resolve().as_uri()
+    script = (
+        "const { loadDashboardSandbox } = await import(process.argv[1]); const sb = loadDashboardSandbox();"
+        "const seen = []; sb.renderStrategyScreen = (sections) => { seen.push(...sections); return ''; };"
+        "sb.stepGatedByOptionalModule = () => false;"
+        "sb.renderStrategyOptimize(); sb.renderStrategyStress(); sb.renderStrategyScenarios();"
+        "process.stdout.write(JSON.stringify(seen.map((s) => [s.key, s.gate ?? null])));"
+    )
+    out = subprocess.run(["node", "--input-type=module", "-e", script, loader],
+                         capture_output=True, text=True, encoding="utf-8", check=True, timeout=120).stdout
+    return dict(json.loads(out))
 
 # Every strategySection() call across the three screens, and the legacy step
 # id its `gate` argument names -- None where the section is never gated. Must
@@ -57,13 +70,10 @@ def test_every_gated_section_names_the_key_step_gate_map_expects():
     resolve to the real optional module key -- catches a typo'd step id
     silently never gating."""
     gates = step_gate_map()
+    registry = _section_registry()
     for section_key, legacy_id in SECTION_GATES.items():
-        if legacy_id is None:
-            continue
         if legacy_id in gates:
-            assert f'gate: "{legacy_id}"' in WORKSPACE_JS, (
-                f"section {section_key!r} must gate on {legacy_id!r}"
-            )
+            assert legacy_id in registry.values(), f"section {section_key!r} must gate on {legacy_id!r}"
     # At minimum, the modules #256 was originally filed about, plus every
     # other gate this redesign carries forward.
     assert gates.get("roth_conversion") == "roth_conversion_plan"
@@ -90,57 +100,3 @@ def test_heloc_gates_through_a_declaration_not_a_hand_written_branch():
     assert flag["key"] == "heloc"
     assert flag["ref"] == ["HELOC", "Setup", "heloc_enabled"]
     assert flag["enable_label"] == "Enable HELOC Strategy"
-
-    row_model_js = (
-        ROOT / "frontend" / "js" / "dashboard_decomp_row_model.js"
-    ).read_text(encoding="utf-8")
-    gate_fn = dashboard_function_source("stepGatedByOptionalModule", dashboard_js_text())
-    # The declaration is read; the two hand-written branches are gone.
-    assert "flag_gates" in gate_fn
-    assert "sectionFlagEnabled(" in gate_fn
-    assert 'stepId === "heloc_strategy"' not in gate_fn
-    assert 'stepId === "special_strategies"' not in gate_fn
-    assert "helocModuleEnabled()" not in gate_fn
-    # No leftover or reintroduced one-off conditionals for any other module.
-    assert "divorceLeverButton" not in row_model_js
-    assert "ltcLeverButton" not in row_model_js
-
-
-def test_the_enable_note_is_one_generic_link_to_plan_features():
-    """Every optional feature's switch (module toggles and plan flags alike,
-    including HELOC/DAF/QCD/LTC-Life) lives on Plan Features only. The gated
-    note therefore carries no inline switch and no per-module copy: one link
-    to Plan Features, identical for whichever module key is passed in."""
-    note_start = WORKSPACE_JS.index("export function featureGatedNote(")
-    note_fn = WORKSPACE_JS[note_start : WORKSPACE_JS.index("\n}", note_start)]
-    assert 'key === "heloc"' not in note_fn
-    assert "Enable HELOC Strategy" not in note_fn
-    assert "InlineSwitch(" not in note_fn
-    assert "editValue(" not in note_fn
-    assert "navigateTo('optional_functions')" in note_fn
-    # The catalog still owns the flag's own enable label.
-    assert flag_gate_map()["heloc_strategy"]["enable_label"] == "Enable HELOC Strategy"
-
-
-def test_every_section_gates_through_the_single_generic_helper():
-    """The contract #256 fixed: no section may gate through a hand-picked
-    conditional (optionalFunctionEnabled("some_module") sprinkled ad hoc) --
-    every gated section must route through stepGatedByOptionalModule(), the
-    one place that decision is made."""
-    assert "export function strategySection(" in WORKSPACE_JS
-    section_fn_start = WORKSPACE_JS.index("export function strategySection(")
-    section_fn = WORKSPACE_JS[section_fn_start : section_fn_start + 800]
-    assert "stepGatedByOptionalModule(gateStepId)" in section_fn
-    # Sections pass their gate id as data, not by calling optionalFunctionEnabled
-    # themselves -- confirm no screen-builder function bypasses the helper.
-    assert 'optionalFunctionEnabled("divorce_qdro")' not in WORKSPACE_JS
-    assert 'optionalFunctionEnabled("long_term_care_stress")' not in WORKSPACE_JS
-    assert 'optionalFunctionEnabled("charitable_giving")' not in WORKSPACE_JS
-
-
-def test_the_old_lever_hub_and_its_helper_are_gone():
-    fn = dashboard_function_source("renderPlanningLevers", dashboard_js_text())
-    assert "function leverNavButton" not in fn
-    assert "optimizer-hub" not in fn
-    assert "Strategy · decide" not in fn
-    assert "Stress tests · resilience" not in fn

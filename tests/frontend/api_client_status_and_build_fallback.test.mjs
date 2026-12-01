@@ -68,3 +68,11 @@ test("any other status from /api/build/start is rethrown, not retried", async ()
   );
   assert.deepEqual(calls, ["POST /api/build/start"]);
 });
+
+// Was a source grep in tests/test_ui_tax_ss_cleanup.py: with no server, a request says how to start the app.
+test("a request while the app is not running says how to start it", async () => {
+  const sb = loadDashboardSandbox();
+  sb.checkAppStatus = async () => false;
+  vm.runInContext("appReady = false;", sb);
+  await assert.rejects(() => sb.api("/api/anything"), /Application is not available\. Start with tools\/launchers\/start_ui\.bat/);
+});

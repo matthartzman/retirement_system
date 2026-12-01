@@ -401,3 +401,49 @@ describe("per-move dwelling controls", () => {
     assert.equal(two.property_type, "condo");
   });
 });
+
+// Was tests/test_zip_screen_panel_functional.py (a source grep): the ZIP-radius controls, per move.
+describe("ZIP-radius search controls", () => {
+  const { sandbox } = mountHousingOptPanel();
+  const html = sandbox.renderHousingOptimizePanelHtml();
+  const selectOptions = (id) => {
+    const at = html.indexOf(`id="${id}"`);
+    const body = html.slice(at, html.indexOf("</select>", at));
+    return [...body.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+  };
+
+  test("both moves offer exactly the approved radii", () => {
+    for (const n of [1, 2]) assert.deepEqual(selectOptions(`housingOptMove${n}Radius`), ["5", "10", "25", "50"]);
+  });
+
+  test("the minimum score defaults to 60", () => {
+    assert.match(html, /id="housingOptMove1MinScore"[^>]*value="60"/);
+  });
+
+  test("an anchor offers a city pull-down and a ZIP field", () => {
+    assert.ok(html.includes('id="housingOptMove1AnchorCity0"'));
+    assert.ok(html.includes('id="housingOptMove1AnchorZip0"'));
+  });
+
+  test("there is no shortlist-size control: the ticked ZIPs are the selection", () => {
+    assert.doesNotMatch(html, /ShortlistSize/);
+  });
+
+  test("Preview asks the screen-only endpoint", async () => {
+    const local = mountHousingOptPanel().sandbox;
+    const byId = local.document.getElementById;
+    const noop = () => {};
+    const classList = { add: noop, remove: noop, toggle: noop, contains: () => false };
+    local.document.getElementById = (id) => ({ classList, style: {}, setAttribute: noop, removeAttribute: noop, innerHTML: "", ...byId(id) });
+    const calls = [];
+    local.api = async (url, opts) => (calls.push([url, opts && opts.method]), { success: true, zip_screen: { shortlist: [] } });
+    local.showMessage = () => {};
+    await local.previewHousingZipShortlist(1, { force: true });
+    assert.deepEqual(calls[0], ["/api/housing/zip-screen", "POST"]);
+  });
+
+  // Was a source grep in tests/test_housing_optimizer_panel_functional.py: field widths come from the stylesheet.
+  test("no field in the rendered panel carries an inline width", () => {
+    assert.doesNotMatch(html, /style="width:/);
+  });
+});

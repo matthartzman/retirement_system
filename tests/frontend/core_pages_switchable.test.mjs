@@ -57,3 +57,12 @@ test("WP1.5: one off wording, and an engine-ignored warning", () => {
     /Disability Income is off, the projection ignores it/,
   );
 });
+
+// Was a source grep in tests/test_optional_module_gating.py: the nav gates come from the server-declared
+// step_gates, so a step the server maps to a module (Monte Carlo here) hides when that module is off.
+test("a nav step gates on whatever module the server declares for it", () => {
+  sandbox.window.moduleGates = { ...GATES, step_gates: { monte_carlo_options: "market_luck_stress_test" } };
+  assert.equal(sandbox.stepGatedByOptionalModule("monte_carlo_options"), true);
+  sandbox.window.moduleGates = { ...GATES, step_gates: {} };
+  assert.equal(sandbox.stepGatedByOptionalModule("monte_carlo_options"), false);
+});

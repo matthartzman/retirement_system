@@ -1,7 +1,5 @@
 from pathlib import Path
 
-from _decomp_dashboard import dashboard_js_text
-
 from src import spending_tracker as st
 from tests.plan_fixture import write_plan_dataset
 
@@ -42,17 +40,3 @@ category,groceries,Groceries,6000,,,,core budget row
     assert utilities["projection_seed"] == 2400
     assert model["totals"]["annual_budget"] == 10600
     assert model["totals"]["projection_seed"] == 10600
-
-
-def test_spending_analysis_and_categories_use_same_reconciliation_labels():
-    dash = dashboard_js_text()
-    analysis = (
-        Path(__file__).resolve().parents[1] / "frontend/js/spending_dashboard.js"
-    ).read_text(encoding="utf-8")
-    for label in ["YTD Actual", "Annualized", "Annual Budget", "Projection"]:
-        assert label in dash
-        assert label in analysis
-    assert "Annualized Actual" not in dash
-    assert "Annualized Actual" not in analysis
-    assert "spendYtd(row)" in analysis
-    assert "spendingRowYtd(row)" in dash

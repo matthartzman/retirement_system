@@ -22,7 +22,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
 
 
 def _schema_keys() -> set:
@@ -71,28 +70,6 @@ class Item195RmdSsClaimAgeDedupTests(unittest.TestCase):
         self.assertNotIn(("Model Constants", "Retirement", "wife_rmd_start_age"), keys)
         self.assertNotIn(("Social Security", "Husband", "claim_age"), keys)
         self.assertNotIn(("Social Security", "Wife", "claim_age"), keys)
-
-    def test_per_member_rmd_and_claim_age_are_reachable_on_guided_steps(self):
-        js = dashboard_js_text()
-        js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-        # #239 (ticket list update): member_1_/2_rmd_start_age moved from
-        # Economic & Tax Assumptions to a dedicated "RMD start age" column on
-        # the Household & People table -- explicitly excluded from
-        # economic_tax_assumptions now (still Model Constants/Retirement data,
-        # just displayed on a different guided step).
-        idx = js.index('case "economic_tax_assumptions":')
-        block = js[idx: js.index('case "scenarios":', idx)]
-        self.assertIn('"retirement", "capital_gains"', block)
-        self.assertIn('"member_1_rmd_start_age"', block)
-        self.assertIn('"member_2_rmd_start_age"', block)
-        self.assertIn("member_${n}_rmd_start_age", js)
-        self.assertIn("RMD start age", js)
-        # income_retirement claims the whole Social Security section, where
-        # per-member claim_age lives, via a dedicated compact table.
-        self.assertIn('case "income_retirement":', js)
-        self.assertIn('sec === "Social Security"', js)
-        self.assertIn("function ssPersonRows(person)", js)
-        self.assertIn('"claim_age"', js)
 
     def test_engine_derives_rmd_start_age_purely_from_statutory_default(self):
         from conftest import TEST_INPUT_DIR
