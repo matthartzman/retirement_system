@@ -103,3 +103,41 @@ describe("what asks for an automatic backup", () => {
     assert.deepEqual(triggers, ["build"]);
   });
 });
+
+// Was tests/test_local_folder_save_and_cache_guard_functional.py (a source grep): saving and building
+// re-read the plan from the local database, never from a selected CSV folder over unsaved edits.
+describe("save and build read the local database", () => {
+  test("Save Changes reloads from the local database, not a folder", async () => {
+    const { sb } = setup();
+    const loads = [];
+    sb.validateAllocationTargetsOrMessage = () => true;
+    sb.saveWorkingCopy = async () => true;
+    sb.clearSaveValidationErrors = () => {};
+    sb.loadAll = async (opts) => loads.push({ source: opts.source, preferLocal: opts.preferLocal });
+    sb.maybeRunLocalBackup = () => {};
+    vm.runInContext("planLoaded = true;", sb);
+    await sb.saveAll(true);
+    assert.deepEqual(loads, [{ source: "Local database", preferLocal: false }]);
+  });
+
+  test("a build with unsaved edits saves them first and never reloads", async () => {
+    const { sb } = setup((path) => (path === "/api/build/preflight" ? { blockers: [], warnings: [] } : {}));
+    const order = [];
+    sb.validateAllocationTargetsOrMessage = () => true;
+    sb.captureBuildBaseline = async () => ({});
+    sb.hasUnsavedPlanChanges = () => true;
+    sb.saveWorkingCopy = async () => (order.push("save"), true);
+    sb.loadAll = async () => order.push("reload");
+    sb.updatePlanStateBanner = () => {};
+    sb.setAppControls = () => {};
+    sb.buildWithProgress = async () => (order.push("build"), { success: true, kpi: {} });
+    sb.refreshBuildStatus = async () => ({});
+    sb.rememberBuildCompare = () => {};
+    sb.renderBuildImpactAfterBuild = () => {};
+    sb.showInAppConfirm = async () => true;
+    sb.maybeRunLocalBackup = () => {};
+    vm.runInContext('planLoaded = true; activeStep = "household_people";', sb);
+    await sb.runBuild(false);
+    assert.deepEqual(order, ["save", "build"]);
+  });
+});
