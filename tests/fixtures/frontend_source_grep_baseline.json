@@ -4,7 +4,6 @@
   "test_after_tax_roth_build_impact_functional.py",
   "test_allocation_policy_cleanup_functional.py",
   "test_allocation_ui_backfill_functional.py",
-  "test_build_impact_narrative_links_functional.py",
   "test_build_overlay_simplified_progress.py",
   "test_build_progress_globals_and_packaging_functional.py",
   "test_cashflow_chart_home_purchase_down_payment.py",
