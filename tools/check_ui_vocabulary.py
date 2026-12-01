@@ -52,18 +52,33 @@ def find_retired_words(text: str) -> list[str]:
     return [word for word, (pattern, _) in RETIRED.items() if pattern.search(visible)]
 
 
+# Item 359: the third-party account import is generic, so its vendor's name is never shown, in the planner or in
+# Financial Insights. Identifiers (monarch_value, renderMonarchReconciliation) are code, not prose, and are allowed.
+VENDOR = re.compile(r"\bMonarch\b")
+
+
+def _texts(root: Path, js: list[Path], pages: list[Path]):
+    """(relative path, line, visible text) for each JS literal and each HTML line outside script/style."""
+    for path in js:
+        for lit in tokenize_literals(path.read_text(encoding="utf-8")):
+            yield path.relative_to(root).as_posix(), lit.line, _visible(lit.text)
+    for path in pages:
+        source = _SCRIPT_OR_STYLE.sub("", path.read_text(encoding="utf-8"))
+        for number, line in enumerate(source.splitlines(), start=1):
+            yield path.relative_to(root).as_posix(), number, _visible(line)
+
+
 def scan(root: Path = ROOT) -> list[str]:
     """Every hit as 'file:line: word -> use instead'."""
     hits: list[str] = []
-    for path in sorted((root / "frontend" / "js").glob("*.js")):
-        for lit in tokenize_literals(path.read_text(encoding="utf-8")):
-            for word in find_retired_words(lit.text):
-                hits.append(f"frontend/js/{path.name}:{lit.line}: {word} -> {RETIRED[word][1]}")
-    for path in sorted((root / "frontend").glob("*.html")):
-        source = _SCRIPT_OR_STYLE.sub("", path.read_text(encoding="utf-8"))
-        for number, line in enumerate(source.splitlines(), start=1):
-            for word in find_retired_words(line):
-                hits.append(f"frontend/{path.name}:{number}: {word} -> {RETIRED[word][1]}")
+    planner = (sorted((root / "frontend" / "js").glob("*.js")), sorted((root / "frontend").glob("*.html")))
+    for rel, line, text in _texts(root, *planner):
+        hits += [f"{rel}:{line}: {word} -> {RETIRED[word][1]}" for word in find_retired_words(text)]
+    insights = root / "financial_trends_reporter" / "frontend"
+    every_js = sorted((root / "frontend").rglob("*.js")) + sorted(insights.glob("*.js"))
+    for rel, line, text in _texts(root, every_js, [root / "frontend" / "index.html", insights / "index.html"]):
+        if VENDOR.search(text):
+            hits.append(f"{rel}:{line}: the import vendor's name -> account import")
     return hits
 
 

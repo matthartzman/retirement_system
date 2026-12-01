@@ -43,3 +43,18 @@ def test_the_new_terms_are_in_the_glossary():
     terms = set(json.loads(out))
     assert {"Build", "Results", "Scenario", "Plan"} <= terms
     assert "Planning cases" not in terms
+
+
+def test_the_import_vendor_name_is_refused_in_both_apps_but_identifiers_are_not(tmp_path):
+    # Was the scan in tests/test_no_vendor_name_in_ui_strings_regression.py (item 359), now part of this lint.
+    (tmp_path / "frontend" / "js").mkdir(parents=True)
+    (tmp_path / "financial_trends_reporter" / "frontend").mkdir(parents=True)
+    (tmp_path / "frontend" / "js" / "a.js").write_text(
+        'const ok = "renderMonarchReconciliation";\n// Monarch in a comment is fine\nconst bad = "Import from Monarch";\n',
+        encoding="utf-8")
+    (tmp_path / "frontend" / "index.html").write_text("<p>Account import</p>\n", encoding="utf-8")
+    (tmp_path / "financial_trends_reporter" / "frontend" / "index.html").write_text(
+        "<h1>Trends</h1>\n<p>Synced from Monarch</p>\n", encoding="utf-8")
+    hits = vocabulary.scan(tmp_path)
+    assert [h.split(":")[0] + ":" + h.split(":")[1] for h in hits] == [
+        "frontend/js/a.js:3", "financial_trends_reporter/frontend/index.html:2"]
