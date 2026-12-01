@@ -306,7 +306,7 @@ All commands run in an **elevated PowerShell** on the server, from the install f
 | Backup key | `C:\ProgramData\RetirementPlannerGateway\keys\backup.key` | SYSTEM and admins only |
 
 Rules the tools enforce: the backup folder is never inside OneDrive or another synced folder, a user profile, the
-data folder or the install folder; the key is never inside the backup folder; `C:\RetirementPlanning\Version 12`
+data folder or the install folder; the key is never inside the backup folder; `C:\RetirementPlanning\Version 15`
 (the owner's working copy, real data) is never changed by any command here.
 
 ### 1. Install order
@@ -335,7 +335,7 @@ data folder or the install folder; the key is never inside the backup folder; `C
        --install-dir C:\RetirementPlanner\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18
    & $PY -m src.gateway.acl check --data-root C:\RetirementPlanner\data --gateway-db C:\RetirementPlanner\state\gateway.db `
        --install-dir C:\RetirementPlanner\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18 `
-       --forbid "C:\RetirementPlanning\Version 12"
+       --forbid "C:\RetirementPlanning\Version 15"
    ```
    `acl setup` refuses, before it changes anything, when a user's folder already has files unless every worker is stopped (SEC-03: the reset follows whatever a running worker could plant meanwhile). On a first install there is nothing to reset; on a re-run, stop the service first (`python -m src.gateway.service stop`) and add `--workers-stopped`; `tools/upgrade_installed_server.ps1` does both.
    `--forbid` only *checks*; if it fails for the owner's working copy, fix that by hand (this runbook never changes it).
@@ -603,7 +603,7 @@ neither `data`, `state` nor the running service.
 
 1. Fetch the branch:
    ```powershell
-   $repo = "C:\RetirementPlanning\Version 12"
+   $repo = "C:\RetirementPlanning\Version 15"
    git -C $repo fetch origin claude/shared-view-build
    ```
 2. Export it into its own folder. `-Force` only gets past the "service is running" guard, and the target is not the live
