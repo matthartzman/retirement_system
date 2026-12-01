@@ -6,7 +6,6 @@
   "test_allocation_ui_backfill_functional.py",
   "test_build_progress_globals_and_packaging_functional.py",
   "test_cashflow_chart_home_purchase_down_payment.py",
-  "test_choice_dropdowns.py",
   "test_dashboard_charts_renamed_sheet_build_functional.py",
   "test_dashboard_extract_module_tool.py",
   "test_dashboard_js_module_bridge_regression.py",
