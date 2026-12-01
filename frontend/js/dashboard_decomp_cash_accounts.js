@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Checking & Savings page (Investments & Property): each cash account as a name, a balance and the date the balance
 // was last updated. Add and delete here; the account import updates balances. No symbol, shares, price or lot fields.
 // Logic and storage live on the server (src/cash_accounts.py, /api/cash-accounts); helpers are bare globals.
@@ -20,11 +21,11 @@ export function caHtml(data, draft = caDraft, message = caMessage) {
     `<td>${a.import_account ? `Account import: ${esc(a.import_account)}` : "Entered by hand"}</td>` +
     `<td><button class="btn" type="button" aria-label="Delete ${esc(a.name)}" data-on-click="caDelete('${esc(a.account)}')">Delete</button></td></tr>`).join("");
   const table = accts.length ? `<table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Balance</th><th>Last updated</th><th>Balance comes from</th><th></th></tr></thead><tbody>${rows}</tbody></table>` :
-    `<p class="muted">${data ? "No checking or savings accounts yet." : "Loading…"}</p>`;
+    (data ? emptyStateHtml("No checking or savings accounts yet. Add each bank account with its balance below.", { label: "Add the first account", attrs: 'data-on-click="focusField(\'caName\')"' }) : `<p class="muted">Loading…</p>`);
   const pick = `<label>Account import<select aria-label="Account import" data-on-change="caSetDraft('import_account_key',this.value)"><option value="">None (I will enter it)</option>` +
     imports.map((i) => `<option value="${esc(i.account_key)}"${i.account_key === draft.import_account_key ? " selected" : ""}>${esc(i.account)}</option>`).join("") + `</select></label>`;
   return `<h2>Checking &amp; Savings</h2><p class="muted">Cash accounts. When an account is linked to the account import, the import keeps its balance and last-updated date current.</p>${msg}${table}` +
-    `<div data-help-section="cash_accounts.add"><h3>Add an account ${window.RPHelp?.sectionButtonHtml("cash_accounts.add") || ""}</h3><div class="field-grid"><label>Name<input aria-label="Account name" value="${esc(draft.name)}" data-on-change="caSetDraft('name',this.value)"></label>` +
+    `<div data-help-section="cash_accounts.add"><h3>Add an account ${window.RPHelp?.sectionButtonHtml("cash_accounts.add") || ""}</h3><div class="field-grid"><label>Name<input id="caName" aria-label="Account name" value="${esc(draft.name)}" data-on-change="caSetDraft('name',this.value)"></label>` +
     `<label>Balance<input aria-label="Opening balance" inputmode="decimal" value="${esc(draft.balance)}" data-on-change="caSetDraft('balance',this.value)"></label>` +
     `<label>As of<input aria-label="Balance date" type="date" value="${esc(draft.as_of)}" data-on-change="caSetDraft('as_of',this.value)"></label>${imports.length ? pick : ""}</div>` +
     `<button class="btn" type="button" data-on-click="caAdd()">Add account</button></div>`;

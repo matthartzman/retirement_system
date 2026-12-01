@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Account Reconciliation page (Reports & Review): the app's account numbers beside the imported daily
 // balances, with a way to copy the imported number into the app where they differ.
 // Logic and every write live on the server (src/reconcile.py, /api/reconcile/*): the page only shows
@@ -100,7 +101,7 @@ export function rcGroupsHtml(data, selected, showMatched) {
         shown.map((r) => rcRowHtml(r, selected.has(r.id), data.as_of)).join("") + "</tbody></table></div>"
       : '<div class="section-note" data-kind="state">Everything here matches.</div>');
   }
-  return html || '<div class="section-note" data-kind="state">No accounts to compare yet.</div>';
+  return html || emptyStateHtml("No accounts to compare yet. Link your accounts to the account import on Checking & Savings.", { label: "Open Checking & Savings", attrs: 'data-step-id="cash_accounts"' });
 }
 
 // Policy control for a row: one select that sets the policy on every Imported account feeding it.
@@ -232,7 +233,7 @@ export function rcBodyHtml(state) {
   if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" data-on-click="loadMonarchReconciliation()">Retry</button></div>`;
   if (!data) return `<div class="section-note">${loading ? "Loading the comparison…" : "Nothing loaded yet."}</div>`;
   if (!data.has_balances) {
-    return '<div class="section-note" data-kind="state">No account balances have been imported into this plan yet.</div>';
+    return emptyStateHtml("No account balances have been imported into this plan yet. They arrive with the nightly account import; check again after it runs.", { label: "Check again", attrs: 'data-on-click="loadMonarchReconciliation()"' });
   }
   const s = rcSummary(data.rows, data.unmatched);
   const inbox = rcInboxItems(data, dismissed);

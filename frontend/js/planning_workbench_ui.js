@@ -379,7 +379,7 @@
   }
   function cardsHtml(ctx, cases, active) {
     if (!cases.length)
-      return '<p class="small" data-kind="state">No saved scenarios yet.</p>';
+      return '<div class="empty-state" data-kind="state"><p>No saved scenarios yet. Save the plan as it stands to compare what-if changes against it.</p><button class="btn" type="button" data-on-click="planningCaseCreate(\'manual\')">Save a scenario</button></div>';
     let html = '<div class="planning-case-list">';
     cases.forEach(function (c) {
       const selected = active && c.case_id === active.case_id;

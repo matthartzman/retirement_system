@@ -515,6 +515,9 @@ body.chart-modal-open{overflow:hidden}
 .empty-state-panel{padding:18px;border:1px dashed var(--line2);border-radius:12px;background:var(--surface-2);margin-bottom:12px}
 .empty-state-panel h3{margin:2px 0 6px;font-size:18px}
 .empty-state-panel p{margin:0;color:var(--muted);max-width:820px}
+/* W2-08 step 3: one sentence and one action in an empty table */
+.empty-state{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 0}
+.empty-state p{margin:0;color:var(--muted);max-width:720px}
 .plan-data-preview-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-soft);color:var(--accent)}
 .plan-data-preview-tools b{display:block;font-size:13px}
 .plan-data-preview-tools span{display:block;font-size:12px;color:var(--muted)}

@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Activity: the transaction log, mounted on Investment Holdings (dashboard_decomp_holdings_tabs.js). One view over one filter bar:
 // start the log from existing imports and holdings, then add, revise, void and transfer. Changes save immediately and rewrite the
 // holdings of the accounts the log manages. The drift list ("log health") is also mounted on the Sales Ledger's To fix tab.
@@ -65,7 +66,7 @@ export function tlPage(rows, shown) {
 const tlRowId = (r) => `tlRow${Number(r.txn_id)}`;
 const tlNewestFirst = (log) => tlFilterRows(((log && log.rows) || []).slice().reverse(), tlFilter);
 function tlEntriesHtml(log) {
-  if (!(log.rows || []).length) return `<p class="muted">The log is empty.</p>`;
+  if (!(log.rows || []).length) return emptyStateHtml("The log is empty. Import your brokerage history to fill it.", { label: "Import from your broker", attrs: 'data-on-click="openHoldingsImport()"' });
   const f = tlNewestFirst(log), pg = tlPage(f, tlShown);
   if (!f.length) return `<p class="muted">No transactions match.</p>`;
   const rows = pg.rows.map((r) => `<tr id="${tlRowId(r)}" tabindex="-1"><td>${esc(r.txn_date)}</td><td>${esc(accountDisplayLabel(r.account))}</td><td>${esc(TL_LABEL[r.type] || r.type)}</td><td>${esc(r.symbol)}</td>` +

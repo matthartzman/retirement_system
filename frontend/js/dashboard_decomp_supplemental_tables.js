@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 export async function loadTravelExtras() {
   try {
     const out = await api("/api/large-discretionary-expenses");
@@ -78,7 +79,7 @@ export function renderStandardCashBalances() {
 export function renderLiquidityBuffers() {
   let html = `<div class="holdings" data-help-section="assets_home_cash.reserve_rules"><h3 class="group-title">Reserve requirements ${window.RPHelp?.sectionButtonHtml("assets_home_cash.reserve_rules") || ""}</h3><div class="table-actions"><button class="btn" type="button" data-on-click="addLiquidityBuffer()">Add reserve rule</button></div><div class="lot-table-wrap"><table class="lot-table liquidity-table"><thead><tr><th>Start year</th><th>End year</th><th>Years of expenses to retain</th><th>Reserve account</th><th></th></tr></thead><tbody>`;
   if (!liquidityBuffers.length) {
-    html += `<tr><td colspan="5"><span class="small" data-kind="state">No reserve rows yet; the reserve is 0 years.</span></td></tr>`;
+    html += `<tr><td colspan="5">${emptyStateHtml("No reserve rules yet, so the plan keeps no cash reserve. Add a rule to hold years of spending in cash.", { label: "Add the first reserve rule", attrs: 'data-on-click="addLiquidityBuffer()"' })}</td></tr>`;
   }
   liquidityBuffers.forEach((b, i) => {
     html += `<tr data-liquidity-row="${i}"><td><input type="number" value="${esc(b.start_year || "")}" data-on-input="updateLiquidityBuffer(${i},'start_year',this.value)"></td><td><input type="number" value="${esc(b.end_year || "")}" data-on-input="updateLiquidityBuffer(${i},'end_year',this.value)"></td><td><input type="text" value="${esc(b.years_of_expenses || "0")}" data-on-input="updateLiquidityBuffer(${i},'years_of_expenses',this.value)"></td><td>${liquidityAccountSelect(i, b.reserve_account)}</td><td>${deleteIconBtn(`deleteLiquidityBuffer(${i})`)}</td></tr>`;
@@ -161,7 +162,7 @@ export function renderForcedConversionsTable() {
   const accounts = forcedAccountOptions();
   let html = `<details class="roth-section" data-help-section="roth_conversion.forced_conversions"><summary>Forced conversions ${window.RPHelp?.sectionButtonHtml("roth_conversion.forced_conversions") || ""}</summary><div class="field-list"><div class="section-note" data-kind="warn">Only for conversions already done or required in a scenario; the optimizer will not remove these rows.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addForcedConversion()">Add Forced Conversion</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Source Account</th><th>Year</th><th>Amount</th><th>Actions</th></tr></thead><tbody>`;
   if (!forcedConversions.length) {
-    html += `<tr><td colspan="4"><span class="small" data-kind="state">No forced conversions.</span></td></tr>`;
+    html += `<tr><td colspan="4">${emptyStateHtml("No forced conversions. Add one only to require a set Roth conversion in a given year.", { label: "Add a forced conversion", attrs: 'data-on-click="addForcedConversion()"' })}</td></tr>`;
   }
   forcedConversions.forEach((e, i) => {
     const cur = e.source_account || "";
@@ -268,7 +269,7 @@ export function renderHomeSaleSplits() {
   const totalOk = homeSaleSplits.length === 0 || Math.abs(total - 100) < 0.01;
   let html = `<div class="holdings" data-help-section="spending_core.sale_proceeds_split"><h3 class="group-title">Split sale proceeds across accounts</h3><div class="section-note" data-kind="warn">Rows must sum to 100%.</div><div class="table-actions"><button class="btn" type="button" data-on-click="addHomeSaleSplit()">Add split row</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Account</th><th>Percentage</th><th></th></tr></thead><tbody>`;
   if (!homeSaleSplits.length) {
-    html += `<tr><td colspan="3"><span class="small" data-kind="state">No split rows.</span></td></tr>`;
+    html += `<tr><td colspan="3">${emptyStateHtml("No split rows, so all sale proceeds go to one account. Add rows to split them.", { label: "Add the first split row", attrs: 'data-on-click="addHomeSaleSplit()"' })}</td></tr>`;
   }
   homeSaleSplits.forEach((s, i) => {
     const cur = s.account || "";
@@ -367,7 +368,7 @@ export async function deleteResidencyPeriod(i) {
 export function renderResidencySchedule() {
   let html = `<div class="holdings" data-help-section="spending_core.residency_periods"><div class="table-actions"><button class="btn" type="button" data-on-click="addResidencyPeriod()">Add residency period</button></div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>State</th><th>Start year</th><th>End year</th><th></th></tr></thead><tbody>`;
   if (!residencySchedule.length) {
-    html += `<tr><td colspan="4"><span class="small" data-kind="state">No residency rows.</span></td></tr>`;
+    html += `<tr><td colspan="4">${emptyStateHtml("No residency periods, so the plan uses your current state every year. Add a period for each planned move.", { label: "Add the first period", attrs: 'data-on-click="addResidencyPeriod()"' })}</td></tr>`;
   }
   residencySchedule.forEach((p, i) => {
     const isLast = i === residencySchedule.length - 1;

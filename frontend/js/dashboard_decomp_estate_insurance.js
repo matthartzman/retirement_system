@@ -1,4 +1,4 @@
-import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { showFailure, emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 /* Estate planning and insurance-in-force UI, extracted verbatim from
    dashboard.js as part of the dashboard decomposition.
 
@@ -125,7 +125,7 @@ export function renderTrustAccountsTable() {
   let html = `<details open data-help-section="estate.trusts"><summary>Trusts</summary><div class="field-list"><div class="table-actions"><button class="btn" type="button" data-requires-app="1" data-on-click="addTrustAccount()">Add trust account</button></div>`;
   const subs = Object.keys(bySub).sort();
   if (!subs.length) {
-    html += `<p class="small" data-kind="state">No explicit trust-account rows yet.</p>`;
+    html += emptyStateHtml("No trust accounts yet. Add one for each account a trust owns.", { label: "Add the first trust account", attrs: 'data-requires-app="1" data-on-click="addTrustAccount()"' });
   }
   subs.forEach((sub) => {
     const rs = bySub[sub];
@@ -146,7 +146,7 @@ export function renderAccountTitlingTable() {
   let html = `<details data-help-section="estate.beneficiary_titling"><summary>Beneficiary &amp; Titling ${window.RPHelp?.sectionButtonHtml("estate.beneficiary_titling") || ""}</summary><div class="field-list">`;
   const subs = Object.keys(bySub).sort();
   if (!subs.length) {
-    html += `<p class="small" data-kind="state">No accounts found in Holdings yet.</p>`;
+    html += emptyStateHtml("No accounts yet. Add your accounts on Investment Holdings first; they appear here to assign.", { label: "Open Investment Holdings", attrs: 'data-step-id="holdings"' });
   }
   if (subs.length) {
     // Every account carries the same four fields, so this reads as one row per

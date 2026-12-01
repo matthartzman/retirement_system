@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 
 export function renderSurvivorStress() {
@@ -16,7 +17,7 @@ export function renderLtcStress() {
   return `<div data-help-section="strategy_stress.long_term_care">${
     rs.length
       ? renderFieldGroups(rs)
-      : `<div class="field-list"><p data-kind="state">No long-term-care policy inputs found yet.</p></div>`
+      : `<div class="field-list">${emptyStateHtml("No long-term-care policy yet. Add a Hybrid LTC policy on Other Assets & Debts to test it here.", { label: "Open Other Assets & Debts", attrs: 'data-step-id="assets_special"' })}</div>`
   }</div>`;
 }
 

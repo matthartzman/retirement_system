@@ -245,7 +245,19 @@ export function showFailure(what, next, err, opts) {
   const detail = [raw && raw.detail, opts && opts.technicalDetail].filter(Boolean).join("\n");
   showMessage(failureText(what, next, err), "error", detail ? { ...opts, technicalDetail: detail } : opts);
 }
+
+// W2-08 step 3: an empty table says in one sentence what fills it and offers the one action that does.
+// action = { label, attrs }: attrs is the button's data-on-click or data-step-id attribute text.
+export function emptyStateHtml(sentence, action) {
+  const button = action ? `<button class="btn" type="button" ${action.attrs}>${esc(action.label)}</button>` : "";
+  return `<div class="empty-state" data-kind="state"><p>${esc(sentence)}</p>${button}</div>`;
+}
+// Moves focus to a form field the empty state points at (for example the first box of "Add an account").
+export function focusField(id) {
+  const el = document.getElementById(id);
+  if (el) { el.scrollIntoView?.({ block: "center" }); el.focus(); }
+}
 Object.assign(window, {
   reportSaveFailure, clearFieldSaveError, clearSaveValidationErrors, goToInvalidField, markSaveValidationErrors, rowIndexesForSaveErrors,
 });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { goToInvalidField });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { focusField, goToInvalidField });

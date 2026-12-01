@@ -1,4 +1,4 @@
-import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { showFailure, emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 /* Assets & Protection: liabilities, note receivables, 529 education accounts,
    and the "other assets" item table -- extracted from dashboard.js by
    tools/js_codemod/extract_module.mjs.
@@ -98,7 +98,7 @@ export function renderOtherAssetItemsTable() {
   if (!subs.length) {
     return (
       html +
-      "<p>No typed other assets yet. Add an asset to track an auto, boat, start-up equity, art, or other non-portfolio item.</p></div></details>"
+      emptyStateHtml("No other assets yet. Pick a type above, then add each auto, boat, start-up stake, piece of art or other item outside your portfolio.", { label: "Add the first asset", attrs: 'data-requires-app="1" data-on-click="addOtherAssetItem()"' }) + "</div></details>"
     );
   }
   html += `<div class="matrix-wrap" role="region" aria-label="Other assets" tabindex="0"><table class="matrix-table"><thead><tr><th>Type</th><th>Name</th><th>Value</th><th>As-of date</th><th>Annual +/- %</th><th>Basis</th><th>Purchase date</th><th>Sell date</th><th>Tax treatment</th><th></th></tr></thead><tbody>`;
@@ -205,7 +205,7 @@ export function renderNoteReceivableTable() {
   if (!subs.length)
     return (
       html +
-      "<p>No notes receivable yet. Add a note to track a promissory note.</p>"
+      emptyStateHtml("No notes receivable yet. Add one for each loan someone owes you, such as a promissory note.", { label: "Add the first note", attrs: 'data-requires-app="1" data-on-click="addNoteReceivable()"' })
     );
   subs.forEach((sub) => {
     const nameRow = noteReceivableRow(sub, "name");
@@ -647,7 +647,7 @@ export function renderLiabilitiesTable() {
   ];
   let html = `<details><summary>Liabilities</summary><div class="field-list"><div class="table-actions" data-help-section="assets_special.liabilities"><button class="btn" type="button" data-requires-app="1" data-on-click="addLiability()">Add liability</button>${(window.RPHelp?.sectionButtonHtml("assets_special.liabilities") || "")}</div><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>Type</th>${cols.map((c) => `<th>${esc(LIABILITY_LABELS[c] || humanLabel(c))}</th>`).join("")}<th>Actions</th></tr></thead><tbody>`;
   if (!h.data.length) {
-    html += `<tr><td colspan="${cols.length + 2}"><span class="small" data-kind="state">No liabilities yet.</span></td></tr>`;
+    html += `<tr><td colspan="${cols.length + 2}">${emptyStateHtml("No liabilities yet. Add each loan or debt the plan should pay down, such as a car loan.", { label: "Add the first liability", attrs: 'data-requires-app="1" data-on-click="addLiability()"' })}</td></tr>`;
   }
   h.data.forEach((r, i) => {
     const type = String(r.type || "other").toLowerCase();
