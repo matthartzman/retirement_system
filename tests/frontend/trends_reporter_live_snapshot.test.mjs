@@ -132,7 +132,7 @@ describe("liveViewHtml", () => {
     assert.match(out, /Nasdaq[\s\S]*?–/);
   });
   test("liquid table: column headers, and the first level's rows are expandable", () => {
-    for (const h of ["Start (12/31)", "Bought since", "Current", "Day %", "Market gain", "Return %", "Share of gain", "Annualized"]) {
+    for (const h of ["Start (12/31)", "Bought/sold since", "Current", "Day %", "Market gain", "Return %", "Share of gain", "Annualized"]) {
       assert.ok(out.includes(h), h);
     }
     assert.match(out, /<th scope="col">Sub-class<\/th>/);

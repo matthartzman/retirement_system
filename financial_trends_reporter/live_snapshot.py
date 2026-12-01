@@ -523,14 +523,21 @@ def sold_lot_rows(sales, baseline, security_master, baseline_day: date, today: d
         asset_class, subclass = classify_symbol(symbol, security_master)
         common = {"account": account, "tax": tax, "basis": 0.0, "day": None, "unclassified": False, "reinvested": False,
                   "current": 0.0, "shares": 0.0, "purchase_price": None, "sold": True}
+        # No baseline-held cash to take the proceeds out of (the account's cash lot is dated inside the window and
+        # already counts them): a Cash row would be exactly $0 in every column, so none is made and its weight stays
+        # on the sold row. The two rows' weights summed to the same figure, so the totals do not move.
+        no_cash_row = swap <= 0
         out.append({**common, "symbol": symbol, "asset_class": asset_class, "subclass": subclass, "start": start,
-                    "new_money": new_money - proceeds, "weighted": weighted - out_weighted, "money_out": proceeds,
+                    "new_money": new_money - proceeds, "weighted": weighted if no_cash_row else weighted - out_weighted,
+                    "money_out": proceeds,
                     "title": str((security_master.get(symbol) or {}).get("notes") or "").strip(),
                     "purchase_date": bought.isoformat() if bought else None})
+        sale_count += 1
+        if no_cash_row:
+            continue
         out.append({**common, "symbol": "CASH", "asset_class": "Cash", "subclass": None, "start": -swap,
                     "new_money": swap, "weighted": out_weighted, "money_out": 0.0, "title": "",
                     "purchase_date": sold.isoformat()})
-        sale_count += 1
     return out, sale_count
 
 
