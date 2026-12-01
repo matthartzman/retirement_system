@@ -373,3 +373,31 @@ describe("refreshHousingOptValidation", () => {
     assert.equal(elements.housingOptValidation.hidden, true);
   });
 });
+
+// Was tests/test_zip_screen_property_controls_functional.py (a source grep): each move has its own
+// dwelling controls, and its search reads them, so the two moves can differ.
+describe("per-move dwelling controls", () => {
+  test("the panel renders bedrooms, bathrooms, type, size and a price cap for both moves, and no price floor", () => {
+    const { sandbox } = mountHousingOptPanel();
+    const html = sandbox.renderHousingOptimizePanelHtml();
+    for (const n of [1, 2]) {
+      for (const f of ["Bedrooms", "Bathrooms", "PropertyType", "SqftBand", "PriceMax"]) {
+        assert.ok(html.includes(`id="housingOptMove${n}${f}"`), `move ${n} ${f}`);
+      }
+      assert.ok(!html.includes(`id="housingOptMove${n}PriceMin"`));
+    }
+  });
+
+  test("each move's search reads its own fields", () => {
+    const { sandbox } = mountHousingOptPanel({
+      housingOptMove1Bedrooms: { value: "4" },
+      housingOptMove2Bedrooms: { value: "2" },
+      housingOptMove2PropertyType: { value: "condo" },
+    });
+    const one = sandbox.housingOptMoveSearchBody(1).dwelling;
+    const two = sandbox.housingOptMoveSearchBody(2).dwelling;
+    assert.equal(one.bedrooms, 4);
+    assert.equal(two.bedrooms, 2);
+    assert.equal(two.property_type, "condo");
+  });
+});
