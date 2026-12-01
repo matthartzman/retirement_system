@@ -770,17 +770,20 @@ def main(argv: list[str]) -> int:
     if not wants_folder_work:
         return 0
 
-    if old_version is None:
+    new_name = args.folder_name or f'Version {args.new_version}'
+
+    # The sweep needs the old version to know what text to rewrite; the rename
+    # does not (it moves ROOT itself), so the documented "commit, then re-run
+    # with just --rename-folder --apply" step works once the bump is in place.
+    if old_version is None and args.sweep_folder_refs:
         fail(
-            'Already at this version, so there is no "Version <old>" to sweep or rename '
-            'from. Re-run without --sweep-folder-refs/--rename-folder, or bump to a new '
+            'Already at this version, so there is no "Version <old>" to sweep '
+            'from. Re-run without --sweep-folder-refs, or bump to a new '
             'version number first.'
         )
 
-    old_name = f'Version {old_version}'
-    new_name = args.folder_name or f'Version {args.new_version}'
-
     if args.sweep_folder_refs:
+        old_name = f'Version {old_version}'
         print(f'\nSweeping folder references: {old_name!r} -> {new_name!r}')
         report = sweep_folder_references(
             old_name, new_name, include_history=args.include_history, apply=args.apply,
@@ -791,6 +794,9 @@ def main(argv: list[str]) -> int:
         if not args.apply:
             fail('--rename-folder requires --apply -- this is the step that actually moves the folder.')
         new_path = ROOT.parent / new_name
+        if ROOT.name == new_name:
+            print(f'\nThe workspace folder is already named {new_name!r}. Nothing to rename.')
+            return 0
         print(f'\nPreflight for renaming {ROOT} -> {new_path}')
         blockers = preflight_folder_rename(ROOT, new_path)
         if blockers:

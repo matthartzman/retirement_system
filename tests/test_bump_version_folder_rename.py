@@ -303,6 +303,35 @@ def test_rename_folder_without_apply_fails_fast(tmp_path, monkeypatch, capsys):
     assert 'requires --apply' in capsys.readouterr().err
 
 
+def test_rename_only_rerun_works_once_the_bump_is_committed(monkeypatch, tmp_path):
+    """The documented two-step flow (2026-11-30 trial): bump and sweep, commit,
+    then re-run with just --rename-folder --apply. The rename moves ROOT itself,
+    so it does not need the old version number."""
+    root = tmp_path / 'Version 10'
+    root.mkdir()
+    monkeypatch.setattr(bv, 'ROOT', root)
+    monkeypatch.setattr(bv, 'bump', lambda v: None)  # already at target version
+    monkeypatch.setattr(bv, 'preflight_folder_rename', lambda r, n: [])
+    moves = []
+    monkeypatch.setattr(bv, 'rename_folder_out_of_process', lambda r, n: moves.append((r, n)))
+    assert bv.main(['11', '--rename-folder', '--apply']) == 0
+    assert moves == [(root, tmp_path / 'Version 11')]
+
+
+def test_rename_only_rerun_is_a_no_op_when_the_folder_already_has_the_new_name(monkeypatch, tmp_path, capsys):
+    root = tmp_path / 'Version 11'
+    root.mkdir()
+    monkeypatch.setattr(bv, 'ROOT', root)
+    monkeypatch.setattr(bv, 'bump', lambda v: None)
+
+    def _must_not_be_reached(r, n):
+        raise AssertionError('nothing to rename')
+
+    monkeypatch.setattr(bv, 'rename_folder_out_of_process', _must_not_be_reached)
+    assert bv.main(['11', '--rename-folder', '--apply']) == 0
+    assert 'already named' in capsys.readouterr().out
+
+
 def test_folder_work_without_a_version_change_fails_with_a_clear_message(monkeypatch, capsys):
     monkeypatch.setattr(bv, 'bump', lambda v: None)  # already at target version
     with pytest.raises(SystemExit):
