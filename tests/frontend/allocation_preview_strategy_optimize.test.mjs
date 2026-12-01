@@ -69,3 +69,30 @@ describe("requestAllocationPreview() fires on the screen that actually hosts the
     }
   });
 });
+
+// Was tests/test_allocation_optimizer_preview_ui_functional.py (source text; W4-04): in a computed allocation
+// mode the asset-class table shows the optimizer's targets beside the target the build will use, and asks for a
+// preview; in user-target mode it shows the user's own targets.
+describe("the asset-class selection table follows the allocation mode", () => {
+  const rows = (mode) => [
+    { row_index: 1, section: "Asset Allocation Policy", subsection: "Global", label: "allocation_selection_mode", value: mode, units: "", editable: true, schema: { type: "text" } },
+    { row_index: 2, section: "Asset Allocation Policy", subsection: "US Large Cap", label: "target_pct", value: "40", units: "%", editable: true, schema: { type: "text" } },
+  ];
+  test("optimizer mode: Computed Optimizer Target % and Active Target Used %, and a preview is requested", () => {
+    sandbox.window.rows = rows("optimizer_recommendation");
+    const timers = [];
+    sandbox.setTimeout = (fn) => timers.push(fn);
+    const html = sandbox.renderAssetClassSelectionTable();
+    assert.match(html, /<th>Computed Optimizer Target %<\/th><th>Active Target Used %<\/th>/);
+    assert.ok(timers.includes(sandbox.requestAllocationPreview), "the table schedules the optimizer preview");
+  });
+  test("user-target mode: the user's own targets, no preview", () => {
+    sandbox.window.rows = rows("user_target");
+    const timers = [];
+    sandbox.setTimeout = (fn) => timers.push(fn);
+    const html = sandbox.renderAssetClassSelectionTable();
+    assert.match(html, /<th>User Target %<\/th>/);
+    assert.doesNotMatch(html, /Computed Optimizer Target %/);
+    assert.equal(timers.length, 0);
+  });
+});
