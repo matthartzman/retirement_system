@@ -12,7 +12,6 @@
   "test_detailed_results_ui_functional.py",
   "test_distribution_strategy_buttons_regression.py",
   "test_documentation_path_citations_regression.py",
-  "test_educational_helper_copy_functional.py",
   "test_field_finder_category_grouping_functional.py",
   "test_field_list_third_track_ceiling_regression.py",
   "test_frontend_module_extraction_functional.py",
