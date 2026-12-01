@@ -370,7 +370,7 @@
         '<button type="button" class="btn" data-on-click="' +
         "optimizerApplyAction('" +
         key +
-        "','pin')\" title=\"Saves this result as a planning case so you can compare it before committing.\">Save as planning case</button>";
+        "','pin')\" title=\"Saves this result as a scenario so you can compare it before committing.\">Save as scenario</button>";
       if (state !== NOT_APPLIED)
         html +=
           '<button type="button" class="btn" data-on-click="' +
@@ -395,7 +395,7 @@
     html +=
       // §4.6's caveat, stated rather than implied. The values are plan data;
       // the record of where they came from is not.
-      '<p class="small" data-kind="warn">Applying stages changes: Save Changes, then rebuild. Undo and the optimizer record are kept in this browser only.</p>';
+      '<p class="small" data-kind="warn">Applying stages changes: Save Changes, then build again. Undo and the optimizer record are kept in this browser only.</p>';
     html += "</div>";
     return html;
   }
@@ -457,7 +457,7 @@
           window.showMessage(
             '"' +
               rec.name +
-              '" saved as a planning case. It is stored in this browser only.',
+              '" saved as a scenario. It is stored in this browser only.',
             "success",
           );
           window.renderMain();

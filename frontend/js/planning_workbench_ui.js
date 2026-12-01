@@ -256,8 +256,8 @@
       source.slice(1) +
       " case " +
       new Date().toLocaleDateString();
-    const name = await ctx.prompt("Name this planning case:", def, {
-      title: "Save Planning Case",
+    const name = await ctx.prompt("Name this scenario:", def, {
+      title: "Save Scenario",
     });
     if (!name) return;
     const cases = readAll();
@@ -277,14 +277,14 @@
     setActive(c.case_id, ctx);
     call(() =>
       ctx.showMessage(
-        "Planning case saved locally. Review it in the Planning Workbench.",
+        "Scenario saved locally. Review it in the Planning Workbench.",
         "success",
       ),
     );
   }
   async function deleteCase(ctx, id) {
     if (
-      !(await ctx.confirm("Delete this local planning case?", {
+      !(await ctx.confirm("Delete this local scenario?", {
         title: "Delete Case",
         confirmLabel: "Delete",
         variant: "danger",
@@ -313,7 +313,7 @@
     if (first) {
       call(() =>
         ctx.showMessage(
-          "Open each source page, apply the chosen inputs, Save Changes, then rebuild. Planning cases never mutate the saved plan automatically.",
+          "Open each source page, apply the chosen inputs, Save Changes, then build again. Scenarios never change the saved plan automatically.",
           "warn",
           { persistent: true },
         ),
@@ -379,7 +379,7 @@
   }
   function cardsHtml(ctx, cases, active) {
     if (!cases.length)
-      return '<p class="small" data-kind="state">No saved planning cases yet.</p>';
+      return '<p class="small" data-kind="state">No saved scenarios yet.</p>';
     let html = '<div class="planning-case-list">';
     cases.forEach(function (c) {
       const selected = active && c.case_id === active.case_id;

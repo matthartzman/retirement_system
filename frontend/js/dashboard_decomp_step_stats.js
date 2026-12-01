@@ -110,12 +110,12 @@ export function updatePlanStateBanner() {
       cls += " warn";
       title = "No reports yet";
       detail = "Build the reports to make the workbook and the results pages.";
-      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button>`;
+      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build</button>`;
     } else if (!planStateFresh()) {
       cls += " warn";
       title = "Reports may be stale";
-      detail = "The plan changed after the last build. Rebuild to bring the reports up to date.";
-      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>`;
+      detail = "The plan changed after the last build. Build again to bring the reports up to date.";
+      action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button>`;
     } else {
       cls += " ok";
       title = "Reports up to date";

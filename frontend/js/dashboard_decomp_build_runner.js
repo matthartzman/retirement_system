@@ -61,7 +61,7 @@ export async function runBuild(queue = false, opts = {}) {
     }
     updateBuildOverlay(
       "Checking build preflight",
-      "Reviewing saved Plan Data, report freshness, pricing diagnostics, and validation warnings.",
+      "Reviewing the saved plan, report freshness, pricing diagnostics, and validation warnings.",
       10,
     );
     buildPreflight = await api("/api/build/preflight");
@@ -259,7 +259,7 @@ export async function reportsAndReviewDownloadWorkbook() {
   // reason: downloadFile()'s own lastBuildOk gate would otherwise refuse
   // right after the user has just confirmed "download anyway" below.
   if (!planStateArtifactsReady()) {
-    showMessage("Build reports before downloading the workbook.", "error");
+    showMessage("Build before downloading the workbook.", "error");
     return;
   }
   // planStateFresh(), not unsavedChangeCount() alone: this is the same

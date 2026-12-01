@@ -457,7 +457,7 @@ const SYSTEM_CONFIG_FIELD_HELP = {
     "Opens the separate administrator console for pricing providers, build timeout, tax constants, reference files, and diagnostics — settings that apply across every plan, not just the current household.",
     "This console edits application-level settings (stored per install), which is distinct from household plan fields edited on guided pages.",
     "Open this only for diagnostics, reference-table maintenance, or recovery. Use guided pages for ordinary plan edits.",
-    "Changes made in the console can affect pricing, tax calculations, IRMAA thresholds, and build behavior for every plan — change one setting at a time and rebuild to confirm the effect.",
+    "Changes made in the console can affect pricing, tax calculations, IRMAA thresholds, and build behavior for every plan — change one setting at a time and build again to confirm the effect.",
   ),
 };
  // v11 local-only: no login/logout flow
@@ -940,7 +940,7 @@ function planningCaseAdopt(id) {
 async function promotePlanningCase(id) {
   const c = planningCaseReadAll().find((x) => x.case_id === id);
   if (!c) {
-    showMessage("Planning case not found.", "error");
+    showMessage("Scenario not found.", "error");
     return;
   }
   const promotable = (c.overrides || []).filter((x) => x.row_index != null);
@@ -984,7 +984,7 @@ async function promotePlanningCase(id) {
           "</li>",
       )
       .join("") +
-    "</ul><p>Save Changes, then rebuild to see the effect.</p>";
+    "</ul><p>Save Changes, then build again to see the effect.</p>";
   if (
     !(await showInAppConfirm(promoteHtml, {
       title: "Promote to Plan",
@@ -1009,7 +1009,7 @@ async function promotePlanningCase(id) {
         applied +
         " change" +
         (applied === 1 ? "" : "s") +
-        " staged. Save Changes, then rebuild.",
+        " staged. Save Changes, then build again.",
       "success",
     );
     renderMain();
@@ -1244,14 +1244,14 @@ function pageSaveMode(stepId) {
       kind: "build-gated",
       label: "Build saves first",
       detail:
-        "Build Reports and Download Workbook save the working copy before preflight and report generation.",
+        "Build and Download Workbook save the working copy before preflight and report generation.",
     };
   if (["build_impact", "detailed_results", "plan_data_report"].includes(stepId))
     return {
       kind: "read-only",
       label: "Read-only snapshot",
       detail:
-        "This page reviews saved inputs or generated outputs. Edit source pages, save, then rebuild.",
+        "This page reviews saved inputs or generated outputs. Edit source pages, save, then build again.",
     };
   if (
     [
@@ -1269,7 +1269,7 @@ function pageSaveMode(stepId) {
       kind: "scenario",
       label: "Scenario review",
       detail:
-        "Comparison cases and test amounts are previews until you edit a source page, save, and rebuild.",
+        "Comparison cases and test amounts are previews until you edit a source page, save, and build again.",
     };
   if (autosave.includes(stepId))
     return {
@@ -2382,12 +2382,12 @@ function detailProgressState(mode, elapsed) {
     phase = isSheet ? "Reading result data" : "Building results navigation";
     detail = isSheet
       ? "Reading result headings, values, and section breaks for this page."
-      : "Grouping result pages into Results Explorer topics.";
+      : "Grouping result pages into Results topics.";
   }
   if (elapsed > 3) {
     phase = isSheet
       ? "Finding headings and column groups"
-      : "Preparing Results Explorer";
+      : "Preparing Results";
     detail = isSheet
       ? "Detecting sticky heading rows and human-readable column groups."
       : "Preparing the explorer shell; page details load on demand.";
@@ -2396,7 +2396,7 @@ function detailProgressState(mode, elapsed) {
     phase = isSheet ? "Formatting display" : "Rendering navigation";
     detail = isSheet
       ? "Formatting values and packaging the table or chart view."
-      : "Rendering Results Explorer navigation.";
+      : "Rendering Results navigation.";
   }
   if (elapsed > 12) {
     phase = isSheet
@@ -2513,7 +2513,7 @@ async function loadDetailedResults(force = false) {
       const msg = e && e.message ? e.message : String(e);
       detailedResultsError =
         msg.toLowerCase().includes("timed out") || msg.includes("aborted")
-          ? "Results index loading timed out. The workbook may be unavailable or the app may be stuck opening it. Try Refresh results or rebuild reports."
+          ? "Results index loading timed out. The workbook may be unavailable or the app may be stuck opening it. Try Refresh results or build again."
           : msg;
     } finally {
       detailedResultsLoading = false;
@@ -2901,13 +2901,13 @@ function primaryActionForStep(stepId) {
     // comment for why the plain ${cond ? "" : " disabled"} string alone
     // doesn't survive that call.
     return (
-      `<button class="btn primary" type="button" data-requires-app="1" data-requires-edit="1" data-on-click="runBuild(false)"${canBuild ? "" : " disabled"}>Build Reports</button>` +
+      `<button class="btn primary" type="button" data-requires-app="1" data-requires-edit="1" data-on-click="runBuild(false)"${canBuild ? "" : " disabled"}>Build</button>` +
       `<button class="btn" type="button" data-step-id="detailed_results">View Workbook</button>` +
       `<button class="btn" type="button" data-requires-app="1" data-requires-artifacts="1" data-on-click="reportsAndReviewDownloadWorkbook()"${artifactsReady ? "" : " disabled"}>Download Workbook</button>`
     );
   }
   if (stepId === "planning_workbench")
-    return `<button class="btn primary" type="button" data-on-click="planningCaseCreate('manual')">Save Case</button>`;
+    return `<button class="btn primary" type="button" data-on-click="planningCaseCreate('manual')">Save Scenario</button>`;
   if (hasUnsavedPlanChanges())
     return '<button class="btn primary" type="button" data-on-click="saveAll(true)">Save Changes</button>';
   return '<button class="btn" type="button" data-step-id="reports_and_review">Open Build & Results</button>';
@@ -3146,12 +3146,12 @@ function fieldLikelyImpact(row, g) {
   const IMPACT_BY_KIND = {
     cost: "A higher amount leaves less money each year and less at the end of the plan. A lower amount does the opposite.",
     gain: "A higher amount means more money to spend and more left at the end, though it can raise your taxes.",
-    money: "Rebuild the plan after a change to see how much the results move.",
+    money: "Build the plan again after a change to see how much the results move.",
     percent: "A higher rate makes this effect bigger. A lower rate makes it smaller.",
-    yesno: "Yes turns this on in the plan and No turns it off. Rebuild to see the change.",
+    yesno: "Yes turns this on in the plan and No turns it off. Build again to see the change.",
     year: "A different year moves when this starts or stops in the plan.",
-    choice: "Each choice changes how the plan handles this. Rebuild to compare them.",
-    other: "Rebuild the plan after a change to see what it moves.",
+    choice: "Each choice changes how the plan handles this. Build again to compare them.",
+    other: "Build the plan again after a change to see what it moves.",
   };
   const kind = (() => {
     const vk = valueKind(row), l = norm(row.label), type = String(row.schema?.type || "").toLowerCase();

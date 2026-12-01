@@ -80,7 +80,7 @@ describe("loaders", () => {
 
   test("the progress text walks through the explorer's phases", () => {
     const { sb } = dashboard(() => ({}));
-    assert.match(sb.detailProgressState("index", 2).detail, /Results Explorer topics/);
+    assert.match(sb.detailProgressState("index", 2).detail, /Results topics/);
     assert.match(sb.detailProgressState("sheet", 4).detail, /Detecting sticky heading rows and human-readable column groups/);
     assert.ok(sb.detailProgressState("sheet", 0).pct < sb.detailProgressState("sheet", 8).pct);
   });

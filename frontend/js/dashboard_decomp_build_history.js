@@ -571,7 +571,7 @@ export function buildImpactNarrativeHtml(entry) {
     );
   if (!points.length)
     points.push(
-      "The latest summary did not contain enough before/after KPIs to calculate a numeric impact. Use the source links below to review what changed, then rebuild from a saved snapshot.",
+      "The latest summary did not contain enough before/after KPIs to calculate a numeric impact. Use the source links below to review what changed, then build again from a saved snapshot.",
     );
   let riskNote =
     "Use the source links below to inspect the inputs behind the measured changes before accepting the build as the new baseline.";
@@ -678,7 +678,7 @@ export function modelHeardHtml(summary) {
         " starting in " +
         mhText(ss.funding_discount_year) +
         " for the funding-shortfall stress.",
-      "To isolate this drag, set Social Security funding discount percent to 0%, rebuild, and compare terminal net worth and withdrawal needs.",
+      "To isolate this drag, set Social Security funding discount percent to 0%, build again, and compare terminal net worth and withdrawal needs.",
       `PIA inputs: ${mhOnOff(ss.uses_pia)}; spousal benefits: ${mhOnOff(ss.spousal_benefits_enabled)}; survivor uses deceased claim age: ${mhOnOff(ss.survivor_uses_deceased_claim_age)}.`,
     ),
   );
@@ -737,7 +737,7 @@ export function modelHeardHtml(summary) {
       "The build used survivor filing status (Qualifying Surviving Spouse, QSS), basis step-up, federal portability, and credit-shelter trust (CST) settings when calculating survivor cash flow and terminal estate values. Credit-shelter trust funded/excluded amount shown by the last projection year is " +
         mhMoney(estate.cst_funded_total) +
         ".",
-      "If terminal net worth or after-tax estate changed sharply, compare one rebuild with the credit-shelter trust disabled or estate objective off, then restore the estate plan settings.",
+      "If terminal net worth or after-tax estate changed sharply, compare one build with the credit-shelter trust disabled or estate objective off, then restore the estate plan settings.",
       `Basis step-up: ${mhOnOff(estate.basis_step_up_at_death)} (${mhText(estate.basis_step_up_property_regime)}); credit-shelter trust (CST): ${mhOnOff(estate.credit_shelter_trust_enabled)}; federal portability: ${mhOnOff(estate.federal_portability_enabled)}.`,
     ),
   );
@@ -752,7 +752,7 @@ export function modelHeardHtml(summary) {
           " main paths and " +
           mhText(mc.sensitivity_simulation_count) +
           " sensitivity paths. Exact scalar is slower but more tax-faithful.",
-        "For interactive work use moderate path counts; for final advisor review raise simulations and max_build_seconds, then rebuild once.",
+        "For interactive work use moderate path counts; for final advisor review raise simulations and max_build_seconds, then build once.",
         "If the build appears slow, lower path counts or increase System Configuration → Build timeout.",
       ),
     );
@@ -884,7 +884,7 @@ export function buildImpactSuggestionsHtml(before, after, summary = {}) {
   }
   add(
     "Change one practical lever at a time",
-    "Change only one lever—spending, retirement date, Roth conversions, allocation target, or rebalancing limits—then rebuild so the impact cards identify the tradeoff clearly.",
+    "Change only one lever—spending, retirement date, Roth conversions, allocation target, or rebalancing limits—then build again so the impact cards identify the tradeoff clearly.",
     "This keeps suggestions tied to measured risk, tax, and LCV moves.",
   );
   const shown = suggestions.slice(0, 6);

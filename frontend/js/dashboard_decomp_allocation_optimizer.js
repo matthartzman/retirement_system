@@ -35,7 +35,7 @@ export function planningLeversBaselineReady() {
 export function planningLeversPlaceholder() {
   if (!buildPreflight)
     setTimeout(() => refreshBuildStatus().catch(function () {}), 0);
-  return `<div class="holdings planning-levers planning-levers-empty" data-help-section="strategy_optimize.levers"><div class="empty-state-panel"><span class="eyebrow">Baseline required</span><h3>Build once before using Strategy Levers</h3><p data-kind="state">Build reports first so the levers rank against a real baseline.</p><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button><button class="btn" type="button" data-step-id="review">Open Review and Build</button><button class="btn" type="button" data-on-click="refreshPreflightForReview()">Refresh Preflight</button></div></div></div>`;
+  return `<div class="holdings planning-levers planning-levers-empty" data-help-section="strategy_optimize.levers"><div class="empty-state-panel"><span class="eyebrow">Baseline required</span><h3>Build once before using Strategy Levers</h3><p data-kind="state">Build first so the levers rank against a real baseline.</p><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build</button><button class="btn" type="button" data-step-id="review">Open Review and Build</button><button class="btn" type="button" data-on-click="refreshPreflightForReview()">Refresh Preflight</button></div></div></div>`;
 }
 
 export function renderPlanningLevers() {
@@ -599,7 +599,7 @@ export function copyOptimizerOverrideToUserTargets() {
     }
   });
   showMessage(
-    `Copied ${copied} optimizer override percentages into the user-defined allocation. Review and save Plan Data.`,
+    `Copied ${copied} optimizer override percentages into the user-defined allocation. Review and save the plan.`,
     copied ? "info" : "error",
   );
   renderMain();
@@ -1154,7 +1154,7 @@ export function renderRothOptimizerResultPanel() {
   // Reached by a plan whose newest build predates this panel, and by one whose
   // Roth policy left the optimizer nothing to score. Says so rather than
   // rendering an empty table.
-  return '<div class="section-note" data-kind="state">The last build recorded no Roth optimizer result. Build Reports again.</div>';
+  return '<div class="section-note" data-kind="state">The last build recorded no Roth optimizer result. Build again.</div>';
 }
 
 // #329 §4.7 (W10b): named export rather than an inline const inside

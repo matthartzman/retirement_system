@@ -54,7 +54,7 @@ export function renderEstateStatesTable() {
         .filter(stateLikeEstateSubsection),
     ),
   ];
-  let html = `<details open data-help-section="estate.state_estate_tax"><summary>Exemption: State estate-tax references</summary><div class="field-list"><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>State</th><th>Estate tax</th><th>Reference exemption</th><th>Plan Data status</th><th>Action</th></tr></thead><tbody>`;
+  let html = `<details open data-help-section="estate.state_estate_tax"><summary>Exemption: State estate-tax references</summary><div class="field-list"><div class="lot-table-wrap"><table class="lot-table"><thead><tr><th>State</th><th>Estate tax</th><th>Reference exemption</th><th>In plan</th><th>Action</th></tr></thead><tbody>`;
   const names = new Set([...all.map((s) => s.state), ...existingSubs]);
   [...names]
     .sort((a, b) => a.localeCompare(b))
@@ -362,7 +362,7 @@ export function renderEstateInformation() {
   stateSubs.forEach((sub) => {
     html += renderEstateSection(
       "Exemption: " + sub,
-      `${sub} estate-tax rows included in Plan Data.`,
+      `${sub} estate-tax rows included in the plan.`,
       sortRowsByDependency(estateRowsBySub(sub)),
       false,
     );

@@ -35,7 +35,7 @@ export function setMcEngineMode(value) {
   const r = mcEngineRow();
   if (!r) {
     showMessage(
-      "Monte Carlo engine row is missing from Plan Data. Reload the current plan with this package to backfill it.",
+      "Monte Carlo engine row is missing from the plan. Reload the current plan with this package to backfill it.",
       "error",
     );
     return;
@@ -47,7 +47,7 @@ export function setMcEngineMode(value) {
 export function mcEngineToggleHtml(engine) {
   const mode = mcEngineModeValue();
   if (!engine)
-    return '<p class="small" data-kind="warn">Monte Carlo engine row is missing from Plan Data; reload the current plan.</p>';
+    return '<p class="small" data-kind="warn">Monte Carlo engine row is missing from the plan; reload the current plan.</p>';
   return `<div class="mc-mode-toggle" role="radiogroup" aria-label="Monte Carlo engine mode"><button type="button" class="mc-mode-option ${mode === "quick_vectorized" ? "active" : ""}" aria-pressed="${mode === "quick_vectorized" ? "true" : "false"}" data-on-click="setMcEngineMode('quick_vectorized')"><b>Simple</b><span>Runs in seconds. Good for testing changes during plan entry. Approximate — not for final outputs.</span></button><button type="button" class="mc-mode-option ${mode === "advanced_exact_scalar" ? "active" : ""}" aria-pressed="${mode === "advanced_exact_scalar" ? "true" : "false"}" data-on-click="setMcEngineMode('advanced_exact_scalar')"><b>Complex</b><span>Runs fuller paths per trial. Use for final and advisor-ready workbooks where precision matters.</span></button></div><div class="small mc-mode-current">Saved value: ${esc(valOf(engine) || "advanced_exact_scalar")}</div>`;
 }
 

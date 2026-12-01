@@ -215,12 +215,12 @@
     if(srch)srch.value='';
     safeCall(()=>ctx.setNavSearchText(''));
     if(id==='build_impact'&&safeCall(ctx.getLastBuildCompare)&&!safeCall(ctx.getLastBuildOk)){
-      safeCall(()=>ctx.showMessage('Plan inputs changed since last build — results may be stale.','warn',{persistent:true,action:{label:'Download & Rebuild',fn:"downloadWithBuild('/api/xlsx','Workbook')"}}));
+      safeCall(()=>ctx.showMessage('Plan inputs changed since last build — results may be stale.','warn',{persistent:true,action:{label:'Build & Download',fn:"downloadWithBuild('/api/xlsx','Workbook')"}}));
     }
     if(id==='detailed_results'){
       safeCall(()=>ctx.loadDetailedResults(false));
       if(safeCall(ctx.getDetailedResultsData)&&!safeCall(ctx.getLastBuildOk)){
-        safeCall(()=>ctx.showMessage('Plan inputs changed since last build — results may be stale.','warn',{persistent:true,action:{label:'Rebuild now',fn:'runBuild(false)'}}));
+        safeCall(()=>ctx.showMessage('Plan inputs changed since last build — results may be stale.','warn',{persistent:true,action:{label:'Build now',fn:'runBuild(false)'}}));
       }
     }
     const scrollAndFocus=()=>setTimeout(()=>{

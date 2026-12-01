@@ -319,7 +319,7 @@ export function renderWorkbookFormatting() {
     return `<div class="workbook-format-panel">${back}${header}<div class="section-note warn" data-kind="warn">No built workbook found yet. Build the workbook once (Reports &amp; Review → Build), then return here.</div></div>`;
   }
   const staleNotice = workbookFormatData.overrides_stale
-    ? `<div class="section-note warn" data-kind="warn">Edits were saved after the workbook below was built; "Last built" widths reflect the older build. <button class="btn tiny" type="button" data-step-id="reports_and_review">Rebuild now</button></div>`
+    ? `<div class="section-note warn" data-kind="warn">Edits were saved after the workbook below was built; "Last built" widths reflect the older build. <button class="btn tiny" type="button" data-step-id="reports_and_review">Build now</button></div>`
     : "";
   const sheetNodes = workbookFormatData.sheets || [];
   const maxSheetNameLen = sheetNodes.reduce(

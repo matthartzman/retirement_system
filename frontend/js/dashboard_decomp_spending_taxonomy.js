@@ -119,7 +119,7 @@ export function renderSpendingCore() {
     (!have.inflation_general && mode === "cpi") ||
     (!have.core_spending_manual_growth_rate && mode === "manual_override")
   )
-    missingMsg = `<div class="section-note warning" data-kind="warn" id="coreSpendingRowsMissing"><b>Core spending controls are being created:</b> save or reload Plan Data if any control is missing.</div>`;
+    missingMsg = `<div class="section-note warning" data-kind="warn" id="coreSpendingRowsMissing"><b>Core spending controls are being created:</b> save or reload the plan if any control is missing.</div>`;
   const v = (l) => {
     const r = rs.find((x) => norm(x.label) === l);
     return r ? String(valOf(r) || "").trim() : "";

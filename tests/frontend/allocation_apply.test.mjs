@@ -265,7 +265,7 @@ describe("the strip", () => {
 
   test("it states that applying only stages the change", () => {
     setup("optimizer_recommendation");
-    assert.match(allocationOptimizerApplyStripHtml(), /Save Changes, then rebuild/);
+    assert.match(allocationOptimizerApplyStripHtml(), /Save Changes, then build again/);
   });
 
   test("the Allocation Mode panel carries it", () => {

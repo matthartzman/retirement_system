@@ -183,7 +183,7 @@ export function rcPreviewHtml(preview) {
     `<td class="rc-num">${esc(rcMoney(c.app_value))} → ${esc(rcMoney(c.monarch_value))}</td></tr>`).join("");
   return `<div class="rc-preview" role="dialog" aria-label="Preview update from import"><h3>Update ${changes.length} number${changes.length === 1 ? "" : "s"} from the import</h3>` +
     (changes.length ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Stored now</th><th class="rc-num">Will store</th><th class="rc-num">App → Imported</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="section-note" data-kind="state">Nothing to update.</div>') +
-    (planInput ? '<div class="section-note rc-warn" data-kind="warn">Plan inputs change what the next build calculates. Rebuild after applying.</div>' : "") +
+    (planInput ? '<div class="section-note rc-warn" data-kind="warn">Plan inputs change what the next build calculates. Build again after applying.</div>' : "") +
     (rejected.length ? `<div class="section-note">${rejected.map((r) => esc(r.id) + ": " + esc(r.reason)).join("<br>")}</div>` : "") +
     `<div class="pane-actions"><button class="btn good" type="button" data-on-click="rcApply()"${changes.length ? "" : " disabled"}>Apply ${changes.length} change${changes.length === 1 ? "" : "s"}</button> ` +
     `<button class="btn" type="button" data-on-click="rcPreviewCancel()">Cancel</button></div></div>`;
@@ -339,7 +339,7 @@ export async function rcApply() {
   try {
     const out = await api("/api/reconcile/apply", { method: "POST", body: JSON.stringify({ items, as_of: rcData.as_of }) });
     const n = (out.applied || []).length;
-    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import. Rebuild to see them in results.` : "Nothing was changed.", error: !n };
+    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import. Build again to see them in results.` : "Nothing was changed.", error: !n };
     if (out.rejected && out.rejected.length) rcMessage.text += " Skipped: " + out.rejected.map((r) => r.reason).join("; ");
     if (n && typeof markBuildStale === "function") markBuildStale();
     rcSelected = new Set();

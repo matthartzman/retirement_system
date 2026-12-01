@@ -54,7 +54,7 @@ test("cases are kept in the browser under retirement.planning_case_v1, newest fi
   assert.equal(saved[0].name, "Delay Social Security");
   assert.equal(saved[0].base_snapshot_id, "build_7");
   assert.equal(store.get("retirement.planning_case_active_v1"), saved[0].case_id);
-  assert.deepEqual(c.seen.messages.at(-1), ["Planning case saved locally. Review it in the Planning Workbench.", "success"]);
+  assert.deepEqual(c.seen.messages.at(-1), ["Scenario saved locally. Review it in the Planning Workbench.", "success"]);
 });
 
 test("an unknown source is saved as a manual case; a cancelled name saves nothing", async () => {
@@ -70,7 +70,7 @@ test("adopting a case never changes the saved plan: it sends the user to the sou
   const c = ctx();
   wb.adoptCase(c, "c1");
   assert.deepEqual(c.seen.steps, ["income_social_security"]);
-  assert.match(c.seen.messages[0][0], /Planning cases never mutate the saved plan automatically/);
+  assert.match(c.seen.messages[0][0], /Scenarios never change the saved plan automatically/);
   assert.equal(c.seen.messages[0][1], "warn");
 });
 

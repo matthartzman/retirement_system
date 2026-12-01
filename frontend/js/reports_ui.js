@@ -1459,7 +1459,7 @@
     const detailedResultsError = call(ctx.getDetailedResultsError) || "";
     const detailedResultsData = call(ctx.getDetailedResultsData);
     if (detailedResultsError && !detailedResultsData) {
-      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, detailedResultsError)}</p><p class="small" data-kind="warn">Rebuild outputs if the file is missing or corrupt, then refresh.</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button></div></div>`;
+      return `<div class="holdings detailed-results"><div class="missing-list"><h3>Results unavailable</h3><p>${escCtx(ctx, detailedResultsError)}</p><p class="small" data-kind="warn">Build again if the file is missing or corrupt, then refresh.</p></div><div class="table-actions"><button class="btn good" type="button" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button><button class="btn" type="button" data-on-click="loadDetailedResults(true)">Refresh results</button></div></div>`;
     }
     const data = detailedResultsData || {};
     if (!data.success) {

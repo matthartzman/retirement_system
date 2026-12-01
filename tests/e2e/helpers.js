@@ -48,7 +48,7 @@ export async function openCurrentPlan(page) {
   // planLoaded back to false). navigateToStep() already guards its own
   // callers this way; a caller that goes straight from openCurrentPlan() into
   // an action gated on planLoaded (e.g. triggerBuildAndWaitForOverlay's
-  // "Build Reports" click, whose runBuild() silently no-ops if planLoaded is
+  // "Build" click, whose runBuild() silently no-ops if planLoaded is
   // false) needs the same guarantee, so give it here too instead of leaving
   // every such caller to remember it separately.
   await waitForPlanSettled(page);
@@ -147,7 +147,7 @@ export async function navigateToStep(page, stepId, headingText) {
   throw lastError ?? new Error(`navigateToStep("${stepId}") never showed heading "${headingText}"`);
 }
 
-// Clicks "Build Reports" and waits for the build overlay to reach a TERMINAL
+// Clicks "Build" and waits for the build overlay to reach a TERMINAL
 // title ("Build complete" or "Build failed") -- not merely for it to leave
 // its "active" CSS state, which turned out to be an unreliable signal:
 // runBuild() calls hideBuildOverlay() (removing .active) BEFORE awaiting the
@@ -160,7 +160,7 @@ export async function navigateToStep(page, stepId, headingText) {
 export async function triggerBuildAndWaitForOverlay(page) {
   const title = page.locator('.build-overlay .build-progress-title');
 
-  // "Build Reports" lives in the Reports & Review step's persistent page
+  // "Build" lives in the Reports & Review step's persistent page
   // header (primaryActionForStep(), frontend/js/dashboard.js) since the
   // Reports & Review redesign removed its tab strip -- it renders whenever
   // activeStep is "reports_and_review", with no tab to also select.
@@ -169,10 +169,10 @@ export async function triggerBuildAndWaitForOverlay(page) {
   // never navigates activeStep to "reports_and_review" -- it stays whatever
   // it defaulted to ("start"). A call site that goes straight from
   // openCurrentPlan() into this helper with NO prior build in the suite
-  // happens to still find a "Build Reports" button, but that is a DIFFERENT
+  // happens to still find a "Build" button, but that is a DIFFERENT
   // one -- the plan-state banner on the welcome page
   // (updatePlanStateBanner(), dashboard_decomp_row_model.js) renders its own
-  // "Build Reports" button whenever no report package exists yet. Once a
+  // "Build" button whenever no report package exists yet. Once a
   // real build succeeds anywhere earlier in a shared-server suite run, that
   // decoy stops rendering (the banner goes "ok"), and activeStep is STILL
   // "start" -- so explicitly navigating here, rather than assuming a prior
@@ -180,7 +180,7 @@ export async function triggerBuildAndWaitForOverlay(page) {
   // reliable regardless of suite order. window.setStep is exposed on window
   // the same way it is for navigateToStep above.
   await page.evaluate(() => window.setStep('reports_and_review'));
-  const buildButton = page.getByRole('button', { name: 'Build Reports' }).first();
+  const buildButton = page.getByRole('button', { name: 'Build', exact: true }).first();
   await expect(buildButton).toBeVisible({ timeout: 10_000 });
 
   // Reports & Review redesign (2026-09-10): Build Reports is now disabled
@@ -230,7 +230,7 @@ export async function triggerBuildAndWaitForOverlay(page) {
   // upstream wait alone.
   const clickBuildAndConfirmItStarted = async () => {
     const before = await title.innerText().catch(() => '');
-    await page.getByRole('button', { name: 'Build Reports' }).first().click();
+    await page.getByRole('button', { name: 'Build', exact: true }).first().click();
     try {
       await expect(
         title,

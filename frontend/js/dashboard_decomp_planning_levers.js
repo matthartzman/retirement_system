@@ -7,7 +7,7 @@ export function capturedSessionChanges() {
     const sourceStep = sourceStepForSpecialLabel(label);
     return {
       label,
-      group: "Plan Data",
+      group: "Plan",
       before: "",
       after: "Updated",
       special: true,
@@ -294,7 +294,7 @@ export function planningWorkbenchContext() {
 export function unsavedChangesPromptBar() {
   loadBuildHistory();
   if (hasUnsavedPlanChanges() && buildHistory.length > 0)
-    return '<div class="section-note warning build-snapshot-prompt" data-kind="warn"><b>You have unsaved changes.</b> Snapshot before rebuilding. <button class="btn" type="button" data-requires-app="1" data-on-click="takeBuildSnapshot()">Take Snapshot</button></div>';
+    return '<div class="section-note warning build-snapshot-prompt" data-kind="warn"><b>You have unsaved changes.</b> Take a snapshot before building again. <button class="btn" type="button" data-requires-app="1" data-on-click="takeBuildSnapshot()">Take Snapshot</button></div>';
   return "";
 }
 
@@ -382,7 +382,7 @@ export function renderBuildImpactPage() {
   // status+action blocks the old standalone Build/Downloads tabs used.
   const buildAndDownload = renderReportsBuild() + renderReview();
   const planDataReviewSection =
-    '<details class="plan-data-review-collapsible"><summary class="section-header">Plan Data Review</summary>' +
+    '<details class="plan-data-review-collapsible"><summary class="section-header">Plan Review</summary>' +
     renderPlanDataReport() +
     "</details>";
   return (

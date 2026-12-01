@@ -209,7 +209,7 @@ export function nbaPanelHtml() {
         unsaved +
         " pending change" +
         (unsaved === 1 ? "" : "s") +
-        " — save before rebuilding.";
+        " — save before building again.";
       action =
         '<button class="btn primary" type="button" data-requires-app="1" data-on-click="saveAll(true)">Save Changes</button>';
       cls += " nba-warn";
@@ -229,7 +229,7 @@ export function nbaPanelHtml() {
       msg =
         "All required fields are complete. Build outputs to generate the workbook and results.";
       action =
-        '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button>';
+        '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build</button>';
       cls += " nba-action";
     } else {
       const wbMtime = ((p.artifacts || {}).workbook || {}).mtime;
@@ -242,16 +242,16 @@ export function nbaPanelHtml() {
           d +
           " day" +
           (d === 1 ? "" : "s") +
-          " ago — rebuild to reflect any recent changes.";
+          " ago — build again to reflect any recent changes.";
         action =
-          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>';
+          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button>';
         cls += " nba-warn";
       } else if (!fresh) {
         state = "Plan changed since last build";
         msg =
-          "Plan data was saved after the last build — rebuild to keep reports current.";
+          "Plan data was saved after the last build — build again to keep reports current.";
         action =
-          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Rebuild</button>';
+          '<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button>';
         cls += " nba-warn";
       } else {
         state = "Reports are current";
@@ -282,7 +282,7 @@ export function renderWelcome() {
     if (_autoLoadPref === null)
       _autoLoad = localStorage.getItem("rpAutoLoad") === "1";
   } catch (_e) {}
-  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build reports, and review the workbook results.</p>${demoModeActive ? '<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">Viewing the demo plan (Alex &amp; Morgan); your plan is not changed. <b>Exit demo</b> switches back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>' : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" data-on-click="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" data-on-click="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" data-on-click="loadSavedPlan()">Load Saved Plan</button><button class="btn" data-on-click="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" data-on-click="startNewPlan()">Start New Plan</button><button class="btn destructive" data-on-click="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" data-on-click="uploadRemotePlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px" data-help-section="start.auto_load"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} data-on-change="setAutoLoad(this.checked)"> Auto-load plan on next start</label> ${window.RPHelp?.sectionButtonHtml("start.auto_load") || ""}</div></div>${nbaPanelHtml()}${taxFreshnessBannerHtml()}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan Data files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then rebuild to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build Reports</b> and <b>Download Workbook</b> save first, run preflight, then rebuild reports.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
+  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build, and review the workbook results.</p>${demoModeActive ? '<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">Viewing the demo plan (Alex &amp; Morgan); your plan is not changed. <b>Exit demo</b> switches back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>' : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" data-on-click="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" data-on-click="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" data-on-click="loadSavedPlan()">Load Saved Plan</button><button class="btn" data-on-click="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" data-on-click="startNewPlan()">Start New Plan</button><button class="btn destructive" data-on-click="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" data-on-click="uploadRemotePlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px" data-help-section="start.auto_load"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} data-on-change="setAutoLoad(this.checked)"> Auto-load plan on next start</label> ${window.RPHelp?.sectionButtonHtml("start.auto_load") || ""}</div></div>${nbaPanelHtml()}${taxFreshnessBannerHtml()}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then build again to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build</b> and <b>Download Workbook</b> save first, run preflight, then build again.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
 }
 
 export function renderSystemConfiguration() {
@@ -613,7 +613,7 @@ export async function openCurrentPlan() {
 export async function resetDemoToDefaults() {
   if (
     !(await showInAppConfirm(
-      "This discards any edits made in the demo plan and rebuilds it from the shipped Alex & Morgan fixtures. Your own plan is not affected. This cannot be undone.",
+      "This discards any edits made in the demo plan and recreates it from the shipped Alex & Morgan fixtures. Your own plan is not affected. This cannot be undone.",
       { title: "Reset Demo to Defaults", confirmLabel: "Reset Demo", variant: "warn" },
     ))
   )
@@ -800,7 +800,7 @@ export function renderReview() {
   else
     statusHtml =
       '<div class="section-note" data-kind="state">No report outputs yet — build first, then download.</div>';
-  return `<div class="reports-panel"><h3>Downloads</h3><p class="small" data-kind="state">Downloads rebuild automatically if outputs are not current.</p>${statusHtml}<div class="pane-actions"><button class="btn good" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
+  return `<div class="reports-panel"><h3>Downloads</h3><p class="small" data-kind="state">Downloads build again automatically if outputs are not current.</p>${statusHtml}<div class="pane-actions"><button class="btn good" data-requires-app="1" data-on-click="downloadWithBuild('/api/xlsx','Workbook')">Download Workbook</button></div></div>`;
 }
 
 // The actual file-fetch mechanism, with no readiness gate of its own --
@@ -842,7 +842,7 @@ export function downloadFile(url) {
   // see performFileDownload() above.
   if (!lastBuildOk) {
     showMessage(
-      "Download is available after a successful build in this session. Click Build Reports first.",
+      "Download is available after a successful build in this session. Click Build first.",
       "error",
     );
     return;
@@ -916,7 +916,7 @@ export function renderPlanDataReport() {
   });
   nav += "</div>";
   var tools =
-    '<div class="plan-data-preview-tools"><div><b>Plan Data Summary preview</b><span>Read-only saved input packet for final review. Print or save this section as PDF before sharing reports.</span></div><div class="pane-actions"><button class="btn primary" type="button" data-on-click="printPage()">Print / Save PDF</button></div></div>';
+    '<div class="plan-data-preview-tools"><div><b>Plan Summary preview</b><span>Read-only saved input packet for final review. Print or save this section as PDF before sharing reports.</span></div><div class="pane-actions"><button class="btn primary" type="button" data-on-click="printPage()">Print / Save PDF</button></div></div>';
 
   var body = "";
 
@@ -1219,9 +1219,9 @@ export function renderReportsBuild() {
       '<div class="section-note ok" data-kind="state">Report outputs are present but no build summary is on record.</div>';
   } else {
     statusHtml =
-      '<div class="section-note" data-kind="state">No build on record. Build Reports creates the workbook and Results Explorer.</div>';
+      '<div class="section-note" data-kind="state">No build on record. Build creates the workbook and the Results page.</div>';
   }
-  return `<div class="reports-panel"><h3>Build</h3><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build Reports</button><button class="btn" type="button" data-on-click="refreshBuildStatus()">Refresh Status</button></div>${statusHtml}</div>`;
+  return `<div class="reports-panel"><h3>Build</h3><div class="pane-actions"><button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build</button><button class="btn" type="button" data-on-click="refreshBuildStatus()">Refresh Status</button></div>${statusHtml}</div>`;
 }
 
 // Reports & Review redesign: no tab strip -- Build/Download/Compare live in
@@ -1250,7 +1250,7 @@ export function renderReportsAndReview() {
   // visit to this page (the View Workbook link in the header, not this
   // section, is the "check my results" affordance).
   const planDataSection =
-    '<details class="plan-data-review-section"><summary class="section-header">Plan Data Review</summary>' +
+    '<details class="plan-data-review-section"><summary class="section-header">Plan Review</summary>' +
     renderPlanDataReport() +
     "</details>";
   return (
