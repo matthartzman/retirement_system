@@ -6,7 +6,7 @@
   Three modes (run from an ELEVATED PowerShell; nothing changes unless you pass -Install or -Remove):
 
     .\reporter_startup_task.ps1                 dry run: prints what -Install would create
-    .\reporter_startup_task.ps1 -Install        registers the scheduled task "RetirementReporterStartup"
+    .\reporter_startup_task.ps1 -Install        registers (or replaces) the scheduled task "RetirementReporterStartup"
     .\reporter_startup_task.ps1 -Remove         removes it
     .\reporter_startup_task.ps1 -Run            what the task itself runs (start the server, then re-apply Funnel)
 
@@ -22,9 +22,13 @@
   console session. After installing, reboot WITHOUT logging in and check from a phone on cellular.
 #>
 [CmdletBinding()]
-param([switch]$Install, [switch]$Remove, [switch]$Run)
+param(
+    [switch]$Install, [switch]$Remove, [switch]$Run,
+    # Tests pass a throwaway name and a credential; normal use takes the defaults.
+    [string]$TaskName = "RetirementReporterStartup",
+    [System.Management.Automation.PSCredential]$Credential
+)
 
-$TaskName = "RetirementReporterStartup"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $RemotePort = 5058
 $LogDir = Join-Path $env:ProgramData "RetirementReporter"
@@ -69,7 +73,8 @@ $settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-T
     -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 
 if ($Remove) {
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+    try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction Stop }
+    catch { Write-Host "Could not remove ${TaskName}: $($_.Exception.Message.Trim())"; exit 1 }
     Write-Host "Removed $TaskName."
     return
 }
@@ -80,9 +85,25 @@ if (-not $Install) {
     return
 }
 
-$me = "$env:USERDOMAIN\$env:USERNAME"
-$cred = Get-Credential -UserName $me -Message "Windows password for the reporter startup task (stored by Windows, not by this script)"
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
-    -User $cred.UserName -Password ($cred.GetNetworkCredential().Password) -RunLevel Limited `
-    -Description "Starts the Financial Insight reporter at boot and re-applies its Funnel (443 -> $RemotePort)." | Out-Null
-Write-Host "Registered $TaskName. Test it without rebooting: Start-ScheduledTask -TaskName $TaskName ; then check $LogDir\reporter_startup.log"
+$cred = $Credential
+if (-not $cred) {
+    $me = "$env:USERDOMAIN\$env:USERNAME"
+    $cred = Get-Credential -UserName $me -Message "Windows password for the reporter startup task (stored by Windows, not by this script)"
+}
+if (-not $cred) { Write-Error "No password given; $TaskName was not changed."; exit 1 }
+# -Force replaces an existing task (re-running -Install after the folder moved used to fail with
+# "Cannot create a file when that file already exists"), and -ErrorAction Stop keeps a failed
+# registration from printing "Registered" (both found 2026-12-01).
+try {
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
+        -User $cred.UserName -Password ($cred.GetNetworkCredential().Password) -RunLevel Limited -Force `
+        -Description "Starts the Financial Insight reporter at boot and re-applies its Funnel (443 -> $RemotePort)." `
+        -ErrorAction Stop | Out-Null
+} catch {
+    Write-Host "Could not register ${TaskName}: $($_.Exception.Message.Trim())"
+    Write-Host "Nothing was changed. Run this from an elevated PowerShell and check the password."
+    exit 1
+}
+Write-Host "Registered $TaskName. Test it without rebooting:"
+Write-Host "  Start-ScheduledTask -TaskName $TaskName"
+Write-Host "  Get-Content $LogDir\reporter_startup.log -Tail 20"
