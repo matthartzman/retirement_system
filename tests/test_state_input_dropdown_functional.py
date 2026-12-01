@@ -6,8 +6,6 @@ omitted altogether.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 from src.server.app_core import _choice_options_for_config_row
 from src.us_states import (
     US_STATES,
@@ -16,9 +14,7 @@ from src.us_states import (
     state_name_choice_options,
     states_and_dc,
 )
-from tests._decomp_dashboard import dashboard_js_text
 
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_fifty_states_plus_dc_as_a_separate_entry():

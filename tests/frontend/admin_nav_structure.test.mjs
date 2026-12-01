@@ -198,3 +198,16 @@ test("every Admin page's help panel has the four guided headings", () => {
   assert.match(bare, /<div class="help-title">Guided step<\/div>/);
   assert.equal(heads(bare).length, 4);
 });
+
+// Was a source grep in tests/test_ui_responsibility_split.py ("function setAdminNavSearch" exists).
+test("the Admin navigation search narrows the left nav, always keeping the open page", () => {
+  const { sandbox, steps, run } = load();
+  const titles = run("adminNavItems().map((i) => i.title)");
+  const target = titles.find((t) => /tax/i.test(t)) || titles[0];
+  sandbox.setAdminNavSearch(target);
+  assert.ok(steps.innerHTML.includes(target), target);
+  assert.ok((steps.innerHTML.match(/class="stepbtn/g) || []).length < titles.length);
+  sandbox.setAdminNavSearch("zzzz no such page");
+  assert.equal((steps.innerHTML.match(/class="stepbtn/g) || []).length, 1);
+  assert.match(steps.innerHTML, /aria-current="step"/);
+});

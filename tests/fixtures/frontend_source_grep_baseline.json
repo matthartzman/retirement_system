@@ -34,12 +34,10 @@
   "test_roth_user_ui_render_fix.py",
   "test_sales_ledger_phone_layout_regression.py",
   "test_scenario_home_value_display_fix.py",
-  "test_spending_reconciliation_fields_functional.py",
   "test_spending_tracker_refinements_functional.py",
   "test_strategy_workspace_module_gating.py",
   "test_strategy_workspace_screens_functional.py",
   "test_ui_dependency_ordering_functional.py",
-  "test_ui_responsibility_split.py",
   "test_ui_tax_ss_cleanup.py",
   "test_zip_screen_panel_functional.py"
 ]

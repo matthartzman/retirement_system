@@ -30,8 +30,6 @@ class GovernanceHardeningTests(unittest.TestCase):
         self.assertNotIn('<style>', html)
         self.assertNotIn('<script>\nfunction', html)
         self.assertTrue((ROOT/'admin_app/frontend/admin.css').exists())
-        js=(ROOT/'admin_app/frontend/admin.js').read_text(encoding='utf-8')
-        self.assertIn('showTaxLawDashboard', js)
 
     def test_exact_scalar_mc_validation_mode_and_vectorized_labeling(self):
         from src.data_io import load_csv, parse_client
