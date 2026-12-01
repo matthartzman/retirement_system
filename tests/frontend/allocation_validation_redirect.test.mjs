@@ -68,3 +68,37 @@ describe("validateAllocationTargetsOrMessage() routes through setStep (ticket 32
     assert.ok(!called);
   });
 });
+
+// Was the frontend half of tests/test_simplified_allocation_functional.py (a source grep).
+describe("the allocation total rule", () => {
+  test("an invalid user target says the rows must total 100.00%", () => {
+    const messages = [];
+    sandbox.setStep = () => {};
+    sandbox.showMessage = (m, kind) => messages.push([m, kind]);
+    assert.equal(sandbox.validateAllocationTargetsOrMessage(), false);
+    assert.deepEqual(messages, [["Active included/alternate target rows must total 100.00% before saving or building.", "error"]]);
+  });
+
+  test("targets are valid within 0.01 percentage points of 100, or when there are no target rows", () => {
+    const fresh = loadDashboardSandbox();
+    const check = (rows, total) => {
+      fresh.allocationTargetRows = () => rows;
+      fresh.allocationTargetTotalPct = () => total;
+      return fresh.allocationTargetsValid();
+    };
+    assert.equal(check([{}], 99.5), false);
+    assert.equal(check([{}], 100.005), true);
+    assert.equal(check([], 0), true);
+  });
+});
+
+describe("choosing a CSV adapter folder", () => {
+  test("shows the title only, never a list of the files it found", () => {
+    const fresh = loadDashboardSandbox();
+    const messages = [];
+    fresh.showMessage = (m) => messages.push(m);
+    fresh.renderMain = () => {};
+    fresh.showPlanDataFileManifest("Folder selected.", ["client_data.csv", "accounts.csv"]);
+    assert.deepEqual(messages, ["Folder selected."]);
+  });
+});
