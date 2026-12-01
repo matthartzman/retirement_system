@@ -268,7 +268,7 @@ def _spending_budget_save_result(save_fn):
 def _normalize_plan_data_file_name(file_name: str) -> str:
     name = Path(str(file_name or "")).name
     if name not in _plan_datasets.DATASET_BY_FILE:
-        raise ValueError("Unsupported Plan Data file")
+        raise ValueError("Unsupported plan file")
     return name
 
 

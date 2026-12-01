@@ -45,6 +45,26 @@ def test_the_new_terms_are_in_the_glossary():
     assert "Planning cases" not in terms
 
 
+def test_server_messages_are_read_but_docstrings_logs_and_identifiers_are_not(tmp_path):
+    # Wave 5: the API errors and build messages the planner shows use the same words.
+    (tmp_path / "src" / "server_services").mkdir(parents=True)
+    (tmp_path / "src" / "server_services" / "x_service.py").write_text(
+        '"""Saves Plan Data rows (a docstring)."""\n'
+        "import logging\n"
+        "log = logging.getLogger(__name__)\n"
+        "def save(rows, exc):\n"
+        '    log.warning("Plan Data save failed: %s", exc)\n'
+        '    key = "local_plan_data_roots"\n'
+        '    errors = ["Plan Data value is blank"]\n'
+        '    return {"error": f"Plan Data could not be saved: {exc}"}\n',
+        encoding="utf-8")
+    hits = vocabulary.scan_server_messages(tmp_path)
+    assert hits == [
+        "src/server_services/x_service.py:7: Plan Data -> plan",
+        "src/server_services/x_service.py:8: Plan Data -> plan",
+    ]
+
+
 def test_the_import_vendor_name_is_refused_in_both_apps_but_identifiers_are_not(tmp_path):
     # Was the scan in tests/test_no_vendor_name_in_ui_strings_regression.py (item 359), now part of this lint.
     (tmp_path / "frontend" / "js").mkdir(parents=True)

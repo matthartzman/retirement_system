@@ -58,10 +58,10 @@ describe("first run to build", () => {
   });
 
   test("a preflight blocker stops the build and sends the user to Review", async () => {
-    const env = buildSetup({ blockers: ["Plan Data has errors"], warnings: [] });
+    const env = buildSetup({ blockers: ["The plan has errors"], warnings: [] });
     assert.equal(await env.sb.runBuild(false), false);
     assert.deepEqual(env.order, ["save"]);
-    assert.ok(env.messages.some(([m]) => m === "Build preflight blocked: Plan Data has errors"));
+    assert.ok(env.messages.some(([m]) => m === "Build preflight blocked: The plan has errors"));
     assert.equal(vm.runInContext("activeStep", env.sb), "review");
   });
 });

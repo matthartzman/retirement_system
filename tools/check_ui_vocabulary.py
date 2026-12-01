@@ -11,12 +11,14 @@ The planner uses one word for each idea:
 The terms are defined in the glossary (frontend/js/help_registry.js, GLOSSARY). This check reads every string
 and template literal in frontend/js/*.js (comments are skipped by the tokenizer shared with
 tools/extract_ui_prose.py) and the text of frontend/*.html, strips HTML tags so attribute values and action
-names are not read as prose, and reports each retired word left.
+names are not read as prose, and reports each retired word left. It also reads the string literals of the server
+modules whose messages the planner shows (SERVER_MESSAGE_SOURCES), skipping docstrings and logging calls.
 
     python tools/check_ui_vocabulary.py      # exit 1 and list the hits when any are found
 """
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -68,9 +70,52 @@ def _texts(root: Path, js: list[Path], pages: list[Path]):
             yield path.relative_to(root).as_posix(), number, _visible(line)
 
 
+# The server's messages reach the person too: API errors and notices the planner shows, build phases and blockers,
+# and the plan-validation errors a build raises. The same words are retired there; "Error..." is a frontend rule.
+SERVER_MESSAGE_SOURCES = ("src/server/*.py", "src/server_services/*.py", "src/data_io.py", "src/core.py")
+_LOG_CALLS = {"debug", "info", "warning", "warn", "error", "exception", "critical", "log"}
+
+
+def _is_log_call(node: ast.Call) -> bool:
+    func = node.func
+    return isinstance(func, ast.Attribute) and func.attr in _LOG_CALLS and not (
+        isinstance(func.value, ast.Name) and func.value.id in {"errors", "warnings", "hits", "messages"}
+    )
+
+
+def server_message_strings(source: str) -> list[tuple[int, str]]:
+    """(line, text) for each string literal that can become a message: not a docstring or other bare string
+    statement, and not an argument of a logging call. f-strings are read piece by piece."""
+    tree = ast.parse(source)
+    skipped: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Expr) and isinstance(node.value, (ast.Constant, ast.JoinedStr)):
+            skipped.update(id(n) for n in ast.walk(node.value))
+        elif isinstance(node, ast.Call) and _is_log_call(node):
+            for arg in [*node.args, *(k.value for k in node.keywords)]:
+                skipped.update(id(n) for n in ast.walk(arg))
+    return [
+        (node.lineno, node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in skipped
+    ]
+
+
+def scan_server_messages(root: Path = ROOT) -> list[str]:
+    """Every retired word in a server message, as 'file:line: word -> use instead'."""
+    words = {word: rule for word, rule in RETIRED.items() if word != "Error..."}
+    hits: list[str] = []
+    for pattern in SERVER_MESSAGE_SOURCES:
+        for path in sorted(root.glob(pattern)):
+            rel = path.relative_to(root).as_posix()
+            for line, text in server_message_strings(path.read_text(encoding="utf-8")):
+                hits += [f"{rel}:{line}: {word} -> {rule[1]}" for word, rule in words.items() if rule[0].search(text)]
+    return hits
+
+
 def scan(root: Path = ROOT) -> list[str]:
     """Every hit as 'file:line: word -> use instead'."""
-    hits: list[str] = []
+    hits: list[str] = scan_server_messages(root)
     planner = (sorted((root / "frontend" / "js").glob("*.js")), sorted((root / "frontend").glob("*.html")))
     for rel, line, text in _texts(root, *planner):
         hits += [f"{rel}:{line}: {word} -> {RETIRED[word][1]}" for word in find_retired_words(text)]

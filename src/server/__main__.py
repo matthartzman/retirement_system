@@ -19,7 +19,7 @@ def main() -> int:
   Dashboard:  {url}
   Runtime:    stdlib local HTTP
   App mode:   {cfg.app_mode}
-  Storage:    single local Plan Data folder
+  Storage:    single local plan folder
   Files in:   {BASE_DIR}
 ======================================================
 """)

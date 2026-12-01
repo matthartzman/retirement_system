@@ -21,7 +21,7 @@ test('a 422 save marks the field, shows its message and an error summary with a 
       contentType: 'application/json',
       body: JSON.stringify({
         success: false,
-        error: 'Plan Data validation failed',
+        error: 'Plan validation failed',
         errors: [`('Household', 'x', 'y'): ${MESSAGE}; got 'z'`],
         field_errors: [{ row_index: rowIndex, section: 'Household', subsection: 'x', label: 'y', message: MESSAGE, got: "'z'", raw: 'r' }],
       }),

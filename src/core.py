@@ -984,7 +984,7 @@ def require_residence_state_for_build(state):
         raise ValueError(
             "residence_state is not set. State tax, estate, and cost-of-living "
             "figures cannot be computed without it. Set it on the State Residency "
-            "page (Plan Data field: residence_state), then rebuild. Supported "
+            "page (plan field: residence_state), then build again. Supported "
             f"states: {', '.join(supported_states())}. To model another state, "
             "ask for a rule for it to be added to the state tax reference data."
         )

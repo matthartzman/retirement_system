@@ -81,7 +81,7 @@ class _Rejected(Exception):
     """Rolls the grid's edit transaction back (a schema validation failure)."""
 
     def __init__(self, errors: list[str], field_errors: list[JsonDict] | None = None):
-        super().__init__("Plan Data validation failed")
+        super().__init__("Plan validation failed")
         self.errors = errors
         self.field_errors = field_errors or []
 
@@ -545,10 +545,10 @@ class ConfigService:
             revision = edit.revision
         except _Rejected as exc:
             self._audit("config_rows_validation_failed", {"updated_attempted": len(applied), "error_count": len(exc.errors)})
-            return {"success": False, "error": "Plan Data validation failed", "errors": exc.errors[:50], "field_errors": exc.field_errors}, 422
+            return {"success": False, "error": "Plan validation failed", "errors": exc.errors[:50], "field_errors": exc.field_errors}, 422
         except Exception as exc:
             self._audit("config_rows_save_failed", {"error": str(exc)})
-            return {"success": False, "error": f"Plan Data could not be saved: {exc}"}, 500
+            return {"success": False, "error": f"The plan could not be saved: {exc}"}, 500
 
         # The edit applies the plan's own rules (protected retirement dates, canonical
         # Roth values): a value the plan did not keep is not an update.

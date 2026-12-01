@@ -93,7 +93,7 @@ def build_progress_from_line(line: str, current: int) -> tuple[int, str, str]:
     elif "live market pricing" in low or "etf prices" in low:
         pct, title = max(current, 14), "Updating account values"
     elif "parsing client data" in low:
-        pct, title = max(current, 20), "Reading Plan Data"
+        pct, title = max(current, 20), "Reading the plan"
     elif "selected roth strategy" in low or "plan horizon" in low:
         pct, title = max(current, 26), "Preparing assumptions"
     elif "running projection" in low:
@@ -294,7 +294,7 @@ def build_error_message(returncode: int, summary: dict[str, Any], stale_summary:
         detail = extract_build_failure_message(returncode, stdout, stderr)
         return f"Build failed before producing a current KPI summary: {detail}"
     if stale_summary:
-        return "Build completed, but the KPI summary belonged to an older build. Re-run after confirming Plan Data is saved."
+        return "Build completed, but the KPI summary belonged to an older build. Build again after saving the plan."
     if not summary:
         return "Build completed, but no current KPI summary was stored. This usually means the build wrote outputs somewhere unexpected or stopped before the results-writing step."
     return ""

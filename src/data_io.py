@@ -488,18 +488,18 @@ def _parse_member_dob(raw, label):
         raise ValueError(
             f'{label} is not set. A date of birth is required for every household '
             f'member (it drives every age milestone and the plan horizon). Enter it '
-            f'as M/D/YYYY on the Household page (Plan Data field: {label}), then rebuild.'
+            f'as M/D/YYYY on the Household page (plan field: {label}), then build again.'
         )
     if _plan_dates.has_two_digit_year(s):
         raise ValueError(
             f'{label} {s!r} has a 2-digit year, which is ambiguous for a date of birth. '
-            f'Enter it as M/D/YYYY with a 4-digit year (Plan Data field: {label}).'
+            f'Enter it as M/D/YYYY with a 4-digit year (plan field: {label}).'
         )
     parts = _plan_dates.parse_plan_date(s)
     if parts is None:
         raise ValueError(
             f'{label} {s!r} is not a recognizable date. Enter it as M/D/YYYY '
-            f'(Plan Data field: {label}).'
+            f'(plan field: {label}).'
         )
     return parts
 

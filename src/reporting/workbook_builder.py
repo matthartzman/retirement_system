@@ -910,7 +910,7 @@ def _ensure_active_plan_data_loaded(data, config_meta):
     backend = str((config_meta or {}).get("backend") or "active backend")
     path = str((config_meta or {}).get("path") or "")
     raise FileNotFoundError(
-        "No active Plan Data was available to the build. Load or save Plan Data, "
+        "No active plan was available to the build. Open or save a plan, "
         "then build again. The build checked the active " + backend +
         (f" source at {path}." if path else ".")
     )

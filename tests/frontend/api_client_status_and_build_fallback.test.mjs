@@ -60,7 +60,7 @@ test("any other status from /api/build/start is rethrown, not retried", async ()
   const calls = [];
   const sb = sandboxWithRealClient(async (url, opts) => {
     calls.push(`${(opts && opts.method) || "GET"} ${url}`);
-    return response(409, { error: "Build not started: 1 required Plan Data value(s) are blank." });
+    return response(409, { error: "Build not started: 1 required plan value(s) are blank." });
   });
   await assert.rejects(
     () => sb.buildWithProgress({}),

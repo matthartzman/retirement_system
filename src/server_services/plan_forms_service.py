@@ -60,7 +60,7 @@ def _format_errors(values: dict[Key, str]) -> list[str]:
 
 
 def _rejected(errors: list[str]) -> tuple[dict[str, Any], int]:
-    return {"success": False, "error": "Plan Data validation failed", "errors": errors[:50],
+    return {"success": False, "error": "Plan validation failed", "errors": errors[:50],
             "field_errors": structure_validation_errors(errors[:50])}, 422
 
 

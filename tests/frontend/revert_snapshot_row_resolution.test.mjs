@@ -1,5 +1,5 @@
 // Ticket 297: reverting to a prior build-history snapshot failed with
-// "Error reverting to snapshot: Plan Data validation failed".
+// "Error reverting to snapshot: Plan validation failed".
 //
 // Root cause: a change record's `row_index` is only the field's position in
 // the CSV files at the moment the change was captured (see _client_csv_rows

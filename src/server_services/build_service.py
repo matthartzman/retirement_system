@@ -146,7 +146,7 @@ def build_preflight_payload(
             # Not a real anomaly: the plan is edited far more often than it is built, so it is
             # usually newer than the last build's outputs until the next manual rebuild. Surface
             # this as a recommendation (the "Next" informational channel), not a scary warning.
-            recommendations.append("Saved plan data is newer than one or more report outputs. Rebuild reports from the saved local database snapshot.")
+            recommendations.append("Saved plan data is newer than one or more report outputs. Build again to bring them up to date.")
 
     if summary:
         format_warning = summary.get("format_override_warning")
@@ -204,7 +204,7 @@ def build_preflight_payload(
         warnings.append(f"Plan validation preflight could not read all config rows: {exc}")
 
     if missing_required:
-        blockers.append(f"{len(missing_required)} required Plan Data value(s) are blank.")
+        blockers.append(f"{len(missing_required)} required plan value(s) are blank.")
         recommendations.append("Complete required fields before building advisor-ready reports.")
     if schema_errors:
         blockers.append(f"{len(schema_errors)} schema validation issue(s) detected.")
