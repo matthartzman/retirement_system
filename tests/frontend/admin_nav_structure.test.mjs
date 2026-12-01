@@ -211,3 +211,15 @@ test("the Admin navigation search narrows the left nav, always keeping the open 
   assert.equal((steps.innerHTML.match(/class="stepbtn/g) || []).length, 1);
   assert.match(steps.innerHTML, /aria-current="step"/);
 });
+
+// Was a source grep in tests/test_ui_tax_ss_cleanup.py: one search box, switched between the nav and the page.
+test("the Admin search box switches between navigation and page search", () => {
+  const { sandbox, steps } = load();
+  const box = { value: "", placeholder: "" };
+  sandbox.document.getElementById = (id) => (id === "adminCombinedSearch" ? box : id === "adminSteps" ? steps : null);
+  sandbox.filterActiveTable = () => {};
+  sandbox.setAdminSearchScope("page");
+  assert.equal(box.placeholder, "Search this page...");
+  sandbox.setAdminSearchScope("nav");
+  assert.equal(box.placeholder, "Search navigation...");
+});

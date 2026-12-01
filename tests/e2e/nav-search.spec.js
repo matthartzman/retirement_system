@@ -18,3 +18,13 @@ test('navigation search narrows the nav and clearing it restores the pages', asy
   await search.fill('');
   await expect(nav).toContainText('Household');
 });
+
+// Was a source grep in tests/test_ui_tax_ss_cleanup.py: the one search box switches to page search.
+test('the search box switches between navigation and page search', async ({ page }) => {
+  await openCurrentPlan(page);
+  const search = page.locator('#combinedSearch');
+  await page.locator('[data-search-scope="page"]').click();
+  await expect(search).toHaveAttribute('placeholder', 'Search this page...');
+  await page.locator('[data-search-scope="nav"]').click();
+  await expect(search).toHaveAttribute('placeholder', 'Search navigation...');
+});
