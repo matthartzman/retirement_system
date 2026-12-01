@@ -43,8 +43,8 @@ safe half and a dangerous half:
         Actually moves the directory on disk. Requires --apply explicitly
         (deliberately not implied by the ordinary sweep --apply, since this
         one can sever an open editor, a running server, or this very worktree
-        if run carelessly). Runs preflight checks, then launches a detached
-        PowerShell helper and exits immediately -- see rename_folder_out_of_
+        if run carelessly). Runs preflight checks, then launches a PowerShell
+        helper in its own window and exits immediately -- see rename_folder_out_of_
         process()'s docstring for why an in-process rename cannot work on
         Windows.
 
@@ -727,7 +727,7 @@ def preflight_folder_rename(
 # Step 6.3 -- out-of-process rename
 # --------------------------------------------------------------------------
 
-def _build_rename_script(pid: int, root: Path, new_path: Path) -> str:
+def _build_rename_script(pid: int, root: Path, new_path: Path, *, pause: bool = False) -> str:
     """Pure string-builder, unit-testable without launching anything. The
     script waits for the parent PID to exit (bounded ~30s, so a hung parent
     can't wedge it forever), moves the folder, and self-deletes either way.
@@ -736,7 +736,15 @@ def _build_rename_script(pid: int, root: Path, new_path: Path) -> str:
     sweep that already ran -- that sweep is a normal commit, and telling the
     user to `git checkout --` it is more reliable than a half-written undo
     path racing against whatever caused Move-Item to fail in the first place.
+
+    ``pause`` is for the launched helper, which owns its console window: it
+    waits for Enter after a failure and closes 15 s after a success, so the
+    result can be read. The synchronous tests build it without the pause.
     """
+    tail = (
+        'if ($renamed) { Write-Host "This window closes in 15 seconds."; Start-Sleep -Seconds 15 }\n'
+        'else { Read-Host "Press Enter to close" | Out-Null }\n'
+    ) if pause else ''
     return (
         '$ErrorActionPreference = "Stop"\n'
         f'$parentPid = {pid}\n'
@@ -748,8 +756,10 @@ def _build_rename_script(pid: int, root: Path, new_path: Path) -> str:
         '    if (-not $p) { break }\n'
         '    Start-Sleep -Milliseconds 250\n'
         '}\n'
+        '$renamed = $false\n'
         'try {\n'
         '    Move-Item -Path $root -Destination $newPath -ErrorAction Stop\n'
+        '    $renamed = $true\n'
         '    Write-Host "Renamed to: $newPath"\n'
         '    Write-Host "The old desktop shortcut holds an absolute path into the folder '
         'that no longer exists there -- re-run tools\\INSTALL_DESKTOP_ICON.py from the new '
@@ -757,16 +767,27 @@ def _build_rename_script(pid: int, root: Path, new_path: Path) -> str:
         '    Write-Host "Relaunch with: $newPath\\launchers\\START_APP.bat"\n'
         '} catch {\n'
         '    Write-Host "Rename FAILED: $_"\n'
+        '    Write-Host "Something still has the folder open. Close every program using it as its '
+        'working directory or holding a file in it (a Claude Code session, terminal, editor, '
+        'File Explorer window inside it, or the running app), then run the command again."\n'
         '    Write-Host "Nothing was moved. If a reference sweep already ran and was '
         'committed, that commit is untouched -- `git checkout --` in the original '
         'location reverts it if you want to undo the whole attempt."\n'
         '}\n'
         'Remove-Item -Path $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue\n'
+        + tail
     )
 
 
+# CREATE_NEW_CONSOLE | CREATE_NEW_PROCESS_GROUP. Not DETACHED_PROCESS: on
+# 2026-11-30 a detached PowerShell never ran on the owner's machine (from a
+# normal terminal too), so the rename silently did nothing. A new console runs
+# and is the window the user is told to watch.
+HELPER_CREATIONFLAGS = 0x00000010 | 0x00000200
+
+
 def rename_folder_out_of_process(root: Path, new_path: Path) -> None:
-    """Launch a detached PowerShell helper that waits for this process to exit,
+    """Launch a PowerShell helper in its own window that waits for this process to exit,
     then moves ``root`` to ``new_path``, and exit immediately.
 
     Why out-of-process at all: on Windows a process cannot rename a directory
@@ -777,18 +798,16 @@ def rename_folder_out_of_process(root: Path, new_path: Path) -> None:
     is for the process to actually exit -- so the rename has to happen in a
     process that outlives this one, and this one has to get out of the way.
     """
-    script = _build_rename_script(os.getpid(), root, new_path)
+    script = _build_rename_script(os.getpid(), root, new_path, pause=True)
     script_path = Path(tempfile.gettempdir()) / f'bump_version_rename_{os.getpid()}.ps1'
     script_path.write_text(script, encoding='utf-8')
 
-    DETACHED_PROCESS = 0x00000008
-    CREATE_NEW_PROCESS_GROUP = 0x00000200
     subprocess.Popen(
         ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(script_path)],
-        creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
+        creationflags=HELPER_CREATIONFLAGS,
         cwd=str(Path(tempfile.gettempdir())),  # not root -- avoid pinning a handle on it
     )
-    print(f'Launched detached rename helper: {script_path}')
+    print(f'Launched rename helper in a new window: {script_path}')
     print(f'This process is exiting now so its handle on {root} is released.')
     print(f'Watch for the PowerShell window/output to confirm the move to {new_path}.')
     sys.exit(0)
@@ -866,7 +885,9 @@ def main(argv: list[str]) -> int:
             for b in blockers:
                 print(f'  - {b}', file=sys.stderr)
             return 1
-        print('Preflight clear. Launching detached rename...')
+        print('Preflight clear. Launching the rename helper...')
+        print('Preflight cannot see a process whose working directory is the folder (a Claude Code\n'
+              'session, a terminal cd\'d into it). If the helper window reports a failure, close those.')
         rename_folder_out_of_process(ROOT, new_path)  # exits the process on success
 
     return 0
