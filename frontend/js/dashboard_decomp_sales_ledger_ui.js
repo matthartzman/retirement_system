@@ -164,6 +164,13 @@ export function slGo(tab, sec) {
   }
   try { globalThis.history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* no history API: the tab switch still happened */ } // never leave a hash: a later render would re-apply it
 }
+// Open a Sales Ledger tab/section from another page (Investment Holdings links): slGo only switches inside the ledger page.
+export function slOpen(tab, sec) {
+  if (!slTabOk(tab)) return;
+  slSetCurrentTab(tab);
+  const w = globalThis.window || globalThis;
+  if (w.activeStep !== "sales_ledger" && typeof w.setStep === "function") { w.setStep("sales_ledger"); setTimeout(() => slGo(tab, sec || ""), 0); } else slGo(tab, sec || "");
+}
 // Collapsible section shell. `state` is the status text shown in the summary; badges are text, never colour alone.
 export function slSecHtml({ key, title, badges = [], state = "", alertCount = 0, open = false, body = "" }) {
   const bs = badges.filter((b) => b && b.text).map((b, i) =>
@@ -237,9 +244,9 @@ slOnSummary((key, summary) => slSecUpdate(key, summary));
 export function slNextStepHtml(result) {
   if (!result) return "";
   const q = Number((slSums.queue || {}).count) || 0;
-  const link = (tab, sec, text) => `<a href="#sales_ledger?tab=${tab}&amp;sec=${sec}" data-on-click="slGo('${tab}','${sec}');return false">${text}</a>`;
+  const link = (tab, sec, text) => `<a href="#sales_ledger?tab=${tab}&amp;sec=${sec}" data-on-click="slOpen('${tab}','${sec}');return false">${text}</a>`;
   const items = [result.wash ? link("tax", "wash", "Review changed lots / re-run wash check") : "", q > 0 ? link("fix", "queue", `${q} sale${q === 1 ? "" : "s"} waiting → Fix lots`) : ""].filter(Boolean);
   return items.length ? `<p class="sl-next">Next: ${items.join(" · ")}</p>` : "";
 }
 Object.assign(window, { slStripHtml, slMarkers, slLiveHtml, slAnnounce, slGo, slPublish, slOnSummary, slSummaries, SL_TABS, slUiLoad, slUiSave, slUiSetTab, slUiRecordToggle, slParseHash, slSecOpen, slSecHtml, slAlertCountOf, slSecAlert, slSecWantOpen, slOnSummaryClick, slSecUpdate, slSecSetState, slSecAll, slTabBarHtml, slTabPanelHtml, slSetTab, slCurrentTab, slSetCurrentTab, slHeadControlState, slNextStepHtml });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { slGo, slOnSummaryClick, slSecAll });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { slGo, slOpen, slOnSummaryClick, slSecAll });
