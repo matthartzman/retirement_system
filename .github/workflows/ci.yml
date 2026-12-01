@@ -45,7 +45,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@v7
       with:
         python-version: '3.14'
         cache: 'pip'
@@ -62,7 +62,7 @@ jobs:
     # requirement as the `test` job below. Confirmed locally: omitting this
     # step makes those files fail here with ERR_MODULE_NOT_FOUND, not the
     # regression they're meant to catch.
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
 
@@ -118,7 +118,7 @@ jobs:
         persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
         cache: 'pip'
@@ -134,7 +134,7 @@ jobs:
     # test_dashboard_js_module_bridge_regression.py). Those scripts import
     # @babel/parser and jscodeshift, so without node_modules they die with
     # ERR_MODULE_NOT_FOUND and the tests report it as tool failure/drift.
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
 
@@ -264,7 +264,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
 
@@ -294,7 +294,7 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@v7
       with:
         # Aligned to the `test` job's 3.14 (was 3.11 here and in `build`
         # below) so the e2e suite exercises the same interpreter the
@@ -307,7 +307,7 @@ jobs:
       run: |
         pip install --require-hashes --only-binary=:all: --no-binary=proxy-tools -r requirements.lock
 
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
 
@@ -319,7 +319,7 @@ jobs:
     # playwright install` otherwise re-downloads Chromium on every single CI
     # run. Invalidates itself automatically on a version bump.
     - name: Cache Playwright browsers
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: playwright-cache
       with:
         path: ~/AppData/Local/ms-playwright
@@ -353,7 +353,7 @@ jobs:
         persist-credentials: false
 
     - name: Set up Python
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: '3.14'
         cache: 'pip'
@@ -405,13 +405,13 @@ jobs:
       with:
         persist-credentials: false
 
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@v7
       with:
         python-version: '3.14'
         cache: 'pip'
         cache-dependency-path: 'requirements*.lock'
 
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
 
