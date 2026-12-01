@@ -90,8 +90,12 @@ move the checkout the test runner is executing out from under itself):
        sweep are already committed, since bump()/sweep are idempotent no-ops
        once applied)
        Close every editor, terminal and Claude Code session open in the folder
-       first: preflight names any process running from it and refuses. Run it
-       from a terminal outside the folder, using the script's absolute path.
+       first. Preflight names a process whose command line points into the
+       folder, but cannot see one that merely has it as its working directory.
+       Run it from a terminal outside the folder, using the script's absolute
+       path. The helper window shows the scheduled jobs it will re-point,
+       retries the move while something briefly holds a file, and waits for
+       Enter if it still fails.
     4. Confirm the folder moved to the new path, then run `git worktree repair`
        from it: linked worktrees under .claude/worktrees/ keep absolute links
        to the old path until repaired.
@@ -100,11 +104,15 @@ move the checkout the test runner is executing out from under itself):
        "Version <N>" prefix, not the old one.
     7. Re-run tools/INSTALL_DESKTOP_ICON.py from the new location -- the old
        desktop shortcut holds an absolute path into the now-gone folder.
-    8. Re-run tools/launchers/register_monarch_autoimport_task.ps1 from the new
-       location -- it bakes the workspace's absolute path into a real Windows
-       Scheduled Task at registration time (see that script's own $RepoRoot/
-       WorkingDirectory usage), so the existing 4am unattended task otherwise
-       keeps pointing at the now-nonexistent old folder until re-registered.
+    8. Scheduled jobs: after the move the helper runs
+       tools/launchers/repoint_scheduled_tasks.ps1 -Apply, which re-points every
+       Windows scheduled task (Monarch extract and import, trends log and server,
+       reporter startup, main sync) and every Claude scheduled job that names the
+       old folder. A task registered from an admin prompt, or one that runs
+       whether or not you are signed in, cannot be changed from a normal prompt:
+       the helper lists those with the registration script to re-run in an
+       elevated PowerShell. To check or redo it by hand:
+         tools\\launchers\\repoint_scheduled_tasks.ps1 -Old <old path> -New <new path> [-Apply]
 """
 from __future__ import annotations
 import argparse, os, re, subprocess, sys, tempfile
@@ -727,7 +735,10 @@ def preflight_folder_rename(
 # Step 6.3 -- out-of-process rename
 # --------------------------------------------------------------------------
 
-def _build_rename_script(pid: int, root: Path, new_path: Path, *, pause: bool = False) -> str:
+def _build_rename_script(
+    pid: int, root: Path, new_path: Path, *, pause: bool = False,
+    retries: int = 1, retry_seconds: int = 2, repoint_jobs: bool = False,
+) -> str:
     """Pure string-builder, unit-testable without launching anything. The
     script waits for the parent PID to exit (bounded ~30s, so a hung parent
     can't wedge it forever), moves the folder, and self-deletes either way.
@@ -740,7 +751,20 @@ def _build_rename_script(pid: int, root: Path, new_path: Path, *, pause: bool = 
     ``pause`` is for the launched helper, which owns its console window: it
     waits for Enter after a failure and closes 15 s after a success, so the
     result can be read. The synchronous tests build it without the pause.
+
+    ``retries``: Windows Search and Defender hold a file for a moment, and one
+    open file makes a directory move fail, so the launched helper tries
+    several times (2026-12-01). ``repoint_jobs``: after a successful move, run
+    tools/launchers/repoint_scheduled_tasks.ps1 -Apply from the new folder, so
+    Windows scheduled tasks and Claude scheduled jobs follow the rename.
     """
+    repoint = (
+        '    $repoint = Join-Path $newPath "tools\\launchers\\repoint_scheduled_tasks.ps1"\n'
+        '    if (Test-Path -LiteralPath $repoint) {\n'
+        '        Write-Host ""\n'
+        '        & $repoint -Old $root -New $newPath -Apply\n'
+        '    }\n'
+    ) if repoint_jobs else ''
     tail = (
         'if ($renamed) { Write-Host "This window closes in 15 seconds."; Start-Sleep -Seconds 15 }\n'
         'else { Read-Host "Press Enter to close" | Out-Null }\n'
@@ -758,13 +782,24 @@ def _build_rename_script(pid: int, root: Path, new_path: Path, *, pause: bool = 
         '}\n'
         '$renamed = $false\n'
         'try {\n'
-        '    Move-Item -Path $root -Destination $newPath -ErrorAction Stop\n'
+        f'    for ($attempt = 1; $attempt -le {retries}; $attempt++) {{\n'
+        # [IO.Directory]::Move is one atomic rename. Move-Item was replaced
+        # (2026-12-01): when blocked it left an empty target folder behind,
+        # so every retry then failed with "file already exists".
+        '        try { [System.IO.Directory]::Move($root, $newPath); break }\n'
+        '        catch {\n'
+        f'            if ($attempt -ge {retries}) {{ throw }}\n'
+        f'            Write-Host "Folder busy (attempt $attempt of {retries}), retrying..."\n'
+        f'            Start-Sleep -Seconds {retry_seconds}\n'
+        '        }\n'
+        '    }\n'
         '    $renamed = $true\n'
         '    Write-Host "Renamed to: $newPath"\n'
         '    Write-Host "The old desktop shortcut holds an absolute path into the folder '
         'that no longer exists there -- re-run tools\\INSTALL_DESKTOP_ICON.py from the new '
         'location to refresh it."\n'
         '    Write-Host "Relaunch with: $newPath\\launchers\\START_APP.bat"\n'
+        + repoint +
         '} catch {\n'
         '    Write-Host "Rename FAILED: $_"\n'
         '    Write-Host "Something still has the folder open. Close every program using it as its '
@@ -785,6 +820,25 @@ def _build_rename_script(pid: int, root: Path, new_path: Path, *, pause: bool = 
 # and is the window the user is told to watch.
 HELPER_CREATIONFLAGS = 0x00000010 | 0x00000200
 
+# The launched helper tries the move this many times, this many seconds apart.
+RENAME_RETRIES = 10
+RENAME_RETRY_SECONDS = 2
+
+REPOINT_SCRIPT = Path('tools') / 'launchers' / 'repoint_scheduled_tasks.ps1'
+
+
+def scheduled_jobs_dry_run(root: Path, new_path: Path) -> str:
+    """What the rename helper will re-point afterwards: repoint_scheduled_tasks.ps1's dry run."""
+    script = root / REPOINT_SCRIPT
+    if sys.platform != 'win32' or not script.exists():
+        return ''
+    r = subprocess.run(
+        ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(script),
+         '-Old', str(root), '-New', str(new_path)],
+        text=True, capture_output=True, cwd=str(Path(tempfile.gettempdir())),
+    )
+    return (r.stdout + r.stderr).strip()
+
 
 def rename_folder_out_of_process(root: Path, new_path: Path) -> None:
     """Launch a PowerShell helper in its own window that waits for this process to exit,
@@ -798,7 +852,10 @@ def rename_folder_out_of_process(root: Path, new_path: Path) -> None:
     is for the process to actually exit -- so the rename has to happen in a
     process that outlives this one, and this one has to get out of the way.
     """
-    script = _build_rename_script(os.getpid(), root, new_path, pause=True)
+    script = _build_rename_script(
+        os.getpid(), root, new_path, pause=True, repoint_jobs=True,
+        retries=RENAME_RETRIES, retry_seconds=RENAME_RETRY_SECONDS,
+    )
     script_path = Path(tempfile.gettempdir()) / f'bump_version_rename_{os.getpid()}.ps1'
     script_path.write_text(script, encoding='utf-8')
 
@@ -885,6 +942,10 @@ def main(argv: list[str]) -> int:
             for b in blockers:
                 print(f'  - {b}', file=sys.stderr)
             return 1
+        jobs = scheduled_jobs_dry_run(ROOT, new_path)
+        if jobs:
+            print('\nAfter the move, the helper re-points these scheduled jobs:')
+            print(jobs)
         print('Preflight clear. Launching the rename helper...')
         print('Preflight cannot see a process whose working directory is the folder (a Claude Code\n'
               'session, a terminal cd\'d into it). If the helper window reports a failure, close those.')
