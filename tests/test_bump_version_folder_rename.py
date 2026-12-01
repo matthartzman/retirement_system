@@ -96,6 +96,18 @@ def test_sweep_skips_binary_suffixes(tmp_path):
     assert binary.read_bytes().startswith(b'Version 10'), 'binary file was rewritten'
 
 
+def test_sweep_skips_the_version_tools_own_examples(tmp_path):
+    """The two version tools quote old folder paths as historical examples in their
+    docstrings; rewriting them would make those examples false (2026-11-30 trial)."""
+    tool = tmp_path / 'tools' / 'bump_version.py'
+    _write(tool, '# a `cd "C:/.../Version 12"` in a 2026-07-18 report\n')
+    other = tmp_path / 'tools' / 'helper.py'
+    _write(other, 'ROOT = "Version 12"\n')
+    report = bv.sweep_folder_references('Version 12', 'Version 15', roots=[tmp_path / 'tools'], apply=True)
+    assert set(report) == {other}
+    assert 'Version 12' in tool.read_text(encoding='utf-8')
+
+
 def test_sweep_preserves_the_chatpgpt_suffix_verbatim(tmp_path):
     """The specific wrinkle the brief calls out: documentation/CONTRIBUTING.md says
     "Version 10 - ChatpGPT", not bare "Version 10". Plain substring replacement

@@ -27,7 +27,7 @@ What it does:
 
 Ticket 288 -- optional workspace folder rename
 -----------------------------------------------
-The workspace folder itself (currently "Version 12") is a separate surface this
+The workspace folder itself (named "Version <N>") is a separate surface this
 script did not know about. Two more flags handle it, deliberately split into a
 safe half and a dangerous half:
 
@@ -524,6 +524,10 @@ def sweep_folder_references(
             if p.is_dir():
                 continue
             if p.suffix.lower() in BINARY_SUFFIXES:
+                continue
+            # The version tools quote old folder paths as historical examples;
+            # rewriting them would make those examples false (2026-11-30 trial).
+            if p.name in {'bump_version.py', 'check_version_surfaces.py'}:
                 continue
             try:
                 text = p.read_text(encoding='utf-8')
