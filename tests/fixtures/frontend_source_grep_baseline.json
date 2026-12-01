@@ -35,7 +35,6 @@
   "test_planning_levers_layout_functional.py",
   "test_pricing_ui_release.py",
   "test_progress_and_impact_suggestions_functional.py",
-  "test_progress_and_risk_impact_functional.py",
   "test_pywebview_bridge_load_order_regression.py",
   "test_report_package_contract.py",
   "test_rmd_ss_claim_age_dedup_regression.py",
