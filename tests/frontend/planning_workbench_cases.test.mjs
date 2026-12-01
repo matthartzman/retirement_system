@@ -82,3 +82,14 @@ test("the Build Impact context shows the active case, and nothing when there are
   assert.match(html, /Planning Workbench comparison context/);
   assert.match(html, /Roth ladder/);
 });
+
+// Was a source grep in tests/test_glossary_single_source_of_truth.py.
+test("the impact matrix and forward-looking panel spell out the decision metrics, not bare acronyms", () => {
+  const { wb } = load();
+  const c = ctx({ fmtMoney: (v) => String(v), fmtPct: (v) => String(v), getLastBuildSummary: () => ({ fcv: 1, eftr: 0.1 }) });
+  const html = wb.matrixHtml(c, []) + wb.forwardLookingHtml(c);
+  for (const label of ["Lifetime value (LCV)", "Lifetime tax rate (ELTR)", "Future value (FCV)", "Future tax rate (EFTR)"]) {
+    assert.ok(html.includes(label), label);
+  }
+  assert.doesNotMatch(html, /<th>(LCV|ELTR|FCV|EFTR)<\/th>/);
+});

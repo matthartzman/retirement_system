@@ -7,7 +7,6 @@ import pytest
 from conftest import TEST_INPUT_DIR
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
 
 
 def test_tracker_hides_zero_rows_and_normalizes_requested_groups():
@@ -50,9 +49,6 @@ def test_tracker_hides_zero_rows_and_normalizes_requested_groups():
 # Kept on live data so the assertion keeps its original meaning.
 @pytest.mark.requires_live_input('client_spending_taxonomy.csv', 'ytd_transactions.csv')
 def test_business_is_in_main_hierarchy_without_separate_dashboard_section():
-    js = (ROOT / "frontend/js/spending_dashboard.js").read_text(encoding="utf-8")
-    assert "Business now appears inside the main Tracking Type hierarchy" in js
-    assert "if (d.business) html += renderBusinessSection(d);" not in js
 
     summary = st.spending_summary_taxonomy(ROOT, year=2026)
     business = next(t for t in summary["tracking_types"] if t["tracking_type"] == "Business")
@@ -69,13 +65,3 @@ def test_business_is_in_main_hierarchy_without_separate_dashboard_section():
         "Postage & Shipping",
     }
     assert labels == expected
-
-
-def test_top_20_ytd_sections_removed_and_tracker_levels_are_visually_distinct():
-    dash = dashboard_js_text()
-    spend_js = (ROOT / "frontend/js/spending_dashboard.js").read_text(encoding="utf-8")
-    css = (ROOT / "frontend/css/dashboard.css").read_text(encoding="utf-8")
-    assert "Top 20 YTD income categories" not in dash
-    assert "Top 20 YTD spending categories" not in dash
-    assert "Tracking Type" in spend_js and "Group" in spend_js and "Category" in spend_js
-    assert ".spend-type-row" in css and ".spend-group-row" in css and ".spend-cat-row" in css

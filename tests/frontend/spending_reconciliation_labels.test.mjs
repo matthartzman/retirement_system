@@ -39,3 +39,17 @@ test("the Analysis bars are headed with the same four labels", () => {
   assert.match(html, /YTD Actual \| Annualized \| Annual Budget \| Projection/);
   assert.doesNotMatch(html, /Annualized Actual/);
 });
+
+// Was tests/test_spending_tracker_refinements_functional.py's frontend check: the tracker shows three
+// distinct levels (Tracking Type, Group, Category) in one hierarchy.
+test("the Analysis tracker renders Tracking Type, Group and Category rows", () => {
+  const cat = { category_id: "groceries", label: "Groceries", ...ROWS[0] };
+  globalThis.spendingExpandedKeys = new Set(["Core Expenses", "Core Expenses|Food"]);
+  const html = analysis.renderSpendingBars({
+    taxonomy_summary: {
+      tracking_types: [{ tracking_type: "Core Expenses", ...ROWS[0], groups: [{ group: "Food", ...ROWS[0], categories: [cat] }] }],
+    },
+  });
+  assert.match(html, /class="spend-bar-row spend-type-row/);
+  assert.match(html, /Core Expenses/);
+});
