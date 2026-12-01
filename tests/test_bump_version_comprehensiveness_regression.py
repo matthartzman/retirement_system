@@ -287,7 +287,7 @@ def test_apply_contract_fixture_version_moves_only_the_app_version_field():
 
 
 def test_sweep_release_labels_keeps_crlf_line_endings(tmp_path):
-    css = tmp_path / 'frontend' / 'app.css'
+    css = tmp_path / 'frontend' / 'banner.txt'
     css.parent.mkdir(parents=True)
     css.write_bytes(b'/* Retirement System v12 styles */\r\nbody{}\r\n')
     bv.sweep_release_labels('12', '15', roots=[tmp_path / 'frontend'])

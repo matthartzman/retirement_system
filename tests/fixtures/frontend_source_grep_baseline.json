@@ -12,6 +12,7 @@
   "test_build_impact_narrative_links_functional.py",
   "test_build_overlay_simplified_progress.py",
   "test_build_progress_globals_and_packaging_functional.py",
+  "test_bump_version_comprehensiveness_regression.py",
   "test_cashflow_chart_home_purchase_down_payment.py",
   "test_choice_dropdowns.py",
   "test_current_year_earned_income_removed_functional.py",

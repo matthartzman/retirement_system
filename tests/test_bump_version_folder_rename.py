@@ -103,7 +103,7 @@ def test_sweep_does_not_reach_into_nested_worktrees_or_dependency_folders(tmp_pa
     _write(own, 'ROOT = "Version 12"\n')
     nested = tmp_path / '.claude' / 'worktrees' / 'wave6' / 'documentation' / 'CONTRIBUTING.md'
     _write(nested, 'lives at Version 12\n')
-    dep = tmp_path / '.claude' / 'node_modules' / 'pkg' / 'index.js'
+    dep = tmp_path / '.claude' / 'node_modules' / 'pkg' / 'README.md'
     _write(dep, '// Version 12\n')
     report = bv.sweep_folder_references('Version 12', 'Version 15', roots=[tmp_path / '.claude'], apply=True)
     assert set(report) == {own}
