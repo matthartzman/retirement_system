@@ -55,5 +55,5 @@ if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("hashchange", hsGoHash);
   window.addEventListener("load", () => setTimeout(hsGoHash, 400));
 }
-Object.assign(window, { HOLDINGS_TABS, hsParseHash, hsActivityLink, hsInitial, hsBackHtml, hsTabBarHtml, hsSetTab, hsBack, renderHoldingsTabs, hsGoHash });
+Object.assign(window, { HOLDINGS_TABS, hsParseHash, hsActivityLink, hsInitial, hsBackHtml, hsTabBarHtml, hsSetTab, renderHoldingsTabs });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { hsBack });

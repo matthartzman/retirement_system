@@ -508,7 +508,7 @@ function spendMapPanelHtml(st) {
     '<label>Label <input id="spendMapLbl' + i + '" value="' + esc(st.cat) + '"></label></div>' +
     '<div style="margin-top:6px"><button class="btn primary" type="button"' + (st.busy ? ' disabled' : '') + ' data-on-click="spendMapConfirm(' + i + ')">Map</button> ' +
     '<button class="btn" type="button" data-on-click="spendMapOpen(' + i + ')">Cancel</button>' +
-    (st.error ? ' <span class="small" style="color:#b00020">' + esc(st.error) + '</span>' : '') + '</div></div>';
+    (st.error ? ' <span class="small" style="color:var(--danger)">' + esc(st.error) + '</span>' : '') + '</div></div>';
 }
 
 export function renderUnmappedWarning(d) {
@@ -536,15 +536,10 @@ export function renderUnmappedWarning(d) {
 // the window.* form; this bridge exists only for callers that can't be
 // converted in the same pass.
 Object.assign(window, {
-  fmtSpend, fmtVariancePct, spendYtd, spendAnnualized,
-  spendBudget, spendProjectionSeed, spendHasReconcileValue, loadSpendingDashboard,
-  seedSpendingBudget, applySpendingForecast, toggleSpendingKey, toggleSpendingGroup,
-  toggleSpendingCat, toggleSpendingType, collapseAllSpending, toggleSpendingExceptionsOnly,
+  fmtSpend, spendYtd, loadSpendingDashboard,
   renderSpendingDashboard,
-  renderSpendingSummary, renderSpendingBars, renderSpendingMonthly, renderModelManaged,
   renderBusinessSection, renderUnmappedWarning,
-  spendMapOpen, spendMapFilter, spendMapSelChanged, spendMapConfirm,
-});
+  });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { applySpendingForecast, collapseAllSpending, loadSpendingDashboard, seedSpendingBudget,
   spendMapConfirm, spendMapFilter, spendMapOpen, spendMapSelChanged, toggleSpendingCat, toggleSpendingExceptionsOnly, toggleSpendingGroup, toggleSpendingType,
   navigateTo: (...a) => window.navigateTo(...a) });

@@ -39,6 +39,64 @@ export const INSIGHTS_GLOSSARY = {
   "Projection": "An estimate of future values from your plan. Real results will differ.",
 };
 
+// The remote sign-in site (the gateway, src/gateway/pages): one entry per page, keyed by <body data-page>.
+export const GATEWAY_HELP = {
+  login: {
+    title: "Sign in",
+    summary: "Sign in to reach your plan from another computer or phone.",
+    sections: [
+      ["What you need", "Your username and password, and the six-digit code your phone app shows."],
+      ["If it does not work", "Check that the time on your phone is right, as codes depend on it. After a few wrong tries you must wait a short while. Ask the person who runs your plan to reset your password if you forgot it."],
+    ],
+  },
+  enrol: {
+    title: "Set up two-factor sign-in",
+    summary: "Link an authenticator app so each sign-in also needs a code from your phone.",
+    sections: [
+      ["Steps", "Enter the setup code you were given. Scan the square picture with your authenticator app. Type the six-digit code it shows to finish."],
+      ["Why", "A stolen password alone is then not enough to open your plan."],
+    ],
+  },
+  account: {
+    title: "My account",
+    summary: "Change your password and see which apps you can open.",
+    sections: [
+      ["Password", "Use 12 characters or more. A short sentence you can remember works well. You may be asked to change it the first time you sign in."],
+      ["Signing out", "Sign out when you use a shared computer."],
+    ],
+  },
+  sharing: {
+    title: "Shared views",
+    summary: "Let someone see a read-only picture of your plan without signing in to it.",
+    sections: [
+      ["How to share", "Pick the person, the page to show and how long the link lasts, then publish. The preview shows exactly what they will see."],
+      ["Good to know", "A viewer can never change your plan. Showing amounts as a percent of net worth hides your real dollar figures. You can stop a share at any time."],
+    ],
+  },
+  viewer: {
+    title: "Shared view",
+    summary: "A read-only picture of a plan that someone shared with you.",
+    sections: [
+      ["What you see", "The owner picked what to show and for how long. You cannot change anything here."],
+      ["If it is gone", "The share may have ended or been stopped. Ask the owner to share it again."],
+    ],
+  },
+  admin: {
+    title: "Remote users",
+    summary: "Add the people who may sign in from outside this computer, and control what each one can open.",
+    sections: [
+      ["Adding a person", "Create the account, then give the person the setup code so they can link their phone."],
+      ["Keeping it safe", "Turn off an account the moment it is no longer needed. Local sign-ins on this computer are managed in the Admin app instead."],
+    ],
+  },
+};
+
+export const GATEWAY_GLOSSARY = {
+  "Two-factor sign-in": "Signing in with your password plus a code from your phone.",
+  "Authenticator app": "A phone app that shows a new six-digit code every 30 seconds.",
+  "Shared view": "A read-only page of your plan that you let someone else see.",
+};
+
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function helpHtml(entry, glossary) {
@@ -60,9 +118,16 @@ const CSS = `.rp-help-btn{font:600 14px/20px var(--font-sans);border:1px solid v
 // host: where the Help button goes; currentKey(): which entry to show.
 export function mountHelpPanel(doc, host, entries, glossary, currentKey) {
   if (!doc || !host || doc.getElementById("rpHelpPanel")) return null;
-  const style = doc.createElement("style");
-  style.textContent = CSS;
-  doc.head.appendChild(style);
+  const Sheet = doc.defaultView && doc.defaultView.CSSStyleSheet;
+  if (Sheet && "adoptedStyleSheets" in doc) {  // a constructed sheet is not inline style, so a strict CSP allows it (gateway)
+    const sheet = new Sheet();
+    sheet.replaceSync(CSS);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+  } else {
+    const style = doc.createElement("style");
+    style.textContent = CSS;
+    doc.head.appendChild(style);
+  }
   const btn = doc.createElement("button");
   btn.type = "button";
   btn.className = "rp-help-btn";
@@ -101,4 +166,7 @@ export function mountHelpPanel(doc, host, entries, glossary, currentKey) {
 if (typeof document !== "undefined" && document.querySelector && document.querySelector(".title-row #moneyToggle")) {
   const current = () => document.querySelector('[data-view][aria-pressed="true"]')?.getAttribute("data-view") || "trends";
   mountHelpPanel(document, document.querySelector(".title-row"), INSIGHTS_HELP, INSIGHTS_GLOSSARY, current);
+} else if (typeof document !== "undefined" && document.querySelector && document.body
+           && GATEWAY_HELP[document.body.dataset.page] && document.querySelector("header.top")) {
+  mountHelpPanel(document, document.querySelector("header.top"), GATEWAY_HELP, GATEWAY_GLOSSARY, () => document.body.dataset.page);
 }

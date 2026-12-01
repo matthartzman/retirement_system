@@ -103,5 +103,5 @@ export async function ciVerify(account, verified) {
   try { await api("/api/cash/verify-account", { method: "POST", body: JSON.stringify({ account, verified }) }); await ciLoad(); } catch (e) { ciError = e.message; ciPaint(); }
 }
 export function ciSortBy(key) { ciSort = { key, dir: ciSort.key === key ? -ciSort.dir : 1 }; ciPaint(); }
-Object.assign(window, { renderCashInvestment, ciHtml, ciLoad, ciShowLedger, ciSortBy, ciCloseYear, ciReopenYear, ciVerify, ciMarkRollover });
+Object.assign(window, { renderCashInvestment, ciHtml, ciLoad, ciShowLedger, ciCloseYear, ciReopenYear, ciVerify, ciMarkRollover });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { ciCloseYear, ciMarkRollover, ciReopenYear, ciShowLedger, ciSortBy, ciVerify });

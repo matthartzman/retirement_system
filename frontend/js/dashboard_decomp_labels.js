@@ -183,7 +183,7 @@ export function humanLabel(label, row) {
   if (row && row.section === "Income Streams" && norm(row.label) === "initial_guaranteed_income_payment")
     return "Monthly Payment (Gross)";
   if (row && row.section === "Income Streams" && norm(row.label) === "net_monthly_payment")
-    return "Monthly Payment (Net, After Withholding)";
+    return "Monthly Payment (Net)";
   if (row && row.section === "Housing" && norm(row.label) === "hoa_pct")
     return "HOA Fee %";
   if (row && row.section === "Housing" && norm(row.label) === "hoa_annual")
@@ -197,7 +197,7 @@ export function humanLabel(label, row) {
   if (row && row.section === "Housing" && norm(row.label) === "mortgage_rate_pct") return "Mortgage Rate";
   // Note Receivable installment-sale inputs (Form 8949 figures; src/note_installment_tax.py).
   const _p = /^(st|lt)_(proceeds|basis)$/.exec(row && row.section === "Note Receivable" ? norm(row.label) : "");
-  if (_p) return `${_p[1] === "st" ? "Short" : "Long"}-term ${_p[2]} per payment (8949 Part ${_p[1] === "st" ? "I" : "II"})`;
+  if (_p) return `${_p[1] === "st" ? "Short" : "Long"}-term ${_p[2]} (8949 Part ${_p[1] === "st" ? "I" : "II"})`;
   if (row && row.section === "Housing" && norm(row.label) === "down_payment")
     return "Down Payment";
   if (row && row.section === "Housing" && norm(row.label) === "bedrooms")
@@ -287,6 +287,8 @@ export function humanLabel(label, row) {
   if (row && norm(row.label) === "inflation_general")
     return "General CPI Inflation";
   if (row && norm(row.label) === "mc_engine_mode") return "Monte Carlo Engine";
+  if (row && norm(row.label) === "mc_home_equity_access_lag_years") return "Home Equity Lag (Years)";
+  if (row && norm(row.label) === "ytd_remainder_earned_income_override") return "Rest-of-Year Earned Income";
   if (row && norm(row.label) === "monthly_pia_at_fra_today_dollars")
     return "Monthly at FRA";
   if (row && /^ss_benefit_age_(\d+)$/.test(String(row.label || "")))
@@ -481,7 +483,7 @@ export function friendlyGroup(r) {
   );
 }
 Object.assign(window, {
-  acronymDefinitionsHtml, escapeRegExp, formatAcronyms, friendlyGroup,
+  acronymDefinitionsHtml, formatAcronyms, friendlyGroup,
   humanLabel, titleWord, translatePersonPlaceholders,
 });
 Object.defineProperty(window, "ACRONYMS", { get: () => ACRONYMS, configurable: true });

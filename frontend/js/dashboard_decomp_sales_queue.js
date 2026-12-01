@@ -201,8 +201,7 @@ export function sqConfirm() {
 export const sqUndo = (id) => sqPost(id, "undo", null, "Confirmation undone; the sale is waiting again and the lots are restored.");
 export const sqDismiss = (reason) => sqPost(sqPanel.candidate.candidate_id, "dismiss", { reason }, "Sale dismissed.");
 Object.assign(window, {
-  renderSalesQueue, loadSalesQueue, sqSummary, sqOpen, sqReload, sqSetAlloc, sqSetClass, sqFill, sqConfirm, sqUndo, sqDismiss,
-  sqYearChanged, sqHistoryRecord, sqHistoryDismiss, sqHistoryUnhide, sqToggleHidden, sqLoadHistory, sqHistoryHtml,
+  renderSalesQueue, loadSalesQueue, sqSummary, sqOpen, sqReload, sqFill, sqConfirm, sqUndo, sqYearChanged, sqHistoryDismiss, sqHistoryUnhide, sqLoadHistory, sqHistoryHtml,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { sqConfirm, sqDismiss, sqFill, sqHistoryDismiss, sqHistoryRecord, sqHistoryUnhide,
   sqOpen, sqReload, sqSetAlloc, sqSetClass, sqToggleHidden, sqUndo });

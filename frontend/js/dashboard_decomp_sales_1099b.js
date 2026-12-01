@@ -202,9 +202,9 @@ export function bbExportCsv() {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 Object.assign(window, {
-  bbSummary, bbCanApply, bbMarkViewed, bbStateText,
-  bbSuggestionsHtml, bbReportRowHtml, bbTotalsHtml, bbReportHtml, bbWashHtml, bbControlHtml, bbChangesHtml, bbPreviewHtml, renderSalesBroker1099b, bbLoadAccounts,
-  bbSetBroker, bbSetAccount, bbSetStatement, bbSetState, s1099bAutoOpen, bbFileChosen, bbPreviewStatement, bbApply, bbExportCsv,
+  bbCanApply, bbMarkViewed, bbStateText,
+  bbReportRowHtml, bbTotalsHtml, bbReportHtml, bbWashHtml, bbPreviewHtml, renderSalesBroker1099b, bbLoadAccounts,
+  bbSetBroker, bbSetAccount, bbSetStatement, bbSetState, s1099bAutoOpen, bbPreviewStatement, bbApply, bbExportCsv,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { bbApply, bbExportCsv, bbFileChosen, bbMarkViewed, bbPreviewStatement, bbSetAccount,
   bbSetBroker });

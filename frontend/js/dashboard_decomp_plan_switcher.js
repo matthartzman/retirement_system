@@ -150,7 +150,6 @@ export async function openManagePlans() {
 
 Object.assign(window, {
   planSwitcherHtml,
-  renderPlanSwitcher,
   refreshPlanSwitcher,
   switchPlanFromSelect,
   openManagePlans,

@@ -245,8 +245,7 @@ Object.assign(window, {
   commitYtdExistingValue, loadYtdStatus, markBuildStale, markYtdAccountsDirty,
   markYtdTransactionsDirty, renderYtdAccounts, setYtdDirtyButtonStates, updateYtdAccount,
   updateYtdTxn, ytdAmountIsNegative, ytdDatalistId, ytdExistingDatalistsHtml, ytdExistingValues,
-  ytdHasExistingValues, ytdOpenExistingList, ytdRawMoney, ytdRestoreExistingList,
-  ytdSelectFieldHtml, ytdTransactionAccounts, ytdTxnMoneyDisplay,
+  ytdHasExistingValues, ytdRawMoney, ytdSelectFieldHtml, ytdTxnMoneyDisplay,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { commitYtdExistingValue, updateYtdAccount, updateYtdTxn, ytdOpenExistingList,
   ytdRestoreExistingList });

@@ -228,16 +228,10 @@ function taxInsertCard() {
 window.RPHooks?.after("renderMain", taxInsertCard, 10);
 
 Object.assign(window, {
-  taxAssumptionsEdit,
-  taxAssumptionsReset,
-  taxAssumptionsResetAll,
-  taxAssumptionsSave,
   taxChangedOverrides,
   taxEffectiveText,
   taxAssumptionsCardHtml,
-  taxLawHtml,
   taxScenarioRowsHtml,
-  taxMoney,
   taxOverrideText,
   taxPct,
 });

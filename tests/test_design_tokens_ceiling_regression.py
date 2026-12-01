@@ -14,20 +14,29 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = ROOT / "frontend" / "shared" / "tokens.css"
-HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+HEX = re.compile(r"(?<!&)#[0-9a-fA-F]{3,8}\b")  # not an HTML entity such as &#215;
+# Comments are not colours: "#330"-style item numbers in JS comments matched the pattern and filled the count.
+JS_COMMENTS = re.compile(r"/\*.*?\*/|(?<![:\w\"'`/\\])//[^\n]*", re.S)
 SMALL_TEXT = re.compile(r"font-size:\s*(?:[0-9]|10(?:\.\d+)?)px")
 
 # Measured 2026-11-29 after the W2-04 replacement pass (before: planner CSS 635, planner JS 219,
 # inline style= 116, other apps 217). 2026-11-30: planner JS 219 -> 216 (the deleted fieldGuidance branches
 # carried three "#219"-style ticket references the pattern counted).
+# 2026-11-30 (Wave 5 item 15): planner JS 216 -> 8. The count now skips JS comments and HTML entities (208 were
+# "#330"-style item numbers and "&#215;" entities), and the remaining stroke and banner colours became tokens; the
+# 8 left are the colour-blind-safe chart palette in reports_ui.js. Inline style= 116 -> 102 (utility classes
+# .field-row-inline, .empty-cell, .u-nowrap in dashboard.css, and colours .small already gives).
 PLANNER_CSS_HEX_CEILING = 46
-PLANNER_JS_HEX_CEILING = 216
-PLANNER_JS_INLINE_STYLE_CEILING = 116
+PLANNER_JS_HEX_CEILING = 8
+PLANNER_JS_INLINE_STYLE_CEILING = 102
 OTHER_APPS_HEX_CEILING = 99
 
 
 def _hexes(paths) -> int:
-    return sum(len([h for h in HEX.findall(p.read_text(encoding="utf-8")) if len(h) in (4, 5, 7, 9)]) for p in paths)
+    def text(p):
+        t = p.read_text(encoding="utf-8")
+        return JS_COMMENTS.sub("", t) if p.suffix == ".js" else t
+    return sum(len([h for h in HEX.findall(text(p)) if len(h) in (4, 5, 7, 9)]) for p in paths)
 
 
 def _files(*folder_patterns):

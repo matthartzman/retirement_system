@@ -657,8 +657,8 @@ def _plan_recovery_seed_rows(root) -> list[dict]:
 def _taxonomy_rows(root=None, include_deleted: bool = True) -> list[dict]:
     """Return normalized taxonomy rows of the plan's ``spending_taxonomy`` table.
 
-    The legacy section/subsection/label/value file layout is converted once by conversion
-    step C4b (``legacy_conversion.steps.c4b_spending``)."""
+    The legacy section/subsection/label/value file layout was converted once by the one-time
+    legacy converter (removed in Wave 5)."""
     out: list[dict] = []
     for row in _plan_spending_rows(root, "taxonomy"):
         tt = _normalize_tracking_type(row.get("tracking_type"))

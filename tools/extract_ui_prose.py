@@ -48,7 +48,6 @@ MODULE_STEPS = {
     "dashboard_decomp_estate_insurance.js": "estate",
     "dashboard_decomp_tax_assumptions.js": "taxes",
     "dashboard_decomp_roth_guardrails.js": "roth_conversion",
-    "dashboard_decomp_conversion.js": "roth_conversion",
     "dashboard_decomp_monarch_reconciliation.js": "ytd_transactions",
     "dashboard_decomp_monarch_autoupdate.js": "ytd_transactions",
     "dashboard_decomp_ytd_and_plan_folder_io.js": "ytd_transactions",

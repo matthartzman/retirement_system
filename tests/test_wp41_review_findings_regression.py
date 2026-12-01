@@ -20,7 +20,6 @@ from src.csv_exchange import (
     read_plan_csv_set,
     write_plan_rows,
 )
-from src.legacy_conversion.steps import c3_plan_rows as c3
 from src.plan_data_migration import migrate_sectioned_data
 from src.stores import PlanStore
 from tests import plan_fixture as pf
@@ -96,33 +95,6 @@ def test_writers_collapse_too(store):
 
 
 # --------------------------------------------------------------------------- 2
-def test_c3_is_last_wins_for_two_legacy_rows_of_one_key(store, tmp_path):
-    folder = _folder(tmp_path, client_data=HEADER + "Household,,husband_name,First,,\n"
-                                                    "Household,,wife_name,W,,\n"
-                                                    "Household,,husband_name,Last,,\n")
-    report = c3.run(folder, store)
-    view = store.sectioned_data()
-    assert view["Household"][""]["member_1_name"] == "Last"
-    assert view == _old_view(folder)
-    assert [r["label"] for r in store.rows("Household")] == ["member_1_name", "member_2_name"]
-    assert report.rows_written == 2
-
-
-def test_c3_current_key_still_wins_over_legacy_rows(store, tmp_path):
-    folder = _folder(tmp_path, client_data=HEADER + "Household,,husband_name,Old,,\n"
-                                                    "Household,,member_1_name,Current,,\n"
-                                                    "Household,,husband_name,Older,,\n")
-    c3.run(folder, store)
-    assert store.sectioned_data()["Household"][""] == {"member_1_name": "Current"}
-    assert store.sectioned_data() == _old_view(folder)
-
-
-def test_convert_rows_collapses_before_renaming():
-    rows = parse_plan_csv(HEADER + "Household,,husband_name,1,,\nHousehold,,husband_name,2,,\n", "client_household.csv").rows
-    out, _, _ = c3.convert_rows(rows)
-    assert [(r.label, r.value) for r in out] == [("member_1_name", "2")]
-
-
 # --------------------------------------------------------------------------- 3
 @pytest.mark.parametrize("header", [
     "label,section,subsection,value,units,notes",            # reordered columns
@@ -184,13 +156,11 @@ def test_one_source_for_the_year_label_and_retired_label_rules():
     from src.csv_exchange import plan_csv
     assert plan_csv.canonical_label is plan_label_rules.canonical_label
     assert data_io._normalize_label is plan_label_rules.canonical_label
-    for name in ("data_io.py", "config_backend.py", "csv_exchange/plan_csv.py", "active_plan.py",
-                 "legacy_conversion/steps/c3_plan_rows.py"):
+    for name in ("data_io.py", "config_backend.py", "csv_exchange/plan_csv.py", "active_plan.py"):
         text = (SRC / name).read_text(encoding="utf-8")
         assert "annual_spending_\\d" not in text, f"{name} carries its own year-label table"
         assert "current_home_value" not in text, f"{name} carries its own retired-label set"
     assert not hasattr(active_plan, "RETIRED_SCENARIO_HOME_LABELS")
-    assert not hasattr(c3, "RETIRED_SCENARIO_HOME_LABELS")
 
 
 def test_canonical_label_behaviour_is_unchanged():

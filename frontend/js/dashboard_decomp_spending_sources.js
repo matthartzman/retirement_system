@@ -140,8 +140,6 @@ Object.assign(window, {
   rowIsHousingCost,
   rowIsSpendingSourceRow,
   housingCostGroupsHtml,
-  wellnessGroupsHtml,
-  travelGroupsHtml,
   spendingSourceHeadHtml,
   spendingSourceTailHtml,
 });

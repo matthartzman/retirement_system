@@ -178,5 +178,5 @@ export function renderHoldingsTree(rows, labelOf) {
     + `<tr class="ht-total"><td><b>Total</b></td><td class="ht-num">${esc(htShares(tree.total.shares))}</td><td class="ht-num"></td><td class="ht-num">${esc(htMoney(tree.total.basis))}</td><td class="ht-num">${esc(htMoney(tree.total.value))}</td>${htGainCell(tree.total.gain, tree.total.unpriced)}<td class="ht-num">100.0%</td></tr>`
     + `</tbody></table></div></div>`;
 }
-Object.assign(window, { renderHoldingsTree, toggleHoldingsTreeDim, stepHoldingsTreeDim, toggleHoldingsTreeNode, setHoldingsTreeAll, loadHoldingsClasses });
+Object.assign(window, { renderHoldingsTree });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setHoldingsTreeAll, stepHoldingsTreeDim, toggleHoldingsTreeDim, toggleHoldingsTreeNode });

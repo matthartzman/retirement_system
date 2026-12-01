@@ -98,13 +98,9 @@ arrive over a real socket or an in-process test client.
 
 #### 3.3 Route registration and module structure
 
-Routes are registered as decorator side effects at import time. `src/server/
-__init__.py` imports one route module per domain (system review 2026-11-28, R1128-ARC-02): `base_routes`
-(app shell), `workbook_routes` (build and results), `runtime_routes`, `holdings_routes`, `pricing_routes`,
-`plan_routes` (plan files, backups, Monarch auto-update, demo plan, snapshots), `plan_config_routes`,
-`rental_routes`, `strategy_asset_routes`, `housing_routes`, `ytd_routes`, `sales_routes`, `cash_routes`,
-`reconcile_routes`, `spending_routes`, `plans_registry_routes`, `import_export_routes`, `admin_routes` and
-`monarch_routes`. The import order is the dispatch order (the first registered rule matching a path wins).
+Routes are registered as decorator side effects at import time. `src/server/__init__.py` imports one route
+module per domain (system review 2026-11-28, R1128-ARC-02); its import list is the inventory, and the import
+order is the dispatch order (the first registered rule matching a path wins).
 Each module imports the names it uses explicitly from `app_core` and from `route_helpers.py` (helpers shared
 by several domains: the JSON-body reader, server-path guards, the YTD and sales service accessors). Every
 route file stays under 800 lines (`tests/test_route_registry_contract.py`).
@@ -121,20 +117,14 @@ CSV-write switch (`csv_write_gate.py` refuses the write methods of `PLAN_WRITE` 
 deliberately HTTP-framework-agnostic: they take plain dicts/paths/callables
 and return `(payload, status)` tuples. The route layer owns permission
 checks, request parsing, and JSON serialization; services own everything
-else. Current service modules: `base_service`, `admin_service`,
-`build_service`, `build_job_service`, `blank_plan_service`, `config_service`,
-`conversion_service`, `demo_plan_service`, `holdings_service`,
-`plan_file_service`, `plan_forms_service`, `plan_tier_service`,
-`portfolio_service`, `pricing_service`, `rental_service`, `report_service`, `secret_service`,
-`spending_service`, `strategy_asset_service`, `ytd_service`.
+else. The service modules are the files in `src/server_services/` (the architecture diagram,
+`documentation/reference/SYSTEM_ARCHITECTURE_DIAGRAM.md`, shows which routes import which).
 
 #### 3.4 Route groups
 
 The route inventory is not repeated here, because a hand-kept table drifts.
 `src/server/route_manifest.py` (`ROUTE_MODULES`, generated) lists every route by the domain of the module
-that declares it (build_results, app_shell, runtime, holdings, pricing, plan_files, plan_config, rental,
-strategy_assets, housing, ytd, sales, cash, reconcile, spending, plan_registry, import_export, admin,
-monarch_upload), and `documentation/reference/API_ROUTES.md` adds each route's write class and remote
+that declares it, and `documentation/reference/API_ROUTES.md` adds each route's write class and remote
 decision; Part C documents the curated subset of stable contracts. Each group is served by its route module
 (section 3.3) and delegates to the matching `src/server_services/*_service.py` module
 (for example the build routes to `build_service.py`, `build_job_service.py` and
@@ -311,9 +301,9 @@ The system is three separate loopback processes that share one account store. De
    result snapshots, build events, price history, pricing freezes and
    `local_settings`. It backs the file up first, checks that every row arrived, and
    records the move in the `app.db` setting `legacy_store_migration`. Its
-   `client_files` table (the old flat-dataset text) is read only by the
-   one-time converter (`src/legacy_conversion`, WP10). The owner removes the
-   file by hand (`OPERATIONS_RUNBOOK.md` section 5, Part 3).
+   `client_files` table (the old flat-dataset text) is no longer read: the
+   one-time converter (WP10) was removed on 2026-11-30. The owner removes the
+   file by hand (`OPERATIONS_RUNBOOK.md` section 5).
 3. **`input/`** — not a data store. The sectioned CSV set (`client_data.csv`
    and its part files), the flat-dataset CSV files and `system_config.csv` are
    no longer read or written at runtime. CSV enters and leaves only through
@@ -433,10 +423,9 @@ and takes the last occurrence's value, units and notes. A `#` comment directly
 above a data row is appended to that row's notes; an opening comment block and
 `====` lines are dropped and counted. Rows do not record the old part file they
 came from; for export `csv_exchange.part_file_for_section()` gives a section's
-primary file. Conversion step C3 (`src/legacy_conversion/steps/c3_plan_rows.py`)
-does this import for an old workspace, then applies the `plan_data_migration`
-renames, drops retired labels and writes the marker
-`plan_meta['legacy_conversion.c3']` (see `OPERATIONS_RUNBOOK.md`).
+primary file. The one-time converter (removed 2026-11-30) ran this import for an
+old workspace and applied the `plan_data_migration` renames; a plan it converted
+carries the marker `plan_meta['legacy_conversion.c3']`.
 
 **Settings, switches and tier are ordinary rows.**
 
@@ -473,7 +462,7 @@ Optional Functions. Sections split across files are merged in the plan rows.
 
 Tests: `tests/test_plan_rows_fixture_equivalence_regression.py` (the key
 invariant), `test_csv_exchange_plan_csv_unit.py`,
-`test_plan_rows_feature_storage_unit.py`, `test_legacy_conversion_c3_unit.py`,
+`test_plan_rows_feature_storage_unit.py`,
 `test_stores_plan_store_unit.py`. `tests/plan_fixture.make_plan` builds a plan
 file for a test workspace.
 
@@ -754,7 +743,7 @@ Since the 2026-11-28 system review (Wave 2):
   fields and can be switched off from the help pane.
 - **Notices (Wave 6).** Every transient notice sits behind one chip in the header row
   (`frontend/js/notice_tray.js`, `css/header_notices.css`): messages and toasts (`#actionMessage`), the
-  save-error summary, the one-time conversion notice and the plan state ("Unsaved edits", "Reports may be
+  save-error summary and the plan state ("Unsaved edits", "Reports may be
   stale", "Reports current"). The chip shows the most important one with "+n more"; its panel is an overlay
   under the header, so no notice moves the page. Errors open the panel once; "Snooze notices for 1 hour"
   quiets the rest. Page-specific guidance inside a step (for example the yearly tax-value check) stays
@@ -787,14 +776,15 @@ Since the 2026-11-28 system review (Wave 2):
 This is not a bundler-based SPA. Dozens of `dashboard_decomp_*.js` files plus
 `dashboard.js` itself (several thousand lines) are loaded as a mix of classic
 `<script>` and ES `type="module"` tags. `dashboard.js` remains the core: it
-owns the `STEPS` catalog (32 guided steps with id/group/title/help), the
+owns the `STEPS` catalog (the guided steps with id/group/title/help; `documentation/reference/FEATURE_CATALOG.md`
+lists them), the
 large `renderMain()` string-template switch, and dozens of module-level `let`
 globals (`rows`, `activeStep`, `planLoaded`, `holdingsChanged`, etc.). Each
 `dashboard_decomp_*` file is a mechanically extracted slice of that
 monolith — each carries a header comment naming exactly which `dashboard.js`
 globals it still reaches back into via `window.*` bridging, and most also
-`Object.assign(window, {...})` their own exports for callers that still use bare globals (1,672 names
-on 2026-11-29, a falling ceiling in `tests/test_inline_handler_dispatch_regression.py`). Markup no longer
+`Object.assign(window, {...})` their own exports for callers in other files that still use bare globals (a
+falling ceiling, `WINDOW_GLOBALS_CEILING` in `tests/test_inline_handler_dispatch_regression.py`). Markup no longer
 needs them: it reaches actions through the action registry (7.1).
 
 A handful of files are genuine, independent modules rather than extracted
@@ -843,8 +833,8 @@ with a get+set `window` accessor only as a node-test stubbing seam
 (`tools/js_codemod/census.mjs`, `SETTABLE_TEST_SEAMS`); no production code
 assigns them.
 
-**Bundling decision: not now.** `frontend/index.html` loads 87 module scripts
-with window-global coupling. Script and style URLs carry no hand-bumped `?v=`: the planner server sends
+**Bundling decision: not now.** `frontend/index.html` loads several dozen module scripts (the count and order
+are frozen in `tests/frontend/wi015_script_order_wrapper_guard.test.mjs`) with window-global coupling. Script and style URLs carry no hand-bumped `?v=`: the planner server sends
 `/frontend/` files with `Cache-Control: no-store`, and the PyInstaller spec bundles copies of the pages whose
 local references end in `?v=<content hash>` (`tools/stamp_asset_urls.py`, W3-04) for the desktop exe, which
 loads `index.html` from disk. Rows `ETag`: not added; nothing shows remote use is slow (W3-04). A bundler (for example
@@ -2111,18 +2101,10 @@ Ownership:
 
 The strategy/assets routes remain URL-compatible, but route handlers now delegate request-independent validation and Plan Data row manipulation to `src/server_services/strategy_asset_service.py`.
 
-Service-owned route families:
-- `/api/large-discretionary-expenses`
-- `/api/forced-roth-conversions`
-- `/api/liquidity-buffers`
-- `/api/other-asset/add` and `/api/other-asset/delete`
-- `/api/education-529/add`
-- `/api/estate-state-options` and `/api/estate-state/add`
-- `/api/trust-account/add`
-- `/api/insurance-policy/add` and `/api/insurance-policy/delete`
-- `/api/capital-market/assumptions`, `/api/capital-market/correlations` and `/api/capital-market/real-loss-curves` (plan override rows: body `{"rows": [...]}`, validated; `400` without rows or with invalid rows (`errors`), `410` for a CSV body)
-- `/api/housing/seed`
-- `/api/wellness/seed` route for healthcare OOP seed rows
+The service-owned routes are the `strategy_assets` domain in `documentation/reference/API_ROUTES.md`
+(generated). One contract worth stating: `/api/capital-market/assumptions`, `/api/capital-market/correlations`
+and `/api/capital-market/real-loss-curves` take plan override rows (body `{"rows": [...]}`, validated) and answer
+`400` without rows or with invalid rows (`errors`) and `410` for a CSV body.
 
 Ownership:
 - HTTP permissions, request extraction, and JSON serialization remain in `strategy_asset_routes.py` (`/api/housing/seed` in `housing_routes.py`); CSV-write gating is each route's `writes=` declaration (§3.3).

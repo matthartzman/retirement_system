@@ -213,6 +213,6 @@ export function reportSaveFailure(e) {
   }
 }
 Object.assign(window, {
-  reportSaveFailure, clearFieldSaveError, clearSaveValidationErrors, goToInvalidField, markSaveValidationErrors, renderSaveErrorSummary, resolveSaveErrors, rowIndexesForSaveErrors,
+  reportSaveFailure, clearFieldSaveError, clearSaveValidationErrors, goToInvalidField, markSaveValidationErrors, rowIndexesForSaveErrors,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { goToInvalidField });

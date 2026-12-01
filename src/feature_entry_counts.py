@@ -1,7 +1,7 @@
 """How much data the plan holds behind a feature switch (ARC-002 / W2-07).
 
-Pure rules over a plan store, moved out of ``server_services.plan_tier_service`` so the one-time
-legacy converter (``legacy_conversion.steps.t8_tier_mapping``) no longer imports a server service.
+Pure rules over a plan store, moved out of ``server_services.plan_tier_service`` (the one-time
+legacy converter, since removed, read them without importing a server service).
 ``plan_tier_service`` re-exports both names.
 """
 from __future__ import annotations

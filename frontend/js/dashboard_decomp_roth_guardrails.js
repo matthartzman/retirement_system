@@ -420,15 +420,12 @@ try {
 window.RPHooks?.after("renderMain", rgInsert, 20);
 
 Object.assign(window, {
-  rgMoney,
   rgRankRows,
   rgLiveOff,
   rgWhatIf,
   rgDesc,
   rothGuardrailPanelHtml,
-  rothGuardrailSetYear,
-  rothGuardrailAuto,
-});
+  });
 export function showRangePercent(el) { el.nextElementSibling.textContent = el.value + "%"; }
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { rothGuardrailAuto, rothGuardrailSetYear, showRangePercent,
   renderMain: (...a) => window.renderMain(...a) });

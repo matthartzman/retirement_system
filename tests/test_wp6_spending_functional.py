@@ -1,5 +1,5 @@
 """WP6.3a/b: the spending taxonomy, aliases, budget, budget lines and tier overrides live in
-plan.db tables (``store.spending``); conversion step C4b fills them from the legacy files; the spending readers and writers, the
+plan.db tables (``store.spending``); the spending readers and writers, the
 import preview, the generic plan-data file routes and the at-rest category renames all use the
 active plan's tables, never the workspace files."""
 import csv
@@ -9,7 +9,6 @@ import pytest
 
 from src import spending_tracker as st
 from src.csv_exchange import dataset_csv_text
-from src.legacy_conversion.steps import c4b_spending
 from src.stores import PlanStore
 from tests.plan_fixture import fixture_dir, make_plan, plan_dataset_rows, write_plan_dataset
 
@@ -33,88 +32,6 @@ def ws(tmp_path, monkeypatch):
     monkeypatch.delenv("RETIREMENT_SYSTEM_PLAN_DB", raising=False)
     monkeypatch.delenv("RETIREMENT_SYSTEM_BASE_DIR", raising=False)
     return plan
-
-
-# ----------------------------------------------------------------------- conversion C4b
-def test_c4b_converts_the_fixture_files_cell_for_cell_and_is_idempotent(tmp_path):
-    src = fixture_dir("sample_frozen")
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4b_spending.run(src, store)
-        assert not report.skipped and not report.legacy_taxonomy_layout and not report.aliases_ignored
-        for name, file in c4b_spending.FILES.items():
-            if not (src / file).is_file():  # the fixture carries no tier overrides file
-                assert name not in report.rows_written and store.spending.dataset(name).count() == 0
-                continue
-            want = _csv_rows(src / file)
-            repo = store.spending.dataset(name)
-            assert repo.count() == len(want) == report.rows_written[name]
-            got = list(csv.DictReader(io.StringIO(dataset_csv_text(repo))))
-            assert [{k: r[k] for k in w} for r, w in zip(got, want)] == want
-        assert store.get_meta(c4b_spending.MARKER_KEY)
-        assert store.holdings.count() == 0  # C4a's datasets are not this step's
-        store.spending.aliases.replace_all([])
-        assert c4b_spending.run(src, store).skipped
-        assert store.spending.aliases.count() == 0  # a second run changes nothing
-
-
-def test_c4b_completes_a_plan_converted_by_the_6_3a_version_of_the_step(tmp_path):
-    src = fixture_dir("sample_frozen")
-    (tmp_path / "client_spending_tier_overrides.csv").write_text(
-        "category_id,tier,notes\ngroceries,discretionary,mine\n", encoding="utf-8")
-    for f in ("client_spending_budget.csv", "client_spending_budget_lines.csv"):
-        (tmp_path / f).write_bytes((src / f).read_bytes())
-    with PlanStore.open(tmp_path / "plan.rpx") as store:
-        # What the 6.3a step left: taxonomy and aliases done, the step marker, no dataset markers.
-        store.spending.taxonomy.replace_all([{"tracking_type": "Travel", "group": "Travel", "category_id": "kept"}])
-        store.set_meta(c4b_spending.MARKER_KEY, "rows=taxonomy:1")
-        report = c4b_spending.run(tmp_path, store)
-        assert not report.skipped and set(report.rows_written) == {"budget", "budget_lines", "tier_overrides"}
-        assert [r["category_id"] for r in store.spending.taxonomy.rows()] == ["kept"]  # untouched
-        assert store.spending.tier_overrides.rows() == [{"category_id": "groceries", "tier": "discretionary", "notes": "mine"}]
-        assert store.spending.budget.count() == len(_csv_rows(src / "client_spending_budget.csv"))
-        assert store.get_meta(c4b_spending.MARKER_KEY).startswith("rows=")
-        assert c4b_spending.run(tmp_path, store).skipped  # second run: nothing left to do
-        store.spending.tier_overrides.replace_all([])
-        assert c4b_spending.run(tmp_path, store).skipped and store.spending.tier_overrides.count() == 0
-
-
-def test_c4b_late_conversion_never_overwrites_a_filled_table(tmp_path):
-    (tmp_path / "client_spending_tier_overrides.csv").write_text("category_id,tier,notes\nx,essential,\n", encoding="utf-8")
-    with PlanStore.open(tmp_path / "plan.rpx") as store:
-        store.spending.tier_overrides.replace_all([{"category_id": "y", "tier": "important"}])
-        c4b_spending.run(tmp_path, store)
-        assert [r["category_id"] for r in store.spending.tier_overrides.rows()] == ["y"]
-
-
-def test_c4b_missing_files_leave_tables_empty(tmp_path):
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4b_spending.run(tmp_path / "nothing_here", store)
-        assert report.rows_written == {} and store.spending.taxonomy.count() == 0
-        assert store.get_meta(c4b_spending.MARKER_KEY) == "rows="
-
-
-def test_c4b_converts_the_legacy_taxonomy_layout_as_the_old_reader_read_it(tmp_path):
-    (tmp_path / TAXONOMY).write_text(
-        "section,subsection,label,value,notes\n"
-        "Core Expenses,Food & Dining,groceries,Groceries,weekly\n"
-        "Housing,,mortgage,,\n", encoding="utf-8")
-    with PlanStore.open(tmp_path / "plan.rpx") as store:
-        report = c4b_spending.run(tmp_path, store)
-        assert report.legacy_taxonomy_layout
-        rows = store.spending.taxonomy.rows()
-    assert [(r["tracking_type"], r["group"], r["category_id"], r["label"], r["origin"], r["status"], r["notes"])
-            for r in rows] == [("Core Expenses", "Food & Dining", "groceries", "Groceries", "template", "active", "weekly"),
-                               ("Housing", "", "mortgage", "", "template", "active", "")]
-    flat = st.taxonomy_flat(tmp_path)
-    assert flat["groceries"]["group"] == "Food & Dining" and flat["groceries"]["origin"] == "template"
-    assert flat["mortgage"]["label"] == "mortgage" and flat["mortgage"]["tracking_type"] == "Housing"
-
-
-def test_c4b_ignores_an_aliases_file_the_old_reader_ignored(tmp_path):
-    (tmp_path / ALIASES).write_text("keyword,category_id\nWHOLE FOODS,groceries\n", encoding="utf-8")
-    with PlanStore.open(tmp_path / "plan.rpx") as store:
-        report = c4b_spending.run(tmp_path, store)
-        assert report.aliases_ignored and store.spending.aliases.count() == 0
 
 
 # ------------------------------------------------------------------ readers and writers
@@ -294,26 +211,6 @@ def test_at_rest_category_renames_reach_lines_and_tier_overrides(tmp_path):
 
 
 # ------------------------------------------------------------------ WP6.3c
-def test_c4b_converts_rules_map_group_budget_and_recovery_copies(tmp_path):
-    (tmp_path / "client_spending_rules.csv").write_text("keyword,category_id,match_field,exact,priority\nShell,fuel,merchant,1,60\n", encoding="utf-8")
-    (tmp_path / "spending_category_map.csv").write_text("super_group,group,category,tracking\nExpenses,Auto,Fuel,core\n", encoding="utf-8")
-    (tmp_path / "spending_budget.csv").write_text("group,budget_pct,budget_override,notes\nAuto,5.2,,x\n", encoding="utf-8")
-    (tmp_path / "client_spending_budget.recovery_seed.csv").write_text("kind,key,label,annual_budget\ncategory,fuel,Fuel,100\n", encoding="utf-8")
-    (tmp_path / "client_spending_budget.csv.pre_recovery_backup").write_text("kind,key,label,annual_budget\ncategory,fuel,Fuel,0\n", encoding="utf-8")
-    (tmp_path / "client_spending_budget.csv").write_text("category_id,annual_budget,notes\nfuel,40,a\nfuel,60,b\n", encoding="utf-8")
-    with PlanStore.open(tmp_path / "p.rpx") as store:
-        report = c4b_spending.run(tmp_path, store)
-        assert report.legacy_budget_layout
-        assert store.spending.rules.rows()[0]["keyword"] == "Shell"
-        assert store.spending.category_map.rows()[0]["category"] == "Fuel"
-        assert store.spending.group_budget.rows()[0]["budget_pct"] == "5.2"
-        assert [r["annual_budget"] for r in store.spending.budget.rows()] == ["100"]
-        assert store.spending.recovery_seed()[0]["annual_budget"] == "100"
-        assert store.spending.restore_pre_recovery_copy() == 1
-        assert store.spending.budget.rows()[0]["annual_budget"] == "0"
-        assert c4b_spending.run(tmp_path, store).skipped
-
-
 def test_group_budget_rules_and_map_round_trip_through_the_plan(ws):
     st.save_budget(ws.root, {"Auto": {"budget_pct": 5.2, "budget_override": 0.0, "notes": "n"}})
     assert st.load_budget(ws.root)["Auto"]["budget_pct"] == 5.2

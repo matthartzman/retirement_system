@@ -263,7 +263,6 @@ Object.assign(window, {
   withdrawalAccountOrderEditorHtml,
   withdrawalAccountOrderIsDirty,
   withdrawalOrderDragStart,
-  withdrawalOrderDragOver,
   withdrawalOrderDrop,
   withdrawalOrderDragEnd,
   unifiedBuildChangeSummaryHtml,

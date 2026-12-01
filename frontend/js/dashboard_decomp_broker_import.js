@@ -184,8 +184,7 @@ export async function biRevert(id) {
   if (window.sqReload) window.sqReload();
 }
 Object.assign(window, {
-  biSetYear, biSetShowReverted, biLotsHtml, biOrdersHtml, biPreviewHtml, biImportsHtml, renderBrokerImport, biLoadImports, biFileChosen,
-  biSetAccount, biSetBroker, biSetHintAccount, biHintPickersHtml, biSetMethod, biCurrentMethod, biSetConfirm, biSetHistory, biSortBy, biToggleImports, biPreviewFile, biCommit, biRevert,
+  biPreviewHtml, biImportsHtml, renderBrokerImport, biLoadImports, biSetAccount, biSetBroker, biSetHintAccount, biHintPickersHtml, biSetMethod, biCurrentMethod, biSetConfirm, biSortBy, biToggleImports, biPreviewFile, biCommit, biRevert,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { biCommit, biFileChosen, biPreviewFile, biRevert, biSetAccount, biSetBroker,
   biSetConfirm, biSetHintAccount, biSetHistory, biSetMethod, biSetShowReverted, biSetYear, biSortBy, biToggleImports });

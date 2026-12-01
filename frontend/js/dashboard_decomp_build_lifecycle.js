@@ -387,7 +387,6 @@ Object.assign(window, {
   hideBuildInBackground,
   cancelActiveBuild,
   setActiveBuildJob,
-  showBuildProgress,
   buildWasHiddenByUser,
   resetBuildHidden,
   setBuildRunningChip,

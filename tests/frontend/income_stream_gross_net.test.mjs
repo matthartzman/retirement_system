@@ -36,7 +36,7 @@ describe("labels and help", () => {
 
   test("the payment field says Gross, the new field says Net", () => {
     assert.equal(humanLabel("initial_guaranteed_income_payment", row("initial_guaranteed_income_payment")), "Monthly Payment (Gross)");
-    assert.equal(humanLabel("net_monthly_payment", row("net_monthly_payment")), "Monthly Payment (Net, After Withholding)");
+    assert.equal(humanLabel("net_monthly_payment", row("net_monthly_payment")), "Monthly Payment (Net)");
   });
 
   test("help explains gross drives the plan and net is reference only", () => {

@@ -688,20 +688,8 @@ export function renderLiabilitiesTable() {
 // Every export above is also on window for callers that still use bare globals (W3-02 removes entries as
 // callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
-  OTHER_ASSET_TYPES,
-  otherAssetRows,
-  otherAssetSubsections,
-  otherAssetRow,
-  otherAssetTypeCell,
-  otherAssetInputCell,
-  otherAssetTreatmentCell,
-  renderOtherAssetItemsTable,
   addOtherAssetItem,
   deleteOtherAssetItem,
-  noteReceivableSubsections,
-  noteReceivableRow,
-  renderNoteInterestTable,
-  renderNoteReceivableTable,
   addNoteReceivable,
   deleteNoteReceivable,
   hsaOptimizeVisibleRows,
@@ -713,14 +701,7 @@ Object.assign(window, {
   renderAssetsSpecial,
   addEducation529Section,
   renderHELOCInputsOnOtherPage,
-  LIABILITY_TYPES,
-  LIABILITY_LABELS,
-  LIABILITY_TYPE_FIELDS,
   liabilityFieldsForType,
-  updateLiability,
-  setLiabilityType,
-  addLiability,
-  deleteLiability,
   renderLiabilitiesTable,
 });
 export function updateLiabilityChecked(i, col, on) { updateLiability(i, col, on ? "yes" : "no"); }

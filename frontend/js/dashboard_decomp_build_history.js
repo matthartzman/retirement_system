@@ -204,14 +204,14 @@ export function buildKpiDial(label, value, heatFn, fmtFn) {
     value !== null && value !== undefined && Number.isFinite(Number(value));
   const heat = hasVal ? Math.max(0, Math.min(1, heatFn(Number(value)))) : null;
   const color =
-    heat !== null ? "hsl(" + Math.round(heat * 120) + ",70%,40%)" + "" : "#999";
+    heat !== null ? "hsl(" + Math.round(heat * 120) + ",70%,40%)" + "" : "var(--line-strong)";
   const r = 28,
     circ = Math.round(2 * Math.PI * r);
   const dash = heat !== null ? Math.round((1 - heat) * circ) : circ;
   const svg =
     '<svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="' +
     r +
-    '" fill="none" stroke="#e0e0e0" stroke-width="8"/><circle cx="36" cy="36" r="' +
+    '" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="36" cy="36" r="' +
     r +
     '" fill="none" stroke="' +
     color +
@@ -895,28 +895,18 @@ export function buildImpactSuggestionsHtml(before, after, summary = {}) {
 // callers move to import). The markup reaches actions through the action registry at the end of the file.
 Object.assign(window, {
   saveBuildHistory,
-  shortHash,
   buildHistoryProvenanceHtml,
-  revertToBuildHistoryEntry,
   revertValueForChange,
-  buildKpiDial,
   buildHistoryEntryHtml,
-  deleteBuildHistoryEntry,
   sourceStepForSpecialLabel,
   buildSourceJumpHtml,
-  buildChangeSummaryHtml,
   impactCardHtml,
   openImpactHelp,
   buildImpactCardsHtml,
-  impactDirectionWord,
   buildImpactNarrativeHtml,
   latestBuildImpactHtml,
   mhBool,
-  mhPct,
   mhMoney,
-  mhText,
-  mhOnOff,
-  mhRow,
   modelHeardHtml,
   buildImpactSuggestionsHtml,
 });

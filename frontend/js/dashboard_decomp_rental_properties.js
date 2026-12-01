@@ -584,10 +584,9 @@ export async function rpConvertCreate() {
 Object.assign(window, {
   rentalMoney, rentalPct, rentalParseInput, rentalDisplayValue, rentalFieldVisible, rentalConvertedBasis,
   rentalCleanDraft, rentalSummaryHtml, rentalWarningsHtml, rentalTableHtml, rentalConvertPanelHtml, rentalOffHtml,
-  rentalDetailHtml, renderRentalProperties, loadRentalProperties, setRentalKeptCount, rentalKeptCount,
-  rpOpen, rpAdd, rpTabSet, rpToggleAdvanced, rpDismiss, rpWhy, rpPreviewToggle, rpSetYear, rpSetMagi, rpTurnOn,
-  rpSet, rpSetYm, rpChildSet, rpChildAdd, rpChildDel, rpBack, rpSave, rpDuplicate, rpRemove,
-  rpConvertOpen, rpConvertSet, rpConvertCancel, rpConvertCreate, rpConvertFromHousing,
+  rentalDetailHtml, renderRentalProperties, setRentalKeptCount, rentalKeptCount,
+  rpOpen, rpTabSet, rpToggleAdvanced, rpDuplicate, rpRemove,
+  rpConvertFromHousing,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadRentalProperties, rpAdd, rpBack, rpChildAdd, rpChildDel, rpChildSet,
   rpConvertCancel, rpConvertCreate, rpConvertFromHousing, rpConvertOpen, rpConvertSet, rpDismiss, rpDuplicate, rpOpen, rpPreviewToggle, rpRemove, rpSave,

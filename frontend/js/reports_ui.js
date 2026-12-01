@@ -795,7 +795,7 @@
         (plotX + plotW) +
         '" y2="' +
         y.toFixed(1) +
-        '" stroke="#e8e2d5" stroke-width="1"/>';
+        '" stroke="var(--line)" stroke-width="1"/>';
       svg +=
         '<text x="' +
         (plotX - 6) +
@@ -924,7 +924,7 @@
         (plotX + plotW) +
         '" y2="' +
         y.toFixed(1) +
-        '" stroke="#e8e2d5" stroke-width="1"/>';
+        '" stroke="var(--line)" stroke-width="1"/>';
       svg +=
         '<text x="' +
         (plotX - 6) +
@@ -1060,7 +1060,7 @@
         (plotX + plotW) +
         '" y2="' +
         y.toFixed(1) +
-        '" stroke="#e8e2d5" stroke-width="1"/>';
+        '" stroke="var(--line)" stroke-width="1"/>';
       svg +=
         '<text x="' +
         (plotX - 6) +
@@ -1154,7 +1154,7 @@
             p.y.toFixed(1) +
             '" r="7" fill="' +
             color +
-            '" stroke="#fff" stroke-width="1.5"><title>' +
+            '" stroke="var(--surface)" stroke-width="1.5"><title>' +
             esc(s.label) +
             "</title></circle>";
         });

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const { INSIGHTS_HELP, INSIGHTS_GLOSSARY, helpHtml } = await import("../../frontend/shared/app_help.js");
+const { INSIGHTS_HELP, INSIGHTS_GLOSSARY, GATEWAY_HELP, GATEWAY_GLOSSARY, helpHtml } = await import("../../frontend/shared/app_help.js");
 
 function adminHelp() {
   const src = fs.readFileSync(new URL("../../admin_app/frontend/admin.js", import.meta.url), "utf8");
@@ -36,6 +36,11 @@ function texts() {
     e.sections.forEach(([h, p], i) => (out[`insights:${k}.${i}`] = p));
   }
   for (const [t, d] of Object.entries(INSIGHTS_GLOSSARY)) out[`insights:glossary.${t}`] = d;
+  for (const [k, e] of Object.entries(GATEWAY_HELP)) {
+    out[`gateway:${k}.summary`] = e.summary;
+    e.sections.forEach(([h, p], i) => (out[`gateway:${k}.${i}`] = p));
+  }
+  for (const [t, d] of Object.entries(GATEWAY_GLOSSARY)) out[`gateway:glossary.${t}`] = d;
   for (const [k, e] of Object.entries(adminHelp())) for (const s of ["purpose", "impact", "consider"]) if (e[s]) out[`admin:${k}.${s}`] = e[s];
   return out;
 }
@@ -43,6 +48,16 @@ function texts() {
 test("every Insights view and Admin area has help", () => {
   assert.deepEqual(Object.keys(INSIGHTS_HELP).sort(), ["live", "projections", "trends"]);
   assert.ok(Object.keys(adminHelp()).length >= 11);
+});
+
+test("every gateway page has help and loads the shared panel", () => {
+  const pages = fs.readdirSync(new URL("../../src/gateway/pages/", import.meta.url)).filter((f) => f.endsWith(".html"));
+  for (const page of pages) {
+    const html = fs.readFileSync(new URL(`../../src/gateway/pages/${page}`, import.meta.url), "utf8");
+    const key = (html.match(/<body data-page="([^"]+)"/) || [])[1];
+    assert.ok(GATEWAY_HELP[key], `${page}: no help for data-page "${key}"`);
+    assert.match(html, /<script type="module" src="\/gateway\/static\/app_help\.js"><\/script>/, page);
+  }
 });
 
 test("help reads at grade 8 or below", () => {

@@ -198,7 +198,7 @@ export function showTaxonomyAddForm() {
     )
     .join("");
   form.style.display = "block";
-  form.innerHTML = `<div class="taxonomy-add-inner" style="padding:12px;border:1px solid var(--line);border-radius:6px;margin:12px 0"><h4>Add Custom Category</h4><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Tracking Type</label><select id="taxAddType" data-on-change="updateTaxAddGroups()">${typeOpts}</select></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Group</label><select id="taxAddGroup"></select><span class="small" style="margin-left:8px">or new: <input id="taxAddNewGroup" placeholder="New group name" style="width:160px"></span></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Category key</label><input id="taxAddId" placeholder="e.g. my_category (lowercase_underscores)" style="width:220px" data-on-input="taxonomyIdInput(this)"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Label</label><input id="taxAddLabel" placeholder="Display name" style="width:220px"></div><div class="field-row" style="display:flex;gap:12px;align-items:center;margin:6px 0"><label style="width:120px">Notes</label><input id="taxAddNotes" placeholder="Optional description" style="width:220px"></div><div class="table-actions"><button class="btn primary" data-on-click="submitAddTaxonomy()">Add Category</button><button class="btn" data-on-click="hideElement('taxonomyAddForm')">Cancel</button></div></div>`;
+  form.innerHTML = `<div class="taxonomy-add-inner" style="padding:12px;border:1px solid var(--line);border-radius:6px;margin:12px 0"><h4>Add Custom Category</h4><div class="field-row field-row-inline"><label style="width:120px">Tracking Type</label><select id="taxAddType" data-on-change="updateTaxAddGroups()">${typeOpts}</select></div><div class="field-row field-row-inline"><label style="width:120px">Group</label><select id="taxAddGroup"></select><span class="small" style="margin-left:8px">or new: <input id="taxAddNewGroup" placeholder="New group name" style="width:160px"></span></div><div class="field-row field-row-inline"><label style="width:120px">Category key</label><input id="taxAddId" placeholder="e.g. my_category (lowercase_underscores)" style="width:220px" data-on-input="taxonomyIdInput(this)"></div><div class="field-row field-row-inline"><label style="width:120px">Label</label><input id="taxAddLabel" placeholder="Display name" style="width:220px"></div><div class="field-row field-row-inline"><label style="width:120px">Notes</label><input id="taxAddNotes" placeholder="Optional description" style="width:220px"></div><div class="table-actions"><button class="btn primary" data-on-click="submitAddTaxonomy()">Add Category</button><button class="btn" data-on-click="hideElement('taxonomyAddForm')">Cancel</button></div></div>`;
   updateTaxAddGroups();
 }
 
@@ -387,7 +387,7 @@ export function renderCategoryMappingRules() {
     '<div class="lot-table-wrap pinned-col-right"><table class="lot-table"><thead><tr><th>Match text</th><th>Match source</th><th style="width:64px">Exact?</th><th>Target category</th><th>Priority</th><th style="width:64px"></th></tr></thead><tbody>';
   if (!rules.length) {
     html +=
-      '<tr><td colspan="6" class="small" data-kind="state" style="padding:12px">No auto-mapping rules defined.</td></tr>';
+      '<tr><td colspan="6" class="small empty-cell" data-kind="state">No auto-mapping rules defined.</td></tr>';
   } else {
     const catIds = Object.keys(taxonomyFlat || {}).sort((a, b) =>
       a.localeCompare(b),
@@ -662,7 +662,7 @@ export function renderDomainBudgetTable(domain) {
   // There is no workspace-wide read-only mode to guard this with; the
   // showInAppConfirm() inside loadAnnualizedActuals is the guard.
   if (domain === "core") {
-    html += `<div class="table-actions"><button class="btn" type="button" data-on-click="loadAnnualizedActuals()" title="Overwrite every category budget with its annualized current-year spend; new transaction categories are merged into the taxonomy">Load annualized current spend</button> <span class="small" data-kind="warn" style="color:var(--muted)">Overwrites all category budgets across every tracking type.</span></div>`;
+    html += `<div class="table-actions"><button class="btn" type="button" data-on-click="loadAnnualizedActuals()" title="Overwrite every category budget with its annualized current-year spend; new transaction categories are merged into the taxonomy">Load annualized current spend</button> <span class="small" data-kind="warn">Overwrites all category budgets across every tracking type.</span></div>`;
   }
   html += '<div class="taxonomy-tree">';
   (domain === "core" ? sortByTrackingTypeOrder(data) : data).forEach(function (typeData) {
@@ -696,7 +696,7 @@ export function renderDomainBudgetTable(domain) {
       const catSum = groupCatSum(tt, gname);
       const eff = groupEffectiveBudget(tt, gname);
       const catCount = (grp.categories || []).length;
-      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span style="white-space:nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" data-on-click="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
+      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span class="u-nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" data-on-click="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
       if (gmode === "summary") {
         // #231: Travel/Large Discretionary group budgets are time-bounded in
         // the projection (spending_budget_resolver.py TIME_BOUNDED_LINE_TRACKING_TYPES)
@@ -712,7 +712,7 @@ export function renderDomainBudgetTable(domain) {
             `toggleAnnualizeFlag('${esc(gk)}',${gIsNoAnnualize})`,
             gIsNoAnnualize,
           ) + " ";
-        html += `<div class="table-actions" style="flex-wrap:nowrap;overflow-x:auto"><label class="small" style="white-space:nowrap">Group budget / yr&nbsp;</label><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue((taxBudget[gk] || {}).annual_budget))}" placeholder="${catSum > 0 ? dollars0(catSum) : "$0"}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${esc(gk)}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:140px;flex-shrink:0"> ${gYearFields}${gAnnualizeField}<span class="small" data-kind="state" style="white-space:nowrap">category and line detail disabled — group number wins</span></div>`;
+        html += `<div class="table-actions" style="flex-wrap:nowrap;overflow-x:auto"><label class="small u-nowrap">Group budget / yr&nbsp;</label><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue((taxBudget[gk] || {}).annual_budget))}" placeholder="${catSum > 0 ? dollars0(catSum) : "$0"}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${esc(gk)}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:140px;flex-shrink:0"> ${gYearFields}${gAnnualizeField}<span class="small u-nowrap" data-kind="state">category and line detail disabled — group number wins</span></div>`;
       } else {
         html += '<div class="budget-cat-detail-list">';
         (grp.categories || []).forEach(function (cat) {
@@ -738,7 +738,7 @@ export function renderDomainBudgetTable(domain) {
               : cNoAnnualizeRaw === "FALSE"
                 ? false
                 : !!cat.no_annualize;
-          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small" style="color:var(--muted)">${cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
+          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small">${cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
         });
         html += "</div>";
         const allGroupLines = [];
@@ -796,36 +796,16 @@ Object.assign(window, {
   coreSpendingGrowthMode,
   renderSpendingCore,
   renderTaxonomyManager,
-  showTaxonomyAddForm,
-  updateTaxAddGroups,
   reloadDomainBudget,
-  currentSpendingTreeForDomain,
-  dollars0,
-  submitAddTaxonomy,
-  deleteTaxonomyCat,
-  deleteTaxonomyGroup,
   loadMappingRules,
-  addMappingRule,
-  updateMappingRule,
-  deleteMappingRule,
-  renderCategoryMappingRules,
   groupCatIds,
-  groupEffectiveBudget,
   spendingRowYtd,
-  spendingRowAnnualized,
-  spendingRowBudget,
-  spendingRowProjectionSeed,
   
-  setGroupBudgetMode,
   
   addGroupDetailRow,
-  updateGroupDetailCategory,
-  deleteCategoryDetailRow,
   
   loadAnnualizedActuals,
   
-  trackingBudgetTypesForDomain,
-  loadTemplateGroup,
   renderDomainBudgetTable,
   renderCoreSpendingUnified,
   renderSpendingSetup,

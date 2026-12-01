@@ -11,7 +11,7 @@
   const desktop = !global.location || global.location.protocol === 'file:' || !!(global.pywebview && global.pywebview.api);
   const rawFetch = global.fetch && global.fetch.bind(global);
   let lastTouch = R.now(), lastActivity = R.now(), lastPing = { success: true, remote_mode: true }, banner = null;
-  const HIDE = ['.local-backup-card', '.monarch-autoupdate-card', '.conversion-notice', '#conversionNotice',
+  const HIDE = ['.local-backup-card', '.monarch-autoupdate-card',
     '.feature-card:has([data-on-click*="openSystemConfigurationConsole"])', '[data-on-click*="recoverYtdAccountSetup"]',
     '[data-on-click*="clearAppCache"]', '[data-on-click*="shutdown()"]', 'a[href="/system-configuration"]'];
   const synthetic = (obj) => ({ ok: true, status: 200, statusText: 'OK', headers: { get: () => 'application/json' },
@@ -36,7 +36,7 @@
       st.textContent = 'html.remote-mode :is(' + HIDE.join(',') + '){display:none!important}' +
         'html:not(.remote-mode) .remote-only{display:none!important}' +
         '#remoteSessionBanner{position:fixed;left:16px;right:16px;top:8px;z-index:100000;padding:10px 14px;' +
-        'background:#fff8e1;color:#4a3b00;border:1px solid #c9a227;border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';
+        'background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line);border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';
       doc.head.appendChild(st);
     }
     if (global.dispatchEvent && global.CustomEvent) global.dispatchEvent(new global.CustomEvent('retirement-remote-mode'));

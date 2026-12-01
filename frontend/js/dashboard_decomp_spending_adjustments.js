@@ -182,7 +182,7 @@ export function renderSpendingAdjustmentsTable() {
     '<div class="lot-table-wrap"><table class="lot-table spending-adjustments-table"><thead><tr><th>Category</th><th>Start year</th><th>End year</th><th>Change %</th><th>Result</th><th>Actions</th></tr></thead><tbody>';
   if (!spendingAdjustments.length)
     html +=
-      '<tr><td colspan="6" class="small" data-kind="state" style="padding:12px">No adjustments.</td></tr>';
+      '<tr><td colspan="6" class="small empty-cell" data-kind="state">No adjustments.</td></tr>';
   spendingAdjustments.forEach((a, i) => {
     const cur = a.category || "";
     const known = options.some((o) => o.value === cur);
@@ -211,11 +211,9 @@ export function renderSpendingAdjustmentsBlock() {
 Object.assign(window, {
   ADJUSTABLE_TRACKING_TYPES,
   adjustmentFactor,
-  spendingAdjustmentCategoryOptions,
   spendingAdjustmentResultText,
   spendingAdjustmentsDirty,
   resetSpendingAdjustments,
-  loadSpendingAdjustments,
   saveSpendingAdjustments,
   addSpendingAdjustment,
   updateSpendingAdjustment,
