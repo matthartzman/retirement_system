@@ -59,3 +59,34 @@ test("the detail line shows the elapsed time, and hiding resets the bar to 0%", 
   assert.equal(els.buildOverlayPct.textContent, "0%");
   assert.ok(!els.buildOverlay.classList.contains("active"));
 });
+
+// Was tests/test_build_overlay_simplified_progress.py (source text; W4-04): nested load steps share one overlay,
+// and loading a plan shows it, titled by the caller, and always hides it again.
+test("nested show/hide keeps one overlay open until the outermost step ends", () => {
+  sb.setBuildOverlay(true, "Loading plan", "", "waiting", "loadPlan");
+  sb.setBuildOverlay(true, "Loading plan", "", "waiting", "loadPlan");
+  sb.hideBuildOverlay();
+  assert.ok(els.buildOverlay.classList.contains("active"), "the inner step's hide leaves it open");
+  sb.hideBuildOverlay();
+  assert.ok(!els.buildOverlay.classList.contains("active"));
+  sb.hideBuildOverlay();
+  assert.equal(vm.runInContext("buildOverlayDepth", sb), 0, "an extra hide never goes below zero");
+});
+
+test("loading a plan shows the overlay (caller-titled, default Loading plan) and hides it even on failure", async () => {
+  const lb = loadDashboardSandbox();
+  const plain = (x) => JSON.parse(JSON.stringify(x)); // the sandbox's arrays come from another realm
+  lb.__calls = [];
+  vm.runInContext(
+    "setBuildOverlay = (...a) => __calls.push(['show', a[1], a[3], a[4]]); hideBuildOverlay = () => __calls.push(['hide']);" +
+      "checkAppStatus = async () => { throw new Error('offline'); }; showFailure = () => {}; showMessage = () => {};",
+    lb,
+  );
+  await lb.loadAll().catch(() => {});
+  assert.deepEqual(plain(lb.__calls[0]), ["show", "Loading plan", "waiting", "loadPlan"]);
+  assert.deepEqual(plain(lb.__calls.at(-1)), ["hide"]);
+  lb.__calls.length = 0;
+  await lb.loadAll({ overlayTitle: "Saving changes", overlayId: "save" }).catch(() => {});
+  assert.deepEqual(plain(lb.__calls[0]), ["show", "Saving changes", "waiting", "save"]);
+  assert.deepEqual(plain(lb.__calls.at(-1)), ["hide"]);
+});

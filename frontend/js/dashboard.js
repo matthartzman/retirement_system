@@ -1,6 +1,5 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
 // v11 other asset display ordering: {'Note Receivable':0,'HSA':1,'DAF':2,'529 Plans':3}
-// Earned Income End Year; lbl!=='earned_income_last_year'
 // YTD Accounts & Sources save to the local database; CSV remains an import/export adapter
 let csrfToken = "";
 window.__retirementCsrfToken = csrfToken;
