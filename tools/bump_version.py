@@ -8,7 +8,7 @@ What it does:
     2. Updates frontend/index.html  <span>OLD</span> → <span>NEW</span>
     2b. Updates frontend/admin.html  "Retirement System v<OLD>" → "...v<NEW>"
         (a separate page from index.html, easy to miss -- found 2026-09-04)
-    2c. Updates package.json / pyproject.toml to <NEW>.0.0
+    2c. Updates package.json, package-lock.json and pyproject.toml to <NEW>.0.0
     2d. Updates every "Retirement System v<OLD>" banner (any case) in src/,
         frontend/, tools/, main.py and top-level documentation/*.md
     3. (removed in WP8.1: the version lives only in src/version.py, no data file carries it)
@@ -22,8 +22,9 @@ What it does:
        e.g. "retirement_system_v10.db", "tax_law_v10.json" -- since such a
        rename can mean moving live user data and is not something to do
        unattended. See detect_hardcoded_version_filenames()'s docstring.
-    7. Prints a reminder to regenerate tests/fixtures/results_model_v10_contract.json
-       if the results model schema changed (run: python -m pytest tests/test_80... -k contract)
+    7. Updates the "version" field of tests/fixtures/results_model_v10_contract.json
+       (its contract test asserts it equals VERSION), and reminds you to
+       regenerate the rest of that fixture if the results model schema changed
 
 Ticket 288 -- optional workspace folder rename
 -----------------------------------------------
@@ -295,6 +296,25 @@ def apply_package_json_version(text: str, new_version: str) -> str:
     return re.sub(r'("version"\s*:\s*")[^"]*(")', r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
 
 
+def apply_package_lock_version(text: str, new_version: str) -> str:
+    """package-lock.json repeats package.json's version twice: at the top level and
+    in the root package entry (``"packages": {"": {...}}``). Only those two move;
+    dependency entries keep their own versions. Found 2026-11-30: the lockfile
+    had stayed at 10.0.0 while package.json moved."""
+    text = re.sub(r'\A(\{\s*"name"\s*:\s*"[^"]*",\s*"version"\s*:\s*")[^"]*(")',
+                  r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
+    return re.sub(r'("packages"\s*:\s*\{\s*""\s*:\s*\{\s*"name"\s*:\s*"[^"]*",\s*"version"\s*:\s*")[^"]*(")',
+                  r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
+
+
+def apply_contract_fixture_version(text: str, old_version: str, new_version: str) -> str:
+    """The results-model contract fixture records the app version as ``"version": "<N>"``
+    and its test asserts it equals VERSION. Only that field moves; the schema name
+    (results_model_v10) is a separate version and stays (found 2026-11-30)."""
+    return re.sub(r'("version"\s*:\s*")' + re.escape(old_version) + r'(")',
+                  r'\g<1>' + new_version + r'\g<2>', text, count=1)
+
+
 def apply_pyproject_version(text: str, new_version: str) -> str:
     """pyproject.toml's [project] version tracks the app version as <N>.0.0 (W1-05)."""
     return re.sub(r'(?m)^(version\s*=\s*")[^"]*(")', r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
@@ -435,7 +455,9 @@ def bump(new_version: str) -> str | None:
             print(f'  updated {manifest_path.relative_to(ROOT)}')
 
     # 3d. package.json and pyproject.toml carry the same version as <N>.0.0 (W1-05 / ARC-006).
-    for _rel, _fn in (('package.json', apply_package_json_version), ('pyproject.toml', apply_pyproject_version)):
+    for _rel, _fn in (('package.json', apply_package_json_version),
+                      ('package-lock.json', apply_package_lock_version),
+                      ('pyproject.toml', apply_pyproject_version)):
         _path = ROOT / _rel
         if _path.exists():
             _text = _path.read_text(encoding='utf-8')
@@ -443,6 +465,17 @@ def bump(new_version: str) -> str | None:
             if _updated != _text:
                 _path.write_text(_updated, encoding='utf-8', newline='')
                 print(f'  updated {_rel}')
+
+    # 3d-2. The results-model contract fixture's app-version field.
+    _fixture = ROOT / 'tests' / 'fixtures' / 'results_model_v10_contract.json'
+    if _fixture.exists():
+        with _fixture.open(encoding='utf-8', newline='') as fh:
+            _text = fh.read()
+        _updated = apply_contract_fixture_version(_text, old_version, new_version)
+        if _updated != _text:
+            with _fixture.open('w', encoding='utf-8', newline='') as fh:
+                fh.write(_updated)
+            print(f'  updated {_fixture.relative_to(ROOT)}')
 
     # 3e. Every other "Retirement System v<old>" banner in src/, frontend/,
     # tools/, main.py and the living top-level docs (2026-11-30 trial bump).

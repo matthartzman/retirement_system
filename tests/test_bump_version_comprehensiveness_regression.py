@@ -266,6 +266,26 @@ def test_sweep_release_labels_updates_files_and_skips_the_version_tools(tmp_path
     assert 'v12' in image.read_text(encoding='utf-8')
 
 
+def test_apply_package_lock_version_moves_the_root_and_the_root_package_entry():
+    """package-lock.json kept 10.0.0 through two bumps (found 2026-11-30)."""
+    text = (
+        '{\n  "name": "retirement-planning",\n  "version": "10.0.0",\n  "lockfileVersion": 3,\n'
+        '  "packages": {\n    "": {\n      "name": "retirement-planning",\n      "version": "10.0.0",\n'
+        '      "devDependencies": {}\n    },\n    "node_modules/a": {\n      "version": "10.0.0"\n    }\n  }\n}\n'
+    )
+    updated = bv.apply_package_lock_version(text, '15')
+    assert updated.count('"version": "15.0.0"') == 2
+    assert '"node_modules/a": {\n      "version": "10.0.0"' in updated
+
+
+def test_apply_contract_fixture_version_moves_only_the_app_version_field():
+    """test_results_model_contract_fixture_contract.py asserts the fixture's
+    "version" equals src/version.VERSION; the schema name keeps its own v10."""
+    text = '{\n  "schema": "results_model_v10",\n  "version": "12",\n  "sheet_count": 12\n}\n'
+    updated = bv.apply_contract_fixture_version(text, '12', '15')
+    assert updated == '{\n  "schema": "results_model_v10",\n  "version": "15",\n  "sheet_count": 12\n}\n'
+
+
 def test_sweep_release_labels_keeps_crlf_line_endings(tmp_path):
     css = tmp_path / 'frontend' / 'app.css'
     css.parent.mkdir(parents=True)
