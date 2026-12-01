@@ -146,3 +146,17 @@ test("field labels keep financial acronyms upper case", () => {
     assert.match(label, new RegExp(`\\b${acronym}\\b`), `${acronym}: ${label}`);
   }
 });
+
+// Was tests/test_admin_all_compact_functional.py (source text; W4-04): every settings page edits this install's
+// system_config.csv in the compact editor, never a client plan file or a retired reference file.
+test("every system configuration page opens the compact system_config.csv editor, never a plan file", async () => {
+  const { exec, run } = load();
+  exec("globalThis.__defs = []; loadCsvEditor = async (def) => { __defs.push(def); activeEditor = { rows: [] }; };");
+  for (const id of run("SYSTEM_CONFIG_PAGES.map((p) => p.id)")) await exec(`showSystemConfig(${JSON.stringify(id)})`);
+  const defs = run("__defs.map((d) => [d.kind, d.file, d.profile, d.navStep])");
+  assert.ok(defs.length >= 4);
+  for (const [kind, file, profile, navStep] of defs) {
+    assert.deepEqual([kind, file, profile], ["system", "system_config.csv", "section_settings"]);
+    assert.match(navStep, /^syscfg_/);
+  }
+});
