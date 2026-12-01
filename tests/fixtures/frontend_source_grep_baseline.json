@@ -22,7 +22,6 @@
   "test_pywebview_bridge_load_order_regression.py",
   "test_report_package_contract.py",
   "test_roadmap_steps_1_11_static_regression.py",
-  "test_roth_user_ui_render_fix.py",
   "test_sales_ledger_phone_layout_regression.py",
   "test_strategy_workspace_screens_functional.py"
 ]

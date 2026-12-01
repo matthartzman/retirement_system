@@ -3,7 +3,6 @@ import csv
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
 
 from conftest import TEST_INPUT_DIR
 
@@ -23,21 +22,6 @@ ROTH_PRIMARY = {
 def _norm(s: str) -> str:
     import re
     return re.sub(r'[^a-z0-9]+', '_', str(s or '').lower()).strip('_')
-
-
-def test_user_ui_roth_step_matches_normalized_subsection_names():
-    js = dashboard_js_text()
-    js += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    assert 'case "roth_conversion"' in js
-    # rowsForStep() normalizes subsection names before comparison. Comparing to
-    # title-case values made only forced-conversion rows visible.
-    assert '(sec === "Withdrawal Policy" &&' in js
-    assert 'sec === "Model Constants" && sub === "roth_conversion"' in js
-    # W-B / #334 (B2): the Roth step's Model Constants/IRMAA branch existed only
-    # to show irmaa_annual_inflator, which is retired (IRMAA thresholds follow
-    # CPI via tax_kernel), so the branch is gone.
-    assert 'lbl === "irmaa_annual_inflator"' not in js
-    assert "sub==='Roth Conversion'" not in js
 
 
 def test_input_package_contains_all_primary_roth_controls_with_defaults():
@@ -104,36 +88,6 @@ def test_engine_parses_and_uses_headroom_and_estate_controls():
     assert "estate_tax_penalty" in engine
 
 
-def test_roth_user_page_uses_visible_purpose_built_layout():
-    """Roth step has purpose-built layout with section details, label arrays, content rendering."""
-    user = dashboard_js_text()
-    user += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    assert 'function renderRothConversion()' in user
-    assert 'details class="roth-section"' in user or "details class='roth-section'" in user
-    assert "ROTH_PRIMARY_LABELS" in user
-    # W-B / #334 (B2): irmaa_annual_inflator retired -- IRMAA thresholds now
-    # follow CPI via tax_kernel, so ROTH_IRMAA_LABELS no longer carries it.
-    assert (
-        'const ROTH_IRMAA_LABELS = [\n  "irmaa_guardrail_mode",\n  "roth_irmaa_target_tier",\n  "roth_irmaa_headroom_usage_pct",\n];'
-        in user
-    )
-    assert "ROTH_LEGACY_IRMAA_LABELS" not in user
-    assert (
-        'const ROTH_LEGACY_LABELS = [\n  "roth_objective_mode",\n  "estate_tax_objective_mode",\n  "legacy_objective_mode",'
-        in user
-    )
-    assert 'roth_conversion")\n    content +=' in user and "renderRothConversion" in user
-
-
-def test_choice_schema_fields_render_as_select_controls():
-    """Choice-type fields render as HTML select dropdowns."""
-    user = dashboard_js_text()
-    user += (ROOT / 'frontend/js/dashboard_decomp_row_model.js').read_text(encoding='utf-8')
-    assert 'function choiceOptions' in user
-    assert 'type === "choice" || norm(units) === "choice"' in user
-    assert '<select data-row=' in user
-
-
 def test_runtime_backfills_missing_roth_controls_for_older_plan_data():
     """App backfills missing roth controls on load via PLAN_DATA_BACKFILL_ENTRIES table."""
     app_core = (ROOT / 'src/server/app_core.py').read_text(encoding='utf-8')
@@ -153,8 +107,6 @@ def test_runtime_backfills_missing_roth_controls_for_older_plan_data():
 
 
 def test_phase_varying_added_to_bracket_strategy_choice_enum():
-    js = dashboard_js_text()
-    assert '"PHASE_VARYING"' in js
     app_core = (ROOT / 'src/server/app_core.py').read_text(encoding='utf-8')
     assert '"PHASE_VARYING"' in app_core
     # roth_bracket_strategy enum validation lives in
@@ -187,11 +139,3 @@ def test_phase_varying_config_fields_present_in_schema_and_backfill():
         if r['section'] == 'Withdrawal Policy' and r['subsection'] == 'Roth Conversion'
     }
     assert expected <= demo_labels
-
-
-def test_phase_varying_labels_grouped_with_roth_primary_controls():
-    js = dashboard_js_text()
-    assert '"roth_phase_first_bracket_rate"' in js
-    assert '"roth_phase_second_bracket_rate"' in js
-    assert '"roth_phase_third_bracket_rate"' in js
-    assert '"roth_phase_count"' in js

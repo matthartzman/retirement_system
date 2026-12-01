@@ -49,3 +49,32 @@ describe("Roth Conversion page", () => {
     for (const legacy of ["irmaa_annual_inflator", "irmaa_tier2_mfj_base_year"]) assert.ok(!groups.includes(legacy), legacy);
   });
 });
+
+// Was tests/test_roth_user_ui_render_fix.py (a source grep of the Roth page).
+describe("Roth Conversion page rows and choices", () => {
+  test("the page takes Withdrawal Policy and Model Constants Roth rows, matching subsection names case-insensitively", () => {
+    sb.window.rows = [
+      { row_index: 1, section: "Withdrawal Policy", subsection: "Roth Conversion", label: "roth_conversion_policy", editable: true },
+      { row_index: 2, section: "Model Constants", subsection: "roth_conversion", label: "roth_tax_discount_rate", editable: true },
+      { row_index: 3, section: "Model Constants", subsection: "IRMAA", label: "irmaa_annual_inflator", editable: true },
+    ];
+    const ids = Array.from(sb.rawRowsForStep("roth_conversion")).map((r) => r.row_index);
+    assert.ok(ids.includes(1) && ids.includes(2), JSON.stringify(ids));
+    assert.ok(!ids.includes(3), "the retired IRMAA inflator is not shown");
+  });
+
+  test("the bracket strategy pull-down offers PHASE_VARYING", () => {
+    const opts = Array.from(sb.choiceOptions({ label: "roth_bracket_strategy", units: "choice", schema: { type: "choice" } })).map((o) => sb.choiceValue(o));
+    assert.ok(opts.includes("PHASE_VARYING"), JSON.stringify(opts));
+  });
+
+  test("the phase bracket fields sit with the primary Roth controls; IRMAA and legacy groups are as designed", () => {
+    const get = (name) => JSON.parse(vm.runInContext(`JSON.stringify(${name})`, sb));
+    const primary = get("ROTH_PRIMARY_LABELS");
+    for (const l of ["roth_phase_first_bracket_rate", "roth_phase_second_bracket_rate", "roth_phase_third_bracket_rate", "roth_phase_count"]) {
+      assert.ok(primary.includes(l), l);
+    }
+    assert.deepEqual(get("ROTH_IRMAA_LABELS"), ["irmaa_guardrail_mode", "roth_irmaa_target_tier", "roth_irmaa_headroom_usage_pct"]);
+    assert.deepEqual(get("ROTH_LEGACY_LABELS").slice(0, 3), ["roth_objective_mode", "estate_tax_objective_mode", "legacy_objective_mode"]);
+  });
+});
