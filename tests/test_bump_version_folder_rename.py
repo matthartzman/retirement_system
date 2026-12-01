@@ -96,6 +96,21 @@ def test_sweep_skips_binary_suffixes(tmp_path):
     assert binary.read_bytes().startswith(b'Version 10'), 'binary file was rewritten'
 
 
+def test_sweep_does_not_reach_into_nested_worktrees_or_dependency_folders(tmp_path):
+    """.claude/worktrees/ holds other checkouts of this repo; the sweep must only
+    touch this checkout's own files (found 2026-11-30 before the 12 -> 15 sweep)."""
+    own = tmp_path / '.claude' / 'hooks' / 'guard.py'
+    _write(own, 'ROOT = "Version 12"\n')
+    nested = tmp_path / '.claude' / 'worktrees' / 'wave6' / 'documentation' / 'CONTRIBUTING.md'
+    _write(nested, 'lives at Version 12\n')
+    dep = tmp_path / '.claude' / 'node_modules' / 'pkg' / 'index.js'
+    _write(dep, '// Version 12\n')
+    report = bv.sweep_folder_references('Version 12', 'Version 15', roots=[tmp_path / '.claude'], apply=True)
+    assert set(report) == {own}
+    assert 'Version 12' in nested.read_text(encoding='utf-8')
+    assert 'Version 12' in dep.read_text(encoding='utf-8')
+
+
 def test_sweep_skips_the_version_tools_own_examples(tmp_path):
     """The two version tools quote old folder paths as historical examples in their
     docstrings; rewriting them would make those examples false (2026-11-30 trial)."""

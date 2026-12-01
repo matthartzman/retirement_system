@@ -88,7 +88,12 @@ move the checkout the test runner is executing out from under itself):
        (or re-run with just --rename-folder --apply once the version bump and
        sweep are already committed, since bump()/sweep are idempotent no-ops
        once applied)
-    4. Confirm the folder moved to the new path.
+       Close every editor, terminal and Claude Code session open in the folder
+       first: preflight names any process running from it and refuses. Run it
+       from a terminal outside the folder, using the script's absolute path.
+    4. Confirm the folder moved to the new path, then run `git worktree repair`
+       from it: linked worktrees under .claude/worktrees/ keep absolute links
+       to the old path until repaired.
     5. Relaunch via <new path>\\launchers\\START_APP.bat -- confirm the app boots.
     6. Confirm tools/backup_to_onedrive.py writes its archive under the new
        "Version <N>" prefix, not the old one.
@@ -131,6 +136,24 @@ BINARY_SUFFIXES = {'.pyc', '.pyo', '.png', '.jpg', '.jpeg', '.ico', '.svg', '.db
 # convention are excluded automatically; this is a name-pattern check, not a
 # one-off allowlist that needs a new entry per file.
 DOC_HISTORY_NAME_PATTERNS = [r'CHANGELOG', r'COMPLETION_SUMMARY']
+
+
+# Directories no sweep descends into: other checkouts of this repo
+# (.claude/worktrees/<name>/ -- found 2026-11-30, the folder sweep covers
+# .claude/ and would have rewritten files in every nested worktree),
+# dependencies and caches.
+SWEEP_PRUNE_DIRS = {'worktrees', 'node_modules', '__pycache__', '.git'}
+
+
+def _iter_sweep_files(base: Path):
+    """Files under ``base`` (or ``base`` itself), pruning SWEEP_PRUNE_DIRS."""
+    if base.is_file():
+        yield base
+        return
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = sorted(d for d in dirnames if d not in SWEEP_PRUNE_DIRS)
+        for name in sorted(filenames):
+            yield Path(dirpath) / name
 
 
 def _is_history_named_doc(path: Path) -> bool:
@@ -325,8 +348,8 @@ def sweep_release_labels(
     for base in (roots if roots is not None else _release_label_roots()):
         if not base.exists():
             continue
-        for p in ([base] if base.is_file() else sorted(base.rglob('*'))):
-            if p.is_dir() or p.suffix.lower() in BINARY_SUFFIXES:
+        for p in _iter_sweep_files(base):
+            if p.suffix.lower() in BINARY_SUFFIXES:
                 continue
             if p.name in {'bump_version.py', 'check_version_surfaces.py'}:
                 continue
@@ -519,10 +542,7 @@ def sweep_folder_references(
     for base in swept_roots:
         if not base.exists():
             continue
-        paths = [base] if base.is_file() else list(base.rglob('*'))
-        for p in paths:
-            if p.is_dir():
-                continue
+        for p in _iter_sweep_files(base):
             if p.suffix.lower() in BINARY_SUFFIXES:
                 continue
             # The version tools quote old folder paths as historical examples;
