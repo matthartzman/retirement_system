@@ -61,7 +61,7 @@ export function dropOrder(order, dragged, target, after) {
 export const SORT_KEY = "trendsLiveSort_v1";
 // field -> [label, key on a row]; "name" sorts by the label shown in the first column.
 export const SORT_FIELDS = {
-  name: ["Name", null], start: ["Start", "start"], new_money: ["Bought since", "new_money"], current: ["Current", "current"],
+  name: ["Name", null], start: ["Start", "start"], new_money: ["Bought/sold since", "new_money"], current: ["Current", "current"],
   share: ["Share", "share"], day: ["Day $", "day"], day_pct: ["Day %", "day_pct"], market_gain: ["Market gain", "market_gain"],
   return_pct: ["Return %", "return_pct"], share_of_gain: ["Share of gain", "share_of_gain"], annualized_pct: ["Annualized", "annualized_pct"],
 };

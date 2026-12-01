@@ -1353,6 +1353,11 @@ header :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{o
 .drawer[open]{background:var(--soft)}
 .tl-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
 .tl-filters label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.sl-filters{display:flex;flex-wrap:nowrap;gap:8px;align-items:end;margin:6px 0;overflow-x:auto}
+.sl-filters>*{flex:0 0 auto}
+.sl-filters label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.sl-import .field-grid{display:flex;flex-wrap:nowrap;gap:12px;align-items:end;margin:8px 0;overflow-x:auto}
+.sl-import .field-grid label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
 .tl-count{margin:6px 0}
 .tl-mode{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tl-mode .btn[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);font-weight:700}

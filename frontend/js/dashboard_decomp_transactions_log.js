@@ -70,7 +70,7 @@ function tlEntriesHtml(log) {
   const f = tlNewestFirst(log), pg = tlPage(f, tlShown);
   if (!f.length) return `<p class="muted">No transactions match.</p>`;
   const rows = pg.rows.map((r) => `<tr id="${tlRowId(r)}" tabindex="-1"><td>${esc(r.txn_date)}</td><td>${esc(accountDisplayLabel(r.account))}</td><td>${esc(TL_LABEL[r.type] || r.type)}</td><td>${esc(r.symbol)}</td>` +
-    `<td class="rc-num">${tlNum(r.shares)}</td><td class="rc-num">${r.price == null ? "" : tlNum(r.price)}</td><td>${esc(r.source)}</td><td>${esc(r.note || "")}${r.type === "sell" ? ` <a href="#sales_ledger?tab=ledger">Sale in Sales Ledger</a>` : ""}</td>` +
+    `<td class="rc-num">${tlNum(r.shares)}</td><td class="rc-num">${r.price == null ? "" : tlNum(r.price)}</td><td>${esc(r.source)}</td><td>${esc(r.note || "")}${r.type === "sell" ? ` <a href="#sales_ledger?tab=ledger" data-on-click="slOpen('ledger','');return false">Sale in Sales Ledger</a>` : ""}</td>` +
     `<td><button type="button" data-on-click="tlEditRow(${Number(r.txn_id)})">Edit</button></td></tr>`).join("");
   return `<p class="muted tl-count">Showing ${pg.rows.length} of ${f.length}</p><div class="tl-table-wrap"><table class="rc-table"><thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Symbol</th><th class="rc-num">Shares</th><th class="rc-num">Price</th><th>Source</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (pg.remaining > 0 ? `<button type="button" class="btn" id="tlShowMore" data-on-click="tlShowMore()">Show ${TL_PAGE} more</button>` : "");
@@ -230,4 +230,4 @@ export function tlTransfer() {
 Object.assign(window, { tlWashFor, tlStatusHtml, tlHealthHtml, renderLogHealth, tlStarted, tlShowAllHealth, tlSummary, renderTransactionLog, tlHtml, tlFilterRows, tlPage, tlSetFilter, tlApplyFilters, tlShowMore, tlDrawerToggle, tlLoad, tlStart, tlCleanBank, tlSetForm, tlSetFormAccount, tlSetFormType, tlSave, tlEditRow, tlCancel, tlOnKeydown, tlVoid,
   tlSetXfer, tlSetXferFrom, tlSetXferTo, tlPick, tlTransfer });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { tlCancel, tlCleanBank, tlDrawerToggle, tlEditRow, tlPick, tlSave, tlSetFilter,
-  tlSetForm, tlSetXfer, tlShowAllHealth, tlShowMore, tlStart, tlTransfer, tlVoid, __S0__: (...a) => window.__S0__(...a) });
+  tlSetForm, tlSetFormAccount, tlSetFormType, tlSetXfer, tlSetXferFrom, tlSetXferTo, tlShowAllHealth, tlShowMore, tlStart, tlTransfer, tlVoid, __S0__: (...a) => window.__S0__(...a) });
