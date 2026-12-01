@@ -173,3 +173,15 @@ test("each compact-editor row has a help button, and key settings explain their 
   assert.match(note("Rebalancing", "trade_optimizer_mode"), /GLOBAL_TAX_AWARE solves household-level drift\/tax\/location tradeoffs/);
   assert.match(note("Runtime", "port"), /Startup-only settings may require an app restart\./);
 });
+
+// Was the admin half of tests/test_helper_value_definitions_not_boilerplate_functional.py (source text; W4-04): a
+// setting without its own note gets a definition that says what it controls, not "label = value" boilerplate.
+test("a setting without a note gets a meaningful default definition; its own note wins", () => {
+  const { run } = load();
+  assert.match(run(`adminDefaultMeaning("pricing_mode", "", "", "Market Pricing")`), /^Controls how market values are obtained or reused for holdings in Market Pricing\./);
+  assert.match(run(`adminDefaultMeaning("export_folder", "", "", "")`), /^Identifies a local file or adapter location/);
+  assert.equal(run(`adminDefaultMeaning("pricing_mode", "Own note.", "", "")`), "Own note.");
+  for (const key of ["pricing_mode", "export_folder", "roth_cap", "some_setting"]) {
+    assert.doesNotMatch(run(`adminDefaultMeaning(${JSON.stringify(key)}, "", "", "")`), /Defines the value the next build| is the /);
+  }
+});
