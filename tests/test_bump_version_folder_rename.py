@@ -280,6 +280,30 @@ def test_rename_script_failure_moves_nothing_rolls_nothing_back_and_still_delete
     assert not script.exists()
 
 
+def test_helper_launches_in_its_own_console_not_detached():
+    """2026-11-30: a DETACHED_PROCESS PowerShell never ran on the owner's machine
+    (from a normal terminal too), so the rename silently did nothing. A new
+    console runs, and is the window the tool tells the user to watch."""
+    create_new_console, detached_process = 0x00000010, 0x00000008
+    assert bv.HELPER_CREATIONFLAGS & create_new_console
+    assert not bv.HELPER_CREATIONFLAGS & detached_process
+
+
+def test_rename_script_keeps_its_window_readable_only_when_asked():
+    """The launched helper owns its console window, so it waits before closing:
+    for Enter after a failure, briefly after a success. The synchronous tests
+    above build it without the pause."""
+    plain = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))
+    paused = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'), pause=True)
+    assert 'Read-Host' not in plain
+    assert 'Read-Host' in paused and 'Start-Sleep -Seconds 15' in paused
+
+
+def test_rename_script_failure_names_the_usual_blockers():
+    script = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))
+    assert 'Claude Code' in script and 'working directory' in script
+
+
 def test_rename_script_waits_for_the_parent_pid_with_a_bound():
     """The wait itself needs a live parent to observe; the bound (30 s) and the PID it polls are checked here."""
     script = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))
