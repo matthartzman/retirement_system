@@ -1,4 +1,4 @@
-"""Roth UI/build handoff guards for Retirement System v12.
+"""Roth UI/build handoff guards for Retirement System v15.
 
 These helpers keep user-selected Roth conversion settings canonical as they move
 from the browser UI to the plan rows (``canonicalize_roth_rows``) and the projection

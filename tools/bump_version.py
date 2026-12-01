@@ -8,6 +8,9 @@ What it does:
     2. Updates frontend/index.html  <span>OLD</span> → <span>NEW</span>
     2b. Updates frontend/admin.html  "Retirement System v<OLD>" → "...v<NEW>"
         (a separate page from index.html, easy to miss -- found 2026-09-04)
+    2c. Updates package.json, package-lock.json and pyproject.toml to <NEW>.0.0
+    2d. Updates every "Retirement System v<OLD>" banner (any case) in src/,
+        frontend/, tools/, main.py and top-level documentation/*.md
     3. (removed in WP8.1: the version lives only in src/version.py, no data file carries it)
     4. Re-runs tools/check_version_surfaces.py --old-version <OLD>  (validates
        no stale "Retirement System v<OLD>" / User-Agent / version-badge text
@@ -19,12 +22,13 @@ What it does:
        e.g. "retirement_system_v10.db", "tax_law_v10.json" -- since such a
        rename can mean moving live user data and is not something to do
        unattended. See detect_hardcoded_version_filenames()'s docstring.
-    7. Prints a reminder to regenerate tests/fixtures/results_model_v10_contract.json
-       if the results model schema changed (run: python -m pytest tests/test_80... -k contract)
+    7. Updates the "version" field of tests/fixtures/results_model_v10_contract.json
+       (its contract test asserts it equals VERSION), and reminds you to
+       regenerate the rest of that fixture if the results model schema changed
 
 Ticket 288 -- optional workspace folder rename
 -----------------------------------------------
-The workspace folder itself (currently "Version 12") is a separate surface this
+The workspace folder itself (named "Version <N>") is a separate surface this
 script did not know about. Two more flags handle it, deliberately split into a
 safe half and a dangerous half:
 
@@ -85,7 +89,12 @@ move the checkout the test runner is executing out from under itself):
        (or re-run with just --rename-folder --apply once the version bump and
        sweep are already committed, since bump()/sweep are idempotent no-ops
        once applied)
-    4. Confirm the folder moved to the new path.
+       Close every editor, terminal and Claude Code session open in the folder
+       first: preflight names any process running from it and refuses. Run it
+       from a terminal outside the folder, using the script's absolute path.
+    4. Confirm the folder moved to the new path, then run `git worktree repair`
+       from it: linked worktrees under .claude/worktrees/ keep absolute links
+       to the old path until repaired.
     5. Relaunch via <new path>\\launchers\\START_APP.bat -- confirm the app boots.
     6. Confirm tools/backup_to_onedrive.py writes its archive under the new
        "Version <N>" prefix, not the old one.
@@ -128,6 +137,24 @@ BINARY_SUFFIXES = {'.pyc', '.pyo', '.png', '.jpg', '.jpeg', '.ico', '.svg', '.db
 # convention are excluded automatically; this is a name-pattern check, not a
 # one-off allowlist that needs a new entry per file.
 DOC_HISTORY_NAME_PATTERNS = [r'CHANGELOG', r'COMPLETION_SUMMARY']
+
+
+# Directories no sweep descends into: other checkouts of this repo
+# (.claude/worktrees/<name>/ -- found 2026-11-30, the folder sweep covers
+# .claude/ and would have rewritten files in every nested worktree),
+# dependencies and caches.
+SWEEP_PRUNE_DIRS = {'worktrees', 'node_modules', '__pycache__', '.git'}
+
+
+def _iter_sweep_files(base: Path):
+    """Files under ``base`` (or ``base`` itself), pruning SWEEP_PRUNE_DIRS."""
+    if base.is_file():
+        yield base
+        return
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = sorted(d for d in dirnames if d not in SWEEP_PRUNE_DIRS)
+        for name in sorted(filenames):
+            yield Path(dirpath) / name
 
 
 def _is_history_named_doc(path: Path) -> bool:
@@ -269,6 +296,25 @@ def apply_package_json_version(text: str, new_version: str) -> str:
     return re.sub(r'("version"\s*:\s*")[^"]*(")', r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
 
 
+def apply_package_lock_version(text: str, new_version: str) -> str:
+    """package-lock.json repeats package.json's version twice: at the top level and
+    in the root package entry (``"packages": {"": {...}}``). Only those two move;
+    dependency entries keep their own versions. Found 2026-11-30: the lockfile
+    had stayed at 10.0.0 while package.json moved."""
+    text = re.sub(r'\A(\{\s*"name"\s*:\s*"[^"]*",\s*"version"\s*:\s*")[^"]*(")',
+                  r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
+    return re.sub(r'("packages"\s*:\s*\{\s*""\s*:\s*\{\s*"name"\s*:\s*"[^"]*",\s*"version"\s*:\s*")[^"]*(")',
+                  r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
+
+
+def apply_contract_fixture_version(text: str, old_version: str, new_version: str) -> str:
+    """The results-model contract fixture records the app version as ``"version": "<N>"``
+    and its test asserts it equals VERSION. Only that field moves; the schema name
+    (results_model_v10) is a separate version and stays (found 2026-11-30)."""
+    return re.sub(r'("version"\s*:\s*")' + re.escape(old_version) + r'(")',
+                  r'\g<1>' + new_version + r'\g<2>', text, count=1)
+
+
 def apply_pyproject_version(text: str, new_version: str) -> str:
     """pyproject.toml's [project] version tracks the app version as <N>.0.0 (W1-05)."""
     return re.sub(r'(?m)^(version\s*=\s*")[^"]*(")', r'\g<1>' + new_version + r'.0.0\g<2>', text, count=1)
@@ -287,6 +333,57 @@ def apply_project_manifest_version(text: str, old_version: str, new_version: str
         r'\g<1>v' + new_version + r'\g<2>',
         text,
     )
+
+
+def apply_release_label_banners(text: str, old_version: str, new_version: str) -> str:
+    """Rewrite a displayed "<product> System v<old>" banner to the new version.
+
+    Matches the same case-insensitive ``system v<N>`` shape that
+    check_version_surfaces.find_stale_banners() flags, so a bump fixes exactly
+    what the validator would reject. Found 2026-11-30 by a trial 12 -> 15 bump:
+    four file-header banners (roth_ui_build_guard.py, dashboard.css,
+    pywebview_bridge.js, INSTALL_DESKTOP_ICON.py) were outside the replace-set
+    and stopped the bump at its own validation step."""
+    return re.sub(
+        r'(?i)\b(system\s+v)' + re.escape(old_version) + r'\b',
+        lambda m: m.group(1) + new_version,
+        text,
+    )
+
+
+def _release_label_roots() -> list[Path]:
+    """The surfaces check_version_surfaces.py scans for banners, plus the living top-level docs."""
+    return [ROOT / 'src', ROOT / 'frontend', ROOT / 'tools', ROOT / 'main.py', *_top_level_doc_md_files()]
+
+
+def sweep_release_labels(
+    old_version: str, new_version: str, *, roots: list[Path] | None = None,
+) -> list[Path]:
+    """Apply apply_release_label_banners() to every text file under ``roots``.
+
+    Skips binaries, undecodable files and the two version tools (their comments
+    quote old banners as examples). Reads and writes with ``newline=''`` so a
+    file keeps its own line endings. Returns the files that changed."""
+    changed: list[Path] = []
+    for base in (roots if roots is not None else _release_label_roots()):
+        if not base.exists():
+            continue
+        for p in _iter_sweep_files(base):
+            if p.suffix.lower() in BINARY_SUFFIXES:
+                continue
+            if p.name in {'bump_version.py', 'check_version_surfaces.py'}:
+                continue
+            try:
+                with p.open(encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            updated = apply_release_label_banners(text, old_version, new_version)
+            if updated != text:
+                with p.open('w', encoding='utf-8', newline='') as fh:
+                    fh.write(updated)
+                changed.append(p)
+    return changed
 
 
 def bump(new_version: str) -> str | None:
@@ -358,7 +455,9 @@ def bump(new_version: str) -> str | None:
             print(f'  updated {manifest_path.relative_to(ROOT)}')
 
     # 3d. package.json and pyproject.toml carry the same version as <N>.0.0 (W1-05 / ARC-006).
-    for _rel, _fn in (('package.json', apply_package_json_version), ('pyproject.toml', apply_pyproject_version)):
+    for _rel, _fn in (('package.json', apply_package_json_version),
+                      ('package-lock.json', apply_package_lock_version),
+                      ('pyproject.toml', apply_pyproject_version)):
         _path = ROOT / _rel
         if _path.exists():
             _text = _path.read_text(encoding='utf-8')
@@ -366,6 +465,22 @@ def bump(new_version: str) -> str | None:
             if _updated != _text:
                 _path.write_text(_updated, encoding='utf-8', newline='')
                 print(f'  updated {_rel}')
+
+    # 3d-2. The results-model contract fixture's app-version field.
+    _fixture = ROOT / 'tests' / 'fixtures' / 'results_model_v10_contract.json'
+    if _fixture.exists():
+        with _fixture.open(encoding='utf-8', newline='') as fh:
+            _text = fh.read()
+        _updated = apply_contract_fixture_version(_text, old_version, new_version)
+        if _updated != _text:
+            with _fixture.open('w', encoding='utf-8', newline='') as fh:
+                fh.write(_updated)
+            print(f'  updated {_fixture.relative_to(ROOT)}')
+
+    # 3e. Every other "Retirement System v<old>" banner in src/, frontend/,
+    # tools/, main.py and the living top-level docs (2026-11-30 trial bump).
+    for _path in sweep_release_labels(old_version, new_version):
+        print(f'  updated {_path.relative_to(ROOT)}')
 
     # 6. Validate version surfaces. --old-version makes this check dynamic
     # for THIS bump (leftover "Retirement System v<old>" text etc.), not just
@@ -460,11 +575,12 @@ def sweep_folder_references(
     for base in swept_roots:
         if not base.exists():
             continue
-        paths = [base] if base.is_file() else list(base.rglob('*'))
-        for p in paths:
-            if p.is_dir():
-                continue
+        for p in _iter_sweep_files(base):
             if p.suffix.lower() in BINARY_SUFFIXES:
+                continue
+            # The version tools quote old folder paths as historical examples;
+            # rewriting them would make those examples false (2026-11-30 trial).
+            if p.name in {'bump_version.py', 'check_version_surfaces.py'}:
                 continue
             try:
                 text = p.read_text(encoding='utf-8')
@@ -513,17 +629,26 @@ def _default_git_status_dirty(root: Path) -> bool:
     return bool(r.stdout.strip())
 
 
+def _build_process_query(root: Path, own_pid: int) -> str:
+    """PowerShell query for processes whose executable or command line path into
+    ``root``. Excludes the query's own powershell.exe ($PID) and this Python
+    process: both carry ``root`` in their command line, and before 2026-11-30
+    the query matched itself and blocked every rename."""
+    root_str = str(root)
+    return (
+        'Get-CimInstance Win32_Process | '
+        f'Where-Object {{ $_.ProcessId -ne $PID -and $_.ProcessId -ne {own_pid} -and ('
+        f'($_.ExecutablePath -and $_.ExecutablePath -like "{root_str}*") -or '
+        f'($_.CommandLine -and $_.CommandLine -like "*{root_str}*")) }} | '
+        'ForEach-Object { "$($_.ProcessId):$($_.Name)" }'
+    )
+
+
 def _default_list_blocking_processes(root: Path) -> list[str]:
     """Processes whose executable or command line path into ``root``. Uses
     PowerShell's CIM process table rather than plain tasklist, since only CIM
     exposes CommandLine/ExecutablePath for matching a path substring."""
-    root_str = str(root)
-    ps = (
-        'Get-CimInstance Win32_Process | '
-        f'Where-Object {{ ($_.ExecutablePath -and $_.ExecutablePath -like "{root_str}*") -or '
-        f'($_.CommandLine -and $_.CommandLine -like "*{root_str}*") }} | '
-        'ForEach-Object { "$($_.ProcessId):$($_.Name)" }'
-    )
+    ps = _build_process_query(root, os.getpid())
     r = subprocess.run(
         ['powershell', '-NoProfile', '-Command', ps],
         text=True, capture_output=True,
@@ -707,17 +832,20 @@ def main(argv: list[str]) -> int:
     if not wants_folder_work:
         return 0
 
-    if old_version is None:
+    new_name = args.folder_name or f'Version {args.new_version}'
+
+    # The sweep needs the old version to know what text to rewrite; the rename
+    # does not (it moves ROOT itself), so the documented "commit, then re-run
+    # with just --rename-folder --apply" step works once the bump is in place.
+    if old_version is None and args.sweep_folder_refs:
         fail(
-            'Already at this version, so there is no "Version <old>" to sweep or rename '
-            'from. Re-run without --sweep-folder-refs/--rename-folder, or bump to a new '
+            'Already at this version, so there is no "Version <old>" to sweep '
+            'from. Re-run without --sweep-folder-refs, or bump to a new '
             'version number first.'
         )
 
-    old_name = f'Version {old_version}'
-    new_name = args.folder_name or f'Version {args.new_version}'
-
     if args.sweep_folder_refs:
+        old_name = f'Version {old_version}'
         print(f'\nSweeping folder references: {old_name!r} -> {new_name!r}')
         report = sweep_folder_references(
             old_name, new_name, include_history=args.include_history, apply=args.apply,
@@ -728,6 +856,9 @@ def main(argv: list[str]) -> int:
         if not args.apply:
             fail('--rename-folder requires --apply -- this is the step that actually moves the folder.')
         new_path = ROOT.parent / new_name
+        if ROOT.name == new_name:
+            print(f'\nThe workspace folder is already named {new_name!r}. Nothing to rename.')
+            return 0
         print(f'\nPreflight for renaming {ROOT} -> {new_path}')
         blockers = preflight_folder_rename(ROOT, new_path)
         if blockers:

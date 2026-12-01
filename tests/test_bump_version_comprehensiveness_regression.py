@@ -223,3 +223,72 @@ def test_default_sweep_roots_includes_top_level_docs(tmp_path, monkeypatch):
     roots = bv._default_sweep_roots()
     doc_paths = {p.name for p in roots if p.suffix == '.md'}
     assert doc_paths == {'API_CONTRACTS.md'}
+
+
+# --------------------------------------------------------------------------
+# Gap 7 (found 2026-11-30 by a trial 12 -> 15 bump in a throwaway worktree):
+# bump() rewrote "Retirement System v<N>" only in admin.html, while
+# check_version_surfaces.py flags that banner anywhere in src/, frontend/,
+# tools/ and main.py -- so four file-header banners failed the bump's own
+# validation and stopped it before the folder-reference sweep.
+# --------------------------------------------------------------------------
+
+
+def test_apply_release_label_banners_rewrites_every_case_of_the_banner():
+    text = (
+        '"""Roth UI/build handoff guards for Retirement System v12.\n'
+        'print("RETIREMENT PLAN SYSTEM v12 server")\n'
+    )
+    updated = bv.apply_release_label_banners(text, '12', '15')
+    assert 'Retirement System v15.' in updated
+    assert 'RETIREMENT PLAN SYSTEM v15 server' in updated
+    assert 'v12' not in updated
+
+
+def test_apply_release_label_banners_leaves_other_version_numbers_alone():
+    text = 'plan schema v12\nRetirement System v120\nRetirement System v11\n'
+    assert bv.apply_release_label_banners(text, '12', '15') == text
+
+
+def test_sweep_release_labels_updates_files_and_skips_the_version_tools(tmp_path):
+    src = tmp_path / 'src' / 'guard.py'
+    _write(src, '"""Guards for Retirement System v12."""\n')
+    tool = tmp_path / 'tools' / 'bump_version.py'
+    _write(tool, '# example: Retirement System v12\n')
+    image = tmp_path / 'frontend' / 'logo.png'
+    _write(image, 'Retirement System v12')
+
+    changed = bv.sweep_release_labels('12', '15', roots=[tmp_path / 'src', tmp_path / 'tools', tmp_path / 'frontend'])
+
+    assert changed == [src]
+    assert src.read_text(encoding='utf-8') == '"""Guards for Retirement System v15."""\n'
+    assert 'v12' in tool.read_text(encoding='utf-8')
+    assert 'v12' in image.read_text(encoding='utf-8')
+
+
+def test_apply_package_lock_version_moves_the_root_and_the_root_package_entry():
+    """package-lock.json kept 10.0.0 through two bumps (found 2026-11-30)."""
+    text = (
+        '{\n  "name": "retirement-planning",\n  "version": "10.0.0",\n  "lockfileVersion": 3,\n'
+        '  "packages": {\n    "": {\n      "name": "retirement-planning",\n      "version": "10.0.0",\n'
+        '      "devDependencies": {}\n    },\n    "node_modules/a": {\n      "version": "10.0.0"\n    }\n  }\n}\n'
+    )
+    updated = bv.apply_package_lock_version(text, '15')
+    assert updated.count('"version": "15.0.0"') == 2
+    assert '"node_modules/a": {\n      "version": "10.0.0"' in updated
+
+
+def test_apply_contract_fixture_version_moves_only_the_app_version_field():
+    """test_results_model_contract_fixture_contract.py asserts the fixture's
+    "version" equals src/version.VERSION; the schema name keeps its own v10."""
+    text = '{\n  "schema": "results_model_v10",\n  "version": "12",\n  "sheet_count": 12\n}\n'
+    updated = bv.apply_contract_fixture_version(text, '12', '15')
+    assert updated == '{\n  "schema": "results_model_v10",\n  "version": "15",\n  "sheet_count": 12\n}\n'
+
+
+def test_sweep_release_labels_keeps_crlf_line_endings(tmp_path):
+    css = tmp_path / 'frontend' / 'banner.txt'
+    css.parent.mkdir(parents=True)
+    css.write_bytes(b'/* Retirement System v12 styles */\r\nbody{}\r\n')
+    bv.sweep_release_labels('12', '15', roots=[tmp_path / 'frontend'])
+    assert css.read_bytes() == b'/* Retirement System v15 styles */\r\nbody{}\r\n'
