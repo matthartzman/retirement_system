@@ -28,23 +28,11 @@ class PricingUiReleaseTests(unittest.TestCase):
         self.assertEqual(p.quote('XYZ'), 44.0)
         self.assertEqual(p.sources['XYZ'], 'holdings_cost_basis_fallback')
 
-    def test_admin_and_user_help_panels_are_purpose_impact_consider_not_boilerplate(self):
-        admin = (ROOT/'admin_app/frontend/admin.js').read_text(encoding='utf-8') + (ROOT/'frontend/js/settings_renderer.js').read_text(encoding='utf-8')
-        self.assertIn('What this page controls', admin)
-        self.assertIn('Value options and how to choose', admin)
-        self.assertIn('Likely planning or system impact', admin)
-        self.assertNotIn('Keyboard behavior', admin)
-        self.assertNotIn('Input model</h3>', admin)
-        self.assertIn('Cost basis is now only a fallback when no cached quote exists', admin)
-        # The planner's pricing-mode text lived in a fieldGuidance category branch, removed 2026-11-30 (W2-02):
-        # field help now comes from reference_src/field_help.json.
-
     def test_visible_release_surfaces_are_current(self):
-        for rel in ['frontend/index.html','admin_app/frontend/index.html','src/version.py']:
-            text = (ROOT/rel).read_text(encoding='utf-8', errors='ignore')
-            self.assertNotIn('Retirement System v8.1', text)
+        # tools/check_version_surfaces.py scans the planner, Admin and version surfaces for stale release labels.
         out = __import__('subprocess').run([__import__('sys').executable, 'tools/check_version_surfaces.py'], cwd=ROOT, text=True, capture_output=True)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

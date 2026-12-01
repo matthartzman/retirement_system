@@ -223,3 +223,12 @@ test("the Admin search box switches between navigation and page search", () => {
   sandbox.setAdminSearchScope("nav");
   assert.equal(box.placeholder, "Search navigation...");
 });
+
+// Was a source grep in tests/test_pricing_ui_release.py: the Pricing page explains that cost basis is only a fallback.
+test("the Pricing help says cost basis is used only when no saved price exists", () => {
+  const { run } = load();
+  const html = run("adminHelpMarkup(ADMIN_HELP.pricing)");
+  assert.match(html, /<div class="help-title">Pricing \/ market data<\/div>/);
+  assert.match(html, /Cost basis is now only a fallback when no cached quote exists/);
+  assert.doesNotMatch(html, /Keyboard behavior|Input model/);
+});
