@@ -96,3 +96,27 @@ describe("the asset-class selection table follows the allocation mode", () => {
     assert.equal(timers.length, 0);
   });
 });
+
+// Was the frontend half of tests/test_allocation_ui_backfill_functional.py (source text; W4-04): the Allocation
+// Mode panel always renders its mode buttons, never an empty field group, and they are disabled (not missing)
+// until the plan has the mode row.
+describe("the Allocation Mode panel", () => {
+  const modeRow = { row_index: 1, section: "Asset Allocation Policy", subsection: "Global", label: "allocation_selection_mode", value: "user_target", units: "", editable: true, schema: { type: "text" } };
+  test("offers each mode as a button, the active one primary", () => {
+    sandbox.window.rows = [modeRow];
+    const html = sandbox.allocationModeHtml();
+    const buttons = [...html.matchAll(/<button class="btn ([a-z]*)" type="button" data-on-click="setAllocationSelectionMode\('([a-z_]+)'\)"( disabled)?>([^<]+)</g)];
+    assert.deepEqual(buttons.map((b) => b[2]), ["user_target", "optimizer_recommendation", "max_sharpe", "tangency", "real_loss_aware"]);
+    assert.equal(buttons[0][1], "primary");
+    assert.equal(buttons[0][4], "Use user-specified allocation");
+    assert.equal(buttons[1][4], "Use allocation optimizer recommendation");
+    assert.ok(buttons.every((b) => !b[3]), "enabled when the plan has the mode row");
+    assert.doesNotMatch(html, /No fields in this step/);
+  });
+  test("an older plan without the mode row still gets the buttons, disabled", () => {
+    sandbox.window.rows = [];
+    const html = sandbox.allocationModeHtml();
+    assert.equal([...html.matchAll(/data-on-click="setAllocationSelectionMode\('[a-z_]+'\)" disabled>/g)].length, 5);
+    assert.doesNotMatch(html, /No fields in this step/);
+  });
+});
