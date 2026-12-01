@@ -8,6 +8,9 @@ What it does:
     2. Updates frontend/index.html  <span>OLD</span> → <span>NEW</span>
     2b. Updates frontend/admin.html  "Retirement System v<OLD>" → "...v<NEW>"
         (a separate page from index.html, easy to miss -- found 2026-09-04)
+    2c. Updates package.json / pyproject.toml to <NEW>.0.0
+    2d. Updates every "Retirement System v<OLD>" banner (any case) in src/,
+        frontend/, tools/, main.py and top-level documentation/*.md
     3. (removed in WP8.1: the version lives only in src/version.py, no data file carries it)
     4. Re-runs tools/check_version_surfaces.py --old-version <OLD>  (validates
        no stale "Retirement System v<OLD>" / User-Agent / version-badge text
@@ -289,6 +292,57 @@ def apply_project_manifest_version(text: str, old_version: str, new_version: str
     )
 
 
+def apply_release_label_banners(text: str, old_version: str, new_version: str) -> str:
+    """Rewrite a displayed "<product> System v<old>" banner to the new version.
+
+    Matches the same case-insensitive ``system v<N>`` shape that
+    check_version_surfaces.find_stale_banners() flags, so a bump fixes exactly
+    what the validator would reject. Found 2026-11-30 by a trial 12 -> 15 bump:
+    four file-header banners (roth_ui_build_guard.py, dashboard.css,
+    pywebview_bridge.js, INSTALL_DESKTOP_ICON.py) were outside the replace-set
+    and stopped the bump at its own validation step."""
+    return re.sub(
+        r'(?i)\b(system\s+v)' + re.escape(old_version) + r'\b',
+        lambda m: m.group(1) + new_version,
+        text,
+    )
+
+
+def _release_label_roots() -> list[Path]:
+    """The surfaces check_version_surfaces.py scans for banners, plus the living top-level docs."""
+    return [ROOT / 'src', ROOT / 'frontend', ROOT / 'tools', ROOT / 'main.py', *_top_level_doc_md_files()]
+
+
+def sweep_release_labels(
+    old_version: str, new_version: str, *, roots: list[Path] | None = None,
+) -> list[Path]:
+    """Apply apply_release_label_banners() to every text file under ``roots``.
+
+    Skips binaries, undecodable files and the two version tools (their comments
+    quote old banners as examples). Reads and writes with ``newline=''`` so a
+    file keeps its own line endings. Returns the files that changed."""
+    changed: list[Path] = []
+    for base in (roots if roots is not None else _release_label_roots()):
+        if not base.exists():
+            continue
+        for p in ([base] if base.is_file() else sorted(base.rglob('*'))):
+            if p.is_dir() or p.suffix.lower() in BINARY_SUFFIXES:
+                continue
+            if p.name in {'bump_version.py', 'check_version_surfaces.py'}:
+                continue
+            try:
+                with p.open(encoding='utf-8', newline='') as fh:
+                    text = fh.read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            updated = apply_release_label_banners(text, old_version, new_version)
+            if updated != text:
+                with p.open('w', encoding='utf-8', newline='') as fh:
+                    fh.write(updated)
+                changed.append(p)
+    return changed
+
+
 def bump(new_version: str) -> str | None:
     """Bump the version across the usual surfaces. Returns the OLD version string
     (needed by --sweep-folder-refs/--rename-folder to know what to rewrite), or
@@ -366,6 +420,11 @@ def bump(new_version: str) -> str | None:
             if _updated != _text:
                 _path.write_text(_updated, encoding='utf-8', newline='')
                 print(f'  updated {_rel}')
+
+    # 3e. Every other "Retirement System v<old>" banner in src/, frontend/,
+    # tools/, main.py and the living top-level docs (2026-11-30 trial bump).
+    for _path in sweep_release_labels(old_version, new_version):
+        print(f'  updated {_path.relative_to(ROOT)}')
 
     # 6. Validate version surfaces. --old-version makes this check dynamic
     # for THIS bump (leftover "Retirement System v<old>" text etc.), not just
