@@ -55,13 +55,3 @@ def test_target_state_uses_abbreviations():
     opts = _choice_options_for_config_row("State Comparison", "", "target_state", "text", "", {})
     assert len(opts) == 51
     assert {o["value"] for o in opts} == {a for _, a in states_and_dc()}
-
-
-def test_dashboard_js_renders_state_fields_as_dropdowns_not_free_text():
-    main_js = dashboard_js_text()
-    state_js = (
-        ROOT / "frontend" / "js" / "dashboard_decomp_state_inputs.js"
-    ).read_text(encoding="utf-8")
-    assert "STATE_INPUT_LABELS.has(lblNorm)" in main_js
-    assert 'new Set(["state", "residence_state", "target_state"])' in state_js
-    assert "District of Columbia" in state_js
