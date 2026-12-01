@@ -304,6 +304,61 @@ def test_rename_script_failure_names_the_usual_blockers():
     assert 'Claude Code' in script and 'working directory' in script
 
 
+def test_rename_script_retries_past_a_briefly_open_file(tmp_path):
+    """Windows Search and Defender hold files for a moment; one locked file makes a
+    directory move fail (2026-12-01). The helper retries instead of giving up."""
+    import threading
+
+    old, new = tmp_path / "Version 10", tmp_path / "Version 11"
+    old.mkdir()
+    held = (old / "busy.txt").open("w", encoding="utf-8")  # no share-delete: blocks the move
+    threading.Timer(3.0, held.close).start()
+    script = tmp_path / "rename_helper.ps1"
+    script.write_text(bv._build_rename_script(2_000_000_000, old, new, retries=8, retry_seconds=1),
+                      encoding="utf-8")
+    out = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                         capture_output=True, text=True, timeout=90)
+    assert f"Renamed to: {new}" in out.stdout, out.stdout + out.stderr
+    assert (new / "busy.txt").is_file() and not old.exists()
+
+
+def test_rename_script_repoints_scheduled_jobs_only_when_asked():
+    plain = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))
+    helper = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'), repoint_jobs=True)
+    assert 'repoint_scheduled_tasks.ps1' not in plain
+    assert 'repoint_scheduled_tasks.ps1' in helper and '-Apply' in helper
+
+
+def test_launched_helper_retries_and_repoints(monkeypatch, tmp_path):
+    """rename_folder_out_of_process builds the helper with retries, the pause and the re-point."""
+    built = {}
+
+    def _fake_build(pid, root, new_path, **kw):
+        built.update(kw)
+        return '# helper'
+
+    monkeypatch.setattr(bv, '_build_rename_script', _fake_build)
+    monkeypatch.setattr(bv.subprocess, 'Popen', lambda *a, **k: None)
+    monkeypatch.setattr(bv.tempfile, 'gettempdir', lambda: str(tmp_path))
+    with pytest.raises(SystemExit):
+        bv.rename_folder_out_of_process(tmp_path / 'Version 10', tmp_path / 'Version 11')
+    assert built == {'pause': True, 'repoint_jobs': True, 'retries': bv.RENAME_RETRIES,
+                     'retry_seconds': bv.RENAME_RETRY_SECONDS}
+    assert bv.RENAME_RETRIES > 1
+
+
+def test_rename_cli_shows_the_scheduled_job_dry_run_before_launching(monkeypatch, tmp_path, capsys):
+    root = tmp_path / 'Version 10'
+    root.mkdir()
+    monkeypatch.setattr(bv, 'ROOT', root)
+    monkeypatch.setattr(bv, 'bump', lambda v: None)
+    monkeypatch.setattr(bv, 'preflight_folder_rename', lambda r, n: [])
+    monkeypatch.setattr(bv, 'scheduled_jobs_dry_run', lambda r, n: f'DRY RUN {r} -> {n}')
+    monkeypatch.setattr(bv, 'rename_folder_out_of_process', lambda r, n: None)
+    assert bv.main(['11', '--rename-folder', '--apply']) == 0
+    assert f'DRY RUN {root} -> {tmp_path / "Version 11"}' in capsys.readouterr().out
+
+
 def test_rename_script_waits_for_the_parent_pid_with_a_bound():
     """The wait itself needs a live parent to observe; the bound (30 s) and the PID it polls are checked here."""
     script = bv._build_rename_script(12345, Path('C:/old'), Path('C:/new'))

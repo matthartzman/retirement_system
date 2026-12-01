@@ -1,6 +1,6 @@
 # Operations runbook
 
-Last verified: 2026-11-30
+Last verified: 2026-12-01
 Audience: the owner and operator of this install (the person who runs the apps, the server and the yearly
 upkeep). Household users start with the root `README.md`; maintainers and assistants with the contributor guide.
 
@@ -1096,6 +1096,7 @@ here when you add one. On the server `$PY` is the runtime's Python (section 3).
 | `python financial_trends_reporter/main.py` | Opens the Financial Insight app |
 | `financial_trends_reporter/tools/launchers/start_trends_server.ps1` | Starts the always-on Financial Insight server hidden, or restarts it with `-Restart` (section 2) |
 | `financial_trends_reporter/tools/launchers/install_server_shortcuts.ps1` | Puts desktop shortcuts to restart and to stop the Financial Insight server on this PC |
+| `tools/launchers/repoint_scheduled_tasks.ps1 -Old <old folder> -New <new folder> [-Apply]` | After the workspace folder is renamed, re-points Windows scheduled tasks and Claude scheduled jobs from the old path to the new one (dry run without `-Apply`). `python tools/bump_version.py <N> --rename-folder --apply` runs it for you; a task registered from an admin prompt or with a stored password is listed with the registration script to re-run in an elevated PowerShell |
 | `& $PY -m src.gateway.ops health --config gateway.json` | Prints the gateway's disk and health report |
 | `& $PY -m src.gateway.service debug --config gateway.json` | Runs the gateway in the console until Ctrl+C, for troubleshooting instead of the service (the service itself uses `run`, which only the Windows service manager calls) |
 
