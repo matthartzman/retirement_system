@@ -160,3 +160,16 @@ test("every system configuration page opens the compact system_config.csv editor
     assert.match(navStep, /^syscfg_/);
   }
 });
+
+// Was tests/test_admin_system_config_compact_functional.py's source greps (W4-04): each row of the compact editor
+// has a help button and an impact note, and the pricing, optimizer and startup settings explain their choices.
+test("each compact-editor row has a help button, and key settings explain their options", () => {
+  const { run } = load();
+  const html = run(`buildConfigTable(${JSON.stringify(ROWS)})`);
+  const rows = ROWS.length - 1;
+  assert.equal([...html.matchAll(/<button type="button" class="setting-help-btn"[^>]*data-on-click="showSettingHelpFromControl\(this\)">\?<\/button>/g)].length, rows);
+  const note = (section, label) => run(`impactNote(${JSON.stringify([section, "x", label, "", "", ""])})`);
+  assert.match(note("Market Pricing", "pricing_mode"), /LIVE tries quote providers first; CACHE uses cached prices/);
+  assert.match(note("Rebalancing", "trade_optimizer_mode"), /GLOBAL_TAX_AWARE solves household-level drift\/tax\/location tradeoffs/);
+  assert.match(note("Runtime", "port"), /Startup-only settings may require an app restart\./);
+});
