@@ -16,7 +16,6 @@
   "test_housing_screen_parity_unit.py",
   "test_mobile_responsive_shell_functional.py",
   "test_offline_html_dashboard_charts.py",
-  "test_optional_module_gating.py",
   "test_page_help_ledger_unit.py",
   "test_pywebview_bridge_load_order_regression.py",
   "test_report_package_contract.py",
