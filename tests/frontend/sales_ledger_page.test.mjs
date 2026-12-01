@@ -550,14 +550,14 @@ describe("next-step links", () => {
   test("slNextStepHtml offers the wash re-run after a 1099-B apply, and the queue link only when sales are waiting", () => {
     window.slPublish("queue", { count: 0, tone: "", text: "" });
     let h = window.slNextStepHtml({ wash: true });
-    assert.match(h, /slGo\('tax','wash'\)/);
+    assert.match(h, /slOpen\('tax','wash'\)/);
     assert.match(h, /Review changed lots \/ re-run wash check/);
-    assert.doesNotMatch(h, /slGo\('fix','queue'\)/);
+    assert.doesNotMatch(h, /slOpen\('fix','queue'\)/);
     window.slPublish("queue", { count: 3, tone: "warn", text: "3 waiting" });
     h = window.slNextStepHtml({ wash: true });
     assert.match(h, /3 sales waiting → Fix lots/);
-    assert.match(h, /slGo\('fix','queue'\)/);
-    assert.doesNotMatch(window.slNextStepHtml({}), /slGo\('tax','wash'\)/);
+    assert.match(h, /slOpen\('fix','queue'\)/);
+    assert.doesNotMatch(window.slNextStepHtml({}), /slOpen\('tax','wash'\)/);
     assert.equal(window.slNextStepHtml(null), "");
     window.slPublish("queue", { count: 0, tone: "", text: "" });
     assert.equal(window.slNextStepHtml({}), "");

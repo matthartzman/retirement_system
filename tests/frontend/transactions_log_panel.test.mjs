@@ -463,7 +463,7 @@ test("Void is inside the edit dialog, not on the table rows", async () => {
 
 test("a sale row links to Sales Ledger › Sales", async () => {
   const log = { ...LOG, rows: [{ ...LOG.rows[0], txn_id: 9, type: "sell" }] };
-  assert.match(m.tlHtml(log), /<a href="#sales_ledger\?tab=ledger">Sale in Sales Ledger<\/a>/);
+  assert.match(m.tlHtml(log), /<a href="#sales_ledger\?tab=ledger" data-on-click="slOpen\('ledger',''\);return false">Sale in Sales Ledger<\/a>/);
   assert.doesNotMatch(m.tlHtml(LOG), /Sale in Sales Ledger/);
 });
 
