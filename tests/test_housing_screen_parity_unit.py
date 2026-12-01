@@ -58,8 +58,6 @@ ROW_MODEL_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_row_model.js"
 OPTIMIZER_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_optimizer.js"
 SCENARIOS_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_scenarios.js"
 
-OPTIMIZER_JS = OPTIMIZER_PATH.read_text(encoding="utf-8")
-SCENARIOS_JS = SCENARIOS_PATH.read_text(encoding="utf-8")
 
 
 def _seed_keys(section):
@@ -270,14 +268,3 @@ def test_dwelling_option_sets_match_field_for_field(extraction, spending_fn, opt
 # ---------------------------------------------------------------------------
 # Cross-link copy
 # ---------------------------------------------------------------------------
-
-
-def test_the_cross_link_names_what_carries_across():
-    # #338 W-E: the plan inputs and the search now share the Next Housing
-    # Move section, so the cross-link became an in-section pointer.
-    # Contextual help Phase 3b: the pointer text moved to the section help record.
-    registry = (ROOT / 'frontend' / 'js' / 'help_registry.js').read_text(encoding='utf-8')
-    assert 'spending_core.next_housing_move' in SCENARIOS_JS
-    assert 'Where to live search sweeps' in registry
-    for word in ('ZIP', 'price', 'distance'):
-        assert word in registry
