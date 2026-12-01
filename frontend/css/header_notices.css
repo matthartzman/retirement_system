@@ -34,4 +34,6 @@
   .notice-more-word{display:none}
   .notice-panel{right:8px;width:calc(100vw - 16px)}
 }
+/* Wide screens: a fixed chip width, so the header's layout never depends on the notice text (a long notice is cut with an ellipsis). */
+@media(min-width:1181px){.notice-chip{width:220px}}
 @media print{.notice-tray{display:none!important}}

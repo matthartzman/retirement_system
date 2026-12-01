@@ -108,7 +108,7 @@ def test_build_preflight_blocks_missing_required_and_schema_errors(monkeypatch, 
     assert payload["readiness"] == "blocked"
     assert payload["missing_required_count"] == 1
     assert payload["schema_error_count"] == 1
-    assert any("required Plan Data" in item for item in payload["blockers"])
+    assert any("required plan value" in item for item in payload["blockers"])
     assert any("schema validation" in item for item in payload["blockers"])
 
 

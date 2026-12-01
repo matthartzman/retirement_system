@@ -111,7 +111,7 @@ class PlanTierService:
             revision = edit.revision
         except Exception as exc:
             self._audit("plan_tier_failed", {"tier": tier, "error": str(exc)})
-            return {"success": False, "error": f"Plan Data could not be saved: {exc}"}, 500
+            return {"success": False, "error": f"The plan could not be saved: {exc}"}, 500
         self._audit("plan_tier_applied", {
             "tier": tier,
             "turned_on": [i["key"] for i in details["turn_on"]],
@@ -140,7 +140,7 @@ class PlanTierService:
             revision = edit.revision
         except Exception as exc:
             self._audit("plan_feature_failed", {"key": key, "error": str(exc)})
-            return {"success": False, "error": f"Plan Data could not be saved: {exc}"}, 500
+            return {"success": False, "error": f"The plan could not be saved: {exc}"}, 500
         self._audit("plan_feature_set", {"key": key, "on": on, "revision": revision})
         return {"success": True, "key": key, "on": on, "profile": profile, "revision": revision}, 200
 
@@ -171,7 +171,7 @@ class PlanTierService:
             revision = edit.revision
         except Exception as exc:
             self._audit("plan_interview_failed", {"error": str(exc)})
-            return {"success": False, "error": f"Plan Data could not be saved: {exc}"}, 500
+            return {"success": False, "error": f"The plan could not be saved: {exc}"}, 500
         self._audit("plan_interview_applied", {"tier": suggestion["tier"], "extra_on": suggestion["extra_on"],
                                                "revision": revision})
         return {"success": True, "applied": True, **suggestion, "change": details,

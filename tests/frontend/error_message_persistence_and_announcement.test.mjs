@@ -121,8 +121,8 @@ describe("showMessage(): raw exception text moves under Technical details", () =
   });
 
   test("messages without an exception class are shown as-is", () => {
-    sandbox.showMessage("Error saving: Plan Data validation failed", "error");
-    assert.match(msgEl.innerHTML, /<span class="msg-text">Error saving: Plan Data validation failed<\/span>/);
+    sandbox.showMessage("Error saving: Plan validation failed", "error");
+    assert.match(msgEl.innerHTML, /<span class="msg-text">Error saving: Plan validation failed<\/span>/);
     assert.equal(sandbox.splitRawErrorText("Error: nothing raw here"), null);
   });
 });

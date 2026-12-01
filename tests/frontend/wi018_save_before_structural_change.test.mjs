@@ -67,7 +67,7 @@ describe("add/delete/seed handlers save staged edits first", () => {
   }
 
   test("addTrustAccount aborts on a 422 save error and shows the field-aware message", async () => {
-    const err = Object.assign(new Error("Plan Data validation failed"), { errors: ["bad"] });
+    const err = Object.assign(new Error("Plan validation failed"), { errors: ["bad"] });
     const { sb, log } = setup({ saveThrows: err });
     await sb.addTrustAccount();
     assert.ok(!log.includes("api:/api/trust-account/add"));

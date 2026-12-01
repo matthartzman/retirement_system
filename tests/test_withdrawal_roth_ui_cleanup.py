@@ -1,54 +1,32 @@
-import re
+"""Withdrawal and Roth pages: the engine's fixed cascade text, the HSA policy rows and the retired IRMAA row.
+
+The pages themselves (which rows the Withdrawal page shows, the read-only order note, the Roth
+disclosures) are run against the real frontend in tests/frontend/withdrawal_roth_pages.test.mjs.
+"""
+import json
+import subprocess
 from pathlib import Path
-from tests._decomp_dashboard import dashboard_js_text
+
+from src.taxes import FIXED_WITHDRAWAL_CASCADE_DESCRIPTION
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_withdrawal_page_excludes_roth_and_shows_fixed_cascade():
-    js = dashboard_js_text()
-    assert 'case "withdrawal_strategy":\n        return sec === "Withdrawal Policy" && sub !== "roth_conversion";' in js
-    assert "renderWithdrawalOrderTable" in js
-    assert "Withdrawal order" in js
-    # The withdrawal cascade is fixed by the engine and is not a user-editable
-    # priority table (see documentation/archive/reports/SYSTEM_REVIEW_2026-07-18.md
-    # §10.1 — the old editable table wrote CSV rows the engine never read).
-    assert "not user-configurable" in js
-    assert 'api("/api/withdrawal-order"' not in js
-    assert "setWithdrawalOrderField" not in js
+def _frontend_cascade_description() -> str:
+    """The page's copy of the cascade, read by loading the real frontend in the Node vm sandbox."""
+    loader = (ROOT / "tests" / "frontend" / "load_dashboard.mjs").resolve().as_uri()
+    script = (
+        "const vm = await import('node:vm'); const { loadDashboardSandbox } = await import(process.argv[1]);"
+        "process.stdout.write(JSON.stringify(vm.runInContext('FIXED_WITHDRAWAL_CASCADE_DESCRIPTION', loadDashboardSandbox())));"
+    )
+    out = subprocess.run(["node", "--input-type=module", "-e", script, loader],
+                         capture_output=True, text=True, encoding="utf-8", check=True, timeout=120).stdout
+    return json.loads(out)
 
 
 def test_withdrawal_cascade_description_matches_engine_constant():
-    """The JS-side static cascade description and the Python-side
-    FIXED_WITHDRAWAL_CASCADE_DESCRIPTION constant (src/taxes.py) describe the
-    same hardcoded engine sequence and must be kept textually identical so
-    they cannot silently drift apart."""
-    js = dashboard_js_text()
-    taxes_src = (ROOT / 'src/taxes.py').read_text(encoding='utf-8')
-
-    js_match = re.search(
-        r'const FIXED_WITHDRAWAL_CASCADE_DESCRIPTION =\s*\n?\s*"([^"]+)"',
-        js,
-    )
-    assert js_match, "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION not found in dashboard.js"
-
-    py_match = re.search(
-        r"FIXED_WITHDRAWAL_CASCADE_DESCRIPTION = \(\s*'([^']+)'\s*'([^']+)'\s*\)",
-        taxes_src,
-    )
-    assert py_match, "FIXED_WITHDRAWAL_CASCADE_DESCRIPTION not found in src/taxes.py"
-
-    assert js_match.group(1) == py_match.group(1) + py_match.group(2)
-
-
-def test_roth_page_uses_collapsible_sections_and_does_not_show_legacy_irmaa_base():
-    js = dashboard_js_text()
-    assert 'details class="roth-section"' in js
-    assert 'ROTH_ENGINE_LABELS' in js and 'roth_conv_window_end_offset' in js
-    # W-B / #334 (B2): irmaa_annual_inflator is retired (IRMAA thresholds follow
-    # CPI via tax_kernel), so the Roth page must no longer render it.
-    assert 'irmaa_annual_inflator' not in js
-    assert 'irmaa_tier2_mfj_base_year' not in js
+    """The page and src/taxes.py describe the same hardcoded engine sequence, so the text must match."""
+    assert _frontend_cascade_description() == FIXED_WITHDRAWAL_CASCADE_DESCRIPTION
 
 
 def test_hsa_withdrawal_policy_defaults_are_backfilled_and_schema_choices():

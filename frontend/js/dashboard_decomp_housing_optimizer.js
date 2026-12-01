@@ -171,7 +171,7 @@ let housingOptStepIndex = 1;
 // Populated from src/housing/zip_screen/data/top_cities.csv, served alongside
 // the screen endpoint. Falls back to the free-entry ZIP field when unavailable.
 let HOUSING_OPT_TOP_CITIES = [];
-let housingOptTopCitiesLoaded = false;
+let housingOptTopCitiesRequest = null; // in flight or done; cleared on failure so the next render retries
 
 // Field help content registry (design §9.5), keyed by field id. Each value
 // is DATA -- {title, meaning, connections, options, impact} -- not the
@@ -805,22 +805,29 @@ function redrawHousingOptAnchors(moveIndex, prevN) {
   housingOptAnchorRestore(moveIndex, snap);
 }
 
-export async function loadHousingOptTopCities() {
-  if (housingOptTopCitiesLoaded) return;
+export function loadHousingOptTopCities() {
+  housingOptTopCitiesRequest ||= fetchHousingOptTopCities();
+  return housingOptTopCitiesRequest;
+}
+
+async function fetchHousingOptTopCities() {
   try {
     const payload = await api("/api/housing/top-cities", { method: "GET" });
-    if (payload && payload.success && Array.isArray(payload.cities)) {
+    if (!(payload && payload.success && Array.isArray(payload.cities))) housingOptTopCitiesRequest = null;
+    else {
       HOUSING_OPT_TOP_CITIES = payload.cities;
-      housingOptTopCitiesLoaded = true;
       const selects = document.querySelectorAll?.(".housing-opt-anchor-city") || [];
+      const stored = loadHousingOptInputs();
       selects.forEach((select) => {
-        const current = select.value;
+        // A restored city could not be selected before its option existed, so fall back to the saved value.
+        const current = select.value || stored[select.id] || "";
         select.innerHTML = housingOptAnchorCityOptionsHtml();
         select.value = current;
       });
     }
   } catch (e) {
     // Non-fatal: the free-entry ZIP mode remains usable either way.
+    housingOptTopCitiesRequest = null;
   }
 }
 
@@ -1269,6 +1276,7 @@ export function renderHousingOptimizePanelHtml() {
   // string-level hydration pass over the fully-built markup (see
   // housingOptHydratePanelHtml).
   const housingOptStored = loadHousingOptInputs();
+  loadHousingOptTopCities(); // fills the City anchor selects once the list arrives (once per page load)
   const clampAnchorCount = (n) => {
     const v = Math.round(Number(n));
     if (!Number.isFinite(v)) return null;

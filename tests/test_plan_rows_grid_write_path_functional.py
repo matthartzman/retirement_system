@@ -96,7 +96,7 @@ def test_a_validation_failure_rolls_back_every_update(ws):
     home, rate = _row(grid, HOME), _row(grid, APPRECIATION)
     status, out = _save(client, [{"row_index": home["row_index"], "value": "$2,000,000"},
                                  {"row_index": rate["row_index"], "value": "not a percent"}])
-    assert status == 422 and out["error"] == "Plan Data validation failed"
+    assert status == 422 and out["error"] == "Plan validation failed"
     assert any("appreciation_rate" in e for e in out["errors"])
     assert _plan_value(HOME) == home["value"] and _grid(client)["revision"] == grid["revision"]
 

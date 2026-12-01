@@ -89,18 +89,18 @@ def _server_path_allowed(folder: Path):
         return True, ""
     roots = _path_roots_from_config()
     if not roots:
-        return False, "LAN/server-side Plan Data paths require System Configuration > Security > local_plan_data_roots allowlist."
+        return False, "LAN/server-side plan file paths require System Configuration > Security > local_plan_data_roots allowlist."
     try:
         resolved = folder.resolve()  # follows symlinks, so a link inside an allowed folder cannot lead outside it
     except Exception:  # noqa: BLE001 - unresolvable: fail closed
-        return False, "Requested Plan Data path is outside the configured local_plan_data_roots allowlist."
+        return False, "Requested plan file path is outside the configured local_plan_data_roots allowlist."
     for root in roots:  # any configured root may admit the path, not just the first one
         try:
             resolved.relative_to(root)
             return True, ""
         except ValueError:
             continue
-    return False, "Requested Plan Data path is outside the configured local_plan_data_roots allowlist."
+    return False, "Requested plan file path is outside the configured local_plan_data_roots allowlist."
 
 # ---------------------------------------------------------------------------
 # YTD spending, income, and growth tracking

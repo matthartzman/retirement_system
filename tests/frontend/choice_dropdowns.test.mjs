@@ -41,3 +41,21 @@ test("the settings editor offers the tax brackets, the IRMAA tiers and the schem
   assert.deepEqual(types.slice(0, 3), ["text", "choice", "boolean"]);
   assert.deepEqual(run(`gridChoicesFor("state_tax", "type", [], [])`), ["flat", "bracket"]);
 });
+
+// Was the frontend half of tests/test_state_input_dropdown_functional.py (a source grep).
+test("state fields render as a 51-entry pull-down (50 states plus DC), even when typed as text", () => {
+  const sb = loadDashboardSandbox();
+  const render = (label, value) => {
+    const row = { row_index: 21, section: "Household", subsection: "", label, value, units: "text", editable: true, schema: { type: "text" } };
+    sb.__row = row;
+    vm.runInContext("rows.length = 0; rows.push(__row); dirty.clear();", sb);
+    return sb.fieldHtml(row);
+  };
+  const names = render("residence_state", "Colorado");
+  assert.match(names, /<select[^>]*data-row="21"/);
+  assert.equal((names.match(/<option value="[^"]+"/g) || []).length, 51);
+  assert.match(names, /<option value="District of Columbia"/);
+  assert.match(names, /<option value="Colorado"[^>]*selected/);
+  const abbrs = render("target_state", "DC");
+  assert.match(abbrs, /<option value="DC"[^>]*selected[^>]*>District of Columbia \(DC\)<\/option>/);
+});
