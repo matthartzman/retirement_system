@@ -1,3 +1,4 @@
+import { updateUndoButton } from "./dashboard_decomp_field_undo.js";
 // ── Step stats, plan-state banner, unsaved tracking and renderSteps (W4-06): extracted verbatim from row_model ──
 export function stepStats(id) {
   const rs = rowsForStep(id);
@@ -184,6 +185,7 @@ export function updateUnsaved() {
   document.getElementById("planSource").textContent = planSource;
   const sb = document.getElementById("saveChangesBtn");
   if (sb) sb.disabled = !has;
+  updateUndoButton();
   updatePlanStateBanner();
 }
 

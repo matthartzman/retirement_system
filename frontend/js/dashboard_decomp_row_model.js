@@ -1,3 +1,4 @@
+import { noteFieldUndo } from "./dashboard_decomp_field_undo.js";
 import { showFailure, splitRawErrorText } from "./dashboard_decomp_save_errors.js";
 // ── Row-model + app-shell core (Wave 6.4 domain-module-split, shared-core extraction) ──
 // Extracted from dashboard.js verbatim: the 172 functions every
@@ -362,6 +363,8 @@ export function editValue(idx, val, el) {
   const row = rows.find((r) => r.row_index === idx);
   const stored = storageValueForInput(row, val);
   const original = storageValueForInput(row, row?.value || "");
+  const prior = dirty.has(idx) ? dirty.get(idx) : original;
+  if (String(stored) !== String(prior)) noteFieldUndo(idx, prior); // W2-08 step 6: Undo last change
   if (String(stored) === String(original)) {
     dirty.delete(idx);
   } else {

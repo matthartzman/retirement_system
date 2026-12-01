@@ -1,3 +1,5 @@
+import { closeFieldUndo } from "./dashboard_decomp_field_undo.js";
+import { validateFieldOnBlur } from "./dashboard_decomp_save_errors.js";
 // ── Field rendering (fieldHtml, value kinds, edit begin/finish, field groups) ──
 // Extracted verbatim from dashboard_decomp_row_model.js (W4-06, ARC-005); the save-validation Set/Map ride along. Bridge below.
 export function toIsoDateValue(value) {
@@ -237,6 +239,8 @@ export function finishEdit(idx, el) {
   if (el.tagName && el.tagName.toLowerCase() === "input" && !isDateField(row)) {
     el.value = displayValueForInput(row, stored);
   }
+  validateFieldOnBlur(idx, stored);
+  closeFieldUndo(idx);
 }
 
 // UX-003 (WI-504): row_index values the backend's save validation rejected

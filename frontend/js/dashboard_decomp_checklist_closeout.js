@@ -1,3 +1,4 @@
+import { firstRunHtml, firstRunShouldShow } from "./dashboard_decomp_first_run.js";
 import { showFailure } from "./dashboard_decomp_save_errors.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 
@@ -275,6 +276,7 @@ export function nbaPanelHtml() {
 }
 
 export function renderWelcome() {
+  if (firstRunShouldShow()) return firstRunHtml();
   var _autoLoad = _autoLoadPref !== null ? _autoLoadPref : false;
   try {
     if (_autoLoadPref === null)

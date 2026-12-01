@@ -81,3 +81,25 @@ test('Add trust account opens a labelled dialog with a trust-type select', async
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+// W2-08 step 4: a required field checks itself when you leave it (no save needed), in the same Field error style.
+test('leaving a required field blank marks it and says what to enter; refilling clears it', async ({ page }) => {
+  await openCurrentPlan(page);
+  const idx = await page.evaluate(() => {
+    const r = (window.rows || []).find((x) => String(x.schema?.required || '').toUpperCase() === 'TRUE'
+      && !['date', 'boolean', 'choice'].includes(String(x.schema?.type || 'text').toLowerCase()) && String(x.value || '').trim());
+    if (r) window.goToInvalidField(r.row_index);
+    return r ? r.row_index : null;
+  });
+  expect(idx, 'the fixture plan has a filled-in required text or number field').not.toBeNull();
+  const control = page.locator(`#field-${idx}-ctl`);
+  await expect(control).toBeVisible();
+  const original = await control.inputValue();
+  await control.fill('');
+  await control.blur();
+  await expect(control).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator(`#field-${idx}-err`)).toContainText('before you build');
+  await expect(page.locator(`#field-${idx}`)).toHaveClass(/\binvalid\b/);
+  await control.fill(original);
+  await expect(page.locator(`#field-${idx}-err`)).toHaveCount(0);
+});

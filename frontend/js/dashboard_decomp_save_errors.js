@@ -161,6 +161,22 @@ export function clearSaveValidationErrors() {
   saveValidationUnmapped = [];
   renderSaveErrorSummary(false);
 }
+// W2-08 step 4: a required field checks itself when you leave it, shown in the same Field error style a rejected
+// save uses (and cleared the same way, as soon as the field is edited). "" when the value is fine.
+export function fieldBlurProblem(row, stored) {
+  const text = String(stored ?? "").trim();
+  if (!text) return `Enter ${humanLabel(row.label, row)}; the plan needs it before you build.`;
+  if (String(row.schema?.type || "").toLowerCase() === "year" && !/^\d{4}$/.test(text)) return "Enter a four-digit year, such as 2031.";
+  return "";
+}
+export function validateFieldOnBlur(idx, stored) {
+  const row = (rows || []).find((r) => r.row_index === idx);
+  const problem = row && isRequired(row) ? fieldBlurProblem(row, stored) : "";
+  if (!problem) return;
+  saveValidationInvalidRows.add(idx);
+  saveValidationErrors.set(idx, problem);
+  applySaveErrorToDom(idx);
+}
 // The user is fixing this field: drop its own error (the rest stay until the next save).
 export function clearFieldSaveError(rowIndex) {
   removeSaveErrorFromDom(rowIndex);
