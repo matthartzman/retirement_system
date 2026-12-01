@@ -109,6 +109,7 @@ def _run_node_smoke(tmp_path: Path) -> dict:
         const code = {files_js_array}.map(f => fs.readFileSync(f, 'utf8')
           .replace(/^export (async )?function /gm, '$1function ')
           .replace(/^export (const|let|var) /gm, '$1 ')
+          .replace(/^import [^;]*;.*$/gm, '')  // sibling-module imports (showFailure) are not under test here
         ).join('\\n');
 
         global.window = {{}};

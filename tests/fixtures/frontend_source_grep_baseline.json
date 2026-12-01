@@ -1,5 +1,4 @@
 [
-  "test_admin_build_progress_overlay_functional.py",
   "test_admin_nav_structure_functional.py",
   "test_admin_system_config_compact_functional.py",
   "test_admin_user_ui_model_functional.py",
