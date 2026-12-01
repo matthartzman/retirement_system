@@ -22,11 +22,11 @@ function freshSandbox() {
 }
 
 describe("Reports & Review restructure (ticket 301)", () => {
-  test("no build history yet: Build/Download buttons and Plan Data Review are present, no leftover 'Back to Download Reports'", () => {
+  test("no build history yet: Build/Download buttons and Plan Review are present, no leftover 'Back to Download Reports'", () => {
     const sandbox = freshSandbox();
     sandbox.window.buildHistory = [];
     const out = sandbox.renderBuildImpactPage();
-    assert.match(out, /Build Reports/);
+    assert.match(out, />Build<\/button>/);
     assert.match(out, /Download Workbook/);
     assert.match(out, /class="plan-data-review-collapsible"/);
     assert.doesNotMatch(out, /Back to Download Reports/);
@@ -41,7 +41,7 @@ describe("Reports & Review restructure (ticket 301)", () => {
     const out = sandbox.renderBuildImpactPage();
     assert.match(out, /<details class="build-history-collapsible">/);
     assert.match(out, /<summary class="section-header">Build History/);
-    assert.match(out, /Build Reports/);
+    assert.match(out, />Build<\/button>/);
     assert.match(out, /Download Workbook/);
     assert.match(out, /class="plan-data-review-collapsible"/);
   });
@@ -50,7 +50,7 @@ describe("Reports & Review restructure (ticket 301)", () => {
 // Reports & Review redesign: the 3-tab strip (Preflight/Impact/Results) is
 // gone. The page always shows Impact (unchanged content -- see the
 // renderBuildImpactPage() tests above, which cover the same
-// renderImpactSectionContent() this page also renders) and Plan Data Review
+// renderImpactSectionContent() this page also renders) and Plan Review
 // together; Preflight folds into a compact note and Results becomes a link
 // to its own standalone page instead of a tab.
 describe("Reports & Review redesign: no tabs, two always-visible sections", () => {
@@ -70,7 +70,7 @@ describe("Reports & Review redesign: no tabs, two always-visible sections", () =
     assert.doesNotMatch(out, /role="tablist"/);
   });
 
-  test("Impact content is always visible; Plan Data Review is its own section, collapsed by default", () => {
+  test("Impact content is always visible; Plan Review is its own section, collapsed by default", () => {
     const sandbox = freshSandbox();
     const out = sandbox.renderReportsAndReview();
     assert.match(out, /<h3>No build history yet<\/h3>/); // renderImpactSectionContent()'s empty state
@@ -127,11 +127,11 @@ describe("Reports & Review header: Build/Download buttons (primaryActionForStep)
     assert.equal(sandbox.reportsAndReviewCanBuild(), false);
   });
 
-  test("View Workbook sits between Build Reports and Download Workbook, linking to the standalone Results page", () => {
+  test("View Workbook sits between Build and Download Workbook, linking to the standalone Results page", () => {
     const sandbox = freshSandbox();
     sandbox.window.lastBuildOk = true;
     const out = sandbox.primaryActionForStep("reports_and_review");
-    const buildIdx = out.indexOf("Build Reports");
+    const buildIdx = out.indexOf(">Build</button>");
     const viewIdx = out.indexOf("View Workbook");
     const downloadIdx = out.indexOf("Download Workbook");
     assert.ok(buildIdx >= 0 && viewIdx > buildIdx && downloadIdx > viewIdx, out);
@@ -165,7 +165,7 @@ describe("reportsAndReviewDownloadWorkbook", () => {
     };
     await sandbox.reportsAndReviewDownloadWorkbook();
     assert.equal(downloaded, false);
-    assert.match(messages[0], /Build reports before downloading/);
+    assert.match(messages[0], /Build before downloading/);
   });
 
   test("downloads immediately, no confirm, when planStateFresh() says the build is current", async () => {

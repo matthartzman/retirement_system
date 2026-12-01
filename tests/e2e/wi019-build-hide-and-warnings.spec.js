@@ -37,10 +37,10 @@ async function mockBuild(page) {
 async function startBuild(page) {
   await page.evaluate(() => window.setStep('reports_and_review'));
   await page.evaluate(() => {
-    window.liabilitiesChanged = true; // enable Build Reports exactly as a user edit would
+    window.liabilitiesChanged = true; // enable Build exactly as a user edit would
     window.renderMain();
   });
-  await page.getByRole('button', { name: 'Build Reports' }).first().click();
+  await page.getByRole('button', { name: 'Build', exact: true }).first().click();
   const proceed = page.getByRole('button', { name: 'Continue Build' });
   await proceed.click({ timeout: 8_000 }).catch(() => {});
   await expect(page.locator('#buildOverlay')).toHaveClass(/active/, { timeout: 15_000 });

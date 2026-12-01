@@ -64,18 +64,18 @@ const COLUMN_HELPERS = {
   },
   schema: {
     section:
-      "Plan Data grouping this field belongs to in the client UI (matches a nav step/section there).",
+      "Plan grouping this field belongs to in the client UI (matches a nav step/section there).",
     subsection: "Subgroup within the section, if any.",
-    label: "Internal field key read by Plan Data parsing and validation.",
+    label: "Internal field key read by plan parsing and validation.",
     type:
       "Input type: text, choice, boolean, date, percent, integer, year, number, currency, dollars, path, or secret. Controls how the client UI renders and validates the field.",
     required:
-      "TRUE/FALSE. When TRUE, Plan Data validation blocks build-readiness until this field is filled in.",
+      "TRUE/FALSE. When TRUE, Plan validation blocks build-readiness until this field is filled in.",
     default: "Value assumed when the field is left blank.",
     min: "Minimum value accepted by validation, if bounded.",
     max: "Maximum value accepted by validation, if bounded.",
     description:
-      "Field-level help text shown to the client in the guided Plan Data UI.",
+      "Field-level help text shown to the client in the guided plan pages.",
   },
   state_tax: {
     state:
@@ -754,7 +754,7 @@ function showSectionHelp(ev, btn) {
     d.dataset.helpNote ||
     "Review this setting group before saving. Changes flow into the workbook and reports.";
   if (box)
-    box.innerHTML = `<div class="help-title">${esc(title)}</div><div class="help-body"><h3>What this group controls</h3><p>${esc(note)}</p><h3>How the settings work together</h3><p>Rows in the same group are usually read together during build, pricing, tax, optimizer, diagnostics, or report generation. Review related settings before changing a single row in isolation.</p><h3>How to choose values</h3><p>Use row-level help for the exact option meaning. Save after edits, then rebuild or restart only when the setting itself requires it.</p><h3>Likely planning or system impact</h3><p>Changing this group can affect cash flow, terminal net worth, lifetime taxes, post-terminal taxes, risk, workbook narratives, warnings, recommendations, pricing reliability, or app behavior.</p></div>`;
+    box.innerHTML = `<div class="help-title">${esc(title)}</div><div class="help-body"><h3>What this group controls</h3><p>${esc(note)}</p><h3>How the settings work together</h3><p>Rows in the same group are usually read together during build, pricing, tax, optimizer, diagnostics, or report generation. Review related settings before changing a single row in isolation.</p><h3>How to choose values</h3><p>Use row-level help for the exact option meaning. Save after edits, then build again or restart only when the setting itself requires it.</p><h3>Likely planning or system impact</h3><p>Changing this group can affect cash flow, terminal net worth, lifetime taxes, post-terminal taxes, risk, workbook narratives, warnings, recommendations, pricing reliability, or app behavior.</p></div>`;
   d.open = true;
 }
 function showSettingHelpFromControl(ctrl) {
@@ -860,7 +860,7 @@ function adminDefaultMeaning(key, note, units, location) {
     k.includes("rate")
   )
     return `Sets a percentage-based system assumption named ${label}. The build uses it to scale rates, limits, guardrails, returns, inflation, taxes, or optimizer weights.`;
-  return `Controls the ${label} setting in ${loc}. The next save/rebuild uses it together with nearby settings to shape generated outputs, diagnostics, recommendations, or local runtime behavior.`;
+  return `Controls the ${label} setting in ${loc}. The next save and build uses it together with nearby settings to shape generated outputs, diagnostics, recommendations, or local runtime behavior.`;
 }
 function adminImpactHelp(key, note, units) {
   const k = adminNorm(key);
@@ -879,7 +879,7 @@ function adminImpactHelp(key, note, units) {
       "Tax-reference changes can move lifetime taxes, Roth recommendations, estate exposure, and QC warnings.";
   else
     directional =
-      "Changing this value can affect TNW, lifetime taxes, interim liquidity, recommendations, warnings, or system reliability after save/rebuild.";
+      "Changing this value can affect TNW, lifetime taxes, interim liquidity, recommendations, warnings, or system reliability after save and build.";
   return [note, directional].filter(Boolean).join(" ");
 }
 function showSettingHelp(ev, btn) {

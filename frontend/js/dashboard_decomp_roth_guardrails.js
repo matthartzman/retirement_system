@@ -260,7 +260,7 @@ export function rgDesc(row, ctx) {
   const setting = ctx && ctx.val ? rgPctNumber(ctx.val("roth_target_bracket_rate"), null) : null;
   let t = `Room left in the ${used}% federal bracket, after the standard deduction.`;
   if (setting != null && Math.round(setting) !== used)
-    t += ` The last build used ${used}% (your Target bracket setting is ${Math.round(setting)}%): under an optimizer or phase-varying strategy the strategy picks the rate, and the setting applies as-is only under Fill to bracket. Rebuild after changing it.`;
+    t += ` The last build used ${used}% (your Target bracket setting is ${Math.round(setting)}%): under an optimizer or phase-varying strategy the strategy picks the rate, and the setting applies as-is only under Fill to bracket. Build again after changing it.`;
   return t;
 }
 

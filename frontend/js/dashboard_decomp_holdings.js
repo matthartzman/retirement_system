@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 /* Investment Holdings (Plan Holdings lot table) -- extracted from dashboard.js.
    Wave 6.4 (system review 2026-08-04, architect finding
    frontend-single-global-namespace, "leaves inward"): second leaf after
@@ -236,7 +237,7 @@ export async function handleHoldingsCsvImport(input) {
       `Holdings import staged: ${preview.received || 0} lots. Save Changes to persist.`,
     );
   } catch (e) {
-    showMessage("Error previewing holdings import: " + e.message, "error");
+    showFailure("Could not read the holdings file.", "Check that it is the CSV export from your broker, then try again.", e);
   } finally {
     if (input) input.value = "";
   }

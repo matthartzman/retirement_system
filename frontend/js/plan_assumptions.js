@@ -47,7 +47,7 @@ async function _bootPlanAssumptions() {
     const sj = await (await fetch("/api/auth/session", { cache: "no-store" })).json();
     if (sj && sj.csrf_token) csrfToken = sj.csrf_token;
   } catch (_e) {}
-  showPlanAssumptions().catch((e) => msg("Error: " + e.message, true));
+  showPlanAssumptions().catch((e) => msg(`Could not open the plan assumptions (${e.message}). Reload the page to try again.`, true));
 }
 window.addEventListener("DOMContentLoaded", _bootPlanAssumptions, { once: true });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setAdminCombinedSearch, setAdminSearchScope, showAppSettings, showPlanAssumptions });

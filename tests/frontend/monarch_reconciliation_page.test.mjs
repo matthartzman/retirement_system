@@ -118,7 +118,7 @@ describe("summary, preview, unmatched, log", () => {
     assert.match(html, /Update 2 numbers from the import/);
     assert.match(html, /13000.*13894\.27/s);
     assert.match(html, /blank/);
-    assert.match(html, /Rebuild after applying/);
+    assert.match(html, /Build again after applying/);
     assert.match(html, /setup:Inv: Investment accounts/);
     assert.match(html, /Apply 2 changes/);
     const empty = m.rcPreviewHtml({ changes: [], rejected: [] });

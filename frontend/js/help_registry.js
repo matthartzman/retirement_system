@@ -15,6 +15,7 @@ export const GLOSSARY = {
   "Baseline": "Your plan as it stands today. Other versions are compared against it.",
   "Beneficiary": "The person or group who receives money or property from you, for example from a life insurance policy or a will.",
   "Bracket ceiling": "The top of a tax bracket you choose not to go above. Staying under it keeps the tax rate on your extra income from rising. See Tax bracket.",
+  "Build": "Run the projection on your saved plan. A build saves your changes first, then refreshes the Results page and the workbook.",
   "Business-income deductions": "Business costs you can subtract from business income before tax is figured, so only the profit is taxed.",
   "Carrier illustration": "A document from an insurance company (the \"carrier\") that shows year by year what a policy is expected to be worth or pay.",
   "Category": "One kind of spending or income, such as Groceries or Rent. Categories are grouped. See Group and Tracking Type.",
@@ -61,8 +62,8 @@ export const GLOSSARY = {
   "Overrides": "Settings you choose yourself that replace the automatic ones.",
   "Passive-activity rules": "Tax rules that limit how much loss from something you do not work at (like a rental) can reduce your other income. Unused losses carry forward to later years.",
   "Payroll assumptions": "Assumptions about taxes and deductions taken from your paycheck, such as Social Security and Medicare taxes.",
+  "Plan": "Everything you have entered and saved: your household, income, spending, accounts and settings. Builds always start from the saved plan.",
   "Plan-start figures": "Balances and values as of the day the plan begins. They do not change on their own as time passes in the projection.",
-  "Planning cases": "Saved \"what if\" versions of your plan kept in your browser. They do not change your real plan until you decide to.",
   "Planning horizon": "How many years the plan looks ahead, usually to a very old age so that you do not run out of money.",
   "Premium tiers": "Levels of Medicare cost. When your income crosses a limit, you move to a higher level and pay more each month.",
   "Pricing snapshot": "A saved copy of investment prices on one date.",
@@ -70,7 +71,7 @@ export const GLOSSARY = {
   "Probability of success": "The share of simulated futures in which your money lasts through the plan. It measures risk, not a promise: the app runs many random market paths to find it.",
   "Qualified charitable distribution (QCD)": "A gift sent straight from your IRA (a retirement account) to a charity, available from age 70½. It is not counted as taxable income.",
   "Rate drift": "How an interest rate is expected to change over time rather than stay fixed.",
-  "Readiness (readiness checks)": "Checks that your plan has the information it needs before you build reports. They list anything missing.",
+  "Readiness (readiness checks)": "Checks that your plan has the information it needs before you build. They list anything missing.",
   "Reconciliation": "Comparing two sets of numbers that should match, such as the app's balances and your bank's, and fixing differences.",
   "Last updated": "The date the balance was last changed, by hand or by the account import.",
   "Account import": "Balances and transactions another process drops in a folder; the app can copy them into your accounts.",
@@ -81,7 +82,9 @@ export const GLOSSARY = {
   "Rider": "An add-on to an insurance policy that adds or changes a benefit.",
   "Roth conversion": "Moving money from a regular retirement account into a Roth account. You pay income tax on the amount moved now. After that it can grow and be withdrawn tax-free later.",
   "Roth conversion room": "How much you can convert before reaching the top of your chosen tax bracket. See Bracket ceiling.",
+  "Results": "The page where you read what the last build worked out: net worth, taxes, cash flow and every workbook sheet.",
   "Run type": "Which kind of test you are running: a Scenario (fixed what-if) or a Stress test (bad-luck test).",
+  "Scenario": "A \"what if\" version of your plan, such as \"retire two years later.\" Saved scenarios are kept in your browser and do not change your real plan until you decide to.",
   "Schedule E": "The tax form section where rental income and expenses are reported.",
   "Spousal / survivor policy": "The rules for what a spouse receives, such as extra Social Security, and what the surviving spouse keeps after the other dies.",
   "Structured plan rows": "Plan entries that follow a fixed layout of labeled fields, as opposed to long lists like transactions.",
@@ -111,17 +114,17 @@ export const HELP_PAGES = {
   "start": {
     title: "Plan Status",
     summary: "Open or create your plan, see what is still missing, and pick what to do next.",
-    whatFor: "This is the home base. It shows your setup progress, report readiness (what is still missing before you can build), and the next step. Start with opening or creating a plan. Once a plan is loaded, save changes, build reports, and review results from here. Start New and Open Current are the two starting points, and they are mutually exclusive.",
+    whatFor: "This is the home base. It shows your setup progress, report readiness (what is still missing before you can build), and the next step. Start with opening or creating a plan. Once a plan is loaded, save changes, build, and review results from here. Start New and Open Current are the two starting points, and they are mutually exclusive.",
     connections: "Starting new clears all household-specific data (entered client facts, income, spending, and asset values) but keeps system defaults (inflation, return, and tax assumptions). Opening the current plan reloads everything previously saved: income, assets, Roth strategy, Social Security, account balances, and year-to-date (YTD) transactions.",
     options: "Start New when building a first draft or testing a completely different household. Open Current to continue where you left off. Bulk import and export utilities are in Data & Backups (the System Configuration Console, under Settings).",
     impact: "Starting new on top of existing work permanently clears the saved data unless you have exported a backup first, so if unsure, export a backup before starting new.",
-    terms: ["Readiness (readiness checks)"],
+    terms: ["Plan", "Readiness (readiness checks)"],
   },
   "household_people": {
     title: "Household & People",
     summary: "Who is in the household, when each person was born and plans to retire, and where you live and file taxes.",
     whatFor: "Enter each person's legal name, date of birth, retirement date, and mortality/planning-horizon age, plus the household's filing status, state of residence, and the survivor income and filing assumptions. This page defines the people, tax identity, state, and filing status used by the model, plus when earned income stops, when retirement spending begins, and how long the household should be projected. These are identity and tax-foundation inputs rather than strategy levers. Mortality age is the planning horizon, meaning how long the plan should last, not a prediction of how long you will live.",
-    connections: "Birth dates set ages. Ages connect to retirement timing, Social Security, Medicare, required distributions (RMDs), mortality horizon, survivor years, and estate planning. Filing status and state connect to tax brackets, state taxes, and survivor tax treatment. Filing status sets the brackets across the entire projection. Retirement dates connect to work income, savings contributions, healthcare bridge years, withdrawals, Roth conversion room, and Monte Carlo sequence risk. Life expectancy and survivor assumptions determine late-life taxes, RMD pressure, and legacy values. Survivor assumptions drive the Survivor stress report and also appear there for review before a rebuild.",
+    connections: "Birth dates set ages. Ages connect to retirement timing, Social Security, Medicare, required distributions (RMDs), mortality horizon, survivor years, and estate planning. Filing status and state connect to tax brackets, state taxes, and survivor tax treatment. Filing status sets the brackets across the entire projection. Retirement dates connect to work income, savings contributions, healthcare bridge years, withdrawals, Roth conversion room, and Monte Carlo sequence risk. Life expectancy and survivor assumptions determine late-life taxes, RMD pressure, and legacy values. Survivor assumptions drive the Survivor stress report and also appear there for review before a build.",
     options: "Use actual dates when possible. Use MFJ (married filing jointly) for a married couple, Single after a survivor period when appropriate, HOH (head of household) only when its rules truly apply, and the resident state expected for the modeled period. Earlier retirement increases years funded by assets. Later retirement adds income, reduces withdrawals, and shortens the funding horizon.",
     impact: "Changing ages or filing status can materially change lifetime taxes, RMD timing, Social Security timing, Medicare years, survivor cash flow, and terminal net worth. Changing state may affect state tax, estate tax, and residency optimizer output. Retiring later usually increases terminal net worth and probability of success. Retiring earlier usually lowers liquidity and may reduce success unless spending, income, or home-equity assumptions compensate.",
     terms: ["Filing status", "Planning horizon", "Mortality age", "Survivor assumptions", "Tax bracket"],
@@ -258,7 +261,7 @@ export const HELP_PAGES = {
     whatFor: "The decision hub for the main levers: Roth conversions, asset allocation and location, charitable giving, and home-equity borrowing. It shows your current projected outcome and screens the practical changes most likely to move terminal net worth or probability of success. Open a section to work on one lever at a time; each is the same input page it always was. Decide the strategy here, then test it on Stress Test and compare alternatives on Scenarios. Sections whose optional module is off show how to enable it.",
     connections: "Each lever estimates its own effect from the latest build and your current plan inputs. Spending, retirement timing, reserve, home-equity, Roth, tax and risk levers point back to the source pages where the real values are changed. Allocation choices connect to holdings and trade guidance, and withdrawal order connects to taxable income, required minimum distributions and Roth preservation. HSA withdrawal timing is controlled on Other Assets & Debts. Each section's help button explains its own inputs.",
     options: "Change one test amount at a time to isolate its likely effect. Rank by terminal net worth when legacy value is the goal, and by probability of success when reliable funding of spending is the goal. Each section's help covers its own choices: target state, allocation mode, include and exclude rules, and withdrawal order.",
-    impact: "Levers that improve both terminal net worth and probability of success are the strongest. Some trade one against the other: higher risk may raise net worth but lower success, larger reserves may raise success but lower return, and Roth conversions may lower lifetime taxes but reduce near-term liquidity. Rebuild and compare after each change, because a change can improve one measure while worsening another.",
+    impact: "Levers that improve both terminal net worth and probability of success are the strongest. Some trade one against the other: higher risk may raise net worth but lower success, larger reserves may raise success but lower return, and Roth conversions may lower lifetime taxes but reduce near-term liquidity. Build again and compare after each change, because a change can improve one measure while worsening another.",
     terms: ["Asset allocation and location", "Lever", "Terminal net worth", "Probability of success", "Allocation sleeve"],
   },
   "strategy_stress": {
@@ -266,7 +269,7 @@ export const HELP_PAGES = {
     summary: "See how the plan holds up if things go badly: poor markets, early death, long-term care, divorce.",
     whatFor: "Adverse tests, not forecasts: Monte Carlo probability of success, the early death of one spouse, long-term-care cost, and, only when that module is on, divorce. This page controls how uncertainty is simulated across markets, inflation, tax indexing and wellness-cost shocks, and how probability of success is measured. Divorce is not for ordinary married or survivor planning.",
     connections: "Each section is an optional workbook module, so it has inputs only once its module is on in Plan Features; the page is hidden when all four are off. Simulation settings connect to probability of success, downside wealth, failure timing and build time. Survivor assumptions connect to filing status, required minimum distributions and late-life net worth (the full result is the Survivor sheet). Long-term-care cost and coverage connect to late-life spending and liquidity. Divorce assumptions connect to taxes, ownership and cash flow.",
-    options: "Set the inputs for the tests that apply, then rebuild to see them in the workbook. Quick mode is faster and approximate; exact mode is slower but advisor-ready; more trials reduce random noise. Review the survivor assumptions (also on Household & People) and the long-term-care coverage before rebuilding. Turn the divorce module on only for an explicit scenario, using actual legal or negotiated assumptions, otherwise labelled hypothetical.",
+    options: "Set the inputs for the tests that apply, then build again to see them in the workbook. Quick mode is faster and approximate; exact mode is slower but advisor-ready; more trials reduce random noise. Review the survivor assumptions (also on Household & People) and the long-term-care coverage before building again. Turn the divorce module on only for an explicit scenario, using actual legal or negotiated assumptions, otherwise labelled hypothetical.",
     impact: "More conservative settings usually lower probability of success but make it more reliable; faster settings suit drafts but not final recommendations. Early death often compresses the survivor's tax brackets and cuts household income, and insurance and Roth balances soften that. A long-term-care event is a major downside risk, so compare outcomes with and without coverage. Split-household divorce assumptions can materially reduce terminal net worth and raise lifetime taxes.",
     terms: ["Monte Carlo", "Survivor stress", "Long-term care", "Probability of success"],
   },
@@ -282,11 +285,11 @@ export const HELP_PAGES = {
   "strategy_workbench": {
     title: "Workbench",
     summary: "Compare your plan with the saved what-ifs and decide which to adopt.",
-    whatFor: "The unified planning flow for comparing the baseline, named change sets, scenario ideas, stress assumptions and stress-suite results in one place, then deciding what to adopt (final decisions). Planning cases are browser-local change sets (notes) that do not alter the saved plan.",
+    whatFor: "The unified planning flow for comparing the baseline, named change sets, scenario ideas, stress assumptions and stress-suite results in one place, then deciding what to adopt (final decisions). Scenarios are browser-local change sets (notes) that do not alter the saved plan.",
     connections: "The workbench connects Optimize (the strategy levers), Scenarios, Stress Test settings, and Build & Results around the same Baseline → Change Set → Run Type → Impact → Decision vocabulary. Saved cases help organize what you are testing without mutating the saved plan.",
-    options: "Pick a baseline, stage a change set to test (or save a staged edit or strategy as a case), choose Scenario or Stress as the run type, then review Impact and record a Decision: use the Decision panel to adopt, archive, or leave it as reference. Adopted changes do not alter the saved plan until you explicitly jump to source pages, edit inputs, save, and rebuild.",
-    impact: "A planning case can clarify what to test next, but it does not change workbook results by itself. Only saved source-page edits followed by a rebuild affect terminal net worth, lifetime taxes, Monte Carlo success, and report outputs.",
-    terms: ["Baseline", "Change set", "Run type", "Planning cases"],
+    options: "Pick a baseline, stage a change set to test (or save a staged edit or strategy as a case), choose Scenario or Stress as the run type, then review Impact and record a Decision: use the Decision panel to adopt, archive, or leave it as reference. Adopted changes do not alter the saved plan until you explicitly jump to source pages, edit inputs, save, and build again.",
+    impact: "A scenario can clarify what to test next, but it does not change workbook results by itself. Only saved source-page edits followed by a build affect terminal net worth, lifetime taxes, Monte Carlo success, and report outputs.",
+    terms: ["Baseline", "Change set", "Run type", "Scenario"],
   },
   "actual_spending": {
     title: "Actual Spending",
@@ -294,7 +297,7 @@ export const HELP_PAGES = {
     whatFor: "Import and manage current-year income and expense transactions for the selected year, and see how they compare with the spending model: a current-year performance summary (spending, income, portfolio growth), a budget vs actuals tracker, and the link to the 30-year retirement model.",
     connections: "Transactions from Actual Spending feed both the summary and the tracker. Category assignment happens on Spending Model: Spending Categories controls how transactions are assigned to the canonical Tracking Type → Group → Category hierarchy. Accounts & Sources controls account/source type, prior-year balances, and current values.",
     options: "Import and assign transactions for the selected year on the page for that year. Upload a CSV from your bank or brokerage. Use Replace all to start fresh or Add to merge new transactions with existing ones. Remove Duplicates deduplicates by Date + Merchant + Amount + Account. Required CSV columns: Date, Merchant, Category, Account, Amount. Optional: Original Statement, Notes, Tags, Owner. Only current-year rows are imported. The summary shows actual vs projected spending, income, and growth. The tracker compares annualized actuals to category budgets and to the retirement model core spending assumption. Compare annualized spending with the plan on Analysis, then use Sync Actual Rate to update the 30-year model before building.",
-    impact: "Spending rate above the model assumption reduces projected net worth. Identifying over-budget groups early — before the annual rebuild — gives time to recalibrate Core spending or adjust plans. More complete transaction data improves the accuracy of the year-to-date (YTD) spending, income, and growth analysis on Actual Spending.",
+    impact: "Spending rate above the model assumption reduces projected net worth. Identifying over-budget groups early — before the annual build — gives time to recalibrate Core spending or adjust plans. More complete transaction data improves the accuracy of the year-to-date (YTD) spending, income, and growth analysis on Actual Spending.",
     terms: ["Annualized", "Sync actual rate", "Accounts & Sources"],
   },
   "cash_accounts": {
@@ -312,7 +315,7 @@ export const HELP_PAGES = {
     whatFor: "Compares each account number in the app with the balance the import reports (the imported daily balances), as of a date you pick, lists what needs a decision, and offers a way to copy the imported number into the app.",
     connections: "Accounts match by name, by a match you save, or by importing your mapping CSV. Each match has a policy: ask me, always update (copied at the nightly import unless the change is large or a plan-start input), app is source, or ignore. Investments are never changed here: investment accounts are valued from holdings, so they are report only.",
     options: "Each difference needs a choice: update the app, ignore it this time, always update from the import, or keep the app as the source. Every change is logged and can be undone: use Undo in the change log, or Undo all automatic updates; it refuses if the value was edited since. Update app previews the old and new value before anything is written.",
-    impact: "A corrected balance changes net worth, year-to-date (YTD) growth and the starting values the next build uses. Plan inputs (home, autos, mortgage) are plan-start figures; rebuild after changing or applying them.",
+    impact: "A corrected balance changes net worth, year-to-date (YTD) growth and the starting values the next build uses. Plan inputs (home, autos, mortgage) are plan-start figures; build again after changing or applying them.",
     terms: ["Reconciliation", "Report only", "Plan-start figures"],
   },
   "sales_ledger": {
@@ -338,9 +341,9 @@ export const HELP_PAGES = {
     summary: "Check the plan is ready, build the reports, then review and download them.",
     whatFor: "One workspace for output: report readiness, build, impact, results, downloads and a read-only review of everything entered in the plan. Readiness is a pre-build checklist that adds no new calculations. Impact shows what changed in the latest build compared with the session baseline; it is a review and revert tool, not a data-entry page.",
     connections: "Risk tolerance, spending flexibility, longevity, tax strategy, Roth objectives, inflation, returns, estate intent and liquidity assumptions each connect to several workbook sections. Save Changes stores entered values; Download Workbook saves, builds and delivers in one step when there are unsaved changes or no current build. The impact comparison uses values captured before this editing session and values after the last successful build. The headline cards report lifetime consumption-and-transfer value (LCV), the present value of future taxes and worst-case ending wealth.",
-    options: "Build current reports (the readiness checks sit just above the Build button), review impact and results, then download or print the package; resolve required-field warnings first. Use Save Changes to save without rebuilding. Revert restores the before-values for edited inputs, and a rebuild shows whether that changes the output. Bulk import and export are in Data & Backups, under Settings.",
-    impact: "A successful build refreshes projected net worth, lifetime taxes, Monte Carlo success, allocation recommendations and every narrative section; the downloaded file reflects the last successful build, so download again after each rebuild. A positive change in terminal net worth is not automatically better if it raises lifetime taxes, liquidity stress or survivor risk. If a field looks wrong, correct it on the input page that holds it.",
-    terms: ["Readiness (readiness checks)", "Impact", "Terminal net worth", "Probability of success", "Lifetime consumption-and-transfer value (LCV)", "Key performance indicator (KPI)"],
+    options: "Build current reports (the readiness checks sit just above the Build button), review impact and results, then download or print the package; resolve required-field warnings first. Use Save Changes to save without building. Revert restores the before-values for edited inputs, and building again shows whether that changes the output. Bulk import and export are in Data & Backups, under Settings.",
+    impact: "A successful build refreshes projected net worth, lifetime taxes, Monte Carlo success, allocation recommendations and every narrative section; the downloaded file reflects the last successful build, so download again after each build. A positive change in terminal net worth is not automatically better if it raises lifetime taxes, liquidity stress or survivor risk. If a field looks wrong, correct it on the input page that holds it.",
+    terms: ["Build", "Readiness (readiness checks)", "Impact", "Terminal net worth", "Probability of success", "Lifetime consumption-and-transfer value (LCV)", "Key performance indicator (KPI)"],
   },
   "detailed_results": {
     title: "Results",
@@ -348,8 +351,8 @@ export const HELP_PAGES = {
     whatFor: "In-app view of every workbook sheet, chart and data table after a build — Cash Flow Projection, Monte Carlo, Allocation, Lifetime Taxes, Estate, and all strategy comparisons. Each sheet matches the same-named sheet in the Excel workbook.",
     connections: "Column groups can be collapsed to focus on key metrics. Row-level search finds any value across all sheets.",
     options: "Use the sheet selector in the left panel to navigate between sections; sheet navigation and row-level search are in the left panel. Download the workbook when you need full Excel fidelity: complex charts and conditional formatting can't be approximated here. The Cash Flow Projection, Monte Carlo, and Allocation sheets have the most complex rendering. If a chart or table looks incomplete in this view, the downloaded workbook is authoritative.",
-    impact: "If a sheet shows unexpected values, the issue is in the plan inputs — identify the relevant input page, correct the value, and rebuild.",
-    terms: ["Column groups", "Conditional formatting"],
+    impact: "If a sheet shows unexpected values, the issue is in the plan inputs — identify the relevant input page, correct the value, and build again.",
+    terms: ["Results", "Column groups", "Conditional formatting"],
   },
   "economic_tax_assumptions": {
     title: "Economic & Tax Assumptions",
@@ -392,7 +395,7 @@ export const HELP_PAGES = {
     summary: "Backups, exports, price snapshots and the change log. Not plan inputs.",
     whatFor: "Operational tools for this workspace, not plan inputs: pricing snapshots, local backups, CSV export, the recent-change log, and the raw System Configuration Console, plus advanced configuration for build settings, market data pricing, state tax reference tables, and bulk data management. Changes here apply across all plans.",
     connections: "Pricing mode determines how holding values are updated — live market data vs cached values. Tax and reference tables drive projection tax calculations, IRMAA thresholds, and bracket indexing. Build flags control what the workbook build includes.",
-    options: "Use focused input pages for normal plan edits; change how the plan is modeled on the other Settings pages (Economic & Tax Assumptions, Plan Features with its optional modules, Find a Field, Workbook Formatting). Use bulk CSV adapters here only for reference table maintenance or data recovery. Rebuild after any change to pricing, tax, or optimizer settings.",
+    options: "Use focused input pages for normal plan edits; change how the plan is modeled on the other Settings pages (Economic & Tax Assumptions, Plan Features with its optional modules, Find a Field, Workbook Formatting). Use bulk CSV adapters here only for reference table maintenance or data recovery. Build again after any change to pricing, tax, or optimizer settings.",
     impact: "System changes affect account values, allocation recommendations, lifetime taxes, Monte Carlo results, and build output. Isolate one settings family at a time when diagnosing unexpected results.",
     terms: ["Pricing snapshot", "System Configuration Console"],
   },
@@ -404,7 +407,7 @@ export const HELP_SECTIONS = {
   "estate.state_estate_tax": {
     pageId: "estate",
     title: "State estate-tax references",
-    body: "The states listed come from the state tax reference data. Add a state to Plan Data when it should appear in the estate-analysis inputs.",
+    body: "The states listed come from the state tax reference data. Add a state to the plan when it should appear in the estate-analysis inputs.",
   },
   "estate.trusts": {
     pageId: "estate",
@@ -479,7 +482,7 @@ export const HELP_SECTIONS = {
   "all_assumptions.inactive_values": {
     pageId: "all_assumptions",
     title: "Inactive values",
-    body: "Inactive values are saved in Plan Data but hidden as ordinary inputs because the current build settings will not consume them. Use the action column only when you intentionally want to change the controlling setting or value so the build starts using it. Use page search or All assumptions to review broader configuration.",
+    body: "Inactive values are saved in the plan but hidden as ordinary inputs because the current build settings will not consume them. Use the action column only when you intentionally want to change the controlling setting or value so the build starts using it. Use page search or All assumptions to review broader configuration.",
   },
   "all_assumptions.batch_edit": {
     pageId: "all_assumptions",
@@ -489,7 +492,7 @@ export const HELP_SECTIONS = {
   "strategy_optimize.levers": {
     pageId: "strategy_optimize",
     title: "Strategy levers",
-    body: "Ranked lever estimates, measured baseline figures and source-page jumps for changing the actual plan. Levers rank against the latest successful baseline, so build reports first; until then use the Roth Conversion, Asset Allocation, Spending Categories, Scenarios and Monte Carlo pages to stage inputs. Estimates assume all other inputs stay fixed; change the test amount to resize any estimate without affecting your plan. After ranking, use the Source button beside a lever to change the actual input, rebuild, and check Build History for the measured effect on projected net worth and success rate. TNW is terminal net worth, the projected portfolio at the end of the plan horizon. PTI (Post-Tax Inheritance) is terminal net worth minus the embedded taxes heirs would owe on pre-tax accounts and unrealized gains, what beneficiaries actually keep. Success rate is the share of Monte Carlo trials where the plan keeps the reserve floor through the planning horizon.",
+    body: "Ranked lever estimates, measured baseline figures and source-page jumps for changing the actual plan. Levers rank against the latest successful baseline, so build first; until then use the Roth Conversion, Asset Allocation, Spending Categories, Scenarios and Monte Carlo pages to stage inputs. Estimates assume all other inputs stay fixed; change the test amount to resize any estimate without affecting your plan. After ranking, use the Source button beside a lever to change the actual input, build again, and check Build History for the measured effect on projected net worth and success rate. TNW is terminal net worth, the projected portfolio at the end of the plan horizon. PTI (Post-Tax Inheritance) is terminal net worth minus the embedded taxes heirs would owe on pre-tax accounts and unrealized gains, what beneficiaries actually keep. Success rate is the share of Monte Carlo trials where the plan keeps the reserve floor through the planning horizon.",
   },
   "strategy_optimize.allocation_mode": {
     pageId: "strategy_optimize",
@@ -594,17 +597,17 @@ export const HELP_SECTIONS = {
   "strategy_scenarios.change_sets": {
     pageId: "strategy_scenarios",
     title: "Scenario change sets",
-    body: "Templates stage common deterministic what-if overrides. Saved sets are browser-local change sets; review the diff, apply a set, then Save Changes, rebuild, and compare in the Planning Workbench. Save the current scenario assumptions when you want a reusable package of what-if overrides. Scenario Change Sets are deterministic planning cases. Use the Stress Suite & Monte Carlo page for probabilistic or adverse-assumption testing. Economy shocks and scenario enable/year controls are grouped first because they determine which dependent assumptions matter. Home sale in this section is the stress-test panel only, affecting scenario sheets; the base-plan home sale is entered once on the Housing page under Spending.",
+    body: "Templates stage common deterministic what-if overrides. Saved sets are browser-local change sets; review the diff, apply a set, then Save Changes, build again, and compare in the Planning Workbench. Save the current scenario assumptions when you want a reusable package of what-if overrides. Scenario Change Sets are deterministic scenarios. Use the Stress Suite & Monte Carlo page for probabilistic or adverse-assumption testing. Economy shocks and scenario enable/year controls are grouped first because they determine which dependent assumptions matter. Home sale in this section is the stress-test panel only, affecting scenario sheets; the base-plan home sale is entered once on the Housing page under Spending.",
   },
   "strategy_stress.survivor": {
     pageId: "strategy_stress",
     title: "Survivor stress",
-    body: "These are the key inputs driving the Survivor workbook sheet. The primary risks are single-filer tax bracket compression, loss of one Social Security stream, and accelerated required distributions. Change mortality ages or filing status on Household and People to adjust the base assumptions. After rebuilding, view the full Survivor analysis on Retirement Plan Workbook.",
+    body: "These are the key inputs driving the Survivor workbook sheet. The primary risks are single-filer tax bracket compression, loss of one Social Security stream, and accelerated required distributions. Change mortality ages or filing status on Household and People to adjust the base assumptions. After building again, view the full Survivor analysis on Retirement Plan Workbook.",
   },
   "strategy_stress.long_term_care": {
     pageId: "strategy_stress",
     title: "Long-term care stress",
-    body: "Set care cost and duration, then rebuild. Policy details (benefit amount, elimination period) are on Other assets, where you add a Hybrid LTC policy.",
+    body: "Set care cost and duration, then build again. Policy details (benefit amount, elimination period) are on Other assets, where you add a Hybrid LTC policy.",
   },
   "strategy_stress.monte_carlo_mode": {
     pageId: "strategy_stress",
@@ -619,7 +622,7 @@ export const HELP_SECTIONS = {
   "strategy_workbench.impact_matrix": {
     pageId: "strategy_workbench",
     title: "Impact matrix",
-    body: "LCV is Lifetime Consumption-and-Transfer Value and ELTR is Effective Lifetime Tax Rate. Save staged edits, strategy levers, scenario overrides or stress assumptions as a reusable planning case with the actions above the matrix.",
+    body: "LCV is Lifetime Consumption-and-Transfer Value and ELTR is Effective Lifetime Tax Rate. Save staged edits, strategy levers, scenario overrides or stress assumptions as a reusable scenario with the actions above the matrix.",
   },
   "strategy_workbench.forward_looking": {
     pageId: "strategy_workbench",
@@ -629,12 +632,12 @@ export const HELP_SECTIONS = {
   "strategy_workbench.stress_suite": {
     pageId: "strategy_workbench",
     title: "Stress suite target",
-    body: "Run adverse assumptions against the baseline or a saved planning case. Stress tests remain labels and inputs until you save and build deliberately.",
+    body: "Run adverse assumptions against the baseline or a saved scenario. Stress tests remain labels and inputs until you save and build deliberately.",
   },
   "strategy_workbench.comparison_context": {
     pageId: "strategy_workbench",
     title: "Comparison context",
-    body: "Build Impact uses the same Baseline / Change Set / Run Type / Impact vocabulary as Strategy, Scenario Change Sets and Stress Suite. The selected planning case is for comparison context only; adopt changes on source pages before rebuilding.",
+    body: "Build Impact uses the same Baseline / Change Set / Run Type / Impact vocabulary as Strategy, Scenario Change Sets and Stress Suite. The selected scenario is for comparison context only; adopt changes on source pages before building again.",
   },
   "detailed_results.workbook": {
     pageId: "detailed_results",
@@ -650,7 +653,7 @@ export const HELP_SECTIONS = {
   "actual_spending.accounts_sources": {
     pageId: "actual_spending",
     title: "Accounts and sources",
-    body: "Where the money came from or is held. Transaction accounts are added automatically from uploaded transactions. This section does not assign spending categories; it identifies account or source type, prior-year balance, current value and any mapped investment account. Add non-transaction sources for annuities, pensions, Social Security, offline assets, real estate, notes, credit cards, loans or other manual assets and liabilities. Investment current value is derived from mapped Holdings accounts, and the mapping dropdowns stay blank until holdings are loaded. Add account/source adds the typed account with the selected type, no pop-up. Recover previous setup is a one-time recovery from a previous SQLite mirror, local Plan Data folder or sibling extracted package. If there are no accounts yet, upload transactions to seed transaction accounts automatically, or use the inline account/source controls to add manual rows.",
+    body: "Where the money came from or is held. Transaction accounts are added automatically from uploaded transactions. This section does not assign spending categories; it identifies account or source type, prior-year balance, current value and any mapped investment account. Add non-transaction sources for annuities, pensions, Social Security, offline assets, real estate, notes, credit cards, loans or other manual assets and liabilities. Investment current value is derived from mapped Holdings accounts, and the mapping dropdowns stay blank until holdings are loaded. Add account/source adds the typed account with the selected type, no pop-up. Recover previous setup is a one-time recovery from a previous SQLite mirror, local plan folder or sibling extracted package. If there are no accounts yet, upload transactions to seed transaction accounts automatically, or use the inline account/source controls to add manual rows.",
   },
   "actual_spending.transactions": { pageId: "actual_spending", title: "Transactions", body: "Each row is one payment in or out, from your import or typed in. Set the date, account, category and amount. Use the search box to find a row. These rows add up to this year's actual spending." },
   "actual_spending.income_expense": { pageId: "actual_spending", title: "Transactions by year", body: "Pick the year to show. Import a file of transactions first, then check that each one has the right category." },
@@ -857,7 +860,7 @@ export const HELP_SECTIONS = {
   "assets_special.reporting_fields": {
     pageId: "assets_special",
     title: "Reporting-only fields",
-    body: "Some fields on this page feed reporting and workbook narrative only. They do not directly affect cash-flow or tax calculations. Review the workbook output after a rebuild to confirm what affected each projection year.",
+    body: "Some fields on this page feed reporting and workbook narrative only. They do not directly affect cash-flow or tax calculations. Review the workbook output after a build to confirm what affected each projection year.",
   },
   "strategy_optimize.hsa_policy": {
     pageId: "strategy_optimize",
@@ -867,7 +870,7 @@ export const HELP_SECTIONS = {
   "strategy_workbench.model": {
     pageId: "strategy_workbench",
     title: "Planning Workbench model",
-    body: "The workbench follows one chain: Baseline, then Change Set, then Run Type, then Impact, then Decision. A Planning Case is stored only in your browser and never changes the saved plan by itself.",
+    body: "The workbench follows one chain: Baseline, then Change Set, then Run Type, then Impact, then Decision. A scenario is stored only in your browser and never changes the saved plan by itself.",
   },
   "assets_home_cash.reserve_rules": {
     pageId: "assets_home_cash",

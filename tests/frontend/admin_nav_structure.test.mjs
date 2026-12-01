@@ -146,3 +146,55 @@ test("field labels keep financial acronyms upper case", () => {
     assert.match(label, new RegExp(`\\b${acronym}\\b`), `${acronym}: ${label}`);
   }
 });
+
+// Was tests/test_admin_all_compact_functional.py (source text; W4-04): every settings page edits this install's
+// system_config.csv in the compact editor, never a client plan file or a retired reference file.
+test("every system configuration page opens the compact system_config.csv editor, never a plan file", async () => {
+  const { exec, run } = load();
+  exec("globalThis.__defs = []; loadCsvEditor = async (def) => { __defs.push(def); activeEditor = { rows: [] }; };");
+  for (const id of run("SYSTEM_CONFIG_PAGES.map((p) => p.id)")) await exec(`showSystemConfig(${JSON.stringify(id)})`);
+  const defs = run("__defs.map((d) => [d.kind, d.file, d.profile, d.navStep])");
+  assert.ok(defs.length >= 4);
+  for (const [kind, file, profile, navStep] of defs) {
+    assert.deepEqual([kind, file, profile], ["system", "system_config.csv", "section_settings"]);
+    assert.match(navStep, /^syscfg_/);
+  }
+});
+
+// Was tests/test_admin_system_config_compact_functional.py's source greps (W4-04): each row of the compact editor
+// has a help button and an impact note, and the pricing, optimizer and startup settings explain their choices.
+test("each compact-editor row has a help button, and key settings explain their options", () => {
+  const { run } = load();
+  const html = run(`buildConfigTable(${JSON.stringify(ROWS)})`);
+  const rows = ROWS.length - 1;
+  assert.equal([...html.matchAll(/<button type="button" class="setting-help-btn"[^>]*data-on-click="showSettingHelpFromControl\(this\)">\?<\/button>/g)].length, rows);
+  const note = (section, label) => run(`impactNote(${JSON.stringify([section, "x", label, "", "", ""])})`);
+  assert.match(note("Market Pricing", "pricing_mode"), /LIVE tries quote providers first; CACHE uses cached prices/);
+  assert.match(note("Rebalancing", "trade_optimizer_mode"), /GLOBAL_TAX_AWARE solves household-level drift\/tax\/location tradeoffs/);
+  assert.match(note("Runtime", "port"), /Startup-only settings may require an app restart\./);
+});
+
+// Was the admin half of tests/test_helper_value_definitions_not_boilerplate_functional.py (source text; W4-04): a
+// setting without its own note gets a definition that says what it controls, not "label = value" boilerplate.
+test("a setting without a note gets a meaningful default definition; its own note wins", () => {
+  const { run } = load();
+  assert.match(run(`adminDefaultMeaning("pricing_mode", "", "", "Market Pricing")`), /^Controls how market values are obtained or reused for holdings in Market Pricing\./);
+  assert.match(run(`adminDefaultMeaning("export_folder", "", "", "")`), /^Identifies a local file or adapter location/);
+  assert.equal(run(`adminDefaultMeaning("pricing_mode", "Own note.", "", "")`), "Own note.");
+  for (const key of ["pricing_mode", "export_folder", "roth_cap", "some_setting"]) {
+    assert.doesNotMatch(run(`adminDefaultMeaning(${JSON.stringify(key)}, "", "", "")`), /Defines the value the next build| is the /);
+  }
+});
+
+// Was tests/test_admin_user_ui_model_functional.py (source text; W4-04): each Admin page gets the planner's guided
+// help panel, with the four headings, from ADMIN_HELP or from the nav item when a page has no entry.
+test("every Admin page's help panel has the four guided headings", () => {
+  const { run } = load();
+  const heads = (html) => [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  const html = run(`adminHelpMarkup(ADMIN_HELP[Object.keys(ADMIN_HELP)[0]])`);
+  assert.match(html, /^<div class="help-title">[^<]+<\/div><div class="help-body">/);
+  assert.deepEqual(heads(html), ["What this page controls", "How the settings work together", "How to choose values", "Likely planning or system impact"]);
+  const bare = run(`adminHelpMarkup({})`);
+  assert.match(bare, /<div class="help-title">Guided step<\/div>/);
+  assert.equal(heads(bare).length, 4);
+});

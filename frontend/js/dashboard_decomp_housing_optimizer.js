@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // Housing move optimizer panel. Split out of
 // dashboard_decomp_housing_scenarios.js on 2026-09-16: that file also owns the
 // spending/housing screen and had reached 1,841 lines, and the optimizer block
@@ -1645,7 +1646,7 @@ export async function previewHousingZipShortlist(moveIndex, opts = {}) {
     renderHousingOptSelection(n);
     return true;
   } catch (e) {
-    showMessage("Error previewing shortlist: " + e.message, "error");
+    showFailure("Could not preview the shortlist.", "Check the anchors and budget, then try again.", e);
     if (target) target.innerHTML = "";
     return false;
   } finally {
@@ -2739,7 +2740,7 @@ export async function runHousingOptimization() {
     if (target) target.innerHTML = renderHousingOptimizeResultsHtml(payload);
   } catch (e) {
     housingOptLastPayload = null;
-    showMessage("Error running optimization: " + e.message, "error");
+    showFailure("The housing search did not finish.", "Check the inputs, then run it again.", e);
     if (target) target.innerHTML = "";
   } finally {
     hideHousingOptOverlay();

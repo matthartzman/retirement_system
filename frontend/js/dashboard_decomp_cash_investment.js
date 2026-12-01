@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Investment cash cards on the Year-End Transition page (cash tracking Phase 5): the balance against the broker, withdrawals actual vs
 // plan, the one-time account verification and the closed years. Read-only apart from verify and close; the view model is
 // server-side (src/cash_view.py, GET /api/cash?year=). Helpers are bare globals.
@@ -59,7 +60,7 @@ export function ciHtml(view, ledger = ciLedger, sort = ciSort) {
     ledger.rows.map((l) => `<tr><td>${esc(l.date)}</td><td>${esc(l.class)}${l.needs_review ? " (review)" : ""}</td><td class="rc-num">${l.in_kind ? "in kind" : ciMoney(l.amount)}</td><td class="rc-num">${ciMoney(l.cash_balance)}</td>` +
       `<td>${esc(l.pair_status)}${l.partner_account ? " " + esc(accountDisplayLabel(l.partner_account)) : ""}</td><td>${esc(l.source)}</td><td>${ciRolloverButton(ledger.account, l)}</td></tr>`).join("") + `</tbody></table></div>` : `<p class="muted">No cash rows.</p>`) : "";
   const card = (t, body) => `<section class="ci-card"><h3>${t}</h3>${body || `<p class="muted">Nothing to show.</p>`}</section>`;
-  const agreeHtml = !rows.length ? `<p class="muted">No broker imports yet.</p>` : (off.length ? tbl(off) : "") + (agree.length ? `<details><summary>${agree.length} of ${rows.length} match</summary>${tbl(agree)}</details>` : "");
+  const agreeHtml = !rows.length ? emptyStateHtml("No broker imports yet. Import your brokerage history so its cash can be checked against the plan.", { label: "Import from your broker", attrs: 'data-on-click="openHoldingsImport()"' }) : (off.length ? tbl(off) : "") + (agree.length ? `<details><summary>${agree.length} of ${rows.length} match</summary>${tbl(agree)}</details>` : "");
   return `${panelMsgHtml("ci", ciError && { text: ciError, error: true }, "error")}${card("Investment cash agrees with the broker", agreeHtml + led)}` +
     card("Withdrawals: actual vs plan", `${inc ? `<p>Cash income ${esc(String(view.year))}: ${inc}</p>` : ""}${rep}${cmpHtml}${pastHtml}${stHtml}`) + card("One-time: verify accounts for the tax feed", floorHtml) +
     card("Closed years", closesHtml);

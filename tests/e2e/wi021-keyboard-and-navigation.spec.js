@@ -141,3 +141,24 @@ test('Back from an edited autosave page saves the edit first', async ({ page }) 
     await page.request.post('/api/config/rows', { headers: { 'X-User-Role': 'admin' }, data: { updates: [{ row_index: Number(row), value: current }] } }).catch(() => {});
   }
 });
+
+// Was tests/test_main_content_skip_link_accessibility_regression.py (source text; W4-04, finding UX-107): the first
+// Tab stop is a skip link that is hidden until focused and jumps focus to the named main content landmark.
+test('the first tab stop is a skip link, visible when focused, that moves focus to the named main content', async ({ page }) => {
+  await openCurrentPlan(page);
+  await page.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.scrollTo(0, 0); });
+  const skip = page.locator('a.skip-link[href="#mainPane"]');
+  await expect(skip).toHaveCount(1);
+  const hiddenTop = await skip.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(hiddenTop, 'hidden above the page until focused').toBeLessThanOrEqual(0);
+  const firstStop = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+    .find((el) => el.tabIndex >= 0 && !el.disabled)?.className);
+  expect(firstStop, 'the skip link is the first tab stop').toBe('skip-link');
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  expect(await skip.evaluate((el) => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
+  await page.keyboard.press('Enter');
+  const main = page.locator('#mainPane');
+  await expect(main).toBeFocused();
+  expect(await main.getAttribute('aria-label') || await main.getAttribute('aria-labelledby')).toBeTruthy();
+});

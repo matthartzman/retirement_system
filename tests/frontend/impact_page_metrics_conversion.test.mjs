@@ -156,3 +156,16 @@ describe("loadBuildHistory (ticket 309/331)", () => {
     assert.equal(JSON.stringify(savedIds), JSON.stringify(["new"]));
   });
 });
+
+// Was tests/test_progress_and_risk_impact_functional.py (source text; W4-04). Its other checks are run here and in
+// mc_success_disclosure.test.mjs (the funded-probability label), api_client_status_and_build_fallback.test.mjs
+// (/api/build/start) and build_overlay_progress.test.mjs (the progress overlay).
+describe("percentage-point deltas on the impact cards", () => {
+  test("fmtPctDelta signs a change in points and says Not available for none", () => {
+    const sb = loadDashboardSandbox();
+    assert.match(sb.fmtPctDelta(2.5), /^\+2\.5 pts$/);
+    assert.match(sb.fmtPctDelta(-1), /^-1 pts$/);
+    assert.equal(sb.fmtPctDelta(null), "Not available");
+    assert.equal(sb.fmtPctDelta("x"), "Not available");
+  });
+});

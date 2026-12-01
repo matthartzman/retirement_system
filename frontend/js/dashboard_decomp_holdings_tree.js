@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Investment Holdings, grouped view (ticket 374): the plan's lots as a collapsible tree like the Trends Snapshot.
 // The levels (Asset class, Sub-class, Symbol, Account, then always Lot) can be added, removed and reordered with the
 // chips above the tree; the choice is remembered in this browser. Read-only: lots are edited in the flat table below.
@@ -174,7 +175,7 @@ export function renderHoldingsTree(rows, labelOf) {
     + `<div class="group-by"><span class="group-by-label">Group by</span>${chips}`
     + `<button class="btn" type="button" data-on-click="setHoldingsTreeAll(true, ${paths})">Expand all</button><button class="btn" type="button" data-on-click="setHoldingsTreeAll(false, [])">Collapse all</button></div>`
     + `<div class="lot-table-wrap pinned-col"><table class="lot-table ht-table"><thead><tr><th>Name</th><th>Shares</th><th>Unit cost</th><th>Cost basis</th><th>Current value${htAsOf()}</th><th>Gain</th><th>Share</th></tr></thead><tbody>`
-    + (body || `<tr><td colspan="7" class="muted">No holdings yet.</td></tr>`)
+    + (body || `<tr><td colspan="7">${emptyStateHtml("No holdings yet. Import your brokerage history to fill this table.", { label: "Import from your broker", attrs: 'data-on-click="openHoldingsImport()"' })}</td></tr>`)
     + `<tr class="ht-total"><td><b>Total</b></td><td class="ht-num">${esc(htShares(tree.total.shares))}</td><td class="ht-num"></td><td class="ht-num">${esc(htMoney(tree.total.basis))}</td><td class="ht-num">${esc(htMoney(tree.total.value))}</td>${htGainCell(tree.total.gain, tree.total.unpriced)}<td class="ht-num">100.0%</td></tr>`
     + `</tbody></table></div></div>`;
 }

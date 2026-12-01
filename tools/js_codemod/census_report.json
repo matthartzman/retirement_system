@@ -3548,6 +3548,48 @@
       "scope": "inside-function"
     },
     {
+      "name": "dirty",
+      "file": "frontend/js/dashboard_decomp_field_undo.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "dirty",
+      "file": "frontend/js/dashboard_decomp_field_undo.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_field_undo.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_field_undo.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "planLoaded",
+      "file": "frontend/js/dashboard_decomp_first_run.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_first_run.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_first_run.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "appReady",
       "file": "frontend/js/dashboard_decomp_holdings.js",
       "kind": "read",
@@ -5822,6 +5864,18 @@
       "scope": "inside-function"
     },
     {
+      "name": "dirty",
+      "file": "frontend/js/dashboard_decomp_row_model.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "dirty",
+      "file": "frontend/js/dashboard_decomp_row_model.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "forcedConversionsChanged",
       "file": "frontend/js/dashboard_decomp_row_model.js",
       "kind": "assign",
@@ -6399,6 +6453,12 @@
     },
     {
       "name": "activeStep",
+      "file": "frontend/js/dashboard_decomp_save_errors.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
       "file": "frontend/js/dashboard_decomp_save_errors.js",
       "kind": "read",
       "scope": "inside-function"

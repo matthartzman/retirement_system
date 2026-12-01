@@ -27,7 +27,9 @@ const JS_DIR = path.join(__dirname, "..", "..", "frontend", "js");
 function loadModuleExports(filename) {
   const src = fs
     .readFileSync(path.join(JS_DIR, filename), "utf8")
-    .replace(/^export\s+/gm, "");
+    .replace(/^export\s+/gm, "")
+    // Sibling-module imports (showFailure) are not under test here; drop them so the file runs as a script.
+    .replace(/^import [^;]*;[ ]*$/gm, "");
 
   const addedListenerTypes = [];
   const removedListenerTypes = [];

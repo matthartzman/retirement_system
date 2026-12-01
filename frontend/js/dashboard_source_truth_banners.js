@@ -15,9 +15,9 @@
   // rewritten in outcome language instead.
   const SOURCE_TRUTH_STEPS = {
     review:
-      "These reports reflect your last successful build, not live edits. Save and rebuild after changes to keep them current.",
+      "These reports reflect your last successful build, not live edits. Save and build again after changes to keep them current.",
     build_impact:
-      "This shows the impact of your last build. Rebuild after edits to see updated numbers.",
+      "This shows the impact of your last build. Build again after edits to see updated numbers.",
   };
   // ytd_transactions, spending_dashboard, and review can no longer actually
   // be activeStep (navigation.js's WORKSPACE_TAB_REDIRECTS/REPORTS_REDIRECT_IDS
@@ -319,7 +319,7 @@
 
   function planDataPreviewHtml(step) {
     if (step !== "plan_data_report") return "";
-    return '<div class="plan-data-preview-tools" data-roadmap11="plan-data-preview"><b>Plan Data Summary preview</b><span>Print or save this input packet as PDF before sharing it.</span><button type="button" class="btn primary" data-on-click="printPage()">Print / Save PDF</button><button type="button" class="btn" data-on-click="expandPrintableSections()">Expand all sections</button></div>';
+    return '<div class="plan-data-preview-tools" data-roadmap11="plan-data-preview"><b>Plan Summary preview</b><span>Print or save this input packet as PDF before sharing it.</span><button type="button" class="btn primary" data-on-click="printPage()">Print / Save PDF</button><button type="button" class="btn" data-on-click="expandPrintableSections()">Expand all sections</button></div>';
   }
 
   function detailedResultsEnhancements(step) {

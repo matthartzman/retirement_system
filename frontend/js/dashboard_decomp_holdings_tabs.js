@@ -34,6 +34,8 @@ export function hsSetTab(id) {
   if (typeof renderMain === "function") renderMain();
 }
 export function hsBack() { if (typeof setStep === "function") setStep("sales_ledger"); }
+// W2-08 step 3: the empty Positions, Activity and broker-cash tables offer to open the Import tab.
+export function openHoldingsImport() { hsSetTab("import"); if (window.activeStep !== "holdings" && typeof setStep === "function") setStep("holdings"); }
 // The page body: tab bar, then only the active tab (the others load when first opened).
 export function renderHoldingsTabs(positionsFn) {
   const body = hsState.tab === "activity" ? window.renderTransactionLog()
@@ -56,4 +58,4 @@ if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("load", () => setTimeout(hsGoHash, 400));
 }
 Object.assign(window, { HOLDINGS_TABS, hsParseHash, hsActivityLink, hsInitial, hsBackHtml, hsTabBarHtml, hsSetTab, renderHoldingsTabs });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { hsBack });
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { hsBack, openHoldingsImport });

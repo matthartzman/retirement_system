@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 //
 // #336 (spec §4): Large Discretionary is one section -- the Large
@@ -188,7 +189,7 @@ export function renderLargeDiscretionaryBudgetPage() {
     '<div class="lot-table-wrap"><table class="lot-table large-disc-table"><thead><tr><th>Category</th><th>Amount</th><th>Year</th><th>Note</th><th>In budget</th><th>Actions</th></tr></thead><tbody>';
   if (!lines.length) {
     html +=
-      '<tr><td colspan="6" class="small empty-cell" data-kind="state">No Large Discretionary rows.</td></tr>';
+      '<tr><td colspan="6">' + emptyStateHtml("No large one-time purchases yet. Add one for each big expense, such as a new car or a wedding.", { label: "Add the first purchase", attrs: 'data-on-click="addLargeDiscLine()"' }) + '</td></tr>';
   }
   lines.forEach(function (l) {
     const lid = esc(l.line_id);

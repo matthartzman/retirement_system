@@ -80,10 +80,10 @@ test("state and withdrawal steps get recommendations that open their source inpu
   assert.match(withdrawal, /data-step-id="roth_conversion">Open source input</);
 });
 
-test("Plan Data Summary offers print and expand-all; expand-all opens every section", () => {
+test("Plan Summary offers print and expand-all; expand-all opens every section", () => {
   const { render, R, details } = load({ activeStep: "plan_data_report" });
   const html = render();
-  assert.match(html, /Plan Data Summary preview/);
+  assert.match(html, /Plan Summary preview/);
   assert.match(html, /data-on-click="printPage\(\)"/);
   assert.match(html, /data-on-click="expandPrintableSections\(\)"/);
   R.expandPrintableSections();

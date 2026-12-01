@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Account Reconciliation page (Reports & Review): the app's account numbers beside the imported daily
 // balances, with a way to copy the imported number into the app where they differ.
 // Logic and every write live on the server (src/reconcile.py, /api/reconcile/*): the page only shows
@@ -100,7 +101,7 @@ export function rcGroupsHtml(data, selected, showMatched) {
         shown.map((r) => rcRowHtml(r, selected.has(r.id), data.as_of)).join("") + "</tbody></table></div>"
       : '<div class="section-note" data-kind="state">Everything here matches.</div>');
   }
-  return html || '<div class="section-note" data-kind="state">No accounts to compare yet.</div>';
+  return html || emptyStateHtml("No accounts to compare yet. Link your accounts to the account import on Checking & Savings.", { label: "Open Checking & Savings", attrs: 'data-step-id="cash_accounts"' });
 }
 
 // Policy control for a row: one select that sets the policy on every Imported account feeding it.
@@ -183,7 +184,7 @@ export function rcPreviewHtml(preview) {
     `<td class="rc-num">${esc(rcMoney(c.app_value))} → ${esc(rcMoney(c.monarch_value))}</td></tr>`).join("");
   return `<div class="rc-preview" role="dialog" aria-label="Preview update from import"><h3>Update ${changes.length} number${changes.length === 1 ? "" : "s"} from the import</h3>` +
     (changes.length ? `<div class="rc-scroll"><table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Stored now</th><th class="rc-num">Will store</th><th class="rc-num">App → Imported</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="section-note" data-kind="state">Nothing to update.</div>') +
-    (planInput ? '<div class="section-note rc-warn" data-kind="warn">Plan inputs change what the next build calculates. Rebuild after applying.</div>' : "") +
+    (planInput ? '<div class="section-note rc-warn" data-kind="warn">Plan inputs change what the next build calculates. Build again after applying.</div>' : "") +
     (rejected.length ? `<div class="section-note">${rejected.map((r) => esc(r.id) + ": " + esc(r.reason)).join("<br>")}</div>` : "") +
     `<div class="pane-actions"><button class="btn good" type="button" data-on-click="rcApply()"${changes.length ? "" : " disabled"}>Apply ${changes.length} change${changes.length === 1 ? "" : "s"}</button> ` +
     `<button class="btn" type="button" data-on-click="rcPreviewCancel()">Cancel</button></div></div>`;
@@ -232,7 +233,7 @@ export function rcBodyHtml(state) {
   if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" data-on-click="loadMonarchReconciliation()">Retry</button></div>`;
   if (!data) return `<div class="section-note">${loading ? "Loading the comparison…" : "Nothing loaded yet."}</div>`;
   if (!data.has_balances) {
-    return '<div class="section-note" data-kind="state">No account balances have been imported into this plan yet.</div>';
+    return emptyStateHtml("No account balances have been imported into this plan yet. They arrive with the nightly account import; check again after it runs.", { label: "Check again", attrs: 'data-on-click="loadMonarchReconciliation()"' });
   }
   const s = rcSummary(data.rows, data.unmatched);
   const inbox = rcInboxItems(data, dismissed);
@@ -339,7 +340,7 @@ export async function rcApply() {
   try {
     const out = await api("/api/reconcile/apply", { method: "POST", body: JSON.stringify({ items, as_of: rcData.as_of }) });
     const n = (out.applied || []).length;
-    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import. Rebuild to see them in results.` : "Nothing was changed.", error: !n };
+    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import. Build again to see them in results.` : "Nothing was changed.", error: !n };
     if (out.rejected && out.rejected.length) rcMessage.text += " Skipped: " + out.rejected.map((r) => r.reason).join("; ");
     if (n && typeof markBuildStale === "function") markBuildStale();
     rcSelected = new Set();

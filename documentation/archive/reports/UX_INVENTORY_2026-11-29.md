@@ -1,7 +1,18 @@
 # UX inventory for W2-08 (first run, errors, empty states, validation, undo, vocabulary)
 
 **Date:** 2026-11-29 | **Plan:** system review 2026-11-28, Wave 2 item W2-08 (finding R1128-UX-08) |
-**Status of the item:** inventory done; the rewrites are not started (see "Next steps")
+**Status of the item:** implemented 2026-11-30 (Wave 5 deferred list, item 7), all six steps below:
+1. Vocabulary: the Build button is "Build"; Rebuild, Build Reports, Results Explorer, Plan Data and planning case
+   are retired from planner text; Build, Plan, Results and Scenario are in the glossary; `tools/check_ui_vocabulary.py`
+   refuses the retired words.
+2. Errors: `showFailure(what, next, err)` / `failureText()` in `frontend/js/dashboard_decomp_save_errors.js`; the 56
+   "Error..." strings go through it, and the lint refuses a new one.
+3. Empty states: `emptyStateHtml(sentence, action)`; 21 empty tables carry one sentence and one action.
+4. Inline validation: required fields check themselves on leaving (`validateFieldOnBlur`), in the Field error style.
+5. First run: `frontend/js/dashboard_decomp_first_run.js`, a three-step start shown once for a plan missing household facts.
+6. Undo: `frontend/js/dashboard_decomp_field_undo.js` and the header's "Undo last change".
+Server-side messages in `src/` still say "Plan Data" in places (97 matches, not linted); a later change can carry the
+vocabulary there.
 
 The plan asks each W2-08 topic to start with a short inventory before anything is designed. Counts are from
 the planner's `frontend/js` on the Wave 2 branch (source scan) and the live app on the fictional fixture.

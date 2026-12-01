@@ -299,7 +299,7 @@ export const STRATEGY_SECTION_REGISTRY = [
   { stepId: "strategy_workbench", key: "change_sets", title: "Change Set Builder", gate: null },
   { stepId: "strategy_workbench", key: "comparison", title: "Unified Comparison Matrix", gate: null },
   { stepId: "strategy_workbench", key: "decision", title: "Decision", gate: null },
-  { stepId: "strategy_workbench", key: "saved_cases", title: "Saved Planning Cases", gate: null },
+  { stepId: "strategy_workbench", key: "saved_cases", title: "Saved Scenarios", gate: null },
 ];
 function sectionMeta(stepId, key) {
   const r = STRATEGY_SECTION_REGISTRY.find((x) => x.stepId === stepId && x.key === key);

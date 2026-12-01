@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // Header plan switcher (WP8.4, design F 5A): the active plan's name, the registered plans to
 // switch to (POST /api/plans/switch; no plan file is copied) and, while the demo plan is active,
 // a Demo badge with "Exit demo". Helpers are bare globals; loadAll() calls refreshPlanSwitcher().
@@ -72,7 +73,7 @@ export async function switchPlanFromSelect(planId) {
     await loadAll({ source: "Switched plan", preferLocal: false });
     renderMain();
   } catch (e) {
-    showMessage("Error switching plans: " + e.message, "error");
+    showFailure("Could not switch plans.", "Your current plan is still open; try again.", e);
     renderPlanSwitcher();
   }
 }
@@ -113,7 +114,7 @@ async function sendPlanManage(action, plan, input) {
     if (resp && resp.success) return (planSwitcherState = resp);
     showMessage((resp && resp.error) || "That did not work.", "error");
   } catch (e) {
-    showMessage("Error: " + e.message, "error");
+    showFailure("That plan action did not finish.", "Refresh the plan list and try again.", e);
   }
   return null;
 }

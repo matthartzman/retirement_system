@@ -1,10 +1,10 @@
+"""Older plans get the allocation rows backfilled (W4-04: the two tests that read frontend source moved to
+tests/frontend/allocation_preview_strategy_optimize.test.mjs, which runs the real Allocation Mode panel)."""
 from __future__ import annotations
 
-import re
 import unittest
 from pathlib import Path
 
-from tests._decomp_dashboard import dashboard_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,23 +26,6 @@ class AllocationUIBackfillTests(unittest.TestCase):
         self.assertIn('optimizer_override_pct', source)
         self.assertIn('DEFAULT_ALLOCATION_TARGETS', source)
         self.assertIn('asset_class_optimizer_controls.csv', source)
-
-    def test_allocation_mode_buttons_are_rendered_without_generic_empty_field_group(self):
-        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
-        self.assertIn('setAllocationSelectionMode', html)
-        self.assertIn('Use user-specified allocation', html)
-        self.assertIn('Use allocation optimizer recommendation', html)
-        # The mode panel must not call renderFieldGroups(common), because when
-        # the common rows are missing it was displaying "No fields in this step"
-        # instead of the toggle.
-        self.assertNotIn('renderFieldGroups(common)', html)
-
-    def test_allocation_recommendation_has_actionable_missing_row_notes_not_empty_step(self):
-        # The missing-row notes and the renderAllocationRecommendation(){...} stub this test matched lived only in
-        # index.html's test-only component manifest (deleted, CODE-02); the real renderer is checked below.
-        html = dashboard_js_text()  # the frontend source; index.html's test-only component manifest is gone (CODE-02)
-        self.assertIn('targetPctInput', html)
-        self.assertIn('function renderAllocationRecommendation', html)
 
 
 if __name__ == '__main__':

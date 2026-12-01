@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // Rental Properties page (WP12.6, design 2026-10-05 sections 3 and 6; approved mockup
 // documentation/archive/reference/wp12_screens/). Under Investments & Property: summary strip, warnings,
 // property table (cards on a phone), a detail page with the tabs Basics / Income / Expenses /
@@ -266,7 +267,7 @@ function rpListHtml(data) {
     `<button class="btn good" type="button" data-on-click="rpConvertOpen()"${convertOff || full ? ` disabled title="${esc(convertWhy)}"` : ""}>Convert my home to a rental</button></div>`;
   if (rpConvert) html += rentalConvertPanelHtml(rpConvert, home);
   html += rentalSummaryHtml(data, rpMagi) + rentalWarningsHtml(data.warnings, rpDismissed, rpWhyId, false);
-  if (!data.count) html += '<div class="section-note" data-kind="state">No rental properties yet. Add one, or convert your home.</div>';
+  if (!data.count) html += emptyStateHtml("No rental properties yet. Add one, or turn your home into a rental with the button above.", { label: "Add the first property", attrs: 'data-on-click="rpAdd()"' });
   else html += rentalTableHtml(data, false);
   return html;
 }

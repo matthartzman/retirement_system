@@ -1,3 +1,4 @@
+import { showFailure } from "./dashboard_decomp_save_errors.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 
 // Period: "ytd" (current year) or a 4-digit past year; legacy "last_year" becomes last year's number (#346).
@@ -221,7 +222,7 @@ export async function saveYtdTransactions() {
     renderMain();
     showMessage("YTD transactions saved.");
   } catch (e) {
-    showMessage("Error saving YTD transactions: " + e.message, "error");
+    showFailure("Could not save the transactions.", "Your edits are still on the page; try saving again.", e);
   }
 }
 
@@ -230,7 +231,7 @@ export async function downloadYtdTemplate() {
     const text = await fetchText("/api/ytd/transactions/template");
     await saveGeneratedTextFile("ytd_transactions_template.csv", text, "Transaction template");
   } catch (e) {
-    showMessage("Error downloading YTD template: " + e.message, "error");
+    showFailure("Could not download the template.", "Try again in a moment.", e);
   }
 }
 
@@ -302,7 +303,7 @@ export async function handleYtdTransactionUpload(input) {
       `YTD transactions loaded: ${out.added || 0} added, ${out.skipped || 0} skipped (${out.skipped_not_current_year || 0} non-current-year), ${out.total || 0} current-year total.`,
     );
   } catch (e) {
-    showMessage("Error uploading transactions: " + e.message, "error");
+    showFailure("Could not import the transactions file.", "Check that it is a CSV with Date, Merchant, Category, Account and Amount columns, then try again.", e);
   } finally {
     if (input) input.value = "";
   }
@@ -334,7 +335,7 @@ export async function deleteAllYtdTransactions() {
     renderMain();
     showMessage("All YTD transactions deleted.");
   } catch (e) {
-    showMessage("Error deleting YTD transactions: " + e.message, "error");
+    showFailure("Could not delete the transactions.", "Reload the page and try again.", e);
   }
 }
 

@@ -392,7 +392,7 @@ describe("§4.4 the action strip", () => {
   });
 
   test("it states that applying only stages the change", () => {
-    assert.match(strip(), /Save Changes, then rebuild/);
+    assert.match(strip(), /Save Changes, then build again/);
   });
 
   test("§4.6: it says provenance and undo are browser-local, not durable", () => {

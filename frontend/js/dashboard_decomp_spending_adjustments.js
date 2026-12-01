@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 /* Spending Adjustments table (#335, spec §5) -- the Adjustments block inside
    the Projection Controls section, hosted by renderSpendingCore() in
    dashboard_decomp_spending_taxonomy.js.
@@ -182,7 +183,7 @@ export function renderSpendingAdjustmentsTable() {
     '<div class="lot-table-wrap"><table class="lot-table spending-adjustments-table"><thead><tr><th>Category</th><th>Start year</th><th>End year</th><th>Change %</th><th>Result</th><th>Actions</th></tr></thead><tbody>';
   if (!spendingAdjustments.length)
     html +=
-      '<tr><td colspan="6" class="small empty-cell" data-kind="state">No adjustments.</td></tr>';
+      '<tr><td colspan="6">' + emptyStateHtml("No adjustments, so each category follows the model. Add one to raise or lower a category for a span of years.", { label: "Add the first adjustment", attrs: 'data-on-click="addSpendingAdjustment()"' }) + '</td></tr>';
   spendingAdjustments.forEach((a, i) => {
     const cur = a.category || "";
     const known = options.some((o) => o.value === cur);

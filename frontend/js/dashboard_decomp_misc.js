@@ -1,3 +1,4 @@
+import { emptyStateHtml } from "./dashboard_decomp_save_errors.js";
 // dashboard_decomp_misc.js -- small, unrelated leaf pieces extracted from
 // dashboard.js purely to keep it under its line-count ratchet
 // (tests/test_frontend_size_ratchet.py). Loaded as an ES module (like
@@ -169,7 +170,7 @@ function withdrawalAccountOrderEditorHtml() {
     .join("");
   if (!withdrawalAccountOrder) return '<p class="small">Loading accounts…</p>';
   if (!withdrawalAccountOrder.length)
-    return '<p class="small" data-kind="state">No accounts found yet. Add accounts on Investment Holdings first.</p>';
+    return emptyStateHtml("No accounts yet. Add your accounts on Investment Holdings first.", { label: "Open Investment Holdings", attrs: 'data-step-id="holdings"' });
   return `<div data-help-section="strategy_optimize.withdrawal_account_order"><div class="table-actions">${window.RPHelp?.sectionButtonHtml("strategy_optimize.withdrawal_account_order") || ""}<button class="btn primary" type="button" ${withdrawalAccountOrderChanged ? "" : "disabled"} data-on-click="saveWithdrawalAccountOrder()">Save account order</button><button class="btn" type="button" data-on-click="resetWithdrawalAccountOrderToDefault()">Reset to default order</button><button class="btn" type="button" data-on-click="loadWithdrawalAccountOrder(true)">Reload</button></div><div class="lot-table-wrap"><table class="lot-table withdrawal-order-table"><thead><tr><th style="width:36px"></th><th>Account (drawn top to bottom)</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
 }
 

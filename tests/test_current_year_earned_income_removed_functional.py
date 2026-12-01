@@ -1,26 +1,12 @@
+"""earned_income_last_year is stored as a year (W4-04: two tests that only matched a marker comment in
+dashboard.js were removed with the comment; no frontend code names the field)."""
+import csv
+import json
 from pathlib import Path
 
 import pytest
-import csv
-import json
-
 
 ROOT = Path(__file__).resolve().parents[1]
-from tests._decomp_dashboard import dashboard_js_text
-DASHBOARD = ROOT / "frontend/js/dashboard.js"
-
-
-def test_current_year_earned_income_label_is_removed_from_ui_copy():
-    text = (dashboard_js_text())
-    assert "Current Year Earned Income" not in text
-    assert "Current year earned income" not in text
-    assert "Earned Income End Year" in text
-
-
-def test_work_income_page_hides_internal_earned_income_end_year_driver():
-    text = (dashboard_js_text())
-    assert 'case "income_work"' in text
-    assert "lbl!=='earned_income_last_year'" in text
 
 
 # Asserts the LIVE plan's own configured value ("2027") and that

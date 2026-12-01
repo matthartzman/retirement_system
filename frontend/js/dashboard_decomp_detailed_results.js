@@ -79,7 +79,7 @@ export async function loadDetailedResultSheet(name, force = false) {
         msg.toLowerCase().includes("timed out") || msg.includes("aborted");
       detailedResultSheetError = timed
         ? isChartDashboardSheet
-          ? "Chart Dashboard loading timed out while preparing browser-native charts. Try Refresh results, rebuild reports, or choose another result page."
+          ? "Chart Dashboard loading timed out while preparing browser-native charts. Try Refresh results, build again, or choose another result page."
           : isAssetAllocationSheet
             ? "Asset Allocation loading timed out while preparing a browser-friendly view. Use Download Workbook for the full Excel sheet, or retry this page."
             : "Selected result page loading timed out. This page may be very large. Try Refresh results or choose another page."
