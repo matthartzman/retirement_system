@@ -592,7 +592,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/secret_service.py` | `secrets_store` | — |
 | `src/server_services/spending_service.py` | `active_plan` | — |
 | `src/server_services/strategy_asset_service.py` | `core`, `data_io`, `housing.pricing`, `plan_data_backfill`, `spending_adjustments`, `stores.ref_getters.state_tax` | — |
-| `src/server_services/ytd_service.py` | `csv_exchange`, `import_preview`, `plan_datasets` | — |
+| `src/server_services/ytd_service.py` | `active_plan`, `csv_exchange`, `import_preview`, `plan_datasets` | — |
 
 ### HTTP Runtime
 

@@ -92,11 +92,11 @@ const columns = () => [
   ["Share of gain", "col-sog"], ["Annualized", "col-ann"],
 ];
 
-// A Start that includes cash worked out from Monarch balances (any Time scope but year to date) is marked "est."
+// A Start that includes cash worked out from imported balances (any Time scope but year to date) is marked "est."
 // with a tooltip, so it is not read as a statement balance.
 export function startCell(r) {
   if (!(r.start_estimate > 0)) return `<td class="num col-start">${fmtUsd(r.start)}</td>`;
-  return `<td class="num col-start" title="Estimated: the account's Monarch balance on the start day less its holdings' value then. Anything missing from the holdings or the sales ledger is counted as cash.">${fmtUsd(r.start)}<sup class="est">est.</sup></td>`;
+  return `<td class="num col-start" title="Estimated: the account's imported balance on the start day less its holdings' value then. Anything missing from the holdings or the sales ledger is counted as cash.">${fmtUsd(r.start)}<sup class="est">est.</sup></td>`;
 }
 
 function cells(r) {
@@ -338,11 +338,11 @@ function totalsHtml(t, checking, debt, tax, nonLiquid, liquid) {
     + `<div class="kinds" aria-label="Assets by kind (share of gross assets)">${kinds}</div>`;
 }
 
-// Cash Start for a Time scope other than year to date is an estimate (Monarch balance less holdings), never a statement figure.
+// Cash Start for a Time scope other than year to date is an estimate (imported balance less holdings), never a statement figure.
 export function startCashNote(L, startDay) {
   const e = L.start_cash_estimate;
   if (!e) return "";
-  return `Cash Start (est.) for ${e.accounts === 1 ? "1 account" : `${e.accounts} accounts`} = the Monarch balance on ${startDay} less the value of its holdings then; anything missing from the holdings or the sales ledger counts as cash. `;
+  return `Cash Start (est.) for ${e.accounts === 1 ? "1 account" : `${e.accounts} accounts`} = the imported balance on ${startDay} less the value of its holdings then; anything missing from the holdings or the sales ledger counts as cash. `;
 }
 
 // Sold lots feed the returns (confirmed ledger sales only); unconfirmed ones are a count, never an estimate.
