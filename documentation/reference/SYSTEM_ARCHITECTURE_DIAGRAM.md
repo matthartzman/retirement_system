@@ -299,12 +299,19 @@ flowchart LR
     OUT_qlac["QLAC\n(optimization)"]
     OUT_insurance_inputs["Insurance\n(worksheet)"]
     OUT_reserve_requirements["Reserve Requirements\n(worksheet)"]
+    OUT_draw_forecast["Draw Forecast\n(worksheet)"]
+    IN_holdings --> OUT_draw_forecast
+    IN_pricing --> OUT_draw_forecast
+    IN_assets --> OUT_draw_forecast
+    IN_household --> OUT_draw_forecast
+    IN_planning_levers --> OUT_draw_forecast
+    OUT_reserve_requirements --> OUT_draw_forecast
     OUT_rental_property_income["Rental Properties\n(projection)"]
     OUT_account_import["Third-party transaction and account balance auto-import\n(worksheet)"]
     OUT_planning_workbench["Planning Workbench\n(worksheet)"]
 ```
 
-Input modules: 13. Output modules: 55.
+Input modules: 13. Output modules: 56.
 
 ## 4. Frontend ↔ Server API Surface
 

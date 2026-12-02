@@ -543,6 +543,16 @@ INPUT_GATE_SOFT: dict[tuple[str, str, str], tuple[tuple[str, str], ...]] = {
 }
 
 
+# Soft declarations whose reading code is not written yet. Draw Forecast (design 2026-12-02
+# section 13) declares its dependencies in Phase 1 so the switch page can warn from day one;
+# its service reads them in Phase 4, which MUST add the call sites to DECLARED_SITES and delete
+# these entries. The test below fails if an entry here is also swept, so this cannot go stale.
+PENDING_SOFT: frozenset[tuple[str, str]] = frozenset({
+    ("draw_forecast", "account_import"),
+    ("draw_forecast", "qcd_giving"),
+})
+
+
 def test_every_soft_declaration_is_backed_by_a_swept_call_site():
     """No `degrades_without` without a call site that justifies it.
 
@@ -565,6 +575,10 @@ def test_every_soft_declaration_is_backed_by_a_swept_call_site():
         for key, m in mc.CATALOG.items()
         for dep, _loses in m.degrades_without
     }
+    assert not (PENDING_SOFT & swept), (
+        "PENDING_SOFT entries are now swept; delete them from PENDING_SOFT: "
+        f"{sorted(PENDING_SOFT & swept)}")
+    swept |= PENDING_SOFT
     assert declared == swept, (
         "degrades_without declarations and swept soft call sites disagree.\n"
         f"  declared but never read: {sorted(declared - swept)}\n"

@@ -1205,6 +1205,33 @@ _OUTPUTS: List[OutputModule] = [
         domain=INVESTMENTS, tier=STANDARD,
         optional=True, csv_row=False, dashboard_step="assets_home_cash",
     ),
+    # Portfolio Draw Forecast (design 2026-12-02 §13): turns the engine's annual per-account
+    # draws into a rolling monthly schedule of what to sell. It changes no projected number.
+    # Hard dependency: the draw trigger is the cash floor Reserve Requirements owns, so the
+    # resolver keeps that switch on while this one is on. Soft: account_import fills the
+    # year-to-date ledger and qcd_giving adds the QCD-before-RMD rule. Asset Allocation is NOT
+    # a dependency: it is a core module with no switch, and the target allocation the
+    # rebalancing choice reads is plan data (the planning_levers targets input below).
+    # tax_loss_harvesting / gain_harvesting are not dependencies either: their toggles gate
+    # only their sheets; the engine follows tlh_policy / gain_harvest_policy.
+    OutputModule(
+        "draw_forecast", "Draw Forecast", WORKSHEET, MEDIUM,
+        "A rolling monthly schedule of which account and which holdings or tax lots to sell, "
+        "built from the projection's annual draws.",
+        domain=INVESTMENTS, tier=STANDARD,
+        optional=True, csv_row=False, default_on=True,
+        dashboard_step="draw_forecast",
+        requires_inputs=(_in("holdings", "lots", "basis"), _in("pricing"),
+                         _in("assets", "cash"), _in("household", "dob"),
+                         _in("planning_levers", "targets")),
+        requires_outputs=("reserve_requirements",),
+        degrades_without=(
+            _soft("account_import",
+                  "the year-to-date withdrawn and remaining amounts for the current year"),
+            _soft("qcd_giving", "the rule that schedules a QCD before an RMD draw"),
+        ),
+        engine_participation=False,
+    ),
     # ── WP12.2: Rental Properties (design 2026-10-05 §5). ──
     # The projection reads c['rental_properties'] only while this is on
     # (src/projection_stages/rental_property.py). The Rental Properties page
@@ -1701,6 +1728,30 @@ for _sheet_name, _sheet_spec in SHEET_REGISTRY.items():
 del _sheet_name, _sheet_spec
 
 
+def _prereq_switch_keys() -> set:
+    """Switchable keys that take part in prerequisite auto-selection.
+
+    Every key that owns a workbook sheet (``OPTIONAL_MODULE_SHEETS``), plus the optional
+    modules with NO sheet that stand in a hard-prerequisite relation with another optional
+    module, on either side. Without this a sheetless feature (``draw_forecast`` and the
+    ``reserve_requirements`` it needs) is invisible to ``effective_enabled_modules`` and
+    ``module_status``, so its hard dependency would silently never be enforced.
+    Sheetless modules with no such relation stay out, so nothing else changes.
+    """
+    keys = set(OPTIONAL_MODULE_SHEETS)
+    for m in _OUTPUTS:
+        if not m.optional:
+            continue
+        deps = [d for d in prerequisite_outputs(m.key) if CATALOG[d].optional]
+        if deps:
+            keys.add(m.key)
+            keys.update(deps)
+    return keys
+
+
+PREREQ_SWITCH_KEYS = frozenset(_prereq_switch_keys())
+
+
 def _force_disabled(key):
     """True iff ``key`` is explicitly named in RETIREMENT_SYSTEM_FORCE_DISABLE_MODULES."""
     forced_off = os.environ.get('RETIREMENT_SYSTEM_FORCE_DISABLE_MODULES', '')
@@ -1893,7 +1944,7 @@ def effective_enabled_modules(c):
     UNLESS it is explicitly named in RETIREMENT_SYSTEM_FORCE_DISABLE_MODULES,
     which always wins (see :func:`module_enabled` precedence).
     """
-    enabled = {k for k in OPTIONAL_MODULE_SHEETS if _base_enabled(c, k)}
+    enabled = {k for k in PREREQ_SWITCH_KEYS if _base_enabled(c, k)}
     auto = set()
     for key in enabled:
         if key not in CATALOG:
@@ -1902,7 +1953,7 @@ def effective_enabled_modules(c):
             # Only auto-enable keys the gate knows and that aren't explicitly
             # force-disabled. Core prerequisites aren't in OPTIONAL_MODULE_SHEETS
             # and need no action (they're always on).
-            if dep in OPTIONAL_MODULE_SHEETS and not _force_disabled(dep):
+            if dep in PREREQ_SWITCH_KEYS and not _force_disabled(dep):
                 auto.add(dep)
     return enabled | auto
 
@@ -1931,11 +1982,11 @@ def module_status(c):
         See :func:`force_override`.
     """
     eff = effective_enabled_modules(c)
-    direct = {k for k in OPTIONAL_MODULE_SHEETS if _base_enabled(c, k)}
+    direct = {k for k in PREREQ_SWITCH_KEYS if _base_enabled(c, k)}
 
     # Reverse lookup: for each directly-enabled module, find which of its
     # prerequisite outputs is `key`.
-    required_by_map: dict = {k: [] for k in OPTIONAL_MODULE_SHEETS}
+    required_by_map: dict = {k: [] for k in PREREQ_SWITCH_KEYS}
     for enabled_key in direct:
         try:
             deps = prerequisite_outputs(enabled_key)
@@ -1946,7 +1997,7 @@ def module_status(c):
                 required_by_map[dep].append(enabled_key)
 
     status = {}
-    for key in OPTIONAL_MODULE_SHEETS:
+    for key in PREREQ_SWITCH_KEYS:
         auto = (key in eff) and (key not in direct)
         # #330 Q7. Read-only disclosure, never a new precedence rule: the
         # override already decided `enabled` above, via the same helper the
