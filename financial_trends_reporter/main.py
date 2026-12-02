@@ -49,7 +49,7 @@ from financial_trends_reporter.balance_store import DB_FILENAME, freshness  # no
 from financial_trends_reporter.passthrough_decisions import decisions_path_for_log, save_decision  # noqa: E402
 from financial_trends_reporter.trends_job import run as run_trends_job  # noqa: E402
 from financial_trends_reporter.trends_log import default_log_path, integrity_summary, read_history  # noqa: E402
-from src.active_plan import plan_path_for_workspace  # noqa: E402
+from src.active_plan import never_resolve_demo_plan, plan_path_for_workspace  # noqa: E402
 from src import spending_tracker  # noqa: E402
 
 GATE_NAME = "insights"  # token file: <workspace>/local_state/insights_local_token
@@ -560,6 +560,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.print_open_url:
         print("The Financial Insight app is not running; start it first.", file=sys.stderr)
         return 1
+    never_resolve_demo_plan()  # Insights shows the user's plan even while the planner has the demo open
     # Re-read account types/mapping from the app so a fix to the sync applies without waiting for the next import.
     sync_from_app(default_log_path(_APP_ROOT).with_name(DB_FILENAME), args.retirement_system_dir)
     assert_safe_to_bind(args.host, _configured_token())
