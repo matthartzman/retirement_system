@@ -9422,6 +9422,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "ytdAccountMoneyDisplay",
+      "file": "frontend/js/dashboard_decomp_ytd_edit.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "ytdAccountRoleOptions",
       "file": "frontend/js/dashboard_decomp_ytd_edit.js",
       "kind": "call",
