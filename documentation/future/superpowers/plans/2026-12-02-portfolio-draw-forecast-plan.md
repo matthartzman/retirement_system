@@ -81,10 +81,11 @@ This phase comes first so every later phase can gate on the switch through `feat
   - `optional=True, csv_row=False, default_on=True, dashboard_step="draw_forecast"`
   - `requires_outputs=("reserve_requirements",)`, the hard dependency
   - `degrades_without=(...)`, one `_soft(...)` per soft row that Phase 0 confirms
-    (`asset_allocation`, `account_import`, `qcd_giving`, and possibly the harvesting pair), each
+    (`account_import` and `qcd_giving` only: Phase 0 found `asset_allocation` is a core module and the harvesting toggles gate only sheets, see design §5.1), each
     with its "what is lost" text from design §13.1
-  - `requires_inputs=(_in("holdings", "lots", "basis"), _in("pricing"), _in("assets", "cash"), _in("household", "dob"))`
+  - `requires_inputs=(_in("holdings", "lots", "basis"), _in("pricing"), _in("assets", "cash"), _in("household", "dob"))`, plus `_in("planning_levers", "targets")`
   - `engine_participation=False`, because it changes no projected number
+- Resolver fix (Phase 0 finding): `PREREQ_SWITCH_KEYS` in `src/module_catalog.py`, so sheetless modules take part in prerequisite auto-selection and `module_status`.
 - Any frontend or backend gate lists that enumerate modules. Find them with
   `grep -rn "reserve_requirements" src frontend/js`.
 - Tests: `tests/test_draw_forecast_dependencies_functional.py` (design §13.4):

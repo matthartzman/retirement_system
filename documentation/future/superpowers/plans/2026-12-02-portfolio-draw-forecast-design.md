@@ -1,6 +1,6 @@
 # Portfolio Draw Forecast — Design
 
-Status: approved (owner answers recorded in §12, 2026-12-02; no code written. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`)
+Status: approved (owner answers recorded in §12, 2026-12-02; Phase 0 findings in §5.1. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`)
 
 Last verified: 2026-12-02
 
@@ -109,6 +109,63 @@ This is the only engine change. It adds a record and changes no number.
 When lot coverage is below 10% (`LotEngine.use_lots` is false), the engine uses the flat gain
 fraction and no lot events exist. The forecast then shows the taxable draw by asset class,
 using the rebalancing rule in §7.2, and says that lot data is too thin.
+
+### 5.1 Phase 0 findings (2026-12-02)
+
+Checked with Grep and targeted reads. Items 1 to 3 hold; items 4 to 6 change the design or the plan.
+
+1. **Event log path.** `report_compute.py:274` stores `pipeline_result.event_log()`, which is
+   `[e.__dict__ for e in self.events]` over `StageEvent` objects. The engine's `emit` appends
+   whatever it is given to a local `event_log` list (`deterministic_engine.py:1386`). The
+   rows are not touched. `save_result_snapshot` writes the log as `event_log_json`.
+   **Open for Phase 2:** the log is built from `StageEvent` and dataclass `__dict__`, so check
+   how `EvWithdraw` namedtuples are converted before choosing the `EvLotSale` shape.
+2. **Goldens.** `projection_event_log` is read only by `result_contract.py:339` and one test. No
+   `src/reporting/` sheet renders it. A new event type moves no workbook sheet or KPI.
+3. **Sinks.** There is no no-op sink. Every run, Monte Carlo paths included, appends to its own
+   local `event_log`. The `_record_lot_sales` gate is therefore needed for cost, not only for
+   tidiness: without it every Monte Carlo path would build lot records and keep them.
+4. **Call sites (changes Phase 2).** `LotEngine.gain_on_withdrawal` has exactly one caller,
+   `_realize_taxable_gain` (`withdrawal_cascade_investment_tax.py:223`), with `mutate=True`.
+   It is called twice, from the fixed-point loop (lines 402 and 427). It takes **no `emit`**,
+   so Phase 2 adds an `emit` parameter and passes it from both call sites. **The harvesting
+   functions do not use `gain_on_withdrawal`**: `_apply_tax_loss_harvesting` and
+   `_apply_gain_harvesting` select lots through `gain_harvest.py` and the TLH helpers. Their
+   `EvLotSale` emission needs its own look in Phase 2 and is not a one-line addition.
+5. **Dependencies (changes §13.1).**
+   - **Asset Allocation is not a switch.** `asset_allocation` is a core, always-on module
+     (`optional` is false). `validate()` rejects a `degrades_without` on a core module. It
+     cannot be a hard or soft dependency. The target allocation is plan data, read whatever
+     the module does. It is declared as the input `_in("planning_levers", "targets")` in
+     `requires_inputs`, and §13.2 lists it as a degrading input.
+   - **The harvesting toggles gate sheets only.** The engine reads `tlh_policy` and
+     `gain_harvest_policy` (`apply` mode), never the `tax_loss_harvesting` or
+     `gain_harvesting` toggles. They are not dependencies. The forecast shows whatever the
+     engine did.
+   - **Reserve Requirements** is `optional`, `csv_row=False`, default on, and owns no sheet.
+     Nothing in `src/` reads its toggle: it only gates the `assets_home_cash` nav step. The
+     engine's reserve is `liquidity_buffer_for_year(c, year)` (years of spending held in a
+     named bucket) and `liquidity_reserve_floor(...)` in `engine_kernels.py:1582`. That floor
+     is per bucket and may name a non-cash bucket. §6.2 must read the **cash** floor from
+     the same settings and say which bucket it is when it is not cash. Settled in Phase 3.
+   - **The resolver ignored sheetless modules (changes Phase 1).**
+     `effective_enabled_modules()` and `module_status()` iterated `OPTIONAL_MODULE_SHEETS`, the
+     keys that own a workbook sheet. Neither `draw_forecast` nor `reserve_requirements` has
+     one, so the hard dependency would never have been enforced and `required_by` would
+     never have appeared. Phase 1 adds `PREREQ_SWITCH_KEYS` (sheet owners plus sheetless
+     optional modules that stand in a hard-prerequisite relation) and uses it in those
+     two functions. Today it adds exactly two keys, so no
+     other module's status changes.
+   - `prerequisite_outputs("draw_forecast")` returns `["reserve_requirements"]`, resolved the
+     same way as `life_insurance_need` and `survivor_stress_test`.
+   - `qcd_giving` is a plan flag (`gate_kind` plan flag), a valid soft target.
+     `account_import` is an optional module, also valid.
+6. **Financial Insights (changes Phase 6).** `financial_trends_reporter/projections.py` does not
+   read `result_snapshots`. It reads a projections file that sits beside the plan's workbook,
+   located through the build results (`read_build_results`, `snapshot.artifacts`) and checked
+   against the build id. The card's data path in §14 must follow that, or the build must
+   write the lot events and holdings the card needs into a file Insights can read. Settled in
+   Phase 6.
 
 ## 6. When: the monthly schedule
 
@@ -360,10 +417,10 @@ site.
 | Feature (catalog key) | Kind | Why | When it is off |
 | --- | --- | --- | --- |
 | Reserve Requirements (`reserve_requirements`) | **Hard** | The draw trigger is the cash floor this feature owns (§6.2). | Kept on by the resolver while Draw Forecast is on. Its switch shows "Required by Draw Forecast". |
-| Asset Allocation (`asset_allocation`) | Soft | Target allocation drives the rebalancing choice in IRA, Roth and HSA accounts (§7.2). | Tax-advantaged sales are split in proportion to holdings, with a notice. Phase 0 confirms whether the targets input exists while this switch is off. If it does not, this becomes hard. |
+| Asset Allocation (`asset_allocation`) | **None (Phase 0)** | It is a core, always-on module with no switch, so it cannot be a dependency. The target allocation that drives the rebalancing choice (§7.2) is plan data and is read regardless. | Not applicable. A missing target allocation is the input `planning_levers/targets` in §13.2. |
 | Third-party auto-import (`account_import`) | Soft | Year-to-date withdrawals come from the cash ledger it fills. | The current year shows planned draws only, with no "withdrawn so far" or "remaining", and a notice. |
 | Charitable Giving, QCD flag (`qcd_giving`) | Soft | The QCD-before-RMD rule (§6.3). | The rule is skipped. That is correct, since there is no QCD. |
-| Tax-Loss Harvesting (`tax_loss_harvesting`), Gain Harvesting (`gain_harvesting`) | Soft | Their lot events appear as dated items (§6.3). | Phase 0 checks whether these toggles gate the engine's harvesting or only the sheets. If they gate only the sheets, they are not dependencies, and the forecast shows whatever the engine did. |
+| Tax-Loss Harvesting (`tax_loss_harvesting`), Gain Harvesting (`gain_harvesting`) | **None (Phase 0)** | Their toggles gate only their sheets. The engine follows `tlh_policy` and `gain_harvest_policy`, so the forecast shows whatever the engine did (§6.3). | Nothing. |
 | Rental Properties, Equity Compensation, Disability Income, Spending Tracker / YTD | None | They change the engine's amounts, which the forecast reads as given. Rental and equity monthly inflows are used when present. | Nothing. |
 | Monte Carlo (`market_luck_stress_test`) | None | The forecast is baseline-only (L4). | Nothing. |
 
@@ -378,6 +435,7 @@ it is entered.
 | A completed build (result snapshot) | Blocking | "Build the plan to see the draw forecast." |
 | A build made while Draw Forecast was on (so it has `EvLotSale` events) | Blocking for lot detail | Accounts and amounts still show. Taxable lots show "Build again to see which lots to sell." |
 | Holdings lots with cost basis (≥10% coverage, `LotEngine.use_lots`) | Degrades | Taxable draws are shown by asset class, with a notice (§5). |
+| Target allocation (`planning_levers/targets`) | Degrades | Tax-advantaged sales are split in proportion to holdings, with a notice (§7.2). |
 | Checking & Savings balances | Degrades | The schedule starts from a cash balance of zero, with a notice. Every month with a need then draws. |
 | Member birth dates | Blocking | Needed for the 59½ and RMD-age rules. These dates are already required by the core plan. |
 
@@ -392,7 +450,7 @@ it is entered.
 ### 13.4 Enforcement and tests
 
 - The catalog entry declares `requires_outputs=("reserve_requirements",)`, a
-  `degrades_without` entry for each soft row, `requires_inputs`, `dashboard_step="draw_forecast"`,
+  `degrades_without` entry for each soft row (`account_import` and `qcd_giving` only, per Phase 0), `requires_inputs`, `dashboard_step="draw_forecast"`,
   `optional=True`, `csv_row=False` and `default_on=True`. `validate()` and the existing
   catalog tests cover the shape.
 - Every read of the switch goes through `feature_enabled()`.
