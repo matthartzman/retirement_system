@@ -669,3 +669,20 @@ describe("alternatives taxed on gains (tax card lines)", () => {
     assert.deepEqual(alternativeLines({}), []);
   });
 });
+
+describe("estimated cash Start (a Time scope other than year to date)", () => {
+  const withEstimate = () => ({
+    ...DATA, baseline_date: "2026-06-30",
+    liquid: { ...DATA.liquid, start_cash_estimate: { total: 7000, accounts: 1 },
+      positions: [POS(), CASH_LOT({ start: 7000, start_estimate: 7000, new_money: -6900 })] },
+  });
+  test("the Cash Start is marked est. with a tooltip, and the footnote says how it is worked out", () => {
+    const out = liveViewHtml(withEstimate(), "class,lot".split(","), null);
+    assert.match(out, /col-start" title="Estimated: [^"]*Monarch balance[^"]*">\$7,000<sup class="est">est\.<\/sup>/);
+    assert.match(out, /Cash Start \(est\.\) for 1 account = the Monarch balance on 6\/30/);
+  });
+  test("no estimate, no marker and no footnote sentence", () => {
+    const out = liveViewHtml(DATA, "class,lot".split(","), null);
+    assert.doesNotMatch(out, /est\.|Estimated:/);
+  });
+});

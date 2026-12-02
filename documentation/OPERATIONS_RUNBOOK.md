@@ -52,7 +52,10 @@ The **Year-End Transition** page (Track & Reconcile) lists these steps in order,
    growth-tracked account shows a "Start `{year}` tracking" prompt, click it.
    This copies each account's current value into "Prior Year End Balance" and
    dates it 12/31 of the prior year, so YTD growth tracking and the
-   current-year Net Worth/Cash Flow blend start clean for the new year.
+   current-year Net Worth/Cash Flow blend start clean for the new year. It also
+   replaces each Investment account's "Prior Year End Cash" with the cash its
+   holdings hold now (blank when it holds none): the Insights Snapshot uses that
+   figure as year-to-date Cash Start, so check it against the 12/31 statement.
 3. Update any personal numbers that changed at the new year: new salary, new
    401(k)/HSA contribution elections, new Social Security benefit letter
    figures, new pension COLA.

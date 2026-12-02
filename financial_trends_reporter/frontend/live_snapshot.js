@@ -92,9 +92,16 @@ const columns = () => [
   ["Share of gain", "col-sog"], ["Annualized", "col-ann"],
 ];
 
+// A Start that includes cash worked out from Monarch balances (any Time scope but year to date) is marked "est."
+// with a tooltip, so it is not read as a statement balance.
+export function startCell(r) {
+  if (!(r.start_estimate > 0)) return `<td class="num col-start">${fmtUsd(r.start)}</td>`;
+  return `<td class="num col-start" title="Estimated: the account's Monarch balance on the start day less its holdings' value then. Anything missing from the holdings or the sales ledger is counted as cash.">${fmtUsd(r.start)}<sup class="est">est.</sup></td>`;
+}
+
 function cells(r) {
   return [
-    `<td class="num col-start">${fmtUsd(r.start)}</td>`,
+    startCell(r),
     `<td class="num col-new">${r.new_money ? fmtUsd(r.new_money) : DASH}</td>`,
     `<td class="num col-cur">${fmtUsd(r.current)}</td>`,
     `<td class="num col-share">${fmtPct(r.share, 0)}</td>`,
@@ -331,6 +338,13 @@ function totalsHtml(t, checking, debt, tax, nonLiquid, liquid) {
     + `<div class="kinds" aria-label="Assets by kind (share of gross assets)">${kinds}</div>`;
 }
 
+// Cash Start for a Time scope other than year to date is an estimate (Monarch balance less holdings), never a statement figure.
+export function startCashNote(L, startDay) {
+  const e = L.start_cash_estimate;
+  if (!e) return "";
+  return `Cash Start (est.) for ${e.accounts === 1 ? "1 account" : `${e.accounts} accounts`} = the Monarch balance on ${startDay} less the value of its holdings then; anything missing from the holdings or the sales ledger counts as cash. `;
+}
+
 // Sold lots feed the returns (confirmed ledger sales only); unconfirmed ones are a count, never an estimate.
 export function soldNote(L, startDay) {
   const sold = L.sold?.count ?? 0, waiting = L.unconfirmed_sales?.count ?? 0;
@@ -360,7 +374,7 @@ export function liveViewHtml(data, groupOrder, groupSort) {
   const flows = L.checking_net_flows === null || L.checking_net_flows === undefined ? ""
     : ` Net transfers from checking since ${startDay}: ${fmtUsd(L.checking_net_flows)} (for information).`;
   const liquid = `<div class="card live-card${isPct() ? " pm" : ""}"><div class="live-card-head"><h2>Liquid investments${unitChip("% of net worth")}</h2>${groupByHtml(order)}${sortByHtml(groupSort)}</div>${groupedTable(tree, DIMENSIONS[order[0]], L)}${moneyView().allowed === "percent" ? "" : reconciliationHtml(data.reconciliation)}`
-    + `<p class="note">Start = ${startDay} closing value of lots held then (the Time scope sets the date). Bought/sold since = lots bought after ${startDay} at purchase price, less the proceeds of sales after it; reinvested dividends count as gain. Return % weights new money by how long it was invested (Modified Dietz). ${soldNote(L, startDay)}${flows}</p></div>`;
+    + `<p class="note">Start = ${startDay} closing value of lots held then (the Time scope sets the date). Bought/sold since = lots bought after ${startDay} at purchase price, less the proceeds of sales after it; reinvested dividends count as gain. Return % weights new money by how long it was invested (Modified Dietz). ${startCashNote(L, startDay)}${soldNote(L, startDay)}${flows}</p></div>`;
   const nl = data.non_liquid;
   const nonLiquid = `<details class="live-section"><summary>Non-liquid assets <b>${fmtUsd(nl.total)}</b>${unitChip("% of net worth")} <span class="muted">imported balances, ${esc(nl.as_of || "")}</span></summary>`
     + simpleTable(nl.rows, [(r) => esc(r.name) + (r.source === "plan" ? ` <span class="muted" title="Present value from the plan's latest build (Recent Projections), not the imported balance">plan value</span>` : ""), (r) => esc(r.kind), (r) => fmtUsd(r.value), ...(isPct() ? [] : [(r) => fmtPct(r.share, 0)]), (r) => esc(TREATMENT[r.tax_treatment] || "")]) + `</details>`;
