@@ -12,6 +12,7 @@
   "test_field_list_third_track_ceiling_regression.py",
   "test_frontend_module_extraction_functional.py",
   "test_governance_hardening.py",
+  "test_header_plan_select_width_unit.py",
   "test_housing_optimizer_panel_css_regression.py",
   "test_mobile_responsive_shell_functional.py",
   "test_offline_html_dashboard_charts.py",

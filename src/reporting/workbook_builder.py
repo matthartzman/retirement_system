@@ -68,6 +68,7 @@ from ..governance import advisor_readiness, source_citations, tax_law_dashboard,
 from ..after_tax import estimate_after_tax_terminal_net_worth
 from ..planning_engines import compute_baseline_lcv_and_eltr, compute_future_lcv_and_eftr
 from ..build_snapshot import make_build_snapshot, checkpoint_sqlite_database
+from ..calc_code_fingerprint import calc_code_fingerprint
 from ..report_package import build_report_package
 from ..results_model import build_result_explorer_model
 from ..local_store import save_kpi_snapshot
@@ -1537,6 +1538,7 @@ def _main(plan_read):
         system_settings=_system_settings_record((config_meta or {}).get('app_db')),
         pricing=pricing_diag,
         sqlite_db_path=(config_meta or {}).get('plan_db') or (config_meta or {}).get('path'),
+        calc_code=calc_code_fingerprint(),
     )
     package = build_report_package(
         output_path_dir,

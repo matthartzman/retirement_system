@@ -87,6 +87,25 @@ export function planStateFresh() {
   );
 }
 
+// Why the reports are stale, in words. The preflight says whether the plan data changed, the app's calculation code
+// changed, or both (``stale_because``); a person editing the plan and an app update are different things to act on.
+export function planStaleReason() {
+  const b = (buildPreflight && buildPreflight.stale_because) || {};
+  if (b.app && b.plan) {
+    return { title: "Plan data and app changed since last build",
+      detail: "Your plan data changed and the app's calculations were updated after the last build. Build again to bring the reports up to date.",
+      short: "The plan data and the app's calculations changed since the last build." };
+  }
+  if (b.app) {
+    return { title: "App updated since last build",
+      detail: "The app's calculation code changed after the last build; your plan data did not. Build again so the reports use the current calculations.",
+      short: "The app's calculations were updated since the last build; your plan data did not change." };
+  }
+  return { title: "Plan data changed since last build",
+    detail: "The plan data changed after the last build (an edit, an import or the daily balance sync). Build again to bring the reports up to date.",
+    short: "The plan data changed since the last build." };
+}
+
 export function updatePlanStateBanner() {
   const el = document.getElementById("planStateBanner");
   if (!el) return;
@@ -114,8 +133,9 @@ export function updatePlanStateBanner() {
       action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build</button>`;
     } else if (!planStateFresh()) {
       cls += " warn";
+      const why = planStaleReason();
       title = "Reports may be stale";
-      detail = "The plan changed after the last build. Build again to bring the reports up to date.";
+      detail = why.detail;
       action = `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button>`;
     } else {
       cls += " ok";

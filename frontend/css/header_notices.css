@@ -36,4 +36,7 @@
 }
 /* Wide screens: a fixed chip width, so the header's layout never depends on the notice text (a long notice is cut with an ellipsis). */
 @media(min-width:1181px){.notice-chip{width:220px}}
+/* The plan list is sized to its longest label (a saved plan whose file is missing, a long demo name), which made the select 350px and wrapped the header
+   into two rows once "Saves automatically" showed. Cap the closed select; the open list still shows every label in full. */
+header .plan-switcher select{max-width:190px;text-overflow:ellipsis}
 @media print{.notice-tray{display:none!important}}

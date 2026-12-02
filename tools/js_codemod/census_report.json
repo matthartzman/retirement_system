@@ -7274,6 +7274,18 @@
       "scope": "inside-function"
     },
     {
+      "name": "buildPreflight",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "buildPreflight",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "chooseDefaultDetailedSheet",
       "file": "frontend/js/dashboard_decomp_step_stats.js",
       "kind": "read",

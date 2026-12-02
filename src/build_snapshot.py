@@ -219,9 +219,11 @@ def make_build_snapshot(
     system_settings: dict[str, Any] | None = None,
     pricing: dict[str, Any] | None = None,
     sqlite_db_path: str | Path | None = None,
+    calc_code: str = "",
 ) -> dict[str, Any]:
     """The build snapshot document (the caller stores it in ``build_results``); copies the plan
-    file beside the outputs as ``plan_database_snapshot.rpx``."""
+    file beside the outputs as ``plan_database_snapshot.rpx``. ``calc_code`` is the calculation-code
+    fingerprint the build ran with (``calc_code_fingerprint``)."""
     out = Path(output_dir)
     files = list(output_files or [
         "retirement_plan.xlsx",
@@ -245,6 +247,7 @@ def make_build_snapshot(
         "source": "sqlite_snapshot",
         "input_fingerprint": plan_input_fingerprint or {},
         "plan_state": plan_state,
+        "calc_code": calc_code,
         "system_config": system_config,
         "pricing_diagnostics": pricing_diagnostics,
         "sqlite_database": sqlite_database,

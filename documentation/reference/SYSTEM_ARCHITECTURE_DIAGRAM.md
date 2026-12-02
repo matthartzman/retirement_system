@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 395 Python files under `src/`, 97 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 396 Python files under `src/`, 97 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (275 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (276 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -578,7 +578,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/base_service.py` | `app_state` | — |
 | `src/server_services/blank_plan_service.py` | — | — |
 | `src/server_services/build_job_service.py` | `platform_runtime` | — |
-| `src/server_services/build_service.py` | `schema_registry`, `server_services` | — |
+| `src/server_services/build_service.py` | `calc_code_fingerprint`, `schema_registry`, `server_services` | — |
 | `src/server_services/config_service.py` | `daf_optimizer`, `field_help`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
 | `src/server_services/demo_plan_service.py` | `active_plan`, `plan_db_replace` | — |
 | `src/server_services/holdings_service.py` | `active_plan`, `import_preview`, `plan_datasets` | — |
@@ -637,6 +637,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/broker_import.py` | `account_numbers`, `broker_activity.normalized`, `sales_confirm`, `sales_ledger` | — |
 | `src/build_entry.py` | `reporting.workbook_builder` | — |
 | `src/build_snapshot.py` | `active_plan`, `plan_db_replace`, `version` | — |
+| `src/calc_code_fingerprint.py` | `version` | — |
 | `src/cash_accounts.py` | — | — |
 | `src/cash_anchor.py` | `cash_ledger` | — |
 | `src/cash_ledger.py` | `ytd_tracking` | — |
@@ -952,7 +953,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/reporting/sheets_tax_reporter.py` | `balance_sheet_liabilities`, `reporting.workbook_common` | — |
 | `src/reporting/sheets_wealth.py` | `reporting.workbook_common` | — |
 | `src/reporting/summary_figures.py` | `after_tax`, `core` | — |
-| `src/reporting/workbook_builder.py` | `active_plan`, `after_tax`, `build_snapshot`, `governance`, `hsa_schedule`, `limitation_notices`, `local_store`, `plan_datasets`, `planning_engines`, `report_package`, `reporting.dashboard`, `reporting.projection_tables`, `reporting.sheets_allocation_helpers`, `reporting.sheets_current_vs_proposed`, `reporting.sheets_projection_facade`, `reporting.sheets_protection`, `reporting.sheets_qc_reference`, `reporting.sheets_rental`, `reporting.sheets_strategy`, `reporting.sheets_stress`, `reporting.sheets_summary_builder`, `reporting.sheets_tax_capacity`, `reporting.sheets_tax_reporter`, `reporting.sheets_wealth`, `reporting.summary_figures`, `reporting.workbook_common`, `reporting.workbook_format_config`, `results_model`, `spending_tracker`, `system_config`, `ytd_projection_blend` | — |
+| `src/reporting/workbook_builder.py` | `active_plan`, `after_tax`, `build_snapshot`, `calc_code_fingerprint`, `governance`, `hsa_schedule`, `limitation_notices`, `local_store`, `plan_datasets`, `planning_engines`, `report_package`, `reporting.dashboard`, `reporting.projection_tables`, `reporting.sheets_allocation_helpers`, `reporting.sheets_current_vs_proposed`, `reporting.sheets_projection_facade`, `reporting.sheets_protection`, `reporting.sheets_qc_reference`, `reporting.sheets_rental`, `reporting.sheets_strategy`, `reporting.sheets_stress`, `reporting.sheets_summary_builder`, `reporting.sheets_tax_capacity`, `reporting.sheets_tax_reporter`, `reporting.sheets_wealth`, `reporting.summary_figures`, `reporting.workbook_common`, `reporting.workbook_format_config`, `results_model`, `spending_tracker`, `system_config`, `ytd_projection_blend` | — |
 | `src/reporting/workbook_common.py` | `config_backend`, `core`, `data_io`, `market_data`, `module_catalog`, `report_compute`, `stores.ref_getters.template_layout`, `workspace_context` | `openpyxl` |
 | `src/reporting/workbook_format_config.py` | `app_state`, `workspace_context` | `openpyxl` |
 | `src/reporting/workbook_xml_optimizer.py` | — | `lxml`, `openpyxl` |
