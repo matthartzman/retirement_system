@@ -86,6 +86,9 @@ ACCOUNT_SETUP_COLUMNS = [
     "Notes",
     "Tax Treatment",
     "After-Tax Premium",
+    # Cash an Investment account held at the prior year end, for the Financial Insight Snapshot's Cash Start.
+    # Not a column of the ytd_account_setup table: the dataset keeps it as an extra column, so no schema change.
+    "Prior Year End Cash",
 ]
 
 IMPORT_HISTORY_COLUMNS = [
@@ -412,6 +415,9 @@ def normalize_account_setup(raw: dict[str, Any]) -> dict[str, str]:
         row[col] = row[col].strip()
     row["Tax Treatment"] = TAX_TREATMENT_LABELS.get(row["Tax Treatment"].strip().lower(), "")
     row["After-Tax Premium"] = normalize_money(row["After-Tax Premium"]) if row["After-Tax Premium"].strip() else ""
+    # Blank means not entered; only an Investment row has cash to start from.
+    row["Prior Year End Cash"] = (normalize_money(row["Prior Year End Cash"])
+                                  if row["Role"] == "Investment" and row["Prior Year End Cash"].strip() else "")
     return row
 
 

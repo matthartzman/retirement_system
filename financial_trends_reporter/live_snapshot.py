@@ -469,6 +469,38 @@ def _positions(lots, quotes, baseline, security_master, baseline_day: date, toda
     return out, sorted(stale)
 
 
+def apply_start_cash(positions: list[dict], start_cash: dict[str, float] | None, baseline_day: date, today: date) -> list[dict]:
+    """Give each account's cash the balance it held at the start of the year.
+
+    An account's cash is one CASH lot dated when its balance was last read, which is after the start day, so it
+    arrives as money added since then (Start $0). ``start_cash`` ({account: cash at the start}, the Planner's
+    "Prior Year End Cash" on Accounts & Sources) moves that amount from "bought/sold since" into Start on the
+    account's first cash row: Start + S, Bought/sold - S, the same gain. The time-weighted base follows it: that
+    much money was there all period, not only since the lot's date, so Modified Dietz sees the true base.
+    An account holding no cash lot now gets a $0 Cash row to carry its start figure."""
+    period = (today - baseline_day).days or 1
+    for account, amount in (start_cash or {}).items():
+        if not amount:
+            continue
+        rows = [p for p in positions if p["account"] == account and _is_cash_symbol(p["symbol"]) and not p.get("sold")]
+        if not rows:
+            row = {"account": account, "symbol": "CASH", "tax": account_tax_type(account), "asset_class": "Cash",
+                   "subclass": None, "current": 0.0, "start": 0.0, "new_money": 0.0, "weighted": 0.0, "basis": 0.0,
+                   "day": None, "unclassified": False, "title": "", "purchase_date": None, "shares": 0.0,
+                   "purchase_price": None, "reinvested": False}
+            positions.append(row)
+        else:
+            row = rows[0]
+        try:
+            since = (today - date.fromisoformat(str(row.get("purchase_date") or ""))).days
+        except ValueError:
+            since = period
+        row["start"] += amount
+        row["new_money"] -= amount
+        row["weighted"] -= amount * max(0, min(since, period)) / period
+    return positions
+
+
 def sold_lot_rows(sales, baseline, security_master, baseline_day: date, today: date, cash_start: dict[str, float] | None = None):
     """Rows for confirmed ledger sales inside the window, plus how many sales they came from.
 
@@ -942,7 +974,8 @@ def _planner_tax(cfg: dict, today: date, ordinary: float, positions: list[dict],
 def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, monarch, tax_rates, today: date, planner_cfg: dict | None = None,
             closes_by_day: dict[str, dict[str, float]] | None = None,
             sales: list[dict] | None = None, unconfirmed: list[dict] | None = None,
-            adjustments: list[dict] | None = None, ytd_income: float | None = None) -> dict[str, Any]:
+            adjustments: list[dict] | None = None, ytd_income: float | None = None,
+            start_cash: dict[str, float] | None = None) -> dict[str, Any]:
     """The Current Snapshot body (design 4.3) from already-loaded inputs. Pure, so tests pin every formula.
 
     Returns at every level (total, class, ticker) are Modified Dietz over the current lots (see
@@ -952,6 +985,7 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
     baseline_day = date.fromisoformat(baseline["baseline_date"])
     days = (today - baseline_day).days
     positions, stale = _positions(lots, quotes, baseline, security_master, baseline_day, today)
+    apply_start_cash(positions, start_cash, baseline_day, today)
     cash_start: dict[str, float] = {}
     for p in positions:
         if _is_cash_symbol(p["symbol"]):
@@ -1136,6 +1170,25 @@ def setup_tax_inputs(input_dir: str | Path, aliases: dict[str, str] | None = Non
     return treatment, premium
 
 
+def setup_start_cash(input_dir: str | Path) -> dict[str, float]:
+    """{holdings account: cash it held at the start of the year} from the Planner's Accounts & Sources
+    "Prior Year End Cash" column, for the Investment rows mapped to a holdings account. A blank is left out
+    (unknown), so that account keeps showing its cash as money added since the start; a typed 0 is kept."""
+    from src import ytd_tracking
+
+    out: dict[str, float] = {}
+    try:
+        rows = ytd_tracking.read_account_setup(input_dir)
+    except Exception:  # no plan file yet: nothing to read, so nothing to apply
+        return out
+    for row in rows:
+        mapped = str(row.get("Mapped Investment Account") or "").strip()
+        raw = str(row.get("Prior Year End Cash") or "").strip()
+        if mapped and raw and row.get("Role") == "Investment":
+            out[mapped] = ytd_tracking.parse_money(raw)
+    return out
+
+
 def saved_setup_aliases(base_dir: Path, balances_db: Path) -> dict[str, str]:
     """{imported account display name: Accounts & Sources row name}: the matches saved in the Trends account
     registry, and those saved on the Planner's reconcile page (which win)."""
@@ -1214,6 +1267,7 @@ def _load_inputs_uncached(base_dir: Path, log_path: Path, balances_db: Path) -> 
         "sales": sales, "unconfirmed": unconfirmed, "adjustments": adjustments,
         "ytd_income": (latest.get("cashflow") or {}).get("income"),
         "lots": dataset_rows_for_input_dir(base_dir / "input", "holdings"),
+        "start_cash": setup_start_cash(base_dir / "input"),
         "security_master": portfolio_analytics.read_security_master(),
         "accounts": (latest.get("holdings") or {}).get("by_account") or [],
         "flows_daily": latest.get("investment_flows_daily") or {},
@@ -1333,7 +1387,9 @@ def build(*, inputs: dict[str, Any], data_dir: str | Path, quote_cache=None, now
                    accounts=inputs["accounts"], flows_daily=inputs["flows_daily"], monarch=inputs["monarch"],
                    tax_rates=inputs["tax_rates"], planner_cfg=inputs.get("planner_cfg"), today=today, closes_by_day=closes_by_day,
                    sales=inputs.get("sales"), unconfirmed=inputs.get("unconfirmed"),
-                   adjustments=inputs.get("adjustments"), ytd_income=inputs.get("ytd_income"))
+                   adjustments=inputs.get("adjustments"), ytd_income=inputs.get("ytd_income"),
+                   # Year-start cash is the start of the year's figure: only a Time scope that starts there may use it.
+                   start_cash=inputs.get("start_cash") if start_day == baseline_date(today.year) else None)
     indices = []
     for sym, label in INDICES:
         q = quotes.get(sym) or {}
