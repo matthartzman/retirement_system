@@ -11,6 +11,7 @@ from ..schema_registry import validate_rows as _schema_validate_rows
 
 from .. import active_plan
 from .. import limitation_notices
+from ..calc_code_fingerprint import calc_code_fingerprint
 
 from . import build_job_service
 
@@ -134,7 +135,10 @@ def build_preflight_payload(
         recommendations.append("Build outputs before relying on Reports or Retirement Plan Workbook.")
 
     # The outputs are stale when the plan (rows and datasets) is not the one the last build read.
+    # They are also stale when the calculation code is not the code the last build ran with (an app update),
+    # which is a different reason from the plan changing: ``stale_because`` says which, so the page can too.
     stale_outputs: list[str] = []
+    stale_because = {"plan": False, "app": False}
     built_state = str((row or {}).get("plan_state") or "")
     if built_state:
         try:
@@ -142,11 +146,22 @@ def build_preflight_payload(
         except Exception:
             current_state = ""
         if current_state and current_state != built_state:
-            stale_outputs = [name for name in essential if artifacts[name].get("exists")]
+            stale_because["plan"] = True
             # Not a real anomaly: the plan is edited far more often than it is built, so it is
             # usually newer than the last build's outputs until the next manual rebuild. Surface
             # this as a recommendation (the "Next" informational channel), not a scary warning.
             recommendations.append("Saved plan data is newer than one or more report outputs. Build again to bring them up to date.")
+    built_code = str((((row or {}).get("snapshot")) or {}).get("calc_code") or "")
+    if built_code:  # a build from before the fingerprint existed has none: nothing to compare, so not stale for this reason
+        try:
+            current_code = calc_code_fingerprint()
+        except Exception:
+            current_code = ""
+        if current_code and current_code != built_code:
+            stale_because["app"] = True
+            recommendations.append("The app's calculation code changed after the last build. Build again so the reports use the current calculations.")
+    if stale_because["plan"] or stale_because["app"]:
+        stale_outputs = [name for name in essential if artifacts[name].get("exists")]
 
     if summary:
         format_warning = summary.get("format_override_warning")
@@ -270,6 +285,7 @@ def build_preflight_payload(
         "schema": "build_preflight_v1",
         "source": "sqlite_snapshot",
         "current": current,
+        "stale_because": stale_because,
         "readiness": readiness,
         "blockers": blockers,
         "warnings": warnings,
