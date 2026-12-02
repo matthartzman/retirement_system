@@ -72,6 +72,24 @@ def test_total_gain_is_unchanged_across_a_whole_snapshot_body():
     assert plain["market_gain"] == with_start["market_gain"] == 0.0
 
 
+def test_a_sale_in_the_account_does_not_eat_the_year_start_cash():
+    """The Planner's Prior Year End Cash is the true start, so sale proceeds are not in it: the sold lot's Cash row
+    (which takes proceeds out of a pre-baseline cash balance) must not cancel it, or the Cash group shows Start $0."""
+    lots = [{"account": "Member_1_IRA", "symbol": "CASH", "shares": "2200", "purchase_date": "2026-11-04",
+             "purchase_price": "1"}]
+    sale = {"account": "Member_1_IRA", "symbol": "VTI", "shares": 10, "proceeds": 3000.0, "basis": 2000.0,
+            "sale_date": "2026-06-15", "purchase_date": "2024-01-02", "sale_id": 1}
+    args = dict(lots=lots, quotes={}, baseline={"baseline_date": BASE.isoformat(), "prices": {"VTI": {"price": 250.0}},
+                                                "missing": []},
+                security_master={}, accounts=[], flows_daily={}, monarch={}, tax_rates={}, today=TODAY, sales=[sale])
+    plain = ls.compute(**args)["liquid"]
+    with_start = ls.compute(**args, start_cash={"Member_1_IRA": 5000.0})["liquid"]
+    cash_start = sum(p["start"] for p in with_start["positions"] if p["symbol"] == "CASH")
+    assert cash_start == 5000.0
+    assert with_start["market_gain"] == plain["market_gain"]
+    assert with_start["start"] == plain["start"] + 5000.0
+
+
 def test_setup_start_cash_reads_investment_rows_and_ignores_blanks(monkeypatch):
     rows = [{"Role": "Investment", "Mapped Investment Account": "Member_1_IRA", "Prior Year End Cash": "$5,000.00"},
             {"Role": "Investment", "Mapped Investment Account": "Member_2_IRA", "Prior Year End Cash": ""},

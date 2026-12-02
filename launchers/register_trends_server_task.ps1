@@ -39,6 +39,8 @@ Write-Host "  $($PythonCmd.Source) $Arguments"
 
 $taskAction = New-ScheduledTaskAction -Execute $PythonCmd.Source -Argument $Arguments -WorkingDirectory $RepoRoot
 $taskTrigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+# -Priority 4 = Normal. Without it Task Scheduler runs the task at priority 7 (BelowNormal), and the server
+# is starved (Current Snapshot / Trends / Projections time out) whenever anything else is using the CPU.
+$settings = New-ScheduledTaskSettingsSet -Priority 4 -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $TaskName -Action $taskAction -Trigger $taskTrigger -Settings $settings -Force | Out-Null
 Write-Host "Done. Start it now with: Start-ScheduledTask -TaskName $TaskName"

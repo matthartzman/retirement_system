@@ -985,11 +985,15 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
     baseline_day = date.fromisoformat(baseline["baseline_date"])
     days = (today - baseline_day).days
     positions, stale = _positions(lots, quotes, baseline, security_master, baseline_day, today)
-    apply_start_cash(positions, start_cash, baseline_day, today)
+    # Baseline-held cash a sale's proceeds can be taken out of: only a cash lot dated before the baseline, where
+    # ``_positions`` counted the whole balance as Start, proceeds included. Read it BEFORE the Planner's Prior Year
+    # End Cash is applied: that figure is the true year-start balance, sale proceeds are not in it, and letting
+    # the swap net them against it showed every sold-from account's Cash group with Start $0.
     cash_start: dict[str, float] = {}
     for p in positions:
         if _is_cash_symbol(p["symbol"]):
             cash_start[p["account"]] = cash_start.get(p["account"], 0.0) + p["start"]
+    apply_start_cash(positions, start_cash, baseline_day, today)
     sold, sold_count = sold_lot_rows(sales or [], baseline, security_master, baseline_day, today, cash_start)
     waiting = sum(1 for c in unconfirmed or [] if baseline_day.isoformat() < str(c.get("sale_date"))[:10] <= today.isoformat())
 
