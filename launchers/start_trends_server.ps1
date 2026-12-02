@@ -6,15 +6,16 @@
   -Restart stops any running server first (stop_trends_server.ps1), then starts it again.
   Without -Restart a server that is already listening is left alone. If the Task Scheduler entry from
   register_trends_server_task.ps1 exists it is started; otherwise pythonw runs main.py directly.
-  Run this at the PC (the Desktop shortcut from install_server_shortcuts.ps1 calls it).
+  Run this at the PC (the "Financial Insight - Restart Server" Desktop shortcut from CREATE_ALL_SHORTCUTS.bat
+  and RESTART_INSIGHTS.bat call it).
 #>
 param([switch]$Restart)
 
 $ErrorActionPreference = "Stop"
 $TaskName = "FinancialTrendsReporter_Server"
 $Port = 5057
-$AppRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$RepoRoot = (Resolve-Path (Join-Path $AppRoot "..")).Path
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$AppRoot = Join-Path $RepoRoot "financial_trends_reporter"
 
 # Ask the server itself: the socket table can keep a stale listener entry for a few seconds after a stop.
 function Test-Listening {

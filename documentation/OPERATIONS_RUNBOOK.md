@@ -1,6 +1,6 @@
 # Operations runbook
 
-Last verified: 2026-12-01
+Last verified: 2026-12-02
 Audience: the owner and operator of this install (the person who runs the apps, the server and the yearly
 upkeep). Household users start with the root `README.md`; maintainers and assistants with the contributor guide.
 
@@ -230,7 +230,7 @@ Design: `documentation/archive/superpowers/plans/2026-10-27-trends-remote-access
 #### 2. On the PC
 
 1. Register the always-on server (PowerShell, from the repo folder):
-   `powershell -ExecutionPolicy Bypass -File financial_trends_reporter\tools\launchers\register_trends_server_task.ps1 -Action Register`
+   `powershell -ExecutionPolicy Bypass -File launchers\register_trends_server_task.ps1 -Action Register`
    Then, as a separate command: `Start-ScheduledTask -TaskName FinancialTrendsReporter_Server`.
 2. Point Funnel at the **remote** port only: `tailscale funnel --bg 5058`
 3. Check: `tailscale funnel status` shows `https://<pc>.<tailnet>.ts.net` proxying to `http://127.0.0.1:5058`. Nothing may point at 5057. If it does, run `tailscale funnel reset` and redo step 2. The server also refuses to start if it sees 5057 exposed.
@@ -258,7 +258,7 @@ Adding any new `/api/` route fails `tests/test_trends_percent_view_leak_guard_re
 
 ### Day to day
 
-- **Stop the server:** `financial_trends_reporter\tools\launchers\stop_trends_server.ps1`. **Restart:** `Start-ScheduledTask -TaskName FinancialTrendsReporter_Server`.
+- **Stop the server:** `launchers\stop_trends_server.ps1`. **Restart:** `launchers\RESTART_INSIGHTS.bat` (or the "Financial Insight - Restart Server" shortcut).
 - **Reset a forgotten password / remove someone:** Admin app People page: Reset password, Disable or Delete. Their open sessions end on their next tap.
 - **Read the log:** Admin app Activity page (filter by exact name).
 - After an unattended reboot the link is down until you log on to the PC.
@@ -1090,12 +1090,16 @@ here when you add one. On the server `$PY` is the runtime's Python (section 3).
 | Entry point | What it does |
 |---|---|
 | `launchers/START_APP.bat` or `python main.py` | Opens the planner (README "Running the app") |
-| `launchers/install_desktop_shortcut.bat` | Puts the planner and companion-app shortcuts on the desktop (runs `tools/INSTALL_DESKTOP_ICON.py`) |
+| `launchers/CREATE_ALL_SHORTCUTS.bat` | The master script: recreates every desktop shortcut (planner, Reset Local Mode, Financial Insight, Admin, Update Retirement Server, Financial Insight Restart and Stop Server, Remote User, Remote Admin) by running `tools/INSTALL_DESKTOP_ICON.py`. Safe to run again |
 | `launchers/BUILD.bat` | Rebuilds the standalone exe and backs the project up (equivalent to `python build.py`) |
-| `admin_app/launchers/START_ADMIN_APP.bat` or `python -m admin_app` | Opens the Admin app |
-| `python financial_trends_reporter/main.py` | Opens the Financial Insight app |
-| `financial_trends_reporter/tools/launchers/start_trends_server.ps1` | Starts the always-on Financial Insight server hidden, or restarts it with `-Restart` (section 2) |
-| `financial_trends_reporter/tools/launchers/install_server_shortcuts.ps1` | Puts desktop shortcuts to restart and to stop the Financial Insight server on this PC |
+| `launchers/START_ADMIN_APP.bat` or `python -m admin_app` | Opens the Admin app |
+| `launchers/START_TRENDS_APP.bat` (or `START_TRENDS_APP.ps1`) or `python financial_trends_reporter/main.py` | Opens the Financial Insight app |
+| `launchers/RESTART_INSIGHTS.bat` | Restarts the always-on Financial Insight server (same as the "Financial Insight - Restart Server" shortcut) |
+| `launchers/open_remote.ps1 -Role user\|admin` (`OPEN_REMOTE_USER.bat`, `OPEN_REMOTE_ADMIN.bat`) | Opens the remote server's sign-in page (`/login`) or Admin console (`/gateway/admin`). The https address comes from `-Origin`, `RETIREMENT_REMOTE_ORIGIN`, `local_state\remote_origin.txt`, or the server's `gateway.json`, else it asks once and saves it |
+| `launchers/reporter_startup_task.ps1` | Registers (`-Install`), removes (`-Remove`) or runs (`-Run`) the "RetirementReporterStartup" scheduled task that starts the Financial Insight server and re-applies Funnel |
+| `launchers/register_trends_report_task.ps1` and `launchers/register_trends_server_task.ps1` | Register or remove the Financial Insight log-append task and the always-on server task (`-Action Register` or `Unregister`) |
+| `launchers/stop_trends_server.ps1` | Stops the Financial Insight server (run at the PC) |
+| `launchers/start_trends_server.ps1` | Starts the always-on Financial Insight server hidden, or restarts it with `-Restart` (section 2) |
 | `tools/launchers/repoint_scheduled_tasks.ps1 -Old <old folder> -New <new folder> [-Apply]` | After the workspace folder is renamed, re-points Windows scheduled tasks and Claude scheduled jobs from the old path to the new one (dry run without `-Apply`). `python tools/bump_version.py <N> --rename-folder --apply` runs it for you; a task registered from an admin prompt or with a stored password is listed with the registration script to re-run in an elevated PowerShell |
 | `& $PY -m src.gateway.ops health --config gateway.json` | Prints the gateway's disk and health report |
 | `& $PY -m src.gateway.service debug --config gateway.json` | Runs the gateway in the console until Ctrl+C, for troubleshooting instead of the service (the service itself uses `run`, which only the Windows service manager calls) |

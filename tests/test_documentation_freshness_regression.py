@@ -24,8 +24,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 LIVING = [ROOT / "README.md"] + [DOCS / n for n in ("OPERATIONS_RUNBOOK.md", "CONTRIBUTING.md", "DESIGN.md",
                                                      "FINANCIAL_METHODS.md", "SECURITY_MODEL.md")]
 USER_DOCS = [ROOT / "README.md", DOCS / "OPERATIONS_RUNBOOK.md"]
-LAUNCHER_GLOBS = ["launchers/*.bat", "admin_app/launchers/*.bat", "tools/launchers/*.ps1",
-                  "financial_trends_reporter/tools/launchers/*.ps1"]
+LAUNCHER_GLOBS = ["launchers/*.bat", "launchers/*.ps1", "tools/launchers/*.ps1"]
 CLI_MODULES = ["src/gateway/ops.py", "src/gateway/service.py", "src/gateway/cli.py", "src/identity/cli.py"]
 # Subcommands no person runs by hand: the Windows service control manager calls `run`.
 NOT_FOR_PEOPLE = {"run"}

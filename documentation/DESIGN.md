@@ -261,8 +261,8 @@ The system is three separate loopback processes that share one account store. De
   sections (annuity calibration, asset class assumptions, correlations, plan settings, rebalancing) stay with the plan
   and are edited on the planner's Plan assumptions pages (`/api/plan/engine-assumptions`). The settings renderer is one
   shared file, `frontend/js/settings_renderer.js`.
-- **Launching.** `admin_app/launchers/START_ADMIN_APP.bat` and the "Retirement Planner Admin" desktop shortcut
-  (`tools/INSTALL_DESKTOP_ICON.py`, `launchers/CREATE_DESKTOP_SHORTCUT.vbs`). The planner's launcher never starts the
+- **Launching.** `launchers/START_ADMIN_APP.bat` and the "Retirement Planner Admin" desktop shortcut
+  (`tools/INSTALL_DESKTOP_ICON.py`, run by `launchers/CREATE_ALL_SHORTCUTS.bat`). The planner's launcher never starts the
   Admin app, so it is running only when the user started it.
 
 ### 4. Data architecture

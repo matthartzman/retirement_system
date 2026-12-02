@@ -35,9 +35,9 @@ $ErrorActionPreference = 'Stop'
 
 # Task name -> the registration script (relative to the workspace) that rebuilds it.
 $Registrars = @{
-    'RetirementReporterStartup'          = 'financial_trends_reporter\launchers\reporter_startup_task.ps1 -Install'
-    'FinancialTrendsReporter_Server'     = 'financial_trends_reporter\tools\launchers\register_trends_server_task.ps1 -Action Register'
-    'FinancialTrendsReporter_AppendLog'  = 'financial_trends_reporter\tools\launchers\register_trends_report_task.ps1 -Action Register'
+    'RetirementReporterStartup'          = 'launchers\reporter_startup_task.ps1 -Install'
+    'FinancialTrendsReporter_Server'     = 'launchers\register_trends_server_task.ps1 -Action Register'
+    'FinancialTrendsReporter_AppendLog'  = 'launchers\register_trends_report_task.ps1 -Action Register'
     'RetirementSystem_MonarchAutoImport' = 'tools\launchers\register_monarch_autoimport_task.ps1'
     'RetirementSystem_MonarchExtract'    = 'Monarch Extractor\register_monarch_extract_task.ps1 -Action Register'
 }

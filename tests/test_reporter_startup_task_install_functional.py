@@ -1,4 +1,4 @@
-"""financial_trends_reporter/launchers/reporter_startup_task.ps1 -Install must fail loudly.
+"""launchers/reporter_startup_task.ps1 -Install must fail loudly.
 
 Found 2026-12-01 after the Version 12 -> 15 folder rename: -Install hit "Cannot create a
 file when that file already exists" (the task was already registered and the script did
@@ -14,7 +14,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'financial_trends_reporter' / 'launchers' / 'reporter_startup_task.ps1'
+SCRIPT = ROOT / 'launchers' / 'reporter_startup_task.ps1'
 
 
 def _ps(command: str) -> subprocess.CompletedProcess:

@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 if __name__ == "__main__":
     # System review 2026-09-25, Wave 0 WI-000 / ARC-002: this is the entry
     # point the desktop shortcut and START_APP.bat actually launch (see
-    # launchers/START_APP.bat and launchers/CREATE_DESKTOP_SHORTCUT.vbs) --
+    # launchers/START_APP.bat and tools/INSTALL_DESKTOP_ICON.py) --
     # not main.py. It used to set its own copy of the local-mode env
     # defaults and never ran the at-rest Plan Data migration at all, so a
     # user who only ever launched from the desktop icon never got a legacy

@@ -1,4 +1,7 @@
 @echo off
+REM Master shortcut script: recreates every desktop shortcut (planner, Reset Local Mode, Financial Insight,
+REM Admin, Update Retirement Server, Financial Insight Restart/Stop Server, Remote User, Remote Admin).
+REM Safe to run again: existing shortcuts are replaced. The list lives in tools\INSTALL_DESKTOP_ICON.py.
 cd /d "%~dp0.."
 set SCRIPT=tools\INSTALL_DESKTOP_ICON.py
 

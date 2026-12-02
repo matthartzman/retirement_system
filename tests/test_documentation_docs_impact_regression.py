@@ -17,7 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = "documentation/reference/release_notes/"
-LAUNCHER_DIRS = ["launchers/", "admin_app/launchers/", "tools/launchers/", "financial_trends_reporter/tools/launchers/"]
+LAUNCHER_DIRS = ["launchers/", "tools/launchers/"]
 
 # item -> (documents that must change, living documents whose Last verified date must change)
 IMPACT = {

@@ -45,8 +45,8 @@ $ErrorActionPreference = "Stop"
 $TaskName = "FinancialTrendsReporter_AppendLog"
 
 # Repo root is two levels up from this script (financial_trends_reporter\tools\launchers\).
-$AppRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$RepoRoot = (Resolve-Path (Join-Path $AppRoot "..")).Path
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$AppRoot = Join-Path $RepoRoot "financial_trends_reporter"
 if (-not $RetirementSystemDir) { $RetirementSystemDir = $RepoRoot }
 $ScriptPath = Join-Path $AppRoot "tools\append_trends_log.py"
 
