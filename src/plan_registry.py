@@ -165,6 +165,21 @@ def active_plan_file() -> Path:
     return path
 
 
+def active_user_plan_file() -> Path:
+    """The active plan's file, but never the demo: while the demo is active this is the plan Exit
+    demo returns to. Financial Insight reads through this, so it can never show the sample
+    household. Raises :class:`PlanRegistryError` when the demo is active and no other plan exists."""
+    rec = active_record()
+    if rec.get("kind") == "demo":
+        other = demo_return_plan_id()
+        if other is None:
+            raise PlanRegistryError("The demo plan is open and there is no other plan to show.")
+        rec = get_plan(other)
+    path = Path(rec["path"])
+    _require_inside_workspace(path)
+    return path
+
+
 def active_plan_id() -> str:
     return str(active_record()["plan_id"])
 

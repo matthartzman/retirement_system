@@ -75,7 +75,20 @@ def active_plan_path() -> Path:
         return override
     from . import plan_registry  # noqa: PLC0415 - the registry reaches this module lazily too
 
+    if _NEVER_DEMO:
+        return plan_registry.active_user_plan_file()
     return plan_registry.active_plan_file()
+
+
+_NEVER_DEMO = False
+
+
+def never_resolve_demo_plan() -> None:
+    """Process-wide: :func:`active_plan_path` never returns the demo plan (it returns the plan Exit
+    demo goes back to). Financial Insight calls this at start-up: it must show the user's own plan
+    even while the demo is open in the planner."""
+    global _NEVER_DEMO
+    _NEVER_DEMO = True
 
 
 def plan_db_override() -> Path | None:
