@@ -20,8 +20,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $TaskName = "FinancialTrendsReporter_Server"
-$AppRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$RepoRoot = (Resolve-Path (Join-Path $AppRoot "..")).Path
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$AppRoot = Join-Path $RepoRoot "financial_trends_reporter"
 
 if ($Action -eq "Unregister") {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue

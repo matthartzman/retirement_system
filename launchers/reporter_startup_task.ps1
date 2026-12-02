@@ -29,7 +29,7 @@ param(
     [System.Management.Automation.PSCredential]$Credential
 )
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $RemotePort = 5058
 $LogDir = Join-Path $env:ProgramData "RetirementReporter"
 $Self = $MyInvocation.MyCommand.Path

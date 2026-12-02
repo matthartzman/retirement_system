@@ -43,14 +43,21 @@ def create_windows_shortcut(name: str, script: Path) -> Path | None:
 UPDATE_SCRIPT = ROOT / 'tools' / 'update_server.ps1'
 UPDATE_NAME = 'Update Retirement Server'
 
-def create_powershell_shortcut(name: str, script: Path) -> Path | None:
-    """A Windows shortcut that runs a PowerShell script (the script elevates itself)."""
+def create_powershell_shortcut(name: str, script: Path, extra: str = '', keep_open: bool = False) -> Path | None:
+    """A Windows shortcut that runs a PowerShell script (the update script elevates itself).
+
+    ``extra`` is appended to the script's arguments. ``keep_open`` holds the window a few seconds so a
+    one-line result can be read."""
     lnk = DESKTOP / f'{name}.lnk'
+    if keep_open:
+        args = f'-NoProfile -ExecutionPolicy Bypass -Command "& \'{script}\' {extra}; Start-Sleep -Seconds 3"'
+    else:
+        args = f'-NoProfile -ExecutionPolicy Bypass -File "{script}"' + (f' {extra}' if extra else '')
     ps = "\n".join([
         "$WshShell = New-Object -ComObject WScript.Shell",
         f"$Shortcut = $WshShell.CreateShortcut('{psq(lnk)}')",
         "$Shortcut.TargetPath = 'powershell.exe'",
-        f"$Shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -File \"{psq(script)}\"'",
+        f"$Shortcut.Arguments = '{psq(args)}'",
         f"$Shortcut.WorkingDirectory = '{psq(ROOT)}'",
         "$Shortcut.WindowStyle = 1",
         f"$Shortcut.IconLocation = '{psq(ICON)}'",
@@ -61,6 +68,15 @@ def create_powershell_shortcut(name: str, script: Path) -> Path | None:
         return lnk
     except Exception:
         return None
+
+LAUNCHERS_DIR = ROOT / 'launchers'
+# (shortcut name, script, extra arguments, keep the window open a few seconds). Scripts live in launchers/.
+POWERSHELL_SHORTCUTS = [
+    ('Financial Insight - Restart Server', LAUNCHERS_DIR / 'start_trends_server.ps1', '-Restart', True),
+    ('Financial Insight - Stop Server', LAUNCHERS_DIR / 'stop_trends_server.ps1', '', True),
+    ('Retirement Planner - Remote User', LAUNCHERS_DIR / 'open_remote.ps1', '-Role user', False),
+    ('Retirement Planner - Remote Admin', LAUNCHERS_DIR / 'open_remote.ps1', '-Role admin', False),
+]
 
 launchers = [
     ('Retirement Planner', UI_SCRIPT, 'Start Retirement System'),
@@ -81,6 +97,10 @@ if platform.system() == 'Windows':
     # Windows only: upgrades the installed multi-user server (needs the server install; harmless elsewhere).
     update = create_powershell_shortcut(UPDATE_NAME, UPDATE_SCRIPT)
     print(f'Created {update}' if update else f'Could not create the {UPDATE_NAME} shortcut')
+    # Windows-only PowerShell shortcuts: the Financial Insight server controls and the remote (multi-user) server pages.
+    for name, script, extra, keep_open in POWERSHELL_SHORTCUTS:
+        made = create_powershell_shortcut(name, script, extra, keep_open)
+        print(f'Created {made}' if made else f'Could not create the {name} shortcut')
 elif platform.system() == 'Darwin':
     for name, script, _comment in launchers:
         target = DESKTOP / f'{name}.command'

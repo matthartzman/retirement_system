@@ -1,6 +1,6 @@
 # Retirement Planner
 
-Last verified: 2026-11-28
+Last verified: 2026-12-02
 Audience: the household using the planner and its companion apps. The person who runs and maintains the install
 uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/CONTRIBUTING.md`.
 
@@ -25,7 +25,7 @@ owner has set up remote access.
 |---|---|---|
 | **Planner** | Your plan: accounts, income, spending, taxes, projections and the report package | The desktop shortcut, or `launchers/START_APP.bat`. A developer can also run `python main.py` |
 | **Financial Insight app** | Charts of net worth, balances and spending over time, and today's balance sheet | `python financial_trends_reporter/main.py` from this folder, or its desktop shortcut |
-| **Admin app** | People, sign-in, two-factor, what each person may open, the activity log and install-wide settings | The "Retirement Planner Admin" desktop shortcut, or `admin_app/launchers/START_ADMIN_APP.bat` (`python -m admin_app`) |
+| **Admin app** | People, sign-in, two-factor, what each person may open, the activity log and install-wide settings | The "Retirement Planner Admin" desktop shortcut, or `launchers/START_ADMIN_APP.bat` (`python -m admin_app`) |
 
 The planner's shortcut never starts the Admin app; open it on its own when you need it.
 
@@ -118,7 +118,7 @@ market is open), today's and this year's change by asset class, and net worth
 after debt and estimated taxes. To have
 it log a fresh snapshot automatically every weekday at 5pm instead of only
 when you open it, run
-`financial_trends_reporter/tools/launchers/register_trends_report_task.ps1`
+`launchers/register_trends_report_task.ps1`
 once to register the scheduled task.
 
 ## About this package

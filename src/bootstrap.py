@@ -10,7 +10,7 @@ omitted ``OUTPUT_DIR`` relative to the other two) -- and the at-rest Plan Data
 migration (``run_startup_plan_data_migration``) ran only from ``main.py``,
 so launching via the desktop shortcut or ``START_APP.bat`` (which both run
 ``START_DESKTOP.py``, not ``main.py`` -- see ``launchers/START_APP.bat`` and
-``launchers/CREATE_DESKTOP_SHORTCUT.vbs``) never migrated legacy flat
+``tools/INSTALL_DESKTOP_ICON.py``) never migrated legacy flat
 category ids in budget/rules/alias files.
 
 ``main.py``, ``tools/launchers/START_DESKTOP.py`` and
