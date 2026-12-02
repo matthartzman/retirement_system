@@ -340,23 +340,36 @@ export function soldNote(L, startDay) {
   return (included + unconfirmed).trim();
 }
 
-export function liveViewHtml(data, groupOrder, groupSort) {
-  if (!data) return `<p class="empty">Loading live prices…</p>`;
-  if (data.error) return `<p class="live-error">Current Snapshot is unavailable: ${esc(data.error)}</p>`;
-  accountLabels = data.account_labels || {};
-  startDay = startDayText(data.baseline_date, data.as_of);
-  const period = isYearToDate(data.baseline_date, data.as_of) ? "Year to date" : `Since ${startDay}`;
+// The Snapshot's header pieces: the after-tax net worth block, the index chips and the market status text.
+// The page puts them in the top rows (init below); liveViewHtml puts them above the body when asked for the whole view.
+export function liveHeadParts(data) {
+  if (!data || data.error) return { headline: "", indices: "", status: "" };
+  const start = startDayText(data.baseline_date, data.as_of);
+  const period = isYearToDate(data.baseline_date, data.as_of) ? "Year to date" : `Since ${start}`;
   const L = data.liquid, t = data.totals;
-  const order = normalizeOrder(groupOrder);
-  const tree = buildTree(L.positions || [], order, { days: data.days ?? 0, labelOf: acctLabel, sort: groupSort });
   const indices = (data.indices || []).map((i) =>
     `<span class="index-chip">${esc(i.label)} ${i.day_pct === null || i.day_pct === undefined ? `<span class="na">${DASH}</span>` : changeHtml(i.day_pct, true)}</span>`).join("");
   const sub = isPct()
     ? `Liquid today ${changeHtml(L.day_pct, true)} · ${period} ${changeHtml(L.return_pct, true)}`
     : `Liquid today ${changeHtml(L.day)} (${changeHtml(L.day_pct, true)}) · ${period} ${changeHtml(L.market_gain)} (${changeHtml(L.return_pct, true)})`;
-  const head = `<div class="live-head"><div><div class="live-label">After-tax net worth${unitChip("% of net worth")}</div><div class="live-big">${fmtUsd(t.after_tax_net_worth)}</div>`
-    + `<div class="live-sub">${sub}</div></div>`
-    + `<div class="live-right"><div class="indices">${indices}</div><div class="live-status" role="status">${esc(statusText(data))}</div></div></div>`;
+  const headline = `<div class="live-label">After-tax net worth${unitChip("% of net worth")}</div><div class="live-big">${fmtUsd(t.after_tax_net_worth)}</div>`
+    + `<div class="live-sub">${sub}</div>`;
+  return { headline, indices, status: statusText(data) };
+}
+
+// ``opts.head === false`` leaves the header pieces out: the page shows them in its top rows (liveHeadParts).
+export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
+  if (!data) return `<p class="empty">Loading live prices…</p>`;
+  if (data.error) return `<p class="live-error">Current Snapshot is unavailable: ${esc(data.error)}</p>`;
+  accountLabels = data.account_labels || {};
+  startDay = startDayText(data.baseline_date, data.as_of);
+  const L = data.liquid, t = data.totals;
+  const order = normalizeOrder(groupOrder);
+  const tree = buildTree(L.positions || [], order, { days: data.days ?? 0, labelOf: acctLabel, sort: groupSort });
+  const parts = liveHeadParts(data);
+  const head = opts.head === false ? ""
+    : `<div class="live-head"><div>${parts.headline}</div>`
+      + `<div class="live-right"><div class="indices">${parts.indices}</div><div class="live-status" role="status">${esc(parts.status)}</div></div></div>`;
   const flows = L.checking_net_flows === null || L.checking_net_flows === undefined ? ""
     : ` Net transfers from checking since ${startDay}: ${fmtUsd(L.checking_net_flows)} (for information).`;
   const liquid = `<div class="card live-card${isPct() ? " pm" : ""}"><div class="live-card-head"><h2>Liquid investments${unitChip("% of net worth")}</h2>${groupByHtml(order)}${sortByHtml(groupSort)}</div>${groupedTable(tree, DIMENSIONS[order[0]], L)}${moneyView().allowed === "percent" ? "" : reconciliationHtml(data.reconciliation)}`
@@ -394,8 +407,18 @@ export function initLiveView(doc = document, win = window) {
     return (d) => (d.classList.contains("recon-accounts") ? "recon-accounts" : n++);
   }
 
+  // The header pieces live in the page's top rows (net worth beside the title; indices, market status and Refresh now
+  // in the toolbar), so the body below starts at the table. A page without those slots just loses them.
+  const slot = (id) => doc.getElementById(id) || { innerHTML: "", textContent: "", hidden: false };
+  const headlineSlot = slot("liveHeadline"), indicesSlot = slot("liveIndices"), statusSlot = slot("liveStatus");
+
   function render() {
-    out.innerHTML = liveViewHtml(data, groupOrder, groupSort);
+    const parts = liveHeadParts(data);
+    headlineSlot.innerHTML = parts.headline;
+    headlineSlot.hidden = !parts.headline;
+    indicesSlot.innerHTML = parts.indices;
+    statusSlot.textContent = parts.status;
+    out.innerHTML = liveViewHtml(data, groupOrder, groupSort, { head: false });
     const key = sectionKeys();
     out.querySelectorAll("details.live-section").forEach((d) => { const k = key(d); if (openSections.has(k)) d.open = openSections.get(k); });
     applyExpanded();
@@ -541,7 +564,7 @@ export function initLiveView(doc = document, win = window) {
       errorBox.textContent = data
         ? `Couldn't update prices (${msg}). Showing the values from ${clock(data.as_of)}.`
         : `Couldn't load the Current Snapshot (${msg}).`;
-      if (!data) out.innerHTML = "";
+      if (!data) { out.innerHTML = ""; headlineSlot.innerHTML = ""; headlineSlot.hidden = true; }
       msg = `Couldn't update prices: ${msg}. Showing the previous values${data ? ` from ${clock(data.as_of)}` : ""}.`;
     } finally {
       if (timer) win.clearTimeout(timer);

@@ -175,6 +175,25 @@
   .live-actions { display: flex; align-items: center; gap: 12px; font-size: 13px; }
   .live-actions button { border: 1px solid var(--line-strong); background: var(--surface); color: inherit; border-radius: 6px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
   @media (prefers-color-scheme: dark) { .live-actions button { background: var(--surface); border-color: var(--line-strong); } }
+  /* Snapshot header, spread over the two top rows so it uses the width instead of stacking: the after-tax net
+     worth sits at the right of the title row; the toolbar carries the Holdings | Realized tabs (centre, an
+     underline style so they don't read as the main nav) and, at the right, the index chips with the market
+     status, Refresh now and its "updated" stamp together. All of it shows only in the Snapshot view. */
+  .live-headline { margin-left: auto; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: baseline; justify-items: end; line-height: 1.25; }
+  .live-headline[hidden], body:not(.live-mode) .live-headline { display: none; }
+  .live-headline .live-big { font-size: 26px; }
+  .live-headline .live-sub { grid-column: 1 / -1; }
+  .live-toolbar { display: none; }
+  body.live-mode .live-toolbar { display: contents; }
+  body.live-mode .toolbar { margin-bottom: 12px; }
+  body.live-mode #exitBtn, body.live-mode .worker-bar { margin-left: 12px; }
+  .snap-tabs { display: inline-flex; gap: 2px; margin: 0 auto; }
+  .toolbar .snap-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 4px 12px; font-size: 14px; color: var(--muted); }
+  .toolbar .snap-tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
+  .live-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .live-cluster-line { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .live-cluster .live-status { margin-top: 0; }
+  .toolbar .live-cluster button { padding: 3px 10px; font-size: 12.5px; }
   #liveBody, #realizedBody { display: grid; gap: 16px; }
   #realizedBody[hidden], #liveBody[hidden] { display: none; }
   .live-tabs { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
@@ -193,7 +212,7 @@
   .chip.warn { display: inline-block; border: 1px solid var(--warn); color: var(--warn); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
   .pos { color: var(--ok); } .neg { color: #b42318; }
   @media (prefers-color-scheme: dark) { .pos { color: #4ade80; } .neg { color: #ff8a80; } .chip.warn { color: var(--warn-line); border-color: var(--warn-line); } }
-  .live-actions button.is-busy { cursor: progress; opacity: .75; background-image: linear-gradient(90deg, transparent, rgba(120,120,120,.25), transparent); background-size: 200% 100%; animation: rdShimmer 1.2s linear infinite; }
+  .live-actions button.is-busy, .live-cluster button.is-busy { cursor: progress; opacity: .75; background-image: linear-gradient(90deg, transparent, rgba(120,120,120,.25), transparent); background-size: 200% 100%; animation: rdShimmer 1.2s linear infinite; }
   .live-stamp { font-size: 12px; }
   @keyframes rdShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .refresh-dlg { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 320px; max-width: calc(100vw - 40px); background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 12px 14px; font-size: 13px; }
@@ -279,6 +298,9 @@
     .live-table .col-start, .live-table .col-new, .live-table .col-share, .live-table .col-day,
     .live-table .col-gain, .live-table .col-sog, .live-table .col-ann { display: none; }
     .live-status { text-align: left; } .indices { justify-content: flex-start; }
+    .live-headline { margin-left: 0; justify-items: start; }
+    .live-cluster { align-items: flex-start; } .live-cluster-line { justify-content: flex-start; }
+    .snap-tabs { margin: 0; }
     .live-card { padding: 12px; }
     .live-table { font-size: 12px; }
     .live-table th, .live-table td { padding: 5px 4px; }
@@ -349,7 +371,8 @@
 </style>
 </head>
 <body>
-<div class="title-row"><h1>Financial Insight</h1><button type="button" id="moneyToggle" aria-pressed="false" aria-label="Show amounts as a percent of net worth" title="Show amounts in dollars or as a percent of net worth" hidden><span class="seg seg-dollars" aria-hidden="true">$</span><span class="seg seg-percent" aria-hidden="true">%</span></button></div>
+<div class="title-row"><h1>Financial Insight</h1><button type="button" id="moneyToggle" aria-pressed="false" aria-label="Show amounts as a percent of net worth" title="Show amounts in dollars or as a percent of net worth" hidden><span class="seg seg-dollars" aria-hidden="true">$</span><span class="seg seg-percent" aria-hidden="true">%</span></button>
+  <div id="liveHeadline" class="live-headline" aria-label="After-tax net worth" hidden></div></div>
 <div class="toolbar" id="scopeBar">
   <div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="live" aria-pressed="false">Snapshot</button><button type="button" data-view="trends" aria-pressed="true">Trends</button><button type="button" data-view="projections" aria-pressed="false">Projections</button></div>
   <label class="scope-pick">Time scope <select id="scopeSelect">
@@ -365,6 +388,10 @@
   <input type="date" id="customFrom" style="display:none" aria-label="Custom range start date">
   <input type="date" id="customTo" style="display:none" aria-label="Custom range end date">
   <span class="scope-label" id="scopeLabel" role="status"></span>
+  <div class="live-toolbar">
+    <div class="snap-tabs" role="group" aria-label="Current Snapshot section"><button type="button" data-live-tab="holdings" aria-pressed="true">Holdings</button><button type="button" data-live-tab="realized" aria-pressed="false">Realized</button></div>
+    <div class="live-cluster"><div class="indices" id="liveIndices"></div><div class="live-cluster-line"><span id="liveStatus" class="live-status" role="status"></span><button type="button" id="liveRefresh">Refresh now</button><span id="liveError" class="live-error" role="alert"></span></div></div>
+  </div>
   <button id="exitBtn" title="Leave this page">Exit</button>
   <span id="workerBar" class="worker-bar" hidden><span id="workerPlan"></span> <span id="workerAsOf"></span> <a href="/" id="workerPlanner">Planner</a> <a href="/gateway/sharing" id="workerShare" hidden>Share…</a> <button type="button" id="workerSignOut">Sign out</button></span>
 </div>
@@ -386,7 +413,6 @@
     <div class="note" id="noteSpending">Totals follow the Spending Analysis mapping and include taxes. Markers: same period last year, budget for this period, and full-year budget. Hover a row label to see its categories (click to pin), then hover a category to see its merchants.</div></div>
 </div>
 <section id="liveView" aria-label="Current Snapshot" hidden>
-  <div class="live-actions"><div class="live-tabs" role="group" aria-label="Current Snapshot section"><button type="button" data-live-tab="holdings" aria-pressed="true">Holdings</button><button type="button" data-live-tab="realized" aria-pressed="false">Realized</button></div><button type="button" id="liveRefresh">Refresh now</button><span id="liveError" class="live-error" role="alert"></span></div>
   <div id="liveBody"></div>
   <div id="realizedBody" hidden></div>
 </section>
