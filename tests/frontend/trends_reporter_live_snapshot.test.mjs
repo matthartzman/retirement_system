@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  parseSavedView, shouldPoll, changeHtml, statusText, liveViewHtml, fmtPct, hintText, lotLabel, startDayText, isYearToDate, initLiveView, alternativeLines,
+  parseSavedView, shouldPoll, changeHtml, statusText, liveViewHtml, liveHeadParts, fmtPct, hintText, lotLabel, startDayText, isYearToDate, initLiveView, alternativeLines,
 } from "../../financial_trends_reporter/frontend/live_snapshot.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -70,6 +70,18 @@ describe("view toggle", () => {
     assert.match(html, /#moneyToggle\[aria-pressed="false"\] \.seg-dollars, #moneyToggle\[aria-pressed="true"\] \.seg-percent \{ background: var\(--accent\)/);
     assert.doesNotMatch(html, /#moneyToggle\[aria-pressed="true"\] \{ background/);
   });
+  test("Snapshot header: net worth beside the title; tabs, market status and Refresh now in the toolbar", () => {
+    const titleRow = html.slice(html.indexOf('<div class="title-row">'), html.indexOf('id="scopeBar"'));
+    assert.match(titleRow, /id="liveHeadline"/);                                   // after-tax net worth: top right
+    const bar = html.slice(html.indexOf('id="scopeBar"'), html.indexOf('<div id="workerNote"'));
+    assert.match(bar, /class="snap-tabs"[\s\S]*data-live-tab="holdings"[\s\S]*data-live-tab="realized"/);   // the middle
+    assert.ok(bar.indexOf('id="liveStatus"') < bar.indexOf('id="liveRefresh"'));   // Refresh now right after the market status
+    assert.ok(bar.indexOf('id="liveRefresh"') < bar.indexOf('id="exitBtn"'));
+    const section = html.slice(html.indexOf('<section id="liveView"'), html.indexOf('<section id="projView"'));
+    assert.doesNotMatch(section, /live-actions|liveRefresh|data-live-tab/);        // no separate row under the toolbar
+    assert.match(html, /body:not\(\.live-mode\) \.live-headline \{ display: none; \}/);
+    assert.match(html, /body\.live-mode \.live-toolbar \{ display: contents; \}/);
+  });
   test("the Trends page publishes its scope for Current Snapshot", () => {
     assert.match(html, /ds\.scopeFrom = from \|\| ""/);
     assert.match(html, /new CustomEvent\("trends-scope-change"/);
@@ -111,6 +123,17 @@ describe("liveViewHtml", () => {
   test("headline is after-tax net worth with the liquid day change", () => {
     assert.match(out, /After-tax net worth/);
     assert.match(out, /\$5,638,210/);
+  });
+  test("the header pieces can be rendered apart from the body", () => {
+    const parts = liveHeadParts(DATA);
+    assert.match(parts.headline, /After-tax net worth[\s\S]*\$5,638,210[\s\S]*Year to date/);
+    assert.match(parts.indices, /S&amp;P 500/);
+    assert.match(parts.status, /Delayed ~15 min/);
+    const body = liveViewHtml(DATA, undefined, undefined, { head: false });
+    assert.doesNotMatch(body, /live-head|live-big|live-label|index-chip|live-status/);   // the totals band below still names net worth
+    assert.match(body, /<table class="live-table">/);
+    assert.deepEqual(liveHeadParts({ error: "x" }), { headline: "", indices: "", status: "" });
+    assert.deepEqual(liveHeadParts(null), { headline: "", indices: "", status: "" });
   });
   test("year to date headline for a 12/31 start; 'Since' and the date for any other", () => {
     assert.match(out, /Year to date/);
