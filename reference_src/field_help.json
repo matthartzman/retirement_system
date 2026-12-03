@@ -959,6 +959,16 @@
     "impact": "Higher weight means more conversions, trading today's tax bill for safety against higher future rates. Lower weight means fewer conversions and more confidence that current tax rates will hold.",
     "consider": "Set this higher if you're naturally risk-averse about future tax changes, or if you think tax rates are unusually low right now. Set lower if you believe rates will stay stable or decline."
   },
+  "draw_forecast_cover_months": {
+    "purpose": "How many months of spending each planned draw should cover. A draw is sized so your cash lasts this long.",
+    "impact": "A higher number means fewer, larger draws and more cash on hand. A lower number means smaller draws that come more often.",
+    "consider": "Three months suits most households. Pick a longer span if you would rather place trades less often."
+  },
+  "draw_forecast_window_months": {
+    "purpose": "How many months ahead the Draw Forecast lays out your draws, month by month. You can choose 6 to 36 months.",
+    "impact": "A longer span shows more months in detail. Years after it are still shown, as yearly totals.",
+    "consider": "Two years works well for most plans. Use a shorter span if you only plan trades for the coming year."
+  },
   "gain_harvest_min_gain_dollars": {
     "purpose": "The smallest dollar amount of profit on an investment that is worth selling in a single year for tax savings. This avoids tiny sales that don't save much in taxes.",
     "impact": "Raises the threshold, so fewer small gains are harvested. Lowers the threshold, so more gains are harvested. Too low wastes money on trading costs; too high misses tax-saving opportunities.",

@@ -2444,6 +2444,46 @@
    {
     "$tuple": [
      "Withdrawal Policy",
+     "Draw Forecast",
+     "draw_forecast_window_months"
+    ]
+   },
+   {
+    "section": "Withdrawal Policy",
+    "subsection": "Draw Forecast",
+    "label": "draw_forecast_window_months",
+    "type": "integer",
+    "required": "FALSE",
+    "default": "24",
+    "min": "6",
+    "max": "36",
+    "description": "Months the Draw Forecast schedules ahead (6 to 36)"
+   }
+  ],
+  [
+   {
+    "$tuple": [
+     "Withdrawal Policy",
+     "Draw Forecast",
+     "draw_forecast_cover_months"
+    ]
+   },
+   {
+    "section": "Withdrawal Policy",
+    "subsection": "Draw Forecast",
+    "label": "draw_forecast_cover_months",
+    "type": "integer",
+    "required": "FALSE",
+    "default": "3",
+    "min": "1",
+    "max": "12",
+    "description": "Months of cash need each planned draw covers (1 to 12)"
+   }
+  ],
+  [
+   {
+    "$tuple": [
+     "Withdrawal Policy",
      "Roth Conversion",
      "roth_conversion_policy"
     ]

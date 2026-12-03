@@ -121,6 +121,8 @@ Withdrawal Policy,Gain Harvesting,gain_harvest_policy,choice,FALSE,off,,,off | a
 Withdrawal Policy,Gain Harvesting,gain_harvest_min_gain_dollars,currency,FALSE,$500,0,,Minimum dollar gain on a lot before harvesting
 Withdrawal Policy,Gain Harvesting,gain_harvest_min_gain_pct,percent,FALSE,0.00%,0,100,Minimum gain as a percentage of cost basis before harvesting
 Withdrawal Policy,Gain Harvesting,gain_harvest_transaction_cost_bps,number,FALSE,2,0,100,Round-trip transaction cost in basis points on harvested market value
+Withdrawal Policy,Draw Forecast,draw_forecast_window_months,integer,FALSE,24,6,36,Months the Draw Forecast schedules ahead (6 to 36)
+Withdrawal Policy,Draw Forecast,draw_forecast_cover_months,integer,FALSE,3,1,12,Months of cash need each planned draw covers (1 to 12)
 Withdrawal Policy,Roth Conversion,roth_conversion_policy,choice,FALSE,optimize_terminal_tax,,,optimize_terminal_tax | fill_to_bracket | fill_to_irmaa | fixed_dollar | none
 Withdrawal Policy,Roth Conversion,max_conversion_years,number,FALSE,10,0,50,"Maximum number of years in the voluntary Roth conversion window, also bounded by the RMD-age window."
 Withdrawal Policy,Roth Conversion,max_annual_conversion_pct_of_traditional_ira,percent,FALSE,20.00%,0,100,Maximum voluntary conversion in a year as a percentage of starting traditional IRA/pre-tax balances.

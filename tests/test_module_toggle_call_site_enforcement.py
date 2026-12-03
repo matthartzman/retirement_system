@@ -149,6 +149,19 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "above and needs its own gate before _extract_scorp_sheet(wb) runs.",
     ),
 
+    # ── Draw Forecast service (design section 13): its own gate and its two soft inputs ──
+    ("src/server_services/draw_forecast_service.py", "build_payload", "draw_forecast"): (
+        OWN_GATE, None, (),
+        "The route answers {enabled: false} with the enable path while the switch is off.",
+    ),
+    ("src/server_services/draw_forecast_service.py", "build_payload", "account_import"): (
+        SOFT, "draw_forecast", (),
+        "Off: no year-to-date withdrawn or remaining amounts; the forecast says so.",
+    ),
+    ("src/server_services/draw_forecast_service.py", "build_payload", "qcd_giving"): (
+        SOFT, "draw_forecast", (),
+        "Off: the QCD-before-RMD scheduling rule is skipped.",
+    ),
     # ── Soft dependencies: another module's output is shaped by this toggle ──
     ("src/reporting/sheets_summary_builder.py", "build_sheet_executive_summary", "market_luck_stress_test"): (
         SOFT, "executive_summary", (),
@@ -543,14 +556,10 @@ INPUT_GATE_SOFT: dict[tuple[str, str, str], tuple[tuple[str, str], ...]] = {
 }
 
 
-# Soft declarations whose reading code is not written yet. Draw Forecast (design 2026-12-02
-# section 13) declares its dependencies in Phase 1 so the switch page can warn from day one;
-# its service reads them in Phase 4, which MUST add the call sites to DECLARED_SITES and delete
-# these entries. The test below fails if an entry here is also swept, so this cannot go stale.
-PENDING_SOFT: frozenset[tuple[str, str]] = frozenset({
-    ("draw_forecast", "account_import"),
-    ("draw_forecast", "qcd_giving"),
-})
+# Soft declarations whose reading code is not written yet. None now: Draw Forecast (design 2026-12-02
+# section 13) moved its two soft reads into DECLARED_SITES when its service landed (Phase 4). Keep the set:
+# the test below fails if an entry here is also swept, so a future pending declaration cannot go stale.
+PENDING_SOFT: frozenset[tuple[str, str]] = frozenset()
 
 
 def test_every_soft_declaration_is_backed_by_a_swept_call_site():

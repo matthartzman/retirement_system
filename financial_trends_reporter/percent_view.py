@@ -138,7 +138,7 @@ def strip_detail(route: str, payload: Any) -> Any:
     if route == "/api/spending" and isinstance(payload, dict):
         return _strip_spending(payload)
     if route == "/api/live-snapshot" and isinstance(payload, dict):
-        kept = {k: v for k, v in payload.items() if k not in ("reconciliation", "unmapped_monarch", "unmapped_holdings")}
+        kept = {k: v for k, v in payload.items() if k not in ("reconciliation", "unmapped_monarch", "unmapped_holdings", "next_draw")}
         return _drop_keys(kept, _PUBLIC_QUANTITY_KEYS)
     if route == "/api/realized" and isinstance(payload, dict):
         return _drop_keys(payload, _REALIZED_DETAIL_KEYS | _PUBLIC_QUANTITY_KEYS)

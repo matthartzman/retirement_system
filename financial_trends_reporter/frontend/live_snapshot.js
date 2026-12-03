@@ -371,6 +371,17 @@ export function liveHeadParts(data) {
   return { headline, indices, status: statusText(data) };
 }
 
+// "Next planned draw" card (Draw Forecast design 14). Dollar amounts, so it stays hidden in the percent view.
+export function nextDrawHtml(nd) {
+  if (!nd || !nd.draws || !nd.draws.length || moneyView().shown !== "dollars") return "";
+  const [a, b] = nd.draws;
+  const link = nd.planner_path ? `<a href="${esc(nd.planner_path)}">Open the Draw Forecast page</a>` : `<span class="muted">The Draw Forecast page in the Planner shows the full schedule.</span>`;
+  return `<div class="card next-draw" title="${esc(nd.note)}"><h2>Next planned draw</h2><p class="next-draw-line">${esc(a.line)}</p>`
+    + (b ? `<p class="next-draw-line muted">Then: ${esc(b.line)}</p>` : "")
+    + (nd.stale_note ? `<p class="note">${esc(nd.stale_note)}</p>` : "")
+    + `<p class="note">${esc(nd.note)} ${link}</p></div>`;
+}
+
 // ``opts.head === false`` leaves the header pieces out: the page shows them in its top rows (liveHeadParts).
 export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
   if (!data) return `<p class="empty">Loading live prices…</p>`;
@@ -395,7 +406,7 @@ export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
   const debt = `<details class="live-section"><summary>Debt <b>${fmtUsd(-data.debt.total)}</b>${unitChip("% of net worth")}</summary>`
     + simpleTable(data.debt.rows, [(r) => esc(r.name), (r) => fmtUsd(r.value)])
     + `<p class="note">Checking: ${fmtUsd(data.checking.total)} across ${data.checking.rows.length} account(s).</p></details>`;
-  return head + liquid + `<div class="card live-card">${isPct() ? `<div class="unit-line">${unitChip("% of net worth")}</div>` : ""}${totalsHtml(t, data.checking, data.debt, data.tax, nl, L)}${nonLiquid}${tax}${debt}</div>`;
+  return head + nextDrawHtml(data.next_draw) + liquid + `<div class="card live-card">${isPct() ? `<div class="unit-line">${unitChip("% of net worth")}</div>` : ""}${totalsHtml(t, data.checking, data.debt, data.tax, nl, L)}${nonLiquid}${tax}${debt}</div>`;
 }
 
 // ---- browser wiring ----
