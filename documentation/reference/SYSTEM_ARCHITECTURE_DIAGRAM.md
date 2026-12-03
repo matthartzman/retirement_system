@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 401 Python files under `src/`, 98 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 402 Python files under `src/`, 98 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (279 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (280 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -681,7 +681,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/draw_timing.py` | — | — |
 | `src/early_distribution.py` | — | — |
 | `src/engine_defaults.py` | — | — |
-| `src/engine_kernels.py` | `core`, `data_io`, `engine_sections.roth_conversion`, `fallback_log`, `hsa_schedule`, `person_labels`, `plan_config`, `stores.ref_getters.mortality_real_loss`, `tax_kernel`, `tax_law` | `numpy` |
+| `src/engine_kernels.py` | `core`, `data_io`, `engine_sections.roth_conversion`, `fallback_log`, `hsa_schedule`, `owner_draw_policy`, `person_labels`, `plan_config`, `stores.ref_getters.mortality_real_loss`, `tax_kernel`, `tax_law` | `numpy` |
 | `src/engine_sections/__init__.py` | — | — |
 | `src/engine_sections/monte_carlo.py` | `after_tax`, `planning_engines` | — |
 | `src/engine_sections/monte_carlo_headline.py` | `after_tax`, `planning_engines`, `spending_budget_resolver` | — |
@@ -783,6 +783,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/onedrive_guard.py` | — | — |
 | `src/optimization.py` | `allocation_policy`, `holding_period`, `real_loss_curves`, `stores.ref_getters.cma`, `vectorized_fast_core` | `numpy`, `scipy` |
 | `src/other_asset_tax.py` | — | — |
+| `src/owner_draw_policy.py` | — | — |
 | `src/parsing/__init__.py` | — | — |
 | `src/parsing/advanced_modules.py` | `data_io` | — |
 | `src/parsing/allocation_optimizer_inputs.py` | `data_io` | — |
