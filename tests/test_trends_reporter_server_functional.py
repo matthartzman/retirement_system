@@ -9,6 +9,7 @@ import threading
 import time
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 from financial_trends_reporter.main import create_app
 from financial_trends_reporter.trends_log import append_or_replace_entry
@@ -174,6 +175,15 @@ def test_concurrent_run_now_calls_share_one_job_run(tmp_path, monkeypatch):
         return {"success": True, "marker": len(calls)}
 
     monkeypatch.setattr(reporter_main, "run_trends_job", _slow_job)
+    waiting = threading.Event()
+
+    class _WatchedEvent(threading.Event):  # run-now's only untimed wait is the second caller's, on the run in flight
+        def wait(self, timeout=None):
+            if timeout is None:
+                waiting.set()
+            return super().wait(timeout)
+
+    monkeypatch.setattr(reporter_main, "threading", SimpleNamespace(**{**vars(threading), "Event": _WatchedEvent}))
     app = reporter_main.create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl")
     results = []
 
@@ -187,7 +197,7 @@ def test_concurrent_run_now_calls_share_one_job_run(tmp_path, monkeypatch):
     assert app.test_client().get("/api/run-status").get_json()["running"] is True
     second = threading.Thread(target=_call)
     second.start()
-    time.sleep(0.2)  # the second caller must be waiting, not running the job
+    assert waiting.wait(30)  # the second caller is waiting on the first run, not running the job
     release.set()
     first.join(5)
     second.join(5)

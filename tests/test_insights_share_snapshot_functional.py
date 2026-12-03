@@ -5,6 +5,7 @@ Runs FI in worker mode over the conftest workspace (the same set-up as test_insi
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from datetime import date
@@ -25,6 +26,24 @@ NEVER = ("/api/spending/transactions", "/api/accounts", "/api/app-accounts", "/a
 
 # Quotes and closes would go to the network; the snapshot's logic does not depend on them.
 VOLATILE = ("as_of", "quotes_age_seconds")
+
+
+# The conftest plan is shared by the whole session, so a real build in an earlier test on the same worker leaves that
+# plan's projection tables behind: millions of nominal dollars against ROWS' net worth of 52,100. Scaled, those are
+# ratios over find_money_leaks' limit of 50, and the percent record is refused. These tests read their own tables.
+def _projections_doc(total_nw: float) -> dict:
+    return {"schema": projections.SCHEMA, "tables": {"net_worth": {"rows": [
+        {"year": 2027, "values": {"TOTAL NW": total_nw}}]}}, "plan_first_year": 2027, "plan_last_year": 2027}
+
+
+def _use_projections(monkeypatch, total_nw: float) -> None:
+    doc = _projections_doc(total_nw)
+    monkeypatch.setattr(projections, "load", lambda _ws: copy.deepcopy(doc))
+
+
+@pytest.fixture(autouse=True)
+def _own_projections(monkeypatch):
+    _use_projections(monkeypatch, 60_000.0)
 
 
 @pytest.fixture(autouse=True)
@@ -112,6 +131,8 @@ def test_percent_record_equals_the_desktop_percent_bodies(worker, ws):
             assert _steady(stored) == _steady(desktop), key
             checked += 1
     assert checked >= 10
+    row = rec["views"]["projections"]["/api/projections"]["tables"]["net_worth"]["rows"][0]
+    assert row["year"] == 2027 and row["values"]["TOTAL NW"] == pytest.approx(60_000.0 / k)
     assert percent_view.find_money_leaks(rec["views"]) == []
 
 
@@ -120,6 +141,27 @@ def test_leak_fails_the_publish(worker, monkeypatch):
     monkeypatch.setattr(share_snapshot.percent_view, "percent_body", lambda route, payload, k: payload)  # unscaled
     status, body = snap(worker, money_view="percent")
     assert status == 422 and body == {"success": False, "error": "money_leak"}
+
+
+def test_projections_too_large_for_percent_leave_only_that_panel_out(worker, monkeypatch):
+    """The guard judges size, so a correctly divided value over 50 may not leave. Only that panel is dropped."""
+    _put_balances(ROWS)
+    _use_projections(monkeypatch, 60 * 52_100.0)  # 60 times the latest net worth in ROWS
+    status, rec = snap(worker, money_view="percent")
+    assert status == 200, rec
+    assert rec["views"]["projections"]["/api/projections"] == {"available": False, "reason": "too_large_for_percent"}
+    assert rec["views"]["trends"]["/api/balances"].get("available") is not False
+    assert percent_view.find_money_leaks(rec["views"]) == []
+    status, rec = snap(worker, views=["projections"], money_view="dollars")
+    row = rec["views"]["projections"]["/api/projections"]["tables"]["net_worth"]["rows"][0]
+    assert status == 200 and row["values"]["TOTAL NW"] == 60 * 52_100.0
+
+
+def test_unscaled_projections_still_fail_the_publish(worker, monkeypatch):
+    """A number that is not the dollar figure divided by the basis is a fault, never a panel to leave out."""
+    _put_balances(ROWS)
+    monkeypatch.setattr(share_snapshot.percent_view, "percent_body", lambda route, payload, k: payload)
+    assert snap(worker, views=["projections"], money_view="percent") == (422, {"success": False, "error": "money_leak"})
 
 
 def test_percent_without_a_basis_is_refused(worker):
