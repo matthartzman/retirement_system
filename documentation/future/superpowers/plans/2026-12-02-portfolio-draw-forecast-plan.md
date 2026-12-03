@@ -1,8 +1,25 @@
 # Portfolio Draw Forecast — Implementation Plan
 
-Status: approved (plan only; nothing implemented. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12)
+Status: approved (in progress; see Status of phases. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12)
 
 Last verified: 2026-12-02
+
+## Status of phases
+
+As of 2026-12-02. "Done" means committed, not necessarily merged.
+
+| Phase | State | Where |
+| --- | --- | --- |
+| 0 Spike | Done, merged | `main` (design §5.1, pull request 561) |
+| 1 Switch and dependencies | Done, merged | `main` (pull request 561) |
+| 2 Lot-sale recording | Partly done, merged | `main` (pull requests 560 and 561). **Not done:** `report_compute` does not set `_record_lot_sales`, and the engine's `_lot_sale_events` are not added to the saved event log |
+| 3 Pure forecast core | Done, merged | `main` (pull request 561) |
+| 4 Service and route | Done, not merged | `claude/draw-forecast-service-5227a5`. Several rule inputs are not yet supplied (`FINANCIAL_METHODS.md` §7.3) |
+| 5 Planner page | Pending merge; in progress elsewhere | `claude/draw-forecast-page-2962c1` |
+| 6 Insights card | Done, not merged | `claude/draw-forecast-insights-95bd38` |
+| 7 Documentation | Done, not merged | `claude/draw-forecast-docs-710706`. Recheck the page wording (DESIGN §4.20) once Phase 5 lands |
+
+Do not archive this plan or its design until Phases 2, 5 and 6 are finished and merged.
 
 > **Usage check.** The estimates below are relative, not measured. Check `/usage` at the end of
 > each phase against the rating given. If a phase runs more than about 1.5× its rating, stop
