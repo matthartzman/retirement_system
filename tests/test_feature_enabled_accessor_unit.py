@@ -353,7 +353,7 @@ def test_default_on_matches_legacy_absent_key_behavior(clean_env):
             continue
         assert m.default_on is _legacy({}, key), key
     assert {k for k, m in mc.CATALOG.items() if not m.default_on} == set(FLAG_KEYS) | ROWLESS_DEFAULT_OFF
-    assert ROWLESS_DEFAULT_OFF == {"rental_property_income"}
+    assert ROWLESS_DEFAULT_OFF == {"rental_property_income", "owner_draw_selection"}
 
 
 @pytest.mark.parametrize("key,tier", [

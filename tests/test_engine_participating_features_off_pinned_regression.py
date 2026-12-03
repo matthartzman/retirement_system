@@ -46,6 +46,9 @@ def test_every_engine_participant_is_pinned_here_or_named():
     # existing_life_insurance is pinned in tests/test_life_insurance_death_benefit_functional.py
     # (test_module_off_leaves_projection_unchanged).
     pinned.add("existing_life_insurance")
+    # owner_draw_selection is pinned in tests/test_owner_draw_policy_dependencies_functional.py
+    # (test_switch_off_with_rows_leaves_the_projection_unchanged).
+    pinned.add("owner_draw_selection")
     assert set(mc.engine_participants()) == pinned
 
 
