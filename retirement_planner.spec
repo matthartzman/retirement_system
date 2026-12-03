@@ -128,6 +128,7 @@ hidden_imports = hiddenimports_collected + [
     "src.server.plans_registry_routes",
     "src.server.import_export_routes",
     "src.server.monarch_routes",
+    "src.server.draw_forecast_routes",
     "src.reporting",
     "src.reporting.workbook_builder",
     "src.reporting.dashboard",

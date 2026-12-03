@@ -24,6 +24,7 @@ from . import plans_registry_routes as _plans_registry_routes
 from . import import_export_routes as _import_export_routes
 from . import admin_routes as _admin_routes
 from . import monarch_routes as _monarch_routes
+from . import draw_forecast_routes as _draw_forecast_routes
 
 def create_app():
     """WSGI application factory."""

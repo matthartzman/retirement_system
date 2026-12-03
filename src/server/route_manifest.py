@@ -119,6 +119,9 @@ ROUTE_MODULES = {
         "/api/monarch/upload", "/api/monarch/connector", "/api/monarch/connector/start",
         "/api/monarch/connector/complete", "/api/monarch/connector/sync", "/api/monarch/connector/disconnect",
     ],
+    "draw_forecast": [
+        "/api/draw-forecast",
+    ],
 }
 
 
