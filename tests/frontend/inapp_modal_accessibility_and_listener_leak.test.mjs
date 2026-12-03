@@ -99,6 +99,12 @@ function loadModuleExports(filename) {
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  // The YTD-choice modal builds on modalShell from the in-app modals module; load that first, as the page does.
+  if (filename !== "dashboard_decomp_inapp_modals.js") {
+    const shellSrc = fs.readFileSync(path.join(JS_DIR, "dashboard_decomp_inapp_modals.js"), "utf8")
+      .replace(/^export\s+/gm, "").replace(/^import [^;]*;[ ]*$/gm, "");
+    new vm.Script(shellSrc, { filename: "inapp_modals_preload" }).runInContext(sandbox);
+  }
   try {
     new vm.Script(src, { filename }).runInContext(sandbox);
   } catch (e) {

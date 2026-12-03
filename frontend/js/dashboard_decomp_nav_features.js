@@ -142,8 +142,7 @@ export const FEATURE_HOST = {
   spending_tracker_ytd: ["actual_spending", "section"],
   account_import: ["monarch_reconciliation", "page"],
   account_reconciliation: ["monarch_reconciliation", "sheet"],
-  // Its page lands in a later phase; until the draw_forecast step exists it lists under Analyze. Then point this at the step.
-  draw_forecast: [null, "page", "Analyze"],
+  draw_forecast: ["draw_forecast", "page"],
 };
 
 // Plain-language names for features whose catalog name is internal.

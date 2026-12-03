@@ -1,0 +1,113 @@
+// "Draw Forecast" page (design 8.2): the engine's annual draws laid over a rolling window of months, accounts and lots to sell.
+// Data comes from GET /api/draw-forecast (read-only). The window and cover-month controls save through the plan-rows write
+// path, never the GET route. Helpers esc, api, fmtMoney, csvEscape and downloadBlob are bare globals.
+import { showFailure } from "./dashboard_decomp_save_errors.js";
+// readiness key -> [page that fixes it, button label]
+const DF_FIX = {
+  build: ["reports_and_review", "Open Build & Results"], lot_events: ["reports_and_review", "Open Build & Results"],
+  birth_dates: ["household_people", "Open People"], holdings_lots: ["holdings", "Open Holdings"],
+  targets: ["strategy_optimize", "Open Optimize"], cash: ["cash_accounts", "Open Cash Accounts"],
+  account_import: ["optional_functions", "Open Plan Features"], qcd_giving: ["optional_functions", "Open Plan Features"],
+};
+const DF_LIMITS = {
+  L1: "Flat lot prices: lots are valued at today's price in every year while balances grow, so later-year lot fractions and gains are approximate.",
+  L2: "No drift in later years: asset classes are assumed to grow together after the first year.",
+  L3: "Annual engine: months are a schedule laid over annual results. Monthly returns, sequence risk inside a year and tax timing within a year are not modeled.",
+  L4: "Baseline only: this is not a Monte Carlo band. A bad market year changes the right draws.",
+  L5: "Not advice: it shows what the plan's own rules imply. Trades are your decision, and wash-sale and tax questions belong with a tax advisor.",
+};
+const DF_SETTINGS = { window: ["draw_forecast_window_months", "window_months", "Months to schedule", 6, 36], cover: ["draw_forecast_cover_months", "cover_months", "Months of cash each draw covers", 1, 12] };
+let dfData = null, dfError = "", dfLoading = false, dfAt = 0, dfQuery = {};
+const dfMoney = (v) => (v === null || v === undefined ? "Not available" : fmtMoney(v));
+const dfTable = (head, body) => `<div class="lot-table-wrap"><table class="lot-table"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+const dfRow = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+
+function dfAsset(a) {
+  const lot = a.purchase_date ? ` (lot of ${esc(a.purchase_date)})` : "";
+  const size = a.est_shares ? `, about ${esc(String(a.est_shares))} shares` : a.fraction_of_lot ? `, about ${Math.round(a.fraction_of_lot * 100)}% of the lot` : "";
+  const gain = a.purchase_date && a.est_gain != null ? `, gain ${fmtMoney(a.est_gain)} (${a.long_term ? "long-term" : "short-term"})` : "";
+  return `<li>${esc(a.symbol || a.asset_class || "")}${lot}: ${fmtMoney(a.amount)}${size}${gain}</li>`;
+}
+function dfSell(d) {
+  const list = d.assets || [];
+  if (!list.length) return '<span class="muted">Not available</span>';
+  const names = [...new Set(list.map((a) => a.symbol || a.asset_class))];
+  return `<details><summary>${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? ` and ${names.length - 3} more` : ""}</summary><ul>${list.map(dfAsset).join("")}</ul></details>`;
+}
+export function dfReadinessHtml(r) {
+  const item = (x, kind) => {
+    const fix = DF_FIX[x.key];
+    return `<li data-kind="${kind}">${esc(x.message)}${fix ? ` <button class="btn" type="button" data-step-id="${fix[0]}">${esc(fix[1])}</button>` : ""}</li>`;
+  };
+  const items = (r.missing || []).map((x) => item(x, "error")).concat((r.degraded || []).map((x) => item(x, "state")));
+  return items.length ? `<div class="section-note" data-kind="state"><b>Before you rely on this</b><ul>${items.join("")}</ul></div>` : "";
+}
+export function dfMonthsHtml(months) {
+  const body = months.map((m) => {
+    const need = fmtMoney(m.need);
+    if (!m.draws.length) return dfRow([esc(m.month), need, '<span class="muted">No draw</span>', "", "", "", ""]);
+    return m.draws.map((d, i) => dfRow([i ? "" : esc(m.month), i ? "" : need, esc(d.account), fmtMoney(d.amount), dfSell(d),
+      esc(d.reason) + (d.trigger_reason ? `<br><span class="muted">${esc(d.trigger_reason)}</span>` : ""),
+      (d.flags || []).map((f) => `<b>${esc(f)}</b>`).join("<br>")])).join("");
+  }).join("");
+  return dfTable(["Month", "Cash need", "Account", "Draw", "What to sell", "Why", "Flags"], body);
+}
+export function dfYearsHtml(years) {
+  const accts = [...new Set(years.flatMap((y) => Object.keys(y.by_account)))];
+  const classes = (y) => Object.entries(y.by_asset_class || {}).map(([k, v]) => `${esc(k)} ${fmtMoney(v)}`).join(", ") || '<span class="muted">None</span>';
+  return dfTable(["Year", ...accts, "Tax-advantaged, by asset class", "Realized gain (taxable)", "Basis"], years.map((y) => dfRow([esc(String(y.year)),
+    ...accts.map((a) => fmtMoney(y.by_account[a] || 0)), classes(y), fmtMoney(y.realized_gain), y.estimate ? "Estimate" : "Scheduled"])).join(""));
+}
+export function dfThisYearHtml(c) {
+  const rowsHtml = Object.keys(c.planned || {}).map((a) => dfRow([esc(a), fmtMoney(c.planned[a]),
+    dfMoney(c.withdrawn_ytd && c.withdrawn_ytd[a]), dfMoney(c.remaining && c.remaining[a])])).join("");
+  return dfTable(["Account", "Planned", "Withdrawn so far", "Remaining"], rowsHtml);
+}
+export function dfHtml(d) {
+  if (!d) return `<p class="muted">${dfError ? esc(dfError) : "Loading…"}</p>`;
+  if (d.enabled === false) return `<div class="section-note" data-kind="state"><p>Draw Forecast is off. ${esc(d.enable_path || "")}</p><button class="btn" type="button" data-step-id="optional_functions">Open Plan Features</button></div>`;
+  const ready = d.readiness && d.readiness.ready;
+  const controls = Object.entries(DF_SETTINGS).map(([k, s]) => `<label>${s[2]} <input type="number" min="${s[3]}" max="${s[4]}" value="${esc(String((d.settings || {})[s[1]] ?? ""))}" data-on-change="dfSet('${k}', this.value)"></label>`).join(" ");
+  const sections = ready ? `<h3>Next ${esc(String(d.settings.window_months))} months</h3>${dfMonthsHtml(d.months)}<h3>By year</h3><p class="muted">Years past the monthly window are estimates.</p>${dfYearsHtml(d.years)}<h3>This year so far</h3>${dfThisYearHtml(d.current_year)}` : "";
+  const limits = (d.limitations || []).map((k) => `<li>${esc(DF_LIMITS[k] || k)}</li>`).join("");
+  return `<p>When to draw, from which account and what to sell, laid over the engine's annual plan.</p>${dfReadinessHtml(d.readiness || {})}` +
+    `<div class="table-actions">${controls} <button class="btn" type="button" data-on-click="dfCsv()" ${ready ? "" : "disabled"}>Export CSV</button></div>` +
+    `${Object.keys(dfQuery).length ? '<p class="small" data-kind="state">This plan has no saved Draw Forecast settings yet, so your choice applies for this session only.</p>' : ""}${(d.notices || []).length ? `<ul class="small">${d.notices.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}${sections}<h3>Limits of this forecast</h3><ul>${limits}</ul>`;
+}
+const dfPaint = () => { const el = document.getElementById("dfRoot"); if (el) el.innerHTML = dfHtml(dfData); };
+export async function dfLoad() {
+  if (dfLoading) return;
+  dfLoading = true;
+  try { dfData = await api("/api/draw-forecast?" + new URLSearchParams(dfQuery)); dfError = ""; dfAt = Date.now(); } catch (e) {
+    dfError = "The draw forecast could not be loaded.";
+    showFailure(dfError, "Check that a plan is loaded, then reopen this page.", e);
+  }
+  dfLoading = false;
+  dfPaint();
+}
+export async function dfSet(kind, value) {
+  const [label, key, text, lo, hi] = DF_SETTINGS[kind], n = Number(value);
+  if (!Number.isInteger(n) || n < lo || n > hi) { showFailure(`${text} was not changed.`, `Enter a whole number from ${lo} to ${hi}.`, new Error("Out of range")); dfPaint(); return; }
+  const row = rows.find((r) => r.label === label);
+  if (!row) dfQuery[key] = n; // a plan without the saved setting: the choice applies for this session only
+  else try {
+    await api("/api/config/rows", { method: "POST", body: JSON.stringify({ updates: [{ row_index: row.row_index, value: String(n) }] }) });
+    row.value = String(n); delete dfQuery[key];
+  } catch (e) { showFailure(`${text} was not saved.`, "Try again. Your other plan data is unchanged.", e); }
+  dfLoading = false;
+  await dfLoad();
+}
+export function dfCsv() {
+  const d = dfData, q = (cells) => cells.map(csvEscape).join(",");
+  const out = [q(["Month", "Cash need", "Account", "Draw", "Reason", "What to sell", "Flags"])];
+  d.months.forEach((m) => (m.draws.length ? m.draws : [{ account: "", amount: "", reason: "No draw" }]).forEach((x) => out.push(q([m.month, m.need, x.account,
+    x.amount, x.reason, (x.assets || []).map((a) => `${a.symbol || a.asset_class} ${a.amount}`).join("; "), (x.flags || []).join("; ")]))));
+  out.push("", q(["Year", "Account", "Amount", "Basis"]));
+  d.years.forEach((y) => Object.entries(y.by_account).forEach(([a, v]) => out.push(q([y.year, a, v, y.estimate ? "Estimate" : "Scheduled"]))));
+  downloadBlob("draw_forecast.csv", out.join("\n") + "\n");
+}
+export function renderDrawForecast() {
+  if (dfData === null || Date.now() - dfAt > 30000) setTimeout(dfLoad, 0);
+  return `<div id="dfRoot" class="draw-forecast">${dfHtml(dfData)}</div>`;
+}
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { dfSet, dfCsv });

@@ -3230,6 +3230,18 @@
       "scope": "inside-function"
     },
     {
+      "name": "downloadBlob",
+      "file": "frontend/js/dashboard_decomp_draw_forecast.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_draw_forecast.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "activeStep",
       "file": "frontend/js/dashboard_decomp_estate_insurance.js",
       "kind": "assign",
@@ -4935,6 +4947,12 @@
     },
     {
       "name": "moduleGates",
+      "file": "frontend/js/dashboard_decomp_plan_features.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "moduleStatus",
       "file": "frontend/js/dashboard_decomp_plan_features.js",
       "kind": "read",
       "scope": "inside-function"

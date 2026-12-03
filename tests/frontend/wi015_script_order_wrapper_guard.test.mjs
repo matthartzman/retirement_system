@@ -100,6 +100,7 @@ const FROZEN_SCRIPT_ORDER = [
   "js/dashboard_decomp_sales_1099b.js",
   "js/dashboard_decomp_cash_investment.js",
   "js/dashboard_decomp_year_end.js",
+  "js/dashboard_decomp_draw_forecast.js",
   "js/dashboard_decomp_holdings_tree.js",
   "js/dashboard_decomp_transactions_log.js",
   "js/dashboard_decomp_tax_assumptions.js",
@@ -156,8 +157,8 @@ function definesOrWraps(src, sym) {
   return assign.test(stripped) || define.test(stripped);
 }
 
-test("index.html script list and order are frozen (91 module scripts)", () => {
-  assert.equal(scriptSrcs().length, 91);
+test("index.html script list and order are frozen (92 module scripts)", () => {
+  assert.equal(scriptSrcs().length, 92);
   assert.deepEqual(scriptSrcs(), FROZEN_SCRIPT_ORDER);
 });
 

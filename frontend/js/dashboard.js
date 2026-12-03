@@ -1,4 +1,5 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { renderDrawForecast } from "./dashboard_decomp_draw_forecast.js";
 // v11 other asset display ordering: {'Note Receivable':0,'HSA':1,'DAF':2,'529 Plans':3}
 // YTD Accounts & Sources save to the local database; CSV remains an import/export adapter
 let csrfToken = "";
@@ -124,6 +125,11 @@ const STEPS = [
     id: "reports_and_review",
     group: "Analyze",
     title: "Build & Results",
+  },
+  {
+    id: "draw_forecast",
+    group: "Analyze",
+    title: "Draw Forecast",
   },
   {
     id: "detailed_results",
@@ -2976,6 +2982,7 @@ let renderMain = function() {
     content += renderStrategyWorkbench();
   else if (activeStep === "reports_and_review")
     content += renderReportsAndReview();
+  else if (activeStep === "draw_forecast") content += renderDrawForecast();
   else if (activeStep === "scenarios")
     content += analysisFrame(renderScenarios(), "strategy");
   else if (activeStep === "monte_carlo_options")

@@ -1,5 +1,5 @@
 {
-  "stepCount": 28,
+  "stepCount": 29,
   "steps": [
     {
       "stepId": "account_tax_basis",
@@ -40,6 +40,12 @@
     {
       "stepId": "cash_accounts",
       "heading": "Checking & Savings",
+      "hasContent": true,
+      "errors": 0
+    },
+    {
+      "stepId": "draw_forecast",
+      "heading": "Draw Forecast",
       "hasContent": true,
       "errors": 0
     },
