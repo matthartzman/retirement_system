@@ -1,3 +1,7 @@
+## 2026-12-03 — Phase baselines re-recorded: one more glossary term
+
+**Reason.** Commit 4e731c43 (PR 564) added the "Draw Forecast" glossary term, so the Quality Control sheet's "22. Glossary / All key terms defined" detail moves from `64 terms` to `65 terms`. That one cell, in `tests/fixtures/golden_phase_baseline/demo.json` and `sample_frozen.json`, is the whole change (`golden_compare.py record --reason ...`); no engine figure and no frozen pin moved. Hand check: `len(build_glossary(...))` is one higher after the `src/glossary.py` addition than before it. The golden test is `slow`, so PR CI did not run it and the nightly caught it.
+
 ## 2026-11-28 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
 
 <!-- pin-provenance: terminal_nw=4189206.24 lifetime_tax=830452.61 -->
