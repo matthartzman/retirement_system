@@ -306,12 +306,15 @@ flowchart LR
     IN_household --> OUT_draw_forecast
     IN_planning_levers --> OUT_draw_forecast
     OUT_reserve_requirements --> OUT_draw_forecast
+    OUT_owner_draw_selection["Owner Draw Selection\n(projection)"]
+    IN_household --> OUT_owner_draw_selection
+    IN_assets --> OUT_owner_draw_selection
     OUT_rental_property_income["Rental Properties\n(projection)"]
     OUT_account_import["Third-party transaction and account balance auto-import\n(worksheet)"]
     OUT_planning_workbench["Planning Workbench\n(worksheet)"]
 ```
 
-Input modules: 13. Output modules: 56.
+Input modules: 13. Output modules: 57.
 
 ## 4. Frontend ↔ Server API Surface
 
@@ -783,11 +786,11 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/onedrive_guard.py` | — | — |
 | `src/optimization.py` | `allocation_policy`, `holding_period`, `real_loss_curves`, `stores.ref_getters.cma`, `vectorized_fast_core` | `numpy`, `scipy` |
 | `src/other_asset_tax.py` | — | — |
-| `src/owner_draw_policy.py` | — | — |
+| `src/owner_draw_policy.py` | `module_catalog` | — |
 | `src/parsing/__init__.py` | — | — |
 | `src/parsing/advanced_modules.py` | `data_io` | — |
 | `src/parsing/allocation_optimizer_inputs.py` | `data_io` | — |
-| `src/parsing/client_sections.py` | `core`, `data_io`, `module_catalog`, `plan_datasets`, `portfolio_analytics`, `realized_seed`, `spending_adjustments`, `spending_budget_resolver`, `stores.ref_getters.security_master`, `tax_law` | — |
+| `src/parsing/client_sections.py` | `core`, `data_io`, `module_catalog`, `parsing.withdrawal_order`, `plan_datasets`, `portfolio_analytics`, `realized_seed`, `spending_adjustments`, `spending_budget_resolver`, `stores.ref_getters.security_master`, `tax_law` | — |
 | `src/parsing/daf.py` | `data_io` | — |
 | `src/parsing/estate_planning.py` | `data_io`, `tax_law` | — |
 | `src/parsing/hsa_policy.py` | `csv_exchange`, `data_io`, `plan_datasets` | — |
@@ -796,7 +799,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/parsing/rental_properties.py` | — | — |
 | `src/parsing/roth_conversion_policy.py` | `data_io` | — |
 | `src/parsing/validation.py` | — | — |
-| `src/parsing/withdrawal_order.py` | — | — |
+| `src/parsing/withdrawal_order.py` | `early_distribution`, `module_catalog`, `owner_draw_policy` | — |
 | `src/parsing/withdrawal_policy.py` | `data_io`, `roth_ui_build_guard` | — |
 | `src/permissions.py` | — | — |
 | `src/person_labels.py` | — | — |
@@ -937,8 +940,8 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/projection_stages/withdrawal_cascade_hsa_priority_draws.py` | — | — |
 | `src/projection_stages/withdrawal_cascade_hsa_reimbursement_correction.py` | — | — |
 | `src/projection_stages/withdrawal_cascade_investment_tax.py` | `core`, `engine_kernels`, `taxes` | — |
-| `src/projection_stages/withdrawal_cascade_ira_true_up.py` | `engine_kernels` | — |
-| `src/projection_stages/withdrawal_cascade_taxable_trust.py` | `engine_kernels` | — |
+| `src/projection_stages/withdrawal_cascade_ira_true_up.py` | `engine_kernels`, `owner_draw_policy` | — |
+| `src/projection_stages/withdrawal_cascade_taxable_trust.py` | `engine_kernels`, `owner_draw_policy` | — |
 | `src/projection_stages/working_balance_transfer.py` | `projection_stages.appreciation_divorce_qlac` | — |
 | `src/projection_stages/year_factors.py` | `early_distribution`, `projection_stages.index_paths`, `tax_law` | — |
 | `src/projection_stages/year_state.py` | — | — |

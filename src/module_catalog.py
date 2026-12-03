@@ -1232,6 +1232,19 @@ _OUTPUTS: List[OutputModule] = [
         ),
         engine_participation=False,
     ),
+    # Owner draw selection (design 2026-12-03): which member's account of a tax type the
+    # withdrawal cascade draws. The switch changes the projection itself, not a sheet:
+    # off, or mode pro_rata, the split between accounts is the historical balance-weighted
+    # one. Default off, no CSV row (WP1.3 rule for new features).
+    OutputModule(
+        "owner_draw_selection", "Owner Draw Selection", PROJECTION, MEDIUM,
+        "Choose which member's account of a tax type is drawn first, by a named rule or by "
+        "scoring the rules against the plan.",
+        domain=WHOLE_PLAN, tier=EXPERT,
+        optional=True, csv_row=False, default_on=False,
+        requires_inputs=(_in("household", "dob"), _in("assets")),
+        engine_participation=True,
+    ),
     # ── WP12.2: Rental Properties (design 2026-10-05 §5). ──
     # The projection reads c['rental_properties'] only while this is on
     # (src/projection_stages/rental_property.py). The Rental Properties page

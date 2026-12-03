@@ -424,7 +424,8 @@ def apply_investment_tax_cascade(
     for _tax_iter in range(max_tax_iters):
         if gap <= 1e-6:
             break
-        add_res = _legacy_pe.withdraw_taxable_trust(c, bal, year, gap, spend)
+        add_res = _legacy_pe.withdraw_taxable_trust(
+            c, bal, year, gap, spend, rank=(row.get('_owner_draw_rank') or {}).get('taxable'))
         add_wd = float(add_res.get('amount', 0.0) or 0.0)
         if add_wd <= 1e-6:
             break

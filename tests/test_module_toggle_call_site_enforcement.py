@@ -271,6 +271,16 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "general liability loop only while Rental Properties is on; off, the "
         "link is ignored and the liability behaves as before.",
     ),
+    ("src/owner_draw_policy.py", "draw_rank", "owner_draw_selection"): (
+        ENGINE, None, (),
+        "Owner draw selection: off, no policy rank is built and every draw splits "
+        "pro rata across the accounts of its tax type, exactly as before.",
+    ),
+    ("src/parsing/withdrawal_order.py", "parse_owner_draw_selection", "owner_draw_selection"): (
+        ENGINE, None, (),
+        "Owner draw selection: off, parse_client ignores the saved Owner Selection rows "
+        "(mode reads pro_rata) and says so; the rows are kept.",
+    ),
     ("src/housing/rent_out.py", "rent_out_plan", "rental_property_income"): (
         ENGINE, None, (),
         "WP12.8: Rental Properties. Off, no rent_out plan is built, so the "

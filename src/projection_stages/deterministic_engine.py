@@ -1137,6 +1137,7 @@ def _step_pretax_and_taxable_draws(run, st, yf, tx):
     # ── Priority 4: Taxable/trust withdrawal (design doc Stage 10, sub-stage #5) ──
     _taxable_trust = _apply_taxable_trust_withdrawal(
         c, bal, row, year=year, gap=tx.gap, spend=yf.spend, emit=emit,
+        basis_free=st.basis_free_balances,
     )
     tx.gap = _taxable_trust.gap
     yf.trust_wd = _taxable_trust.trust_wd

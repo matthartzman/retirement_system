@@ -559,7 +559,19 @@ first, equal numbers share pro rata, accounts with no number are drawn last, and
 short tier spills into the next, so the total never changes. It applies to the
 pre-tax, taxable, Roth and HSA draws and orders automatic Roth conversion sources
 among pre-tax accounts; RMD amounts stay per member and proportional. It does not
-choose where deposits land (`core.accounts` keeps registry order). Design:
+choose where deposits land (`core.accounts` keeps registry order).
+
+With the optional `owner_draw_selection` module on and mode `rules` (Plan Data
+`[Withdrawal Policy][Owner Selection][mode|pre_tax_policy|taxable_policy]`),
+`owner_draw_policy.draw_rank` turns a named policy into the same `rank` once per year and
+tax type (`year_rank`, cached in `row['_owner_draw_rank']`, so every tax top-up pass of
+the year uses it). Pre-tax: `member_1_first`, `member_2_first`, `rmd_pressure` (members
+under 59 1/2 without an exception last, then the earlier RMD start year). Taxable:
+`member_1_first`, `member_2_first`, `low_gain_first` (lowest realized gain per dollar of a
+non-mutating lot preview, basis-free dollars counting as no gain; needs lots). Default
+and off state are `pro_rata`; a user account priority beats a policy for its tax type.
+Unknown values, a single-member household, and a missing lot basis fall back to
+`pro_rata` with a build notice. Design:
 `documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
 
 `src/projection_stages/deterministic_engine.py::run_deterministic_

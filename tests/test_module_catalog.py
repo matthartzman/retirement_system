@@ -277,7 +277,9 @@ def test_engine_participants_are_the_modules_the_engine_reads():
         # WP12.2: the engine reads c['rental_properties'] only while on.
         "rental_property_income",
         # W4-04 (FIN-005): in-force death benefits are paid in the projection.
-        "existing_life_insurance"}
+        "existing_life_insurance",
+        # Owner draw selection: the policy changes which account the cascade draws.
+        "owner_draw_selection"}
 
 
 def test_engine_participation_defaults_off():
