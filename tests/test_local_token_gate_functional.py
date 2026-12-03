@@ -16,6 +16,7 @@ from admin_app import main as admin_main
 from financial_trends_reporter import main as insights_main
 from financial_trends_reporter.listeners import ListenerApp
 from financial_trends_reporter.sessions import SessionTable
+from src import active_plan
 from src.http_runtime import local_token_gate as gate_mod
 from src.http_runtime.server import LocalHTTPServer
 from src.http_runtime.wsgi_facade import HeaderMap, LocalRequest
@@ -229,6 +230,9 @@ def test_insights_main_serves_a_gated_owner_listener_and_writes_the_token_file(m
     monkeypatch.setattr(insights_main, "check_funnel_target", lambda port: None)
     monkeypatch.setattr(insights_main, "_port_in_use", lambda host, port: False)
     monkeypatch.setattr(insights_main, "sync_from_app", lambda *a, **k: None)
+    # main() sets a process-wide "never resolve the demo plan" switch; monkeypatch puts it back, or
+    # every later test on this worker reads the user's plan while the demo is active.
+    monkeypatch.setattr(active_plan, "_NEVER_DEMO", active_plan._NEVER_DEMO)
     (tmp_path / "input").mkdir()
     assert insights_main.main(["--retirement-system-dir", str(tmp_path), "--no-open", "--no-remote", "--port", "5999"]) == 0
     listener = served[0]
