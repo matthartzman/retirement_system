@@ -485,6 +485,9 @@ class LotEngine:
             consumed.append((lot.symbol, give_mv, max(0.0, give_mv - give_basis)))
         return gifted, gain_avoided, consumed
 
+    def _has_lots(self, account):
+        return bool(self.use_lots and self.lots.get(account, {}))
+
     def gain_on_withdrawal(self, account, amount, current_year=None, mutate=True):
         """
         Compute realized gain for a withdrawal of $amount from account.
@@ -492,13 +495,21 @@ class LotEngine:
         Returns (gain_amount, lots_consumed). Set mutate=False for preview.
         When current_year is supplied, long-term lots are preferred over
         short-term lots for equal selection methods to avoid ordinary-rate gains.
+        Thin wrapper over ``gain_on_withdrawal_detail``.
         """
-        if not self.use_lots:
+        if not self._has_lots(account):
             return amount * self.fallback, []
+        recs = self.gain_on_withdrawal_detail(account, amount, current_year=current_year, mutate=mutate)
+        return sum(r['gain'] for r in recs), [(r['symbol'], r['amount'], r['gain']) for r in recs]
 
+    def gain_on_withdrawal_detail(self, account, amount, current_year=None, mutate=True):
+        """Same lot selection as ``gain_on_withdrawal``, returning one record per lot touched:
+        ``{symbol, purchase_date, amount, basis, gain, long_term}``. Returns ``[]`` when lots
+        are not in use or the account has none (the caller applies the flat-fraction fallback).
+        ``mutate=False`` is a side-effect-free preview."""
+        if not self._has_lots(account):
+            return []
         acct_lots = self.lots.get(account, {})
-        if not acct_lots:
-            return amount * self.fallback, []
 
         # Flatten all lots for this account, sorted by method
         all_lots = []
@@ -516,9 +527,7 @@ class LotEngine:
             all_lots.sort(key=lambda x: (not self.is_long_term(x[0], current_year), x[0].purchase_date))
 
         remaining = amount
-        total_gain = 0
-        consumed = []
-
+        records = []
         for lot, price in all_lots:
             if remaining <= 0:
                 break
@@ -527,16 +536,16 @@ class LotEngine:
             sell_fraction = sell_mv / mv if mv > 0 else 0
             sell_basis = lot.cost_basis * sell_fraction
             gain = max(0, sell_mv - sell_basis)
-            total_gain += gain
-
+            records.append({
+                'symbol': lot.symbol, 'purchase_date': lot.purchase_date, 'amount': sell_mv,
+                'basis': sell_basis, 'gain': gain, 'long_term': self.is_long_term(lot, current_year),
+            })
             # Reduce lot only for actual sales. Preview calls are side-effect free.
             if mutate:
                 lot.qty *= (1 - sell_fraction)
                 lot.cost_basis *= (1 - sell_fraction)
             remaining -= sell_mv
-            consumed.append((lot.symbol, sell_mv, gain))
-
-        return total_gain, consumed
+        return records
 
 
 # ── Validation framework ─────────────────────────────────────────────────────
@@ -639,6 +648,7 @@ def _tax_law_dataset():
 
 EvIncome     = namedtuple('EvIncome',     ['year','source','gross','note'])
 EvWithdraw   = namedtuple('EvWithdraw',   ['year','priority','acct','amount','reason'])
+EvLotSale    = namedtuple('EvLotSale',    ['year','acct','symbol','purchase_date','amount','basis','gain','long_term','reason'])
 EvSpend      = namedtuple('EvSpend',      ['year','category','amount'])
 EvTax        = namedtuple('EvTax',        ['year','kind','amount','rate'])
 EvTransfer   = namedtuple('EvTransfer',   ['year','from_acct','to_acct','amount','reason'])
@@ -1695,6 +1705,7 @@ __all__ = [
     "EvTransfer",
     "EvWarning",
     "EvWithdraw",
+    "EvLotSale",
     "FEDERAL_BRACKETS_BASE_YEAR",
     "FEDERAL_BRACKETS_MFJ",
     "FEDERAL_BRACKETS_SINGLE",

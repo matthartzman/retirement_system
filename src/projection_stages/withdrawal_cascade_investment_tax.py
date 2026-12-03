@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, NamedTuple
 
-from ..engine_kernels import EvTax, EvWithdraw
+from ..engine_kernels import EvLotSale, EvTax, EvWithdraw
 from .. import engine_kernels as _legacy_pe
 from .. import tax_kernel as _tk
 from .. import tlh as _tlh
@@ -111,6 +111,7 @@ def _apply_tax_loss_harvesting(
     bal: dict[str, float],
     row: dict[str, Any],
     year: int,
+    emit: Callable[[Any], None] | None = None,
 ) -> tuple[float, float]:
     """Tax-loss harvesting, "apply" mode only. Loops over harvest-lot
     candidates (not years), realizing each qualifying loss and resetting
@@ -138,6 +139,9 @@ def _apply_tax_loss_harvesting(
             harvested_loss += _cand['loss']
             _cost = _cand['market_value'] * _tlh_bps
             tlh_txn_cost += _cost
+            if emit is not None and c.get('_record_lot_sales'):
+                emit(EvLotSale(year, _cand['account'], _cand['symbol'], _lot.purchase_date, _cand['market_value'],
+                               _cand['basis'], -_cand['loss'], bool(_cand['long_term']), 'tlh'))
             _lot.cost_basis = _cand['market_value']
             _lot.purchase_date = f'{year}-01-01'
             _acct = _cand['account']
@@ -154,6 +158,7 @@ def _apply_gain_harvesting(
     year: int,
     taxable_inc: float,
     bracket_factor_fn: Callable[[int], float],
+    emit: Callable[[Any], None] | None = None,
 ) -> tuple[float, float]:
     """0%-bracket gain harvesting, "apply" mode only. Symmetric counterpart
     to ``_apply_tax_loss_harvesting`` above (system review 2026-07-21, P2):
@@ -188,6 +193,9 @@ def _apply_gain_harvesting(
             gain_harvest_realized += _cand['gain']
             _cost = _cand['market_value'] * _gh_bps
             gain_harvest_txn_cost += _cost
+            if emit is not None and c.get('_record_lot_sales'):
+                emit(EvLotSale(year, _cand['account'], _cand['symbol'], _lot.purchase_date, _cand['market_value'],
+                               _cand['basis'], _cand['gain'], True, 'gain_harvest'))
             _lot.cost_basis = _cand['market_value']
             _lot.purchase_date = f'{year}-01-01'
             _acct = _cand['account']
@@ -202,6 +210,7 @@ def _realize_taxable_gain(
     bal_basis_free: dict[str, float],
     year: int,
     draws_by_account: dict[str, float],
+    emit: Callable[[Any], None] | None = None,
 ) -> float:
     """Consumes basis-free dollars first, then computes the taxable gain on
     the remainder via the lot engine (or the flat ``trust_gain_fraction``
@@ -220,8 +229,16 @@ def _realize_taxable_gain(
         acct_taxable_draw = max(0.0, _draw - bf)
         taxable_draw += acct_taxable_draw
         if acct_taxable_draw > 0 and lot_engine and getattr(lot_engine, 'use_lots', False):
-            g, _ = lot_engine.gain_on_withdrawal(_aid, acct_taxable_draw, current_year=year, mutate=True)
-            gain += g
+            # Mutating pass only: a preview (mutate=False) never records a sale.
+            recs = lot_engine.gain_on_withdrawal_detail(_aid, acct_taxable_draw, current_year=year, mutate=True)
+            if lot_engine._has_lots(_aid):
+                gain += sum(r['gain'] for r in recs)
+                if emit is not None and c.get('_record_lot_sales'):
+                    for r in recs:
+                        emit(EvLotSale(year, _aid, r['symbol'], r['purchase_date'], r['amount'], r['basis'],
+                                       r['gain'], r['long_term'], 'withdrawal'))
+            else:
+                gain += acct_taxable_draw * lot_engine.fallback
     if taxable_draw > 0 and not (lot_engine and getattr(lot_engine, 'use_lots', False)):
         gain = taxable_draw * c.get('trust_gain_fraction', 0.50)
     return gain
@@ -363,13 +380,13 @@ def apply_investment_tax_cascade(
     investment_tax_funded_by_taxable = 0.0
 
     # ── Tax-loss harvesting (apply mode) ────────────────────────────────
-    harvested_loss, _tlh_txn_cost = _apply_tax_loss_harvesting(c, bal, row, year)
+    harvested_loss, _tlh_txn_cost = _apply_tax_loss_harvesting(c, bal, row, year, emit)
     # Loss pool available to offset gains this year: prior-year carryforward
     # plus anything harvested this year.
     available_losses = cap_loss_carryforward + harvested_loss
 
     # ── 0%-bracket gain harvesting (apply mode) ──────────────────────────
-    _apply_gain_harvesting(c, bal, row, year, taxable_inc, bracket_factor_fn)
+    _apply_gain_harvesting(c, bal, row, year, taxable_inc, bracket_factor_fn, emit)
 
     base_nii_without_ltcg = (note_int_yr + portfolio_ordinary + portfolio_qualified +
                              row.get('_niit_ws_taxable', 0) +
@@ -399,7 +416,7 @@ def apply_investment_tax_cascade(
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
     if trust_wd > 0:
-        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, trust_by_account)
+        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, trust_by_account, emit)
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 
@@ -424,7 +441,7 @@ def apply_investment_tax_cascade(
         gap = add_res['new_gap']
         if add_wd > 0:
             emit(EvWithdraw(year, 4, 'Taxable', add_wd, 'investment tax fixed-point'))
-        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, add_by_account)
+        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, add_by_account, emit)
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 
