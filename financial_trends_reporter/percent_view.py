@@ -6,6 +6,7 @@ count is only cosmetic, so when unsure a key stays off the list.
 """
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -162,6 +163,27 @@ def percent_body(route: str, payload: Any, k: float) -> Any:
     if isinstance(scaled, dict):
         scaled["money_view"] = dict(PERCENT_MARK)
     return scaled
+
+
+def only_oversized_ratios(raw: Any, scaled: Any, k: float) -> bool:
+    """Whether every number ``find_money_leaks`` flags in ``scaled`` is the number at the same place in ``raw``
+    divided by ``k``: a value over 50 times net worth, not an unscaled one. Flagged text or a number with nothing
+    behind it answers False. Either way ``scaled`` must not leave; this only says whether the cause is size."""
+
+    def walk(before: Any, after: Any, key: str | None) -> bool:
+        if isinstance(after, dict):
+            old = before if isinstance(before, dict) else {}
+            return all(walk(old.get(name), value, name) for name, value in after.items())
+        if isinstance(after, list):
+            old = before if isinstance(before, list) and len(before) == len(after) else [None] * len(after)
+            return all(walk(b, a, key) for b, a in zip(old, after))
+        if not find_money_leaks({key: after}):
+            return True
+        if not isinstance(after, (int, float)) or isinstance(before, bool) or not isinstance(before, (int, float)):
+            return False
+        return k != 1 and math.isclose(after * k, before, rel_tol=1e-9)
+
+    return walk(raw, scaled, None)
 
 
 def find_money_leaks(obj: Any, threshold: float = 50.0) -> list[str]:

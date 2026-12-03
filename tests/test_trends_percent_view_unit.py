@@ -118,3 +118,14 @@ def test_find_money_leaks():
     assert find_money_leaks({"total": 0.4, "days": 400}) == []
     assert find_money_leaks({"total": 1234.0}) == ["total"]
     assert find_money_leaks({"rows": [{"v": 60}], "note": "owes $5", "flag": True}) == ["rows[0].v", "note"]
+
+
+def test_only_oversized_ratios():
+    from financial_trends_reporter.percent_view import only_oversized_ratios, percent_body
+
+    raw = {"year": 2027, "rows": [{"TOTAL NW": 5_000_000.0, "Cash": 10.0}], "note": "owes $5"}
+    good = percent_body("/api/projections", raw, 50_000.0)
+    assert only_oversized_ratios(raw, good, 50_000.0)                       # 100 times net worth, correctly divided
+    assert not only_oversized_ratios(raw, raw, 50_000.0)                    # never divided
+    assert not only_oversized_ratios(raw, {**good, "note": "owes $5"}, 50_000.0)  # dollar text survived
+    assert not only_oversized_ratios(raw, {**good, "extra": 900.0}, 50_000.0)     # no dollar figure behind it
