@@ -90,6 +90,8 @@ def test_module_taxonomy_serves_the_soft_dependency_relation_in_both_directions(
         ("charts_dashboard", "Charts", "the fan chart"),
         ("planning_levers_echo", "Planning Levers",
          "the Monte Carlo success figure in the model anchor"),
+        ("owner_draw_selection", "Owner Draw Selection",
+         "the feasibility check on the chosen owner policy; the choice is labelled unchecked"),
     ]
 
     # A module nothing degrades without says so explicitly rather than being absent.

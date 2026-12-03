@@ -2444,6 +2444,66 @@
    {
     "$tuple": [
      "Withdrawal Policy",
+     "Owner Selection",
+     "mode"
+    ]
+   },
+   {
+    "section": "Withdrawal Policy",
+    "subsection": "Owner Selection",
+    "label": "mode",
+    "type": "text",
+    "required": "FALSE",
+    "default": "pro_rata",
+    "min": "",
+    "max": "",
+    "description": "Which member's account of a tax type is drawn: pro_rata (proportional), rules (the named policies below) or optimize (the build picks)"
+   }
+  ],
+  [
+   {
+    "$tuple": [
+     "Withdrawal Policy",
+     "Owner Selection",
+     "pre_tax_policy"
+    ]
+   },
+   {
+    "section": "Withdrawal Policy",
+    "subsection": "Owner Selection",
+    "label": "pre_tax_policy",
+    "type": "text",
+    "required": "FALSE",
+    "default": "pro_rata",
+    "min": "",
+    "max": "",
+    "description": "Pre-tax draw policy: pro_rata, member_1_first,member_2_first or rmd_pressure"
+   }
+  ],
+  [
+   {
+    "$tuple": [
+     "Withdrawal Policy",
+     "Owner Selection",
+     "taxable_policy"
+    ]
+   },
+   {
+    "section": "Withdrawal Policy",
+    "subsection": "Owner Selection",
+    "label": "taxable_policy",
+    "type": "text",
+    "required": "FALSE",
+    "default": "pro_rata",
+    "min": "",
+    "max": "",
+    "description": "Taxable draw policy: pro_rata, member_1_first,member_2_first or low_gain_first"
+   }
+  ],
+  [
+   {
+    "$tuple": [
+     "Withdrawal Policy",
      "Draw Forecast",
      "draw_forecast_window_months"
     ]

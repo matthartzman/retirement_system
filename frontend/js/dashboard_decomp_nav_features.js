@@ -120,6 +120,7 @@ export const FEATURE_HOST = {
   social_security_timing: ["strategy_optimize", "section"],
   retirement_strategy: ["strategy_optimize", "section"],
   hsa_drawdown: ["strategy_optimize", "section"],
+  owner_draw_selection: ["strategy_optimize", "section"],
   tax_loss_harvesting: ["strategy_optimize", "section"],
   gain_harvesting: ["strategy_optimize", "section"],
   asset_location: ["strategy_optimize", "section"],
