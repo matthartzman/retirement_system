@@ -25,7 +25,7 @@ def test_no_user_facing_string_names_the_dead_reference_data_path():
             code = line.split("#", 1)[0] if rel.endswith(".py") else line
             if "reference_data/state_tax.csv" in code and not line.lstrip().startswith(("#", "//")):
                 # docstring prose (not a message) is allowed in core.py's supported_states()
-                assert rel == "src/core.py" and 950 < n < 965, f"{rel}:{n}: {line.strip()[:100]}"
+                assert rel == "src/core.py" and 960 < n < 980, f"{rel}:{n}: {line.strip()[:100]}"
 
 
 def test_s_corp_comparison_does_not_claim_a_qbi_basis_or_a_surcharge_the_engine_lacks():

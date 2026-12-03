@@ -112,3 +112,89 @@ def test_account_setup_normalizes_the_column_for_investment_rows_only():
     blank = ytd_tracking.normalize_account_setup({"Account": "IRA2", "Role": "Investment"})
     assert inv["Prior Year End Cash"] == ytd_tracking.normalize_money("5000")
     assert other["Prior Year End Cash"] == "" and blank["Prior Year End Cash"] == ""
+
+
+# ---- non-YTD scopes: Cash Start estimated from Monarch balances (Monarch total on the start day less holdings) ----
+
+START = date(2026, 6, 30)   # a Time scope that starts mid-year: no Planner figure applies
+SPAN = (TODAY - START).days
+
+
+def _args(lots, sales=None, history=None, prices=None):
+    return dict(lots=lots, quotes={}, baseline={"baseline_date": START.isoformat(), "prices": prices or {}, "missing": []},
+                security_master={}, accounts=[], flows_daily={}, monarch={}, tax_rates={}, today=TODAY, sales=sales or [],
+                balance_history=history)
+
+
+CASH_LOT = {"account": "Member_1_IRA", "symbol": "CASH", "shares": "2200", "purchase_date": "2026-11-04", "purchase_price": "1"}
+VTI_LOT = {"account": "Member_1_IRA", "symbol": "VTI", "shares": "10", "purchase_date": "2024-01-02", "purchase_price": "200"}
+HIST = {"Member_1_IRA": {"IRA at Fidelity": [("2026-06-29", 9000.0), ("2026-06-30", 10000.0), ("2026-07-01", 99999.0)]}}
+
+
+def _cash_rows(liquid):
+    return [p for p in liquid["positions"] if p["symbol"] == "CASH"]
+
+
+def test_non_ytd_start_is_the_monarch_balance_less_holdings_and_gain_is_unchanged():
+    args = _args([CASH_LOT, VTI_LOT], prices={"VTI": {"price": 300.0}})
+    plain = ls.compute(**args | {"balance_history": None})["liquid"]
+    est = ls.compute(**(args | {"balance_history": HIST}))["liquid"]
+    cash = _cash_rows(est)
+    assert sum(p["start"] for p in cash) == 10000.0 - 10 * 300.0   # the 6/30 balance, not 7/1's, less VTI's 3,000
+    assert sum(p["start_estimate"] for p in cash) == 7000.0
+    assert est["start_cash_estimate"] == {"total": 7000.0, "accounts": 1}
+    assert est["market_gain"] == plain["market_gain"] and est["start"] == plain["start"] + 7000.0
+    assert plain["start_cash_estimate"] is None
+
+
+def test_a_sale_in_the_window_counts_the_sold_lot_as_held_at_the_start():
+    sale = {"account": "Member_1_IRA", "symbol": "SPY", "shares": 5, "proceeds": 3000.0, "basis": 2000.0,
+            "sale_date": "2026-09-15", "purchase_date": "2024-01-02", "sale_id": 1}
+    args = _args([CASH_LOT], sales=[sale], history=HIST, prices={"SPY": {"price": 400.0}})
+    est = ls.compute(**args)["liquid"]
+    plain = ls.compute(**(args | {"balance_history": None}))["liquid"]
+    # SPY was worth 5 x 400 = 2,000 on the start day, so the cash then was 10,000 - 2,000.
+    assert sum(p["start_estimate"] for p in _cash_rows(est)) == 8000.0
+    assert est["market_gain"] == plain["market_gain"]
+
+
+def test_an_unmapped_account_keeps_a_zero_cash_start():
+    """No Monarch account is mapped to the lots' account (the history holds only mapped ones): Start stays $0."""
+    est = ls.compute(**_args([CASH_LOT], history={}))["liquid"]
+    assert est["start_cash_estimate"] is None
+    assert [p["start"] for p in _cash_rows(est)] == [0.0]
+    other = ls.compute(**_args([CASH_LOT], history={"Member_2_IRA": {"x": [("2026-06-30", 500.0)]}}))["liquid"]
+    assert sorted((p["account"], p["start"]) for p in _cash_rows(other)) == [("Member_1_IRA", 0.0), ("Member_2_IRA", 500.0)]
+
+
+def test_no_balance_on_or_before_the_start_day_keeps_a_zero_cash_start():
+    late = {"Member_1_IRA": {"IRA at Fidelity": [("2026-07-01", 10000.0)]}}
+    est = ls.compute(**_args([CASH_LOT], history=late))["liquid"]
+    assert est["start_cash_estimate"] is None and [p["start"] for p in _cash_rows(est)] == [0.0]
+    two = {"Member_1_IRA": {"a": [("2026-06-30", 100.0)], "b": [("2026-07-01", 100.0)]}}   # one mapped account too new
+    assert ls.derived_start_cash(two, [], START) == {}
+
+
+def test_holdings_worth_more_than_the_balance_never_make_cash_negative():
+    history = {"Member_1_IRA": {"a": [("2026-06-30", 1000.0)]}}
+    rows = [{"account": "Member_1_IRA", "symbol": "VTI", "start": 5000.0}]
+    assert ls.derived_start_cash(history, rows, START) == {}
+
+
+def test_several_monarch_accounts_for_one_holdings_account_are_summed():
+    history = {"Member_1_IRA": {"a": [("2026-06-01", 100.0), ("2026-06-29", 400.0)], "b": [("2026-06-30", 50.0)]}}
+    assert ls.derived_start_cash(history, [], START) == {"Member_1_IRA": 450.0}
+
+
+def test_a_cash_lot_already_carrying_a_start_is_not_counted_twice():
+    history = {"Member_1_IRA": {"a": [("2026-06-30", 1000.0)]}}
+    assert ls.derived_start_cash(history, [], START, {"Member_1_IRA": 1000.0}) == {}
+    assert ls.derived_start_cash(history, [], START, {"Member_1_IRA": 400.0}) == {"Member_1_IRA": 600.0}
+
+
+def test_a_year_to_date_scope_keeps_the_planner_figure_and_makes_no_estimate():
+    args = dict(lots=[CASH_LOT], quotes={}, baseline={"baseline_date": BASE.isoformat(), "prices": {}, "missing": []},
+                security_master={}, accounts=[], flows_daily={}, monarch={}, tax_rates={}, today=TODAY,
+                balance_history=HIST)
+    out = ls.compute(**args, start_cash={"Member_1_IRA": 5000.0})["liquid"]
+    assert out["start_cash_estimate"] is None and out["start"] == 5000.0

@@ -298,11 +298,26 @@ class YtdService:
         self.ctx.audit("ytd_account_setup_saved", {"accounts": len(accounts)})
         return {"success": True, "accounts": self.ytd.read_account_setup(self.input_root()), "summary": self.ytd.ytd_summary(self.input_root())}
 
+    def _holdings_cash(self) -> dict[str, float]:
+        """{holdings account: its CASH lots' balance now}, for accounts that hold a cash lot. Empty when the holdings
+        cannot be read."""
+        try:
+            from ..active_plan import dataset_rows_for_input_dir
+            rows = dataset_rows_for_input_dir(self.input_root(), "holdings")
+        except Exception:  # noqa: BLE001 - no plan yet: nothing to carry, so the figure is cleared
+            return {}
+        out: dict[str, float] = {}
+        for r in rows:
+            if str(r.get("symbol") or "").strip().upper().startswith("CASH"):
+                out[str(r.get("account") or "").strip()] = out.get(str(r.get("account") or "").strip(), 0.0) + self.ytd.parse_money(r.get("shares"))
+        return out
+
     def roll_forward_account_setup(self) -> dict[str, Any]:
         """Start a new tracking year: copy each growth-tracked account's current
         value into 'Prior Year End Balance' and set 'Prior Year End Date' to
         12/31 of last year, so YTD growth tracking (and the current-year
-        projection blend) starts fresh for the new calendar year."""
+        projection blend) starts fresh for the new calendar year. An Investment
+        row's 'Prior Year End Cash' is rolled with it (see ``_holdings_cash``)."""
         from datetime import date
         today = date.today()
         prior_year_end = date(today.year - 1, 12, 31)
@@ -310,6 +325,7 @@ class YtdService:
         growth_rows = (summary.get("investment_balance") or {}).get("account_growth_rows") or []
         current_values = {str(row.get("account") or ""): row.get("current_value") for row in growth_rows}
         rows = self.ytd.read_account_setup(self.input_root())
+        cash_now = self._holdings_cash()
         updated = 0
         for row in rows:
             acct = str(row.get("Account") or "").strip()
@@ -321,6 +337,11 @@ class YtdService:
                 continue
             row["Prior Year End Balance"] = f"{float(current):.2f}"
             row["Prior Year End Date"] = prior_year_end.isoformat()
+            if role == "Investment":
+                # Last year's Prior Year End Cash would feed the Insights Snapshot's new year-to-date Cash Start, so it
+                # is replaced with the holdings' cash now, or cleared (blank = unknown) when there is none to read.
+                mapped = str(row.get("Mapped Investment Account") or "").strip()
+                row["Prior Year End Cash"] = f"{cash_now[mapped]:.2f}" if mapped in cash_now else ""
             updated += 1
         self.ytd.write_account_setup(self.input_root(), rows)
         self.ctx.audit("ytd_account_setup_rolled_forward", {"accounts_updated": updated, "prior_year_end": prior_year_end.isoformat()})
