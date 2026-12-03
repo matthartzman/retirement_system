@@ -27,6 +27,7 @@ from .core import (  # W1-02: explicit names (replaces a wildcard import); incl.
     EvTransfer,
     EvWarning,
     EvWithdraw,
+    EvLotSale,
     FEDERAL_BRACKETS_BASE_YEAR,
     FEDERAL_BRACKETS_MFJ,
     IRMAA_TIERS_BASE_YEAR,

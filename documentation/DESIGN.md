@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-11-30. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
+Last verified: 2026-12-02. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
 Audience: maintainers and AI assistants. Household users start with the root `README.md`; contributors with
 `documentation/CONTRIBUTING.md`; the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`.
 
@@ -1332,7 +1332,12 @@ Returns are net of new money (Modified Dietz over the lots):
 - lots held at 12/31 start at that day's close;
 - lots bought since count as new money from their purchase date;
 - reinvested dividends count as gain;
-- gains on positions sold during the year are not included.
+- gains on positions sold during the year are not included;
+- Cash Start: for year to date it is the Planner's Prior Year End Cash (Accounts & Sources, set by Start
+  tracking on the Year-End Transition page). For any other Time scope it is an estimate marked "est.":
+  the mapped Monarch accounts' balance on the start day less the value of the account's other holdings then
+  (sold lots included), floored at $0. Anything missing from the holdings or sales ledger lands in that cash.
+  An account with no mapping or no balance that early keeps Start $0.
 
 The holdings value is checked against the latest Monarch investment balances and flagged
 when more than 1% apart. Non-liquid assets, checking and debt come from the latest Monarch
@@ -1431,7 +1436,8 @@ An ordered new-year checklist: clear overdue reference-constant items, start the
 account tracking, update the personal numbers that changed, and close last year's cash
 reconciliation. Each step shows Done, Open or Not applicable from the plan's data and links to
 the page that does it. Starting tracking copies each account's current value into the prior
-year-end balance dated 12/31; closing the cash year freezes that year's reported withdrawals and
+year-end balance dated 12/31, and each Investment account's Prior Year End Cash is replaced with the
+holdings' cash then (cleared when there is none), so last year's figure never feeds the new year's Snapshot; closing the cash year freezes that year's reported withdrawals and
 shows "Changed since close" if a late broker file arrives, with Reopen. Nothing closes a year
 automatically, and the page does not change the projection.
 

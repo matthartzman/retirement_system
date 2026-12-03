@@ -89,15 +89,15 @@ function annualized(returnPct, days) {
 // One row's figures from its lots. ``totals`` = {current, gain} of the whole liquid book (for Share and
 // Share of gain); ``days`` since the start date (for Annualized).
 export function aggregate(members, totals, days) {
-  let current = 0, start = 0, newMoney = 0, weighted = 0, day = 0, known = false;
+  let current = 0, start = 0, newMoney = 0, weighted = 0, day = 0, known = false, startEstimate = 0;
   for (const m of members) {
-    current += m.current; start += m.start; newMoney += m.new_money; weighted += m.weighted;
+    current += m.current; start += m.start; newMoney += m.new_money; weighted += m.weighted; startEstimate += m.start_estimate || 0;
     if (m.day !== null && m.day !== undefined) { day += m.day; known = true; }
   }
   const gain = current - start - newMoney;
   const returnPct = ratio(gain, start + weighted);
   return {
-    start, new_money: newMoney, current, share: ratio(current, totals.current),
+    start, start_estimate: startEstimate, new_money: newMoney, current, share: ratio(current, totals.current),
     day: known ? day : null, day_pct: known ? ratio(day, current - day) : null,
     market_gain: gain, return_pct: returnPct, share_of_gain: ratio(gain, totals.gain), annualized_pct: annualized(returnPct, days),
   };
