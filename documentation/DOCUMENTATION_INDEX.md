@@ -41,7 +41,7 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `future/superpowers/plans/2026-08-17-roth-conversion-gap-design.md` | planned (design only; no conversion tax-source or asset-location-aware conversion code exists in `src/`, re-checked 2026-11-11; no merge) |
 | `future/superpowers/plans/2026-11-04-left-nav-redesign-followups.md` | planned |
 | `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-design.md` | approved (owner answers recorded in §12, 2026-12-02; Phase 0 findings in §5.1. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`) |
-| `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-plan.md` | approved (plan only; nothing implemented. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12) |
+| `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-plan.md` | approved (in progress; see Status of phases. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12) |
 
 ## archive/
 
