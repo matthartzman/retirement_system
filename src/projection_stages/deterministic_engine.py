@@ -72,7 +72,7 @@ from .. import core as _ar  # consolidated from account_registry
 from .. import core as _aa  # consolidated from account_access
 from .. import tax_kernel as _tk
 from ..equity_comp import equity_comp_year_events as _equity_comp_year_events
-from ..core import state_for_year
+from ..core import EvLotSale, state_for_year
 from ..core import qlac_premium_limit
 from ..module_catalog import module_enabled
 from . import rental_property as _rental
@@ -1598,4 +1598,7 @@ def run_deterministic_projection_stage(c):
         _step_daf_makeup_and_final_sweep(run, st, yf, tx)
         # AMT/equity-comp true-up, growth and net worth; appends this year's row.
         _step_post_pass(run, st, yf, tx)
+    if c.get('_record_lot_sales'):
+        # Lot-sale events are NOT row keys; they ride on the config for the event log (draw forecast).
+        c['_lot_sale_events'] = [ev._asdict() for ev in event_log if isinstance(ev, EvLotSale)]
     return rows
