@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Callable, NamedTuple
+from typing import Any, Callable, Mapping, NamedTuple
 
 from ..engine_kernels import FEDERAL_BRACKETS_MFJ, marginal_rate
 from .. import engine_kernels as _legacy_pe
 from .. import tax_kernel as _tk
+from ..owner_draw_policy import year_rank as _year_rank
 
 
 def _bracket_caps_and_marginal_rate(
@@ -207,9 +208,10 @@ def apply_priority_3_pretax_elective(
             brk_inf=brk_inf, inflate_brackets_fn=inflate_brackets_fn,
             qualified_dividends=portfolio_qualified,
         )
+        pretax_rank = _year_rank(c, row, 'pre_tax', year, bal, amount=gap)
         pretax_res = _legacy_pe.withdraw_pretax_elective(
             c, bal, gap, agi, taxable_inc, year, filing, top_24_yr, irmaa_thr_yr, marg,
-            spend_floor_base=spend,
+            spend_floor_base=spend, rank=pretax_rank,
         )
         ira_wd = pretax_res['amount']
         h_ira_elective = pretax_res['h_amount']
@@ -233,7 +235,7 @@ def apply_priority_3_pretax_elective(
             fed_tax=fed_tax, state_tax=state_tax,
             h_ira_elective=h_ira_elective, w_ira_elective=w_ira_elective,
             pretax_by_account=pretax_by_account, true_up_iterations=ira_tax_true_up_iterations,
-            respect_tax_caps=True, max_iters=max_ira_tax_iters,
+            respect_tax_caps=True, max_iters=max_ira_tax_iters, rank=pretax_rank,
             baseline_taxable_inc=ira_taxable_inc_orig, baseline_retirement_dist=ira_retirement_dist_orig,
             ss_taxable=ss_taxable, earned_net=earned_net, investment_inc=investment_inc,
             nonqual_ann=nonqual_ann, roth_conv=roth_conv, h_over_65=h_over_65,
@@ -420,9 +422,10 @@ def apply_priority_4b_final_pretax_draw(
             ira_taxable_inc_orig = taxable_inc
         if ira_retirement_dist_orig is None:
             ira_retirement_dist_orig = retirement_dist
+        pretax_rank = _year_rank(c, row, 'pre_tax', year, bal, amount=gap)
         pretax_res2 = _legacy_pe.withdraw_pretax_elective(
             c, bal, gap, agi, taxable_inc, year, filing, top_24_yr, irmaa_thr_yr, marg,
-            respect_tax_caps=False, spend_floor_base=spend,
+            respect_tax_caps=False, spend_floor_base=spend, rank=pretax_rank,
         )
         ira_wd_before_p4b = ira_wd
         ira_wd += pretax_res2['amount']
@@ -447,7 +450,7 @@ def apply_priority_4b_final_pretax_draw(
             fed_tax=fed_tax, state_tax=state_tax,
             h_ira_elective=h_ira_elective, w_ira_elective=w_ira_elective,
             pretax_by_account=pretax_by_account, true_up_iterations=ira_tax_true_up_iterations,
-            respect_tax_caps=False, max_iters=max_ira_tax_iters,
+            respect_tax_caps=False, max_iters=max_ira_tax_iters, rank=pretax_rank,
             baseline_taxable_inc=ira_taxable_inc_orig, baseline_retirement_dist=ira_retirement_dist_orig,
             ss_taxable=ss_taxable, earned_net=earned_net, investment_inc=investment_inc,
             nonqual_ann=nonqual_ann, roth_conv=roth_conv, h_over_65=h_over_65,
@@ -544,6 +547,7 @@ def _run_ira_tax_true_up_loop(
     pretax_by_account: dict,
     true_up_iterations: int,
     respect_tax_caps: bool,
+    rank: Mapping[str, int] | None = None,
     max_iters: int,
     baseline_taxable_inc: float,
     baseline_retirement_dist: float,
@@ -597,7 +601,7 @@ def _run_ira_tax_true_up_loop(
         add_res = _legacy_pe.withdraw_pretax_elective(
             c, bal, gap, agi + ira_wd, taxable_inc + ira_wd, year, filing,
             top_24_yr, irmaa_thr_yr, marg, respect_tax_caps=respect_tax_caps,
-            spend_floor_base=spend,
+            spend_floor_base=spend, rank=rank,
         )
         add_wd = float(add_res.get('amount', 0.0) or 0.0)
         gap = add_res['new_gap']

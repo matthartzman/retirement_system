@@ -1746,6 +1746,10 @@ def parse_harvest_policies_and_lots(data, c, LotEngine, lots_by_account):
         method=lot_method.upper()
     )
 
+    # Owner draw selection (design 2026-12-03): which member's account of a tax type is drawn.
+    from .withdrawal_order import parse_owner_draw_selection
+    parse_owner_draw_selection(data, c)
+
     # Rental Properties (WP12.4): the typed plan tables feed c['rental_properties'] only while
     # the rental_property_income feature is on. Off: nothing is read or set, the stored
     # properties are kept, and the engine sees no rental input.

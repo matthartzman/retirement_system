@@ -121,6 +121,9 @@ Withdrawal Policy,Gain Harvesting,gain_harvest_policy,advanced
 Withdrawal Policy,Gain Harvesting,gain_harvest_min_gain_dollars,advanced
 Withdrawal Policy,Gain Harvesting,gain_harvest_min_gain_pct,advanced
 Withdrawal Policy,Gain Harvesting,gain_harvest_transaction_cost_bps,expert
+Withdrawal Policy,Owner Selection,mode,expert
+Withdrawal Policy,Owner Selection,pre_tax_policy,expert
+Withdrawal Policy,Owner Selection,taxable_policy,expert
 Withdrawal Policy,Draw Forecast,draw_forecast_window_months,advanced
 Withdrawal Policy,Draw Forecast,draw_forecast_cover_months,advanced
 Withdrawal Policy,Roth Conversion,roth_conversion_policy,simple
