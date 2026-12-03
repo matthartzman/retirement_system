@@ -1,6 +1,6 @@
 # Owner Draw Selection — Design
 
-Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 are being built, Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
+Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 built in draft pull requests, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
 
 Last verified: 2026-12-03
 
@@ -256,6 +256,29 @@ optimizer 26 s with 4 candidates (about 6.5 s each, dominated by Monte Carlo and
 
 Budget: fail the phase if `optimize` adds more than 60 s on the sample plan. First cut if needed:
 drop the Roth re-check, then Monte Carlo for the baseline (reuse the Roth sweep's).
+
+### 7.1 Measured (Phase 3, 2026-12-03)
+
+Frozen sample plan, `optimize` mode, this container: one `project()` 0.05 s; the selector 0.18 s
+when it keeps `pro_rata` (7 neutral-return candidates plus baseline, no Monte Carlo) and about 5 s
+when a winner goes through the two 200-path Monte Carlo runs. Far inside the 60 s budget; nothing
+was cut.
+
+Value of the selection on the frozen plan, returns equalized within each tax type (what `optimize`
+scores), change against `pro_rata`:
+
+| Candidate | Ranked gain | After-tax terminal net worth | Outcome |
+| --- | --- | --- | --- |
+| pre-tax `member_1_first` | -63 | -104 | lowers net worth |
+| pre-tax `member_2_first`, `rmd_pressure` | +16 | +27 | below the $5,000 hurdle |
+| taxable `member_1_first` | +1,038 | +1,812 | below the $5,000 hurdle |
+| taxable `member_2_first` | -2,696 | -4,404 | Roth leakage +3,254 |
+| taxable `low_gain_first` | -1,043 | -1,747 | Roth leakage +1,274 |
+
+`optimize` keeps `pro_rata`: the measured value of the selection on this plan is **$0**. With
+real per-account returns (for comparison only) taxable `member_1_first` would gain +6,620 ranked
+and +11,574 net worth, so about 85% of the apparent gain is the return difference between the two
+taxable accounts, as section 3.1 suspected.
 
 ## 8. Golden masters and output compatibility
 

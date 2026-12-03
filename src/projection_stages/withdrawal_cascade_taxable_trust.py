@@ -4,6 +4,7 @@ from typing import Any, Callable, NamedTuple
 
 from ..engine_kernels import EvWithdraw
 from .. import engine_kernels as _legacy_pe
+from ..owner_draw_policy import year_rank as _year_rank
 
 
 class TaxableTrustWithdrawalResult(NamedTuple):
@@ -33,6 +34,7 @@ def apply_taxable_trust_withdrawal(
     gap: float,
     spend: float,
     emit: Callable[[Any], None],
+    basis_free: dict[str, float] | None = None,
 ) -> TaxableTrustWithdrawalResult:
     """Withdrawal Cascade sub-stage #5 (design doc addendum): Priority 4,
     taxable/trust withdrawal (lines ~1318-1332).
@@ -41,7 +43,9 @@ def apply_taxable_trust_withdrawal(
     decomposition.
     """
     # ── Priority 4: Taxable/trust withdrawal ─────────────────────────────
-    trust_res = _legacy_pe.withdraw_taxable_trust(c, bal, year, gap, spend)
+    # One rank for the whole year: the tax top-up draws in the investment-tax stage reuse it.
+    taxable_rank = _year_rank(c, row, 'taxable', year, bal, basis_free=basis_free, amount=gap)
+    trust_res = _legacy_pe.withdraw_taxable_trust(c, bal, year, gap, spend, rank=taxable_rank)
     trust_wd = trust_res['amount']
     ht_wd = trust_res['h_amount']
     wt_wd = trust_res['w_amount']

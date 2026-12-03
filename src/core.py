@@ -218,22 +218,6 @@ def registry(c: Mapping) -> list[dict]:
     return list(c.get('account_registry') or [])
 
 
-def _apply_draw_priority(ids: list[str], priority: Mapping[str, int]) -> list[str]:
-    """Re-sort ``ids`` by a user-set per-account draw priority (#276).
-
-    Accounts with an explicit priority (lower number = drawn first) sort
-    ahead of accounts without one; ties and unprioritized accounts keep their
-    original relative (registry) order -- a stable sort, not a full
-    re-ranking, so an override that only touches a couple of accounts
-    doesn't scramble the rest of the cascade.
-    """
-    def key(item):
-        i, aid = item
-        p = priority.get(aid)
-        return (0, p, i) if p is not None else (1, 0, i)
-    return [aid for _, aid in sorted(enumerate(ids), key=key)]
-
-
 def accounts(c: Mapping, *, owner_idx: int | None = None, tax: str | None = None,
              acct_type: str | None = None, include_cash: bool = True) -> list[str]:
     out: list[str] = []
@@ -247,13 +231,9 @@ def accounts(c: Mapping, *, owner_idx: int | None = None, tax: str | None = None
         if not include_cash and acct.get('tax') == 'cash':
             continue
         out.append(acct['id'])
-    # #276: individual-account-level withdrawal order override. Absent/empty
-    # by default (no CSV, or all rows still at the app's optimized default),
-    # in which case this is a no-op and every existing caller/cascade/golden
-    # test sees byte-identical ordering to before.
-    priority = c.get('account_draw_priority')
-    if priority:
-        out = _apply_draw_priority(out, priority)
+    # Registry order only. The #276 account_draw_priority is a DRAW order and is
+    # applied by engine_kernels.draw_across_accounts; it no longer picks where
+    # contributions and sale proceeds land (owner draw selection, Q2).
     return out
 
 
@@ -302,17 +282,6 @@ def deposit(bal: MutableMapping[str, float], acct_id: str | None, amount: float)
     if acct_id and amount:
         bal[acct_id] = float(bal.get(acct_id, 0.0) or 0.0) + amount
     return amount if acct_id else 0.0
-
-
-def draw_order(c: Mapping, tax: str, owner_priority: Sequence[int] = (1, 0)) -> list[str]:
-    ordered: list[str] = []
-    for owner in owner_priority:
-        ordered.extend(accounts(c, owner_idx=owner, tax=tax))
-    # Include any non-standard additional owners after preferred order.
-    for acct in accounts(c, tax=tax):
-        if acct not in ordered:
-            ordered.append(acct)
-    return ordered
 
 
 # ===== END account_access.py =====
@@ -1736,7 +1705,6 @@ __all__ = [
     "compute_fed_tax",
     "deflate_to_present",
     "deposit",
-    "draw_order",
     "first_account",
     "first_hsa",
     "first_pretax",

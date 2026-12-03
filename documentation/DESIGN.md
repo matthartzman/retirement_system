@@ -550,6 +550,32 @@ direction).
 
 #### 6.2 The real deterministic engine
 
+**Which account of a tax type is drawn.** The cascade fixes the dollars each tax
+type raises; `engine_kernels.draw_across_accounts(bal, ids, amount, rank)` splits
+them between that type's accounts. With no `rank` it is the historical pro-rata
+split. A user `account_draw_priority` (Plan Data `[Withdrawal Policy][Account Order]`)
+becomes a `rank` through `owner_draw_policy.priority_rank`: the lowest number drains
+first, equal numbers share pro rata, accounts with no number are drawn last, and a
+short tier spills into the next, so the total never changes. It applies to the
+pre-tax, taxable, Roth and HSA draws and orders automatic Roth conversion sources
+among pre-tax accounts; RMD amounts stay per member and proportional. It does not
+choose where deposits land (`core.accounts` keeps registry order).
+
+With the optional `owner_draw_selection` module on and mode `rules` (Plan Data
+`[Withdrawal Policy][Owner Selection][mode|pre_tax_policy|taxable_policy]`),
+`owner_draw_policy.draw_rank` turns a named policy into the same `rank` once per year and
+tax type (`year_rank`, cached in `row['_owner_draw_rank']`, so every tax top-up pass of
+the year uses it). Pre-tax: `member_1_first`, `member_2_first`, `rmd_pressure` (members
+under 59 1/2 without an exception last, then the earlier RMD start year). Taxable:
+`member_1_first`, `member_2_first`, `low_gain_first` (lowest realized gain per dollar of a
+non-mutating lot preview, basis-free dollars counting as no gain; needs lots). Default
+and off state are `pro_rata`; a user account priority beats a policy for its tax type.
+Unknown values, a single-member household, and a missing lot basis fall back to
+`pro_rata` with a build notice. Mode `optimize` runs
+`planning_engines.optimize_owner_draw_policy` after the Roth optimizer in `report_compute`
+(selector `owner_draw_optimizer.select_owner_policies`; result in `c['owner_draw_optimization']`). Design:
+`documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
+
 `src/projection_stages/deterministic_engine.py::run_deterministic_
 projection_stage(c)` (imported as `project()` via `planning_engines.py`) is
 the actual year-by-year loop from `plan_start` to `plan_end`. As of ticket

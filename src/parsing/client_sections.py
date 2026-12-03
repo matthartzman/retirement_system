@@ -1541,6 +1541,14 @@ def parse_hsa_schedule_and_account_income(data, c, lots_by_account, lots_reconci
 
     # ── Individual-account withdrawal-order override (#276) ──────────────────
     c.update(parse_account_draw_priority(data))
+    if c.get('account_draw_priority'):
+        # Saved Account Order rows used to move deposit destinations only; they now
+        # decide which account of a tax type is drawn first.
+        c.setdefault('config_contract_warnings', []).append(
+            'Withdrawal order: saved account order rows now decide which account of a tax '
+            'type is drawn first (accounts with equal numbers share the draw). Before this '
+            'release they did not change any draw. Use Reset to default order to return to '
+            'proportional draws.')
 
     # Taxable portfolio income assumptions.  Taxable-account ETFs/funds distribute
     # dividends/interest that must enter AGI, SS provisional income, IRMAA MAGI,
@@ -1738,6 +1746,10 @@ def parse_harvest_policies_and_lots(data, c, LotEngine, lots_by_account):
         fallback_gain_fraction=c.get('trust_gain_fraction', 0.50),
         method=lot_method.upper()
     )
+
+    # Owner draw selection (design 2026-12-03): which member's account of a tax type is drawn.
+    from .withdrawal_order import parse_owner_draw_selection
+    parse_owner_draw_selection(data, c)
 
     # Rental Properties (WP12.4): the typed plan tables feed c['rental_properties'] only while
     # the rental_property_income feature is on. Off: nothing is read or set, the stored

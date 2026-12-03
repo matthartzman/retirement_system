@@ -79,6 +79,13 @@ function hostileRecord(mv = "percent") {
   };
 }
 
+test("projections left out as too large for percent say why", () => {
+  const rec = hostileRecord("percent");
+  rec.views = { projections: { "/api/projections": { available: false, reason: "too_large_for_percent" } } };
+  const { root } = renderRecord(fakeDocument(), rec, { id: rec.share_id, title: "t", owner: "o" }, { tab: "projections" });
+  assert.ok(root.textContent.includes("Too large to show as a percent of net worth."));
+});
+
 test("hostile strings in a record render as text", () => {
   for (const mv of ["percent", "dollars"]) {
     const doc = fakeDocument();

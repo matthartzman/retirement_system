@@ -249,6 +249,8 @@ def test_monte_carlo_off_is_explainable_at_the_switch():
         ("executive_summary", "the success-probability headline"),
         ("charts_dashboard", "the fan chart"),
         ("planning_levers_echo", "the Monte Carlo success figure in the model anchor"),
+        ("owner_draw_selection",
+         "the feasibility check on the chosen owner policy; the choice is labelled unchecked"),
     ]
 
 
@@ -277,7 +279,9 @@ def test_engine_participants_are_the_modules_the_engine_reads():
         # WP12.2: the engine reads c['rental_properties'] only while on.
         "rental_property_income",
         # W4-04 (FIN-005): in-force death benefits are paid in the projection.
-        "existing_life_insurance"}
+        "existing_life_insurance",
+        # Owner draw selection: the policy changes which account the cascade draws.
+        "owner_draw_selection"}
 
 
 def test_engine_participation_defaults_off():

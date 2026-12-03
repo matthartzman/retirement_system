@@ -114,7 +114,9 @@ export function renderValue(doc, value, moneyView, key = "", depth = 0) {
 export function renderPanel(doc, routeKey, payload, moneyView) {
   const title = panelTitle(routeKey);
   const section = el(doc, "section", { className: "panel" }, el(doc, "h3", { text: title }));
-  if (!payload || payload.available === false) {
+  if (payload && payload.reason === "too_large_for_percent") {
+    section.appendChild(el(doc, "p", { className: "note", text: "Too large to show as a percent of net worth." }));
+  } else if (!payload || payload.available === false) {
     section.appendChild(el(doc, "p", { className: "note", text: "Not available in this copy." }));
   } else if (payload.missing === true) {
     section.appendChild(el(doc, "p", { className: "note", text: "No recent projections were available when this copy was made." }));

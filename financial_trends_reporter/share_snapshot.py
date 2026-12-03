@@ -7,7 +7,9 @@ no new reader of the plan), inside the read-only plan scope the worker wrapper h
 A record holds only the routes of the granted tabs (C18). Transactions, account settings, run status, whoami and every
 ``POST`` are never rendered. In the percent view each body goes through ``percent_view.percent_body``, the very
 transform the desktop remote listener applies, with the same basis, and the whole record must then pass
-``percent_view.find_money_leaks`` (C19). A route that does not answer 200 is marked ``{"available": false}``; its body
+``percent_view.find_money_leaks`` (C19). Projections can run past 50 times today's net worth, which that check cannot
+tell from dollars: such a panel is left out (``"reason": "too_large_for_percent"``) and the rest is published. A flagged
+number that is not its dollar figure divided by the basis still fails the whole record. A route that does not answer 200 is marked ``{"available": false}``; its body
 is never copied (C21). The worker refuses unless the active plan is the share's plan (C22).
 
 Only the gateway may call this route: it requires :data:`PUBLISH_HEADER`, which the gateway's proxy strips from every
@@ -109,6 +111,14 @@ def _parse(body: Any) -> dict | None:
             "plan_id": plan.strip()}
 
 
+def _percent_panel(route: str, payload: Any, k: float) -> Any:
+    body = percent_view.percent_body(route, payload, k)
+    if (route == "/api/projections" and percent_view.find_money_leaks(body)
+            and percent_view.only_oversized_ratios(payload, body, k)):
+        return {"available": False, "reason": "too_large_for_percent"}
+    return body
+
+
 def register(app, *, basis: Callable[[], float | None], history: Callable[[], list[dict]],  # noqa: ANN001
              today: Callable[[], date]) -> None:
     """Add the snapshot route to a worker-mode FI app."""
@@ -154,7 +164,7 @@ def register(app, *, basis: Callable[[], float | None], history: Callable[[], li
                 if status != 200:
                     panel[key] = {"available": False}  # never the error body: FI errors carry exception text
                     continue
-                panel[key] = percent_view.percent_body(_route_of(key), payload, k) if k is not None else payload
+                panel[key] = payload if k is None else _percent_panel(_route_of(key), payload, k)
             views[view] = panel
         if k is not None and percent_view.find_money_leaks(views):
             return _json({"success": False, "error": "money_leak"}, 422)

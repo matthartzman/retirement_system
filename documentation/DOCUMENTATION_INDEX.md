@@ -31,7 +31,9 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `reference/FEATURE_CATALOG.md` | Feature catalog |
 | `reference/GOLDEN_MASTER_CHANGELOG.md` | GOLDEN_MASTER_CHANGELOG |
 | `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
-| `reference/release_notes/` | 11 files (append-only record) |
+| `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
+| `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
+| `reference/release_notes/` | 12 files (append-only record) |
 
 ## future/
 
@@ -42,8 +44,8 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `future/superpowers/plans/2026-11-04-left-nav-redesign-followups.md` | planned |
 | `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-design.md` | approved (owner answers recorded in §12, 2026-12-02; Phase 0 findings in §5.1. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`) |
 | `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-plan.md` | approved (in progress; see Status of phases. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12) |
-| `future/superpowers/plans/2026-12-03-owner-draw-selection-design.md` | approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 are being built, Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`) |
-| `future/superpowers/plans/2026-12-03-owner-draw-selection-plan.md` | approved 2026-12-03; Phases 0 to 3 in progress, Phases 4 and 5 awaiting a later owner decision (design section 12) |
+| `future/superpowers/plans/2026-12-03-owner-draw-selection-design.md` | approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 built in draft pull requests, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selectio… |
+| `future/superpowers/plans/2026-12-03-owner-draw-selection-plan.md` | approved 2026-12-03; Phases 0 to 3 built (draft pull requests), Phases 4 and 5 awaiting a later owner decision (design section 12) |
 
 ## archive/
 
