@@ -1,6 +1,6 @@
 # Owner Draw Selection — Design
 
-Status: draft (owner questions in section 12 are open; no product code exists. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
+Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 are being built, Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
 
 Last verified: 2026-12-03
 
@@ -302,24 +302,34 @@ actually gates the feasibility Monte Carlo is confirmed in the plan's first task
 - Roth and HSA are not optimized.
 - Differences are usually small; the report shows the dollar value so the user can judge.
 
-## 12. Open questions for the owner
+## 12. Owner decisions (approved 2026-12-03)
 
-1. **Priority semantics.** Strict top-to-bottom drain (what the editor says), with equal ranks
-   sharing proportionally? Recommended: yes.
-2. **Deposits.** Should the draw order stop influencing where contributions and proceeds land?
-   Recommended: yes. If a deposit preference is wanted, make it a separate setting.
-3. **Conversions.** Should the priority also order automatic Roth conversion sources?
-   Recommended: yes, among pre-tax accounts.
-4. **Existing saved orders** will start affecting draws. Apply them with a notice (recommended),
-   or discard them and ask the user to set the order again?
-5. **Roth and HSA owner choice** in the first version? Recommended: no.
-6. **The Roth leakage guard.** Accept ranking without the 10× term plus a $1,000 constraint? Or
-   should the guard itself be changed for the Roth optimizer too (separate work; moves pins)?
-7. **Return differences.** May the optimizer exploit different returns per account? Recommended:
-   no (equalize when scoring).
-8. **Hurdle.** Is $5,000 present value the right minimum to move away from proportional draws?
-9. **RMD within one member.** Honor the priority among that member's IRAs (IRA RMDs may be
-   aggregated; 401(k) RMDs may not)? Recommended: leave proportional.
-10. **Is the optimizer worth building** at 0.1% to 0.3% of terminal net worth, or stop after the
-    priority fix and the explicit `rules` mode? Recommended: build Phases 0 to 3, then decide.
-11. **Default.** Keep `pro_rata` as the default for new plans? Recommended: yes.
+The owner approved every recommendation.
+
+1. **Priority semantics.** Strict top-to-bottom drain; equal ranks share pro-rata.
+2. **Deposits.** Deposits stop following the draw priority (`first_account` keeps registry order).
+3. **Conversions.** The priority also orders automatic Roth conversion sources among pre-tax accounts.
+4. **Existing saved orders.** Apply them to draws, with a build notice.
+5. **Roth and HSA owner choice.** Not in the first version.
+6. **Leakage guard.** Rank owner candidates without the 10x leakage term; reject any candidate that raises `roth_wd_while_nonroth` by more than $1,000. The Roth optimizer's own guard is unchanged.
+7. **Return differences.** Equalize returns within a tax type when scoring.
+8. **Hurdle.** $5,000 present value minimum to leave pro-rata.
+9. **RMD within one member.** Stays proportional.
+10. **Scope.** Build Phases 0 to 3, then decide. Phases 4 (conversion source owner) and 5 (page, workbook block, documents) are **awaiting a later owner decision** and are not built.
+11. **Default.** `pro_rata` stays the default.
+
+### Confirmations made while starting (plan Task 0.1)
+
+- **Does turning `market_luck_stress_test` off suppress the Roth sweep's Monte Carlo?** No.
+  `optimize_roth_conversion_strategy._score_candidate` calls `monte_carlo` unconditionally
+  (`src/planning_engines.py`); only the workbook's own headline run is gated by
+  `module_enabled(c, 'market_luck_stress_test')` (`reporting/workbook_builder.py`). So the owner
+  selector must check that module itself before running its feasibility Monte Carlo, otherwise
+  turning Monte Carlo off would not turn the gate off. Section 9's "no feasibility gate; the
+  result is labelled unchecked" is therefore implemented as an explicit check in Task 3.2.
+- **Where the build runs the Roth optimizer.** `src/report_compute.py`:
+  `prepare_config_from_sectioned_data` and `prepare_config_from_json` call
+  `optimize_roth_conversion_strategy` (the workbook build reaches it from
+  `reporting/workbook_builder.py` through `prepare_config_from_sectioned_data`; the forecast
+  server through `prepare_config_from_json`). Task 3.2 adds the owner selection call after it in
+  both functions.
