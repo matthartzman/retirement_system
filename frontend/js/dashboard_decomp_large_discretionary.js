@@ -217,7 +217,6 @@ Object.assign(window, {
   largeDiscTypeFromLine,
   updateLargeDiscLine,
   addLargeDiscLine,
-  oneTimeMonthSelect,
   deleteLargeDiscLine,
   migrateLargeDiscLines,
   renderLargeDiscretionaryBudgetPage,
