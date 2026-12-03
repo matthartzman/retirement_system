@@ -1442,6 +1442,35 @@ def _draw_pro_rata_accounts(bal: BalanceMap, ids: Iterable[str], amount: float) 
     return {aid: amt for aid, amt in out.items() if amt > 0}
 
 
+def draw_across_accounts(bal: BalanceMap, ids: Iterable[str], amount: float,
+                         rank: Optional[Mapping[str, int]] = None) -> Dict[str, float]:
+    """Draw dollars across accounts of one tax type, in tiers.
+
+    ``rank`` maps account id to a tier (lower drains first). Accounts that
+    share a rank split their tier pro-rata by balance; accounts the mapping
+    does not name form the last tier. When a tier cannot cover what is left,
+    the rest spills to the next tier, so the total drawn equals the
+    proportional total. An empty effective rank (no id in ``ids`` ranked) calls
+    ``_draw_pro_rata_accounts`` unchanged, so default output is byte-identical.
+    """
+    id_list = list(ids)
+    if not rank or not any(aid in rank for aid in id_list):
+        return _draw_pro_rata_accounts(bal, id_list, amount)
+    tiers: Dict[float, List[str]] = {}
+    for aid in id_list:
+        tiers.setdefault(rank[aid] if aid in rank else float("inf"), []).append(aid)
+    remaining = max(0.0, float(amount or 0.0))
+    out: Dict[str, float] = {}
+    for key in sorted(tiers):
+        if remaining <= 1e-8:
+            break
+        part = _draw_pro_rata_accounts(bal, tiers[key], remaining)
+        for aid, amt in part.items():
+            out[aid] = out.get(aid, 0.0) + amt
+        remaining -= sum(part.values())
+    return out
+
+
 def _owner_tax_ids_pro_rata_order(registry: Sequence[Mapping], tax_type: str) -> List[str]:
     """Return ids for a tax bucket with spouses/members represented together.
 
