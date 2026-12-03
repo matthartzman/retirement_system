@@ -69,7 +69,7 @@ def _ids(rows):
 def test_withdrawal_account_order_defaults_save_and_replace(ws, client):
     status, out = _get(client, "/api/withdrawal-account-order")
     assert status == 200 and out["accounts"] == [
-        {"account_id": a, "priority": str(i + 1)} for i, a in enumerate(ACCOUNTS)]
+        {"account_id": a, "priority": ""} for a in ACCOUNTS]
     assert _post(client, "/api/withdrawal-account-order", {"accounts": "x"}) == (
         400, {"success": False, "error": "accounts must be a list"})
     status, out = _post(client, "/api/withdrawal-account-order", {"accounts": [
@@ -83,7 +83,7 @@ def test_withdrawal_account_order_defaults_save_and_replace(ws, client):
     assert load_active_config()[0]["Withdrawal Policy"]["Account Order"] == {"Member_1_IRA": "3", "Member_2_IRA": "1"}
     got = _get(client, "/api/withdrawal-account-order")[1]["accounts"]
     assert {a["account_id"]: a["priority"] for a in got} == {
-        "Family_Checking": "1", "Member_1_IRA": "3", "Member_1_Roth": "3", "Member_2_IRA": "1"}
+        "Family_Checking": "", "Member_1_IRA": "3", "Member_1_Roth": "", "Member_2_IRA": "1"}
     # a second save edits in place and drops the account that is no longer sent
     ids = _ids(rows)
     assert _post(client, "/api/withdrawal-account-order", {"accounts": [
@@ -352,3 +352,16 @@ def test_an_edit_through_the_edit_context_stores_roth_controls_canonical(ws):
     with ws.store(readonly=True) as store:
         data = store.sectioned_data()["Withdrawal Policy"]["Roth Conversion"]
     assert (data["roth_conversion_policy"], data["irmaa_guardrail_mode"]) == ("fill_to_bracket", "WARN_ONLY")
+
+
+def test_saved_account_order_produces_a_build_notice(ws, client):
+    assert not any("Withdrawal order" in w for w in parse_client(load_active_config()[0], "").get("config_contract_warnings", []))
+    _post(client, "/api/withdrawal-account-order", {"accounts": [{"account_id": "Member_1_IRA", "priority": "1"}]})
+    c = parse_client(load_active_config()[0], "")
+    assert c["account_draw_priority"] == {"Member_1_IRA": 1}
+    assert any("Withdrawal order" in w for w in c["config_contract_warnings"])
+    # Reset to default posts a list with blank priorities: every row is removed and the notice goes
+    _post(client, "/api/withdrawal-account-order", {"accounts": [{"account_id": "Member_1_IRA", "priority": ""}]})
+    c = parse_client(load_active_config()[0], "")
+    assert c["account_draw_priority"] == {}
+    assert not any("Withdrawal order" in w for w in c.get("config_contract_warnings", []))

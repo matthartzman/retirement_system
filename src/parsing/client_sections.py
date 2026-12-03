@@ -1540,6 +1540,14 @@ def parse_hsa_schedule_and_account_income(data, c, lots_by_account, lots_reconci
 
     # ── Individual-account withdrawal-order override (#276) ──────────────────
     c.update(parse_account_draw_priority(data))
+    if c.get('account_draw_priority'):
+        # Saved Account Order rows used to move deposit destinations only; they now
+        # decide which account of a tax type is drawn first.
+        c.setdefault('config_contract_warnings', []).append(
+            'Withdrawal order: saved account order rows now decide which account of a tax '
+            'type is drawn first (accounts with equal numbers share the draw). Before this '
+            'release they did not change any draw. Use Reset to default order to return to '
+            'proportional draws.')
 
     # Taxable portfolio income assumptions.  Taxable-account ETFs/funds distribute
     # dividends/interest that must enter AGI, SS provisional income, IRMAA MAGI,

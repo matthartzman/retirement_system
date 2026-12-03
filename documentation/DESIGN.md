@@ -550,6 +550,18 @@ direction).
 
 #### 6.2 The real deterministic engine
 
+**Which account of a tax type is drawn.** The cascade fixes the dollars each tax
+type raises; `engine_kernels.draw_across_accounts(bal, ids, amount, rank)` splits
+them between that type's accounts. With no `rank` it is the historical pro-rata
+split. A user `account_draw_priority` (Plan Data `[Withdrawal Policy][Account Order]`)
+becomes a `rank` through `owner_draw_policy.priority_rank`: the lowest number drains
+first, equal numbers share pro rata, accounts with no number are drawn last, and a
+short tier spills into the next, so the total never changes. It applies to the
+pre-tax, taxable, Roth and HSA draws and orders automatic Roth conversion sources
+among pre-tax accounts; RMD amounts stay per member and proportional. It does not
+choose where deposits land (`core.accounts` keeps registry order). Design:
+`documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
+
 `src/projection_stages/deterministic_engine.py::run_deterministic_
 projection_stage(c)` (imported as `project()` via `planning_engines.py`) is
 the actual year-by-year loop from `plan_start` to `plan_end`. As of ticket
