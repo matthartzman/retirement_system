@@ -187,7 +187,7 @@ def test_missing_cash_balance_starts_at_zero_with_a_notice():
 
 def test_big_april_estimated_tax_pulls_a_draw_into_march():
     rows = _rows()
-    r = _build(rows=rows, cash={"balance": 20000.0}, settings={**SETTINGS, "floor": 0.0, "cover_months": 1},
+    r = _build(rows=rows, cash={"balance": 20000.0}, settings={**SETTINGS, "floor": 0.0, "cover_months": 2},
                plan_facts={"dated_outflows": {2027: {4: 20000.0}}})
     mar = next(m for m in r["months"] if m["month"] == "2027-03")
     assert mar["draws"] and any(d["trigger"] == "look_ahead" for d in mar["draws"])

@@ -64,3 +64,12 @@ test('draw forecast page: renders, hides when off, keeps Reserve Requirements on
   await expect(navEntry(page)).toHaveCount(1);
   expect(errors, 'console errors').toEqual([]);
 });
+
+// Financial Insight's "Next planned draw" card links to the Planner at /#draw_forecast (design 14).
+test('the Insights link opens the Draw Forecast page once the plan is open', async ({ page }) => {
+  await page.goto('/#draw_forecast');
+  await expect(page.locator('#appStatus')).toHaveText('Ready', { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Open Current Plan' }).click();
+  await expect(page.locator('#mainPane').getByRole('heading', { name: 'Draw Forecast' }).first()).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('');
+});

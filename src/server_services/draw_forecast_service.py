@@ -139,8 +139,12 @@ def _holdings(c: Mapping[str, Any]) -> tuple[dict[str, dict[str, Any]], float | 
                         ("CASH" if str(sym).upper().startswith("CASH") else "")).upper()
             cls = canonical_asset_class(_BROAD_TO_TARGET.get(broad, broad.title() or "Other"))
             classes.setdefault(cls, {})[sym] = round(classes.get(cls, {}).get(sym, 0.0) + dollars, 2)
+        roth = (c.get("roth_basis") or {}).get(acct["id"]) or {}
+        first = roth.get("first_year")
         holdings[acct["id"]] = {
-            "name": acct.get("label") or acct["id"], "type": kind,
+            "name": acct.get("label") or acct["id"], "type": kind, "acct_type": acct.get("acct_type"),
+            "contributions": roth.get("basis"),
+            "five_year_date": f"{int(first) + 5:04d}-01-01" if first else None,
             "member": f"member_{int(acct.get('owner_idx', 0)) + 1}", "classes": classes,
             "lot_coverage": coverage,
         }
@@ -152,18 +156,44 @@ def _holdings(c: Mapping[str, Any]) -> tuple[dict[str, dict[str, Any]], float | 
     return holdings, balance
 
 
-def _members(c: Mapping[str, Any]) -> dict[str, str]:
-    """``{member_1: 'YYYY-MM-DD'}``. The plan stores a birth year and month; the day is taken as the 1st."""
+def _members(c: Mapping[str, Any], data: Mapping[str, Any]) -> dict[str, str]:
+    """``{member_1: 'YYYY-MM-DD'}`` from the plan's birth dates. The parsed config keeps only the year and
+    month, so the day comes from the plan row, read with the same date parser."""
+    from ..data_io import _v
+    from ..plan_dates import parse_plan_date
     out = {}
     for i, m in enumerate(c.get("members") or []):
         if m.get("dob_yr") and m.get("dob_month"):
-            out[f"member_{i + 1}"] = f"{int(m['dob_yr']):04d}-{int(m['dob_month']):02d}-01"
+            parts = parse_plan_date(_v(data, "Household", "", f"member_{i + 1}_dob", ""))
+            day = parts[2] if parts and parts[:2] == (int(m["dob_yr"]), int(m["dob_month"])) else 1
+            out[f"member_{i + 1}"] = f"{int(m['dob_yr']):04d}-{int(m['dob_month']):02d}-{day:02d}"
     return out
+
+
+def _plan_facts(c: Mapping[str, Any], rows: list[Mapping[str, Any]], events: list[dict[str, Any]],
+                holdings: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """The timing-rule inputs, from the engine rows and the parsed plan (``draw_plan_facts``)."""
+    from ..draw_plan_facts import derive_plan_facts
+    first_rmd, born, exceptions = {}, {}, {}
+    for i, m in enumerate(c.get("members") or []):
+        member = f"member_{i + 1}"
+        if not m.get("dob_yr"):
+            continue
+        born[member] = int(m["dob_yr"])
+        age = c.get(("h", "w")[i] + "_rmd_start_age") if i < 2 else None
+        if age:
+            first_rmd[member] = int(m["dob_yr"]) + int(age)
+        exceptions[member] = (c.get("early_dist_exceptions") or {}).get(i) or {}
+    withholding = [{"first_yr": s.get("first_yr"), "monthly": s["monthly_withholding"]}
+                   for s in c.values() if isinstance(s, Mapping) and (s.get("monthly_withholding") or 0) > 0]
+    return derive_plan_facts(rows, events, holdings, withholding=withholding, first_rmd_year=first_rmd,
+                             exceptions=exceptions, birth_years=born)
 
 
 def _reserve_floor(c: Mapping[str, Any], year: int) -> tuple[float, str | None]:
     """The reserve floor in dollars and its bucket (Phase 0, design section 5.1 item 5): years of spending held in
-    the bucket the Liquidity Buffer row names. Zero when no row covers ``year``."""
+    the bucket the Liquidity Buffer row names. Read as the engine reads it: before the first row's start year the
+    first row's years still apply, and a plan with no rows has no floor."""
     from ..engine_kernels import liquidity_buffer_for_year
     years, bucket = liquidity_buffer_for_year(c, year)
     return round(max(0.0, float(years)) * max(0.0, float(c.get("spend_base") or 0.0)), 2), bucket
@@ -246,6 +276,7 @@ def build_payload(window_months: int | None = None, cover_months: int | None = N
                 "cash" if bucket == "cash" else bucket, "snapshot_created_at": snap.get("created_at")}
     result = draw_forecast.build_draw_forecast(
         rows, events, holdings, targets,
-        {"balance": cash_balance} if cash_balance is not None else None, ytd, _members(c), features, settings,
-        as_of, prices=dict(getattr(c.get("lot_engine"), "prices", {}) or {}))
+        {"balance": cash_balance} if cash_balance is not None else None, ytd, _members(c, data), features,
+        settings, as_of, plan_facts=_plan_facts(c, rows, events, holdings),
+        prices=dict(getattr(c.get("lot_engine"), "prices", {}) or {}))
     return {"success": True, "enabled": True, **result}

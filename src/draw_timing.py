@@ -48,19 +48,20 @@ def year_needs(row: Mapping[str, Any] | None, first_month: int = 1,
 
     The gap is spread evenly from ``first_month`` (the month the draws start, for example the
     retirement month). ``dated`` are one-off outflows by month number (an April estimated-tax
-    payment): they sit in their month and the rest is spread evenly. If the dated outflows exceed
-    the gap they are scaled down so the total still equals the gap.
+    payment): they sit in their month and the rest is spread evenly. One dated before
+    ``first_month`` is already past and is ignored. If the dated outflows exceed the gap they are
+    scaled down so the total still equals the gap.
     """
     gap_c = _c(year_gap(row))
     out = [0] * 12
     if gap_c <= 0:
         return [0.0] * 12
-    dated_c = {int(m): _c(v) for m, v in (dated or {}).items() if 1 <= int(m) <= 12 and _c(v) > 0}
+    first = min(max(int(first_month or 1), 1), 12)
+    dated_c = {int(m): _c(v) for m, v in (dated or {}).items() if first <= int(m) <= 12 and _c(v) > 0}
     dsum = sum(dated_c.values())
     if dsum > gap_c:
         scaled = {m: v * gap_c // dsum for m, v in dated_c.items()}
         dated_c, dsum = scaled, sum(scaled.values())
-    first = min(max(int(first_month or 1), 1), 12)
     active = list(range(first, 13))
     spread = gap_c - dsum
     base, extra = divmod(spread, len(active))
@@ -120,12 +121,15 @@ def simulate_floor_trigger(needs: Sequence[float], cash_start: float, floor: flo
     ``cash - need[m] - need[m+1] < floor``. Its size covers ``cover_months`` of need, and at least
     the two-month look-ahead shortfall, rounded up to $500 (so it is never zero).
 
+    With ``cover_months`` of 1 a draw covers only its own month, so it lands in the month that needs
+    it and not a month ahead.
+
     Each trigger: ``{index, month, cash_start, need, amount, reason, cash_end}`` where ``reason`` is
-    ``cash_floor`` or ``look_ahead``. These are the unconstrained triggers; ``schedule_year`` later
+    ``cash_floor``, ``look_ahead`` or (cover of 1 only) ``this_month``. These are the unconstrained triggers; ``schedule_year`` later
     funds them from the engine's budgets.
     """
     n = len(months) if months is not None else max(len(needs) - 1, 0)
-    k = max(int(cover_months or 1), 2)
+    k = max(int(cover_months or 1), 1)
 
     def need(i: int) -> float:
         return float(needs[i]) if 0 <= i < len(needs) else 0.0
@@ -145,7 +149,7 @@ def simulate_floor_trigger(needs: Sequence[float], cash_start: float, floor: flo
         if amount > 0:
             out.append({"index": m, "month": months[m] if months is not None else None,
                         "cash_start": round(cash, 2), "need": round(need(m), 2), "amount": round(amount, 2),
-                        "reason": "cash_floor" if below_now else "look_ahead",
+                        "reason": "cash_floor" if below_now else "this_month" if k == 1 else "look_ahead",
                         "cash_end": round(cash_end, 2)})
         cash = cash_end
     return out
@@ -167,9 +171,14 @@ def _date(v: Any) -> date | None:
         return None
 
 
-def _age_59_half_month(birth: date) -> str:
+def _age_59_half_date(birth: date) -> date:
+    """The day the member reaches 59½; the 1st of the next month when that month has no such day."""
     total = birth.year * 12 + (birth.month - 1) + 59 * 12 + 6
-    return f"{total // 12:04d}-{total % 12 + 1:02d}"
+    try:
+        return date(total // 12, total % 12 + 1, birth.day)
+    except ValueError:
+        total += 1
+        return date(total // 12, total % 12 + 1, 1)
 
 
 def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequence[Mapping[str, Any]],
@@ -178,16 +187,19 @@ def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequen
 
     ``triggers``: ``{month 'YYYY-MM', amount, reason}``. ``account_budgets`` in cascade order, each
     ``{account, type (taxable|trust|pretax|roth|hsa), budget, rmd, member, first_rmd, young, contributions,
-    five_year_date}``; ``budget`` is the engine's dollars for the year and is never changed. ``rules_ctx``:
-    ``year``, ``qcd`` {acct: dollars}, ``roth_conversion`` {amount, from, to}, ``gain_harvest``
-    {acct: dollars}, ``tlh`` {acct: dollars}, ``birth_dates`` {member: ISO}, ``early_exempt`` [member].
+    five_year_date, early_exempt}``; ``budget`` is the engine's dollars for the year and is never changed.
+    ``rules_ctx``: ``year``, ``qcd`` {acct: dollars}, ``roth_conversion`` {amount, from, to}, ``gain_harvest``
+    {acct: dollars}, ``tlh`` {acct: dollars}, ``harvest_basis`` [rules whose amount is a row total under the
+    account ""], ``birth_dates`` {member: ISO}, ``early_exempt`` [member].
 
-    Fixed order for each trigger: QCD, RMD dollars, then the cascade order (Roth last), holding
-    short-term lots until they turn long-term and flagging them only if nothing else can cover
-    the draw. Pre-tax draws before 59½ move to the 59½ month or are flagged. Afterwards: unused
-    QCD and RMD dollars go to December, then any remaining budget (``year_end_remainder``), then
+    QCDs come first, in the month of the year's first trigger (December without one); they go to
+    charity, so they fill no trigger. Fixed order for each trigger: RMD dollars, then the cascade order
+    (Roth last), holding short-term lots until they turn long-term and flagging them only if nothing
+    else can cover the draw. Pre-tax draws before 59½ move to the 59½ month or are flagged. Afterwards:
+    unused RMD dollars go to December, then any remaining budget (``year_end_remainder``), then
     the December items (Roth conversion, gain harvesting) and the undated TLH note. A trigger with
-    no budget left appears with the flag "plan has no more draws budgeted this year".
+    no budget left, or short by $500 or more, appears with the flag "plan has no more draws budgeted
+    this year" (a smaller shortfall is only the rounding of the draw).
     """
     year = int(rules_ctx["year"])
     dec = f"{year:04d}-12"
@@ -214,25 +226,31 @@ def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequen
         month_start = _month_start(month)
         flags = list(flags)
         b = a["b"]
-        if a["type"] == "pretax" and rule not in ("rmd", "qcd") and b.get("member") in births:
+        excused = b.get("early_exempt") or b.get("member") in exempt
+        if a["type"] == "pretax" and rule not in ("rmd", "qcd") and b.get("member") in births and not excused:
             bd = _date(births[b["member"]])
             if bd is not None:
-                m59 = _age_59_half_month(bd)
-                if month < m59:
-                    if m59 <= dec:
-                        flags.append(f"moved to {m59}, the month the member reaches 59½")
+                day59 = _age_59_half_date(bd)
+                m59 = f"{day59.year:04d}-{day59.month:02d}"
+                if month < m59 and m59 > dec:
+                    flags.append("possible early-withdrawal penalty: member is under 59½")
+                elif month < m59 or (month == m59 and day59.day > 1):
+                    flags.append(f"take it on or after {day59.isoformat()}, when the member reaches 59½")
+                    if month < m59:
                         month, month_start = m59, _month_start(m59)
-                    elif b.get("member") not in exempt:
-                        flags.append("possible early-withdrawal penalty: member is under 59½")
         if rule == "rmd" and b.get("first_rmd"):
             flags.append(f"first RMD: may be delayed to April 1, {year + 1} (a second RMD is then due that year)")
         if a["type"] == "roth":
             five = _date(b.get("five_year_date"))
             before = a["drawn"]
             a["drawn"] += cents
-            contrib = _c(b.get("contributions"))
-            if five is not None and month_start < five and a["drawn"] > contrib:
-                flags.append(f"earnings withdrawn before the 5-year date ({five.isoformat()})")
+            contrib = b.get("contributions")
+            if five is not None and month_start < five:
+                if contrib is None:
+                    flags.append(f"before the 5-year date ({five.isoformat()}): enter the contribution basis "
+                                 "to see whether earnings are drawn")
+                elif a["drawn"] > _c(contrib):
+                    flags.append(f"earnings withdrawn before the 5-year date ({five.isoformat()})")
         a["rem"] -= cents
         a["young"] = min(a["young"], a["rem"])
         key = (month, a["name"], rule, tuple(flags))
@@ -246,17 +264,18 @@ def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequen
     def cascade_rule(a: dict) -> str:
         return "hsa_reimbursement" if a["type"] == "hsa" else "cascade_priority"
 
-    for t in sorted(triggers, key=lambda x: str(x["month"])):
+    ordered = sorted(triggers, key=lambda x: str(x["month"]))
+    for a in accts:                                                # QCD counts toward the RMD: first
+        if a["qcd"] > 0:
+            record(a, str(ordered[0]["month"]) if ordered else dec, a["qcd"], "qcd",
+                   str(ordered[0].get("reason") or "cash_floor") if ordered else "year_end", [])
+
+    for t in ordered:
         month = str(t["month"])
         mstart = _month_start(month)
         need = _c(t.get("amount"))
         trig = str(t.get("reason") or "cash_floor")
-        for a in accts:                                            # QCD counts toward the RMD: first
-            if need > 0 and a["qcd"] > 0:
-                take = min(a["qcd"], need, a["rem"])
-                a["qcd"] -= take
-                need -= take
-                record(a, month, take, "qcd", trig, [])
+        asked = need
         for a in accts:                                            # RMD dollars fund the earliest draws
             if need > 0 and a["rmd"] > 0:
                 take = min(a["rmd"], need, a["rem"])
@@ -278,15 +297,12 @@ def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequen
                     a["young"] -= take
                 need -= take
                 record(a, month, take, cascade_rule(a), trig, flags)
-        if need > 0:
+        if need > 0 and (need == asked or need >= _c(ROUND_TO)):
             items.append({"month": month, "account": None, "type": "unfunded", "amount": 0.0,
                           "unfunded": _d(need), "rule": "cascade_priority", "trigger": trig,
                           "flags": [NO_BUDGET_FLAG]})
 
-    for a in accts:                                                # unused QCD, then RMD, to December
-        if a["qcd"] > 0:
-            record(a, dec, min(a["qcd"], a["rem"]), "qcd", "year_end", [])
-    for a in accts:
+    for a in accts:                                                # unused RMD to December
         if a["rmd"] > 0:
             record(a, dec, min(a["rmd"], a["rem"]), "rmd", "year_end", [])
     for a in accts:
@@ -298,15 +314,22 @@ def schedule_year(triggers: Sequence[Mapping[str, Any]], account_budgets: Sequen
         items.append({"month": dec, "account": conv.get("from"), "to": conv.get("to"), "type": "transfer",
                       "amount": _d(_c(conv["amount"])), "rule": "roth_conversion", "trigger": "year_end",
                       "flags": [f"a transfer, not a draw; the tax on it goes into the January 15, {year + 1} estimated payment"]})
+    totals = set(rules_ctx.get("harvest_basis") or [])
+
+    def harvest_flags(rule: str, first: str, what: str) -> list[str]:
+        return [first] + ([f"the amount is the {what} for all taxable accounts"] if rule in totals else [])
+
     for acct, amt in sorted((rules_ctx.get("gain_harvest") or {}).items()):
         if _c(amt) > 0:
-            items.append({"month": dec, "account": acct, "type": "harvest", "amount": _d(_c(amt)),
+            items.append({"month": dec, "account": acct or None, "type": "harvest", "amount": _d(_c(amt)),
                           "rule": "gain_harvest", "trigger": "year_end",
-                          "flags": ["scheduled after the year's income is clear"]})
+                          "flags": harvest_flags("gain_harvest", "scheduled after the year's income is clear",
+                                                 "gain realized")})
     for acct, amt in sorted((rules_ctx.get("tlh") or {}).items()):
         if _c(amt) > 0:
-            items.append({"month": None, "account": acct, "type": "undated", "amount": _d(_c(amt)),
-                          "rule": "tlh", "trigger": "none", "flags": ["when the lot is below basis"]})
+            items.append({"month": None, "account": acct or None, "type": "undated", "amount": _d(_c(amt)),
+                          "rule": "tlh", "trigger": "none",
+                          "flags": harvest_flags("tlh", "when the lot is below basis", "loss harvested")})
 
     order = {id(it): i for i, it in enumerate(items)}
     items.sort(key=lambda it: (it["month"] is None, it["month"] or "", order[id(it)]))

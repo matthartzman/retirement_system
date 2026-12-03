@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-12-02
+Last verified: 2026-12-03
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
@@ -811,56 +811,63 @@ The matching rows are in `documentation/reference/BACKLOG.md`.
 
 ## 7. Portfolio Draw Forecast scheduling rules
 
-Status: describes the code as of 2026-12-02. What the feature does for the household is in
+Status: describes the code as of 2026-12-03. What the feature does for the household is in
 `documentation/DESIGN.md` Part B section 4.20. The forecast changes no projected number or tax. The engine
 decides each year's draw from each account (cascade priority, bracket and IRMAA caps, the reserve floor,
 RMDs); these rules only place those dollars in months and choose what to sell.
 
 ### 7.1 Monthly cash need
 
-A year's need is the total the engine draws from accounts that year (not a separate budget of spending less
-income). It is spread to the cent over the months. The calculation can start the spread at a given month and
-place dated outflows in their own months; the service currently supplies only the current month for the
-current year, so all later years are spread evenly over twelve months.
+A year's need is the total the engine draws from accounts that year, less any QCD (it goes to charity), not
+a separate budget of spending less income. It is spread to the cent over the months, from the current month in
+the current year. Estimated tax payments sit in their own months and the rest is spread evenly; a payment
+month already past is dropped. If the payments exceed the need they are scaled to it.
+
+The estimate for a year is total tax less payroll tax and IRMAA, less the share taken as withheld from wages
+(wages over gross income), less pension and annuity withholding (gross less net monthly payment) in years the
+stream pays. A quarter is due in April, June and September, and the fourth in the following January. Example:
+$46,000 total tax, $4,000 payroll tax, $2,000 IRMAA and wages of a quarter of gross income give
+$40,000 x 3/4 = $30,000, or $7,500 a quarter. One-time large purchases carry only a year, so are not dated.
 
 ### 7.2 Floor and look-ahead trigger
 
 - Floor: years of expenses on the Liquidity Buffer row for the current year, times base spending, held flat
-  over the window. If that row names a bucket other than cash, a notice says so. With no row for the year the
-  floor is zero.
+  over the window. If that row names a bucket other than cash, a notice says so. The year is read the way the
+  engine reads it: a year before the first row takes the first row's years (up to its end year), and with no
+  rows the floor is zero.
 - Cash starts at the checking and savings balance, or zero if there is none.
 - A draw lands at the start of month *m* when `cash < floor`, or `cash - need[m] - need[m+1] < floor`.
 - Size: `floor - (cash - need over the next k months)`, rounded up to $500, where *k* is the cover months
-  setting (default 3) but never less than 2. No draw if there is no shortfall.
+  setting (1 to 12, default 3). No draw if there is no shortfall, so with *k* = 1 a draw lands in the month
+  whose own need would breach the floor.
 - The look-ahead at the end of the window reads the first month of the following year.
 
 ### 7.3 Which account funds a draw
 
-Each trigger is funded from the year's remaining budget per account, in this order: planned QCD dollars,
-RMD dollars, then the other accounts in the order of the engine's draws with Roth accounts last. A rule can
-move dollars between months, never between accounts or years.
+Planned QCD dollars come first, in the month of the year's first trigger (December without one); they count
+toward the RMD but fill no trigger, since the money goes to charity. Each trigger is then funded from the
+year's remaining budget per account: RMD dollars, then the other accounts in the order of the engine's draws
+with Roth accounts last. A rule can move dollars between months, never between accounts or years.
 
 | Rule | What the schedule does |
 |---|---|
-| QCD before RMD | A QCD is funded first and counts toward the RMD. Unused QCD dollars go to December |
-| RMD first | RMD dollars fund the earliest draws. Unused RMD goes to December. A first RMD is flagged as one that may wait until April 1 of the next year (a second is then due that year) |
+| QCD before RMD | Each member's QCD is laid over that member's IRAs with an RMD, in proportion to the RMD |
+| RMD first | RMD dollars fund the earliest draws. Unused RMD goes to December. In the first RMD year (birth year plus RMD start age) it is flagged as one that may wait until April 1 of the next year (a second is then due that year) |
 | Rest of the year | Budget no trigger used is drawn in December |
 | Roth conversion | Listed as a December transfer, not a draw; the flag says its tax goes into the January 15 estimated payment |
-| Gain harvesting | Listed in December |
-| Tax-loss harvesting | Listed with no month: "when the lot is below basis" |
+| Gain harvesting | Listed in December, by account from recorded sales, otherwise as the year's total gain realized |
+| Tax-loss harvesting | Listed with no month: "when the lot is below basis"; amounts as for gain harvesting, with the loss |
 | Short-term to long-term | A lot the engine sold as long-term that is still short-term in the draw's month is used only if other recorded lots cannot cover the draw, then flagged "sell after <date> to keep long-term treatment" (the first anniversary of purchase) |
-| 59½ | A pre-tax draw that is not an RMD or QCD, dated before the month the member reaches 59½ (birth month plus 59 years 6 months), moves to that month if it falls in the same year. Otherwise it is flagged as a possible early-withdrawal penalty, unless the member is marked exempt |
-| Roth five-year rule | A draw that goes past the member's own contributions before the five-year date is flagged as earnings withdrawn early |
+| 59½ | A pre-tax draw that is not an RMD or QCD, dated before the month of the 59½ date (birth date plus 59 years 6 months; the 1st of the next month if that month has no such day), moves to that month if it falls in the same year, and is flagged with the day. Otherwise it is flagged as a possible early-withdrawal penalty. The plan's exceptions apply: rule of 55 (401(k) and 403(b)), disability, and substantially equal payments that cover the year's pre-tax draws |
+| Roth five-year rule | Before January 1 of the first contribution year plus five (Account Tax Basis), a draw past the entered contribution basis, counting earlier years' draws, is flagged as earnings withdrawn early. With no basis entered the flag asks for it |
 | HSA | Labelled as an HSA reimbursement; it is not matched to dated expenses |
 
-A trigger larger than the year's remaining budget is recorded as unfunded with "plan has no more draws
-budgeted this year" and is left out of the monthly draws. The engine's amounts are never raised.
+A trigger the year's remaining budget cannot cover is shown as "Not covered" in its month with "plan has no
+more draws budgeted this year" and totalled by year. A shortfall under $500 on a partly funded draw is only
+rounding and is not shown. The engine's amounts are never raised.
 
-**Not yet supplied by the service.** The QCD amounts, first-RMD flag, Roth contributions and five-year date,
-harvest amounts, early-withdrawal exemptions and dated outflows are inputs to these rules that the service
-does not yet fill. In a real forecast today the QCD, April 1, five-year and harvest lines therefore do not
-appear, the 59½ exemption is never applied, and the Roth five-year flag never fires. The engine's recorded
-lot sales also do not reach the saved build yet, so the short-to-long-term rule has no lots to work on.
+The engine's recorded lot sales do not reach the saved build yet, so the short-to-long-term rule has no lots
+to work on.
 
 ### 7.4 Owner split
 

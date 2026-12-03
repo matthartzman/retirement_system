@@ -93,7 +93,7 @@ def test_trigger_when_cash_below_floor_now():
 def test_trigger_one_month_early_on_april_estimated_tax():
     needs = [1000, 1000, 1000, 9000, 1000, 1000, 1000]  # Jan..Jun + look-ahead
     months = _months(2027, 1, 6)
-    out = simulate_floor_trigger(needs, 6000.0, 0.0, 1, months=months)
+    out = simulate_floor_trigger(needs, 6000.0, 0.0, 2, months=months)
     # Jan 6000 -> Feb 5000 -> Mar 4000. In March: 4000 - 1000 - 9000 < 0, so draw in March.
     assert [t["month"] for t in out][0] == "2027-03"
     assert out[0]["reason"] == "look_ahead"
@@ -127,7 +127,7 @@ def test_window_settings_6_and_36(window):
 
 def test_lookahead_need_beyond_window_end_can_trigger_last_month():
     needs = [100.0, 100.0, 100.0, 5000.0]  # 3 window months + look-ahead
-    out = simulate_floor_trigger(needs, 1000.0, 0.0, 1, months=_months(2027, 1, 3))
+    out = simulate_floor_trigger(needs, 1000.0, 0.0, 2, months=_months(2027, 1, 3))
     assert out and out[-1]["month"] == "2027-03"
 
 
@@ -194,7 +194,7 @@ def test_qcd_scheduled_before_rmd_cash_draw():
     qcd = next(d for d in out if d["rule"] == "qcd")
     first_rmd = next(d for d in out if d["rule"] == "rmd")
     assert qcd["amount"] == 3000.0 and qcd["month"] <= first_rmd["month"]
-    assert first_rmd["amount"] == 2000.0
+    assert first_rmd["amount"] == 5000.0  # the QCD goes to charity, so the whole trigger is cash
     _check_invariant(out, budgets)
 
 
@@ -274,7 +274,8 @@ def test_age_59_half_boundary_month_itself_is_allowed():
     out_on = schedule_year(_trig(("2027-03", 5000.0)), budgets, ctx)
     out_after = schedule_year(_trig(("2027-04", 5000.0)), budgets, ctx)
     assert out_before[0]["month"] == "2027-03"
-    assert out_on[0]["month"] == "2027-03" and not out_on[0]["flags"]
+    assert out_on[0]["month"] == "2027-03"
+    assert out_on[0]["flags"] == ["take it on or after 2027-03-10, when the member reaches 59½"]
     assert out_after[0]["month"] == "2027-04" and not out_after[0]["flags"]
 
 
