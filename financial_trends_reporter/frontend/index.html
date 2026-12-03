@@ -214,6 +214,8 @@
   @media (prefers-color-scheme: dark) { .pos { color: #4ade80; } .neg { color: #ff8a80; } .chip.warn { color: var(--warn-line); border-color: var(--warn-line); } }
   .live-actions button.is-busy, .live-cluster button.is-busy { cursor: progress; opacity: .75; background-image: linear-gradient(90deg, transparent, rgba(120,120,120,.25), transparent); background-size: 200% 100%; animation: rdShimmer 1.2s linear infinite; }
   .live-stamp { font-size: 12px; }
+  .next-draw h2 { margin: 0 0 6px; }
+  .next-draw-line { margin: 2px 0; font-size: 14px; }
   @keyframes rdShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .refresh-dlg { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 320px; max-width: calc(100vw - 40px); background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 12px 14px; font-size: 13px; }
   .refresh-dlg[hidden] { display: none; }
