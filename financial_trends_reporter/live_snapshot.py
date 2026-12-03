@@ -469,7 +469,8 @@ def _positions(lots, quotes, baseline, security_master, baseline_day: date, toda
     return out, sorted(stale)
 
 
-def apply_start_cash(positions: list[dict], start_cash: dict[str, float] | None, baseline_day: date, today: date) -> list[dict]:
+def apply_start_cash(positions: list[dict], start_cash: dict[str, float] | None, baseline_day: date, today: date,
+                     *, estimated: bool = False) -> list[dict]:
     """Give each account's cash the balance it held at the start of the year.
 
     An account's cash is one CASH lot dated when its balance was last read, which is after the start day, so it
@@ -477,7 +478,8 @@ def apply_start_cash(positions: list[dict], start_cash: dict[str, float] | None,
     "Prior Year End Cash" on Accounts & Sources) moves that amount from "bought/sold since" into Start on the
     account's first cash row: Start + S, Bought/sold - S, the same gain. The time-weighted base follows it: that
     much money was there all period, not only since the lot's date, so Modified Dietz sees the true base.
-    An account holding no cash lot now gets a $0 Cash row to carry its start figure."""
+    An account holding no cash lot now gets a $0 Cash row to carry its start figure. ``estimated`` marks the amount
+    as derived from Monarch balances rather than read from the Planner: the row's ``start_estimate`` carries it."""
     period = (today - baseline_day).days or 1
     for account, amount in (start_cash or {}).items():
         if not amount:
@@ -496,9 +498,63 @@ def apply_start_cash(positions: list[dict], start_cash: dict[str, float] | None,
         except ValueError:
             since = period
         row["start"] += amount
+        if estimated:
+            row["start_estimate"] = row.get("start_estimate", 0.0) + amount
         row["new_money"] -= amount
         row["weighted"] -= amount * max(0, min(since, period)) / period
     return positions
+
+
+def monarch_balance_history(db_path: str | Path, accounts) -> dict[str, dict[str, list[tuple[str, float]]]]:
+    """{holdings account: {Monarch account name: [(day, balance), ...] oldest first}} for the liquid Monarch accounts
+    mapped to a holdings account (``mapped_investment_account``, the same match the reconcile card uses). Feeds
+    ``derived_start_cash``. Empty when the balance store is missing or unreadable: no estimate is then made."""
+    from . import account_registry, balance_series
+
+    mapping: dict[str, str] = {}
+    for a in accounts or []:
+        name, target = str(a.get("account") or "").strip(), str(a.get("mapped_investment_account") or "").strip()
+        if name and target:
+            mapping.setdefault(name, target)
+    try:
+        registry = {a["account_key"]: a for a in account_registry.list_accounts(db_path)}
+        rows = balance_series.load_rows(db_path)
+    except Exception:  # noqa: BLE001 - no store yet, or locked: the Cash Start simply stays $0
+        return {}
+    wanted = {k: (str(a["display_name"]).strip(), mapping[str(a["display_name"]).strip()]) for k, a in registry.items()
+              if str(a.get("type") or "") in MONARCH_LIQUID_TYPES and str(a["display_name"]).strip() in mapping}
+    out: dict[str, dict[str, list[tuple[str, float]]]] = {}
+    for day, key, balance in sorted(rows):
+        if key in wanted:
+            name, target = wanted[key]
+            out.setdefault(target, {}).setdefault(name, []).append((day, float(balance)))
+    return out
+
+
+def derived_start_cash(history: dict[str, dict[str, list[tuple[str, float]]]] | None, rows: list[dict],
+                       start_day: date, cash_start: dict[str, float] | None = None) -> dict[str, float]:
+    """{holdings account: estimated cash at ``start_day``} where the Planner gives no figure (any Time scope but YTD).
+
+    Cash then = the Monarch accounts' total on that day (each one's nearest balance on or before it) minus the Start
+    value of the account's non-cash lots (``rows``: the held lots and the sold-lot rows), clamped at 0. Anything the
+    holdings or the sales ledger miss therefore lands in this cash, which is why the page calls it an estimate.
+    An account with no Monarch account mapped, or any mapped account with no balance that early, is left out
+    (Start stays $0), and so is one whose cash lot already carries a Start at least as large (``cash_start``)."""
+    out: dict[str, float] = {}
+    cutoff = start_day.isoformat()
+    for account, monarch in (history or {}).items():
+        total = 0.0
+        for series in monarch.values():
+            before = [b for d, b in series if d <= cutoff]
+            if not before:
+                break
+            total += before[-1]
+        else:
+            held = sum(r["start"] for r in rows if r["account"] == account and not _is_cash_symbol(r["symbol"]))
+            amount = max(0.0, total - held) - (cash_start or {}).get(account, 0.0)
+            if amount > 0:
+                out[account] = amount
+    return out
 
 
 def sold_lot_rows(sales, baseline, security_master, baseline_day: date, today: date, cash_start: dict[str, float] | None = None):
@@ -598,7 +654,8 @@ def _position_rows(positions: list[dict]) -> list[dict]:
              "subclass": p["subclass"], "purchase_date": p["purchase_date"], "shares": p["shares"],
              "purchase_price": p["purchase_price"], "reinvested": p["reinvested"],
              "start": p["start"], "new_money": p["new_money"], "weighted": p["weighted"],
-             "current": p["current"], "day": p["day"], "sold": bool(p.get("sold"))} for p in positions]
+             "current": p["current"], "day": p["day"], "sold": bool(p.get("sold")),
+             "start_estimate": p.get("start_estimate", 0.0)} for p in positions]
 
 
 def _checking_net_flows(accounts, flows_daily, liquid_accounts: set[str], baseline_day: date, today: date) -> float | None:
@@ -975,7 +1032,8 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
             closes_by_day: dict[str, dict[str, float]] | None = None,
             sales: list[dict] | None = None, unconfirmed: list[dict] | None = None,
             adjustments: list[dict] | None = None, ytd_income: float | None = None,
-            start_cash: dict[str, float] | None = None) -> dict[str, Any]:
+            start_cash: dict[str, float] | None = None,
+            balance_history: dict[str, dict[str, list[tuple[str, float]]]] | None = None) -> dict[str, Any]:
     """The Current Snapshot body (design 4.3) from already-loaded inputs. Pure, so tests pin every formula.
 
     Returns at every level (total, class, ticker) are Modified Dietz over the current lots (see
@@ -993,8 +1051,13 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
     for p in positions:
         if _is_cash_symbol(p["symbol"]):
             cash_start[p["account"]] = cash_start.get(p["account"], 0.0) + p["start"]
-    apply_start_cash(positions, start_cash, baseline_day, today)
     sold, sold_count = sold_lot_rows(sales or [], baseline, security_master, baseline_day, today, cash_start)
+    apply_start_cash(positions, start_cash, baseline_day, today)
+    # No Planner figure for this start day (any Time scope but YTD): estimate each mapped account's cash from the
+    # Monarch balance then, less its non-cash lots' Start (held lots and sold lots alike). Same path, so Start,
+    # Bought/sold since and the time-weighted base move together and the gain is untouched.
+    estimate = {} if start_cash is not None else derived_start_cash(balance_history, positions + sold, baseline_day, cash_start)
+    apply_start_cash(positions, estimate, baseline_day, today, estimated=True)
     waiting = sum(1 for c in unconfirmed or [] if baseline_day.isoformat() < str(c.get("sale_date"))[:10] <= today.isoformat())
 
     total = _summarize("Total", positions + sold, 0.0, 0.0, days)
@@ -1005,6 +1068,7 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
         "checking_net_flows": None if checking_flows is None else round(checking_flows, 2),
         "stale_symbols": stale, "unclassified_symbols": sorted({p["symbol"] for p in positions if p["unclassified"]}),
         "positions": _position_rows(positions + sold),
+        "start_cash_estimate": {"total": round(sum(estimate.values()), 2), "accounts": len(estimate)} if estimate else None,
         "sold": {"count": sold_count}, "unconfirmed_sales": {"count": waiting},
     }
     day = total["day"]
@@ -1272,6 +1336,7 @@ def _load_inputs_uncached(base_dir: Path, log_path: Path, balances_db: Path) -> 
         "ytd_income": (latest.get("cashflow") or {}).get("income"),
         "lots": dataset_rows_for_input_dir(base_dir / "input", "holdings"),
         "start_cash": setup_start_cash(base_dir / "input"),
+        "balance_history": monarch_balance_history(balances_db, (latest.get("holdings") or {}).get("by_account") or []),
         "security_master": portfolio_analytics.read_security_master(),
         "accounts": (latest.get("holdings") or {}).get("by_account") or [],
         "flows_daily": latest.get("investment_flows_daily") or {},
@@ -1393,7 +1458,9 @@ def build(*, inputs: dict[str, Any], data_dir: str | Path, quote_cache=None, now
                    sales=inputs.get("sales"), unconfirmed=inputs.get("unconfirmed"),
                    adjustments=inputs.get("adjustments"), ytd_income=inputs.get("ytd_income"),
                    # Year-start cash is the start of the year's figure: only a Time scope that starts there may use it.
-                   start_cash=inputs.get("start_cash") if start_day == baseline_date(today.year) else None)
+                   start_cash=inputs.get("start_cash") if start_day == baseline_date(today.year) else None,
+                   # Any other start day has no Planner figure: estimate it from the Monarch balances then.
+                   balance_history=inputs.get("balance_history") if start_day != baseline_date(today.year) else None)
     indices = []
     for sym, label in INDICES:
         q = quotes.get(sym) or {}

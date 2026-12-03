@@ -280,7 +280,7 @@ describe("reconciliation by account", () => {
     assert.ok(!out.includes(evil));
     assert.ok(out.includes("&lt;img src=x onerror=alert(1)&gt;"));
   });
-  test("flag title drops the percent when there is no Monarch balance to divide by", () => {
+  test("flag title drops the percent when there is no imported balance to divide by", () => {
     const acct = { ...REC_FLAGGED.accounts[0], delta_pct: null, monarch_value: 0 };
     const out = liveViewHtml({ ...DATA, reconciliation: { ...REC_FLAGGED, accounts: [acct] } });
     assert.match(out, /title="Differs from the imported balance by more than \$100"/);
@@ -690,5 +690,22 @@ describe("alternatives taxed on gains (tax card lines)", () => {
     assert.deepEqual(lines.map((l) => [l[1], l[3]]), [[50000, 0.2], [1000, 0.28], [100, 0.3]]);
     assert.ok(Math.abs(lines[1][2] - 280) < 1e-9);
     assert.deepEqual(alternativeLines({}), []);
+  });
+});
+
+describe("estimated cash Start (a Time scope other than year to date)", () => {
+  const withEstimate = () => ({
+    ...DATA, baseline_date: "2026-06-30",
+    liquid: { ...DATA.liquid, start_cash_estimate: { total: 7000, accounts: 1 },
+      positions: [POS(), CASH_LOT({ start: 7000, start_estimate: 7000, new_money: -6900 })] },
+  });
+  test("the Cash Start is marked est. with a tooltip, and the footnote says how it is worked out", () => {
+    const out = liveViewHtml(withEstimate(), "class,lot".split(","), null);
+    assert.match(out, /col-start" title="Estimated: [^"]*imported balance[^"]*">\$7,000<sup class="est">est\.<\/sup>/);
+    assert.match(out, /Cash Start \(est\.\) for 1 account = the imported balance on 6\/30/);
+  });
+  test("no estimate, no marker and no footnote sentence", () => {
+    const out = liveViewHtml(DATA, "class,lot".split(","), null);
+    assert.doesNotMatch(out, /est\.|Estimated:/);
   });
 });
