@@ -852,7 +852,7 @@ export const HELP_SECTIONS = {
   "strategy_optimize.withdrawal_account_order": {
     pageId: "strategy_optimize",
     title: "Account draw order",
-    body: "Drag the handle on a row to reorder accounts. Accounts nearer the top are drawn first within their account type. The order saves automatically when you leave this section, and you can use Reset to default order to go back to the standard order.",
+    body: "Until you set an order, each tax type is drawn in proportion to account balances. Drag the handle on a row to set an order: within an account type, the account nearest the top is drawn first, and the next account is used only when the first runs out. Accounts left without an order are drawn last, in proportion to their balances. The order saves automatically when you leave this section. Reset to default order removes it and returns to proportional draws.",
   },
   "optional_functions.tiers": {
     pageId: "optional_functions",

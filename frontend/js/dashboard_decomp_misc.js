@@ -78,9 +78,13 @@ async function loadWithdrawalAccountOrder(force) {
     const out = await window.api("/api/withdrawal-account-order");
     const accounts = (out && out.accounts) || [];
     withdrawalAccountOrderDefaultIds = accounts.map((r) => r.account_id);
-    withdrawalAccountOrder = [...accounts].sort(
-      (a, b) => Number(a.priority || 0) - Number(b.priority || 0),
-    );
+    // No saved priority means a proportional split, so blank sorts last (stable).
+    const rank = (r) => (String(r.priority || "").trim() === "" ? Infinity : Number(r.priority));
+    withdrawalAccountOrder = [...accounts].sort((a, b) => {
+      const ra = rank(a);
+      const rb = rank(b);
+      return ra === rb ? 0 : ra < rb ? -1 : 1;
+    });
   } catch (e) {
     withdrawalAccountOrder = [];
     withdrawalAccountOrderDefaultIds = [];
@@ -143,11 +147,11 @@ function withdrawalAccountOrderIsDirty() {
 }
 function resetWithdrawalAccountOrderToDefault() {
   if (!withdrawalAccountOrder || !withdrawalAccountOrderDefaultIds) return;
-  const byId = new Map(withdrawalAccountOrder.map((r) => [r.account_id, r]));
-  withdrawalAccountOrder = withdrawalAccountOrderDefaultIds.map(
-    (aid) => byId.get(aid) || { account_id: aid, priority: "" },
-  );
-  _renumberWithdrawalAccountOrder();
+  // Default means no priority: blank every row; saving then deletes the saved rows.
+  withdrawalAccountOrder = withdrawalAccountOrderDefaultIds.map((aid) => ({
+    account_id: aid,
+    priority: "",
+  }));
   withdrawalAccountOrderChanged = true;
   window.renderMain();
 }

@@ -10,13 +10,12 @@ Plan Data rows: [Withdrawal Policy][Account Order][<account_id>] = priority
 (lower draws first). Uses the same generic Section/Subsection/Label CSV
 convention as every other plan-data field (so the existing generic field
 editor/autosave UI can manage it with no new endpoint), rather than a
-bespoke file. Absent/empty by default, in which case accounts()/
-draw_order() fall back to their existing (account-type-level) ordering
-untouched -- see core.py's _apply_draw_priority docstring. Account IDs are
-taken as free-form strings straight from the CSV rows, with no cross-check
-against the account registry at parse time; validation/fallback happens
-downstream in core._apply_draw_priority, which silently ignores priorities
-for account IDs it doesn't recognize.
+bespoke file. Absent/empty by default, in which case every draw is split
+pro rata across the accounts of its tax type. Account IDs are taken as
+free-form strings straight from the CSV rows, with no cross-check against
+the account registry at parse time; ``owner_draw_policy.priority_rank``
+drops ids the registry does not know, and ``draw_across_accounts`` drains
+lower numbers first, with equal numbers sharing the draw.
 """
 from __future__ import annotations
 

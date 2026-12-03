@@ -48,3 +48,4 @@ below, or is explicitly marked "no user-visible change".
 
 For the running record of golden-master projection changes, see
 [`../GOLDEN_MASTER_CHANGELOG.md`](../GOLDEN_MASTER_CHANGELOG.md).
+- [`2026-12-account-draw-priority.md`](2026-12-account-draw-priority.md) -- `account_draw_priority` now changes which account is drawn; deposits no longer follow it.

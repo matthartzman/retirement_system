@@ -1104,7 +1104,8 @@ def hsa_available_to_draw(c: Mapping, bal: BalanceMap, cumulative_drawn: float =
 def withdraw_hsa_window(c: Mapping, bal: BalanceMap, year: int, wellness_cost: float = 0.0,
                         requested: float | None = None, cumulative_drawn: float = 0.0,
                         spend_floor_base: float = 0.0,
-                        hsa_owner_age: float | None = None) -> Dict:
+                        hsa_owner_age: float | None = None,
+                        rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Apply scheduled HSA withdrawals across all registry HSA accounts.
 
     In ``spend_as_needed`` mode the HSA historically paid only that year's
@@ -1166,7 +1167,7 @@ def withdraw_hsa_window(c: Mapping, bal: BalanceMap, year: int, wellness_cost: f
         amount = min(target, available)
         if amount <= 1e-6:
             return {"amount": 0.0, "by_account": {}, "taxable_amount": 0.0, "penalty": 0.0}
-        by_account = _draw_pro_rata_accounts(bal, ids, amount)
+        by_account = draw_across_accounts(bal, ids, amount, _effective_rank(c, "hsa", rank))
         drawn = sum(by_account.values())
         taxable_amount = 0.0
         penalty = 0.0
@@ -1287,7 +1288,8 @@ def fund_contingent_liability_from_hsa(c: Mapping, bal: BalanceMap,
                                         ltc_prem_yr: float = 0.0,
                                         wellness_shock_yr: float = 0.0,
                                         year: int = 0,
-                                        spend_floor_base: float = 0.0) -> Dict:
+                                        spend_floor_base: float = 0.0,
+                                        rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Optimization refactor: fund contingent-liability spending from the HSA
     first, ahead of the ordinary withdrawal cascade.
 
@@ -1341,13 +1343,14 @@ def fund_contingent_liability_from_hsa(c: Mapping, bal: BalanceMap,
     amount = min(need, hsa_available_to_draw(c, bal, 0.0, year, spend_floor_base))
     if amount <= 1e-6:
         return unfunded
-    by_account = _draw_pro_rata_accounts(bal, ids, amount)
+    by_account = draw_across_accounts(bal, ids, amount, _effective_rank(c, "hsa", rank))
     drawn = sum(by_account.values())
     return {"amount": drawn, "by_account": by_account, "residual": max(0.0, need - drawn)}
 
 
 def withdraw_hsa_gap(c: Mapping, bal: BalanceMap, gap: float, year: int = 0,
-                     spend_floor_base: float = 0.0) -> Dict:
+                     spend_floor_base: float = 0.0,
+                     rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Use remaining HSA dollars for an unfunded spending gap before Roth.
 
     HSA is a non-Roth liquid bucket. The normal HSA window still controls the
@@ -1381,7 +1384,7 @@ def withdraw_hsa_gap(c: Mapping, bal: BalanceMap, gap: float, year: int = 0,
     # so it draws down the same bank capacity Priority 1b does -- there is no
     # non-qualified overflow to convert to taxable income here either.
     amount = min(float(gap or 0.0), hsa_available_to_draw(c, bal, 0.0, year, spend_floor_base))
-    by_account = _draw_pro_rata_accounts(bal, ids, amount)
+    by_account = draw_across_accounts(bal, ids, amount, _effective_rank(c, "hsa", rank))
     drawn = sum(by_account.values())
     return {"amount": drawn, "new_gap": gap - drawn, "by_account": by_account}
 
@@ -1440,6 +1443,12 @@ def _draw_pro_rata_accounts(bal: BalanceMap, ids: Iterable[str], amount: float) 
             residual -= draw
 
     return {aid: amt for aid, amt in out.items() if amt > 0}
+
+
+def _effective_rank(c: Mapping, tax_type: str, rank: Optional[Mapping[str, int]]) -> Optional[Mapping[str, int]]:
+    """A user ``account_draw_priority`` on this tax type beats a policy ``rank``."""
+    from .owner_draw_policy import priority_rank
+    return priority_rank(c, tax_type) or rank
 
 
 def draw_across_accounts(bal: BalanceMap, ids: Iterable[str], amount: float,
@@ -1501,6 +1510,7 @@ def withdraw_pretax_elective(
     *,
     respect_tax_caps: bool = True,
     spend_floor_base: float = 0.0,
+    rank: Optional[Mapping[str, int]] = None,
 ) -> Dict:
     """Withdraw pre-tax dollars to fill a cash gap.
 
@@ -1536,7 +1546,7 @@ def withdraw_pretax_elective(
                     - liquidity_reserve_floor(c, year, "pretax", spend_floor_base))
     tax_cap = max_taxable if respect_tax_caps else available
     amount = min(gross_up, tax_cap, available)
-    by_account = _draw_pro_rata_accounts(bal, pretax_ids, amount)
+    by_account = draw_across_accounts(bal, pretax_ids, amount, _effective_rank(c, "pre_tax", rank))
     h_amount = sum(by_account.get(aid, 0.0) for aid in h_ids)
     w_amount = sum(by_account.get(aid, 0.0) for aid in w_ids)
     net_cash = amount * max(0.0, 1.0 - marginal_rate)
@@ -1622,7 +1632,8 @@ def liquidity_reserve_floor(c: Mapping, year: int, bucket: str, spend_floor_base
     return float(years) * max(0.0, float(spend_floor_base))
 
 
-def withdraw_taxable_trust(c: Mapping, bal: BalanceMap, year: int, gap: float, spend_floor_base: float) -> Dict:
+def withdraw_taxable_trust(c: Mapping, bal: BalanceMap, year: int, gap: float, spend_floor_base: float,
+                           rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Withdraw taxable/trust dollars for a remaining gap.
 
     Taxable/trust dollars are used before Roth dollars and are drawn pro-rata
@@ -1637,7 +1648,7 @@ def withdraw_taxable_trust(c: Mapping, bal: BalanceMap, year: int, gap: float, s
     total_taxable = sum(max(0.0, float(bal.get(aid, 0.0))) for aid in taxable_ids)
     floor = liquidity_reserve_floor(c, year, "taxable", spend_floor_base)
     amount = min(gap, max(0.0, total_taxable - floor))
-    by_account = _draw_pro_rata_accounts(bal, taxable_ids, amount)
+    by_account = draw_across_accounts(bal, taxable_ids, amount, _effective_rank(c, "taxable", rank))
     return {
         "amount": sum(by_account.values()),
         "new_gap": gap - sum(by_account.values()),
@@ -1648,7 +1659,8 @@ def withdraw_taxable_trust(c: Mapping, bal: BalanceMap, year: int, gap: float, s
 
 
 def donate_taxable_in_kind(c: Mapping, bal: BalanceMap, year: int, amount: float,
-                           spend_floor_base: float) -> Dict:
+                           spend_floor_base: float,
+                           rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Transfer appreciated securities in kind out of the taxable accounts.
 
     This is not a withdrawal: no cash is produced, no gain is realized, and
@@ -1695,7 +1707,7 @@ def donate_taxable_in_kind(c: Mapping, bal: BalanceMap, year: int, amount: float
     lot_engine = c.get("lot_engine")
     has_lots = bool(lot_engine and getattr(lot_engine, "use_lots", False))
     if not has_lots:
-        by_account = _draw_pro_rata_accounts(bal, taxable_ids, budget)
+        by_account = draw_across_accounts(bal, taxable_ids, budget, _effective_rank(c, "taxable", rank))
         gifted = sum(by_account.values())
         fallback = float(getattr(lot_engine, "fallback", 0.0) or 0.0) if lot_engine else 0.0
         return {
@@ -1746,7 +1758,8 @@ def donate_taxable_in_kind(c: Mapping, bal: BalanceMap, year: int, amount: float
 
 
 def withdraw_roth(c: Mapping, bal: BalanceMap, gap: float, year: int = 0,
-                  spend_floor_base: float = 0.0) -> Dict:
+                  spend_floor_base: float = 0.0,
+                  rank: Optional[Mapping[str, int]] = None) -> Dict:
     """Withdraw Roth dollars as final liquid-account resort.
 
     ``year``/``spend_floor_base`` are optional so existing two-and-three
@@ -1763,7 +1776,7 @@ def withdraw_roth(c: Mapping, bal: BalanceMap, gap: float, year: int = 0,
     total_roth = sum(max(0.0, float(bal.get(aid, 0.0))) for aid in roth_ids)
     floor = liquidity_reserve_floor(c, year, "roth", spend_floor_base)
     amount = min(gap, max(0.0, total_roth - floor))
-    by_account = _draw_pro_rata_accounts(bal, roth_ids, amount)
+    by_account = draw_across_accounts(bal, roth_ids, amount, _effective_rank(c, "roth", rank))
     return {
         "amount": sum(by_account.values()),
         "new_gap": gap - sum(by_account.values()),
@@ -2465,24 +2478,30 @@ def apply_roth_conversion(c: Mapping, bal: MutableMapping[str, float], amount: f
         if remaining <= 0:
             return ConversionPlan(amount=converted, source_note=(" + ".join(parts) + (" (forced)" if parts else "")), forced=forced, by_source=by_source, by_dest=by_dest, source_account=source_account, forced_sources=list(forced_sources or []))
 
-    for owner_idx in order:
+    # Member order today (member 2 first); a user ``account_draw_priority`` on
+    # pre-tax accounts moves the ranked ones ahead, ties keeping that order.
+    sources = [(owner_idx, src) for owner_idx in order for src in _ids_by_owner_tax(c, owner_idx, "pre_tax")]
+    from .owner_draw_policy import priority_rank
+    _rank = priority_rank(c, "pre_tax")
+    if _rank:
+        sources.sort(key=lambda t: _rank.get(t[1], float("inf")))
+    for owner_idx, src in sources:
         roth_dest = _ar.roth_target_for_owner(c.get("account_registry", []), owner_idx)
         if not roth_dest:
             continue
-        for src in _ids_by_owner_tax(c, owner_idx, "pre_tax"):
-            if remaining <= 0:
-                break
-            avail = max(0.0, float(bal.get(src, 0.0) or 0.0))
-            if avail <= 0:
-                continue
-            amt = min(remaining, avail)
-            bal[src] = avail - amt
-            bal[roth_dest] = float(bal.get(roth_dest, 0.0) or 0.0) + amt
-            remaining -= amt
-            converted += amt
-            by_source[src] = by_source.get(src, 0.0) + amt
-            by_dest[roth_dest] = by_dest.get(roth_dest, 0.0) + amt
-            parts.append(f"{src} ${amt:,.0f}→{roth_dest}")
+        if remaining <= 0:
+            break
+        avail = max(0.0, float(bal.get(src, 0.0) or 0.0))
+        if avail <= 0:
+            continue
+        amt = min(remaining, avail)
+        bal[src] = avail - amt
+        bal[roth_dest] = float(bal.get(roth_dest, 0.0) or 0.0) + amt
+        remaining -= amt
+        converted += amt
+        by_source[src] = by_source.get(src, 0.0) + amt
+        by_dest[roth_dest] = by_dest.get(roth_dest, 0.0) + amt
+        parts.append(f"{src} ${amt:,.0f}→{roth_dest}")
 
     return ConversionPlan(
         amount=converted,

@@ -295,26 +295,24 @@ class StrategyAssetService:
     # within whichever type-slot an account already falls into (e.g. which
     # of two taxable brokerage accounts drains first). Unlike the old
     # withdrawal-order table, this one is actually read by the engine --
-    # core.py's accounts()/_apply_draw_priority -- so saving it has a real
-    # effect. Stored as generic [Withdrawal Policy][Account Order][<account
+    # engine_kernels.draw_across_accounts -- so saving it has a real
+    # effect (lower = drawn first; equal numbers share the draw pro rata). Stored as generic [Withdrawal Policy][Account Order][<account
     # id>] rows in client_policy.csv, same convention as the Priority N rows
     # above; empty/default value = the app's existing optimized order.
     _WITHDRAWAL_ACCOUNT_ORDER_SECTION = "Withdrawal Policy"
     _WITHDRAWAL_ACCOUNT_ORDER_SUBSECTION = "Account Order"
-    _WITHDRAWAL_ACCOUNT_ORDER_NOTE = "Individual-account withdrawal draw priority (lower = drawn first); blank/default = app's optimized order."
+    _WITHDRAWAL_ACCOUNT_ORDER_NOTE = "Individual-account withdrawal draw priority (lower = drawn first); blank/default = proportional split across the type."
 
     def withdrawal_account_order_payload(self) -> tuple[dict[str, Any], int]:
         account_ids = self.context.all_account_ids_from_holdings()
         with self.context.read_plan() as store:
             saved = {r["label"]: r["value"].strip() for r in store.rows(self._WITHDRAWAL_ACCOUNT_ORDER_SECTION)
                      if r["subsection"] == self._WITHDRAWAL_ACCOUNT_ORDER_SUBSECTION}
-        # Default priority = current index in the app's existing (optimized)
-        # order, i.e. account discovery order -- matches accounts()'s
-        # fallback when no override is saved, so "default" really means "no
-        # change yet."
+        # No saved row means no priority (a proportional split): the default is
+        # blank, not an invented 1..n order that saving would turn into a real one.
         accounts_out = [
-            {"account_id": aid, "priority": saved.get(aid, str(i + 1))}
-            for i, aid in enumerate(account_ids)
+            {"account_id": aid, "priority": saved.get(aid, "")}
+            for aid in account_ids
         ]
         return {"success": True, "accounts": accounts_out}, 200
 
