@@ -87,13 +87,15 @@ def _legacy_base_enabled(c, key):
 
 
 def _legacy_effective(c):
-    enabled = {k for k in mc.OPTIONAL_MODULE_SHEETS if _legacy_base_enabled(c, k)}
+    # Draw Forecast: the resolver's key set also holds the sheetless modules in a hard-prerequisite
+    # relation (draw_forecast, reserve_requirements); the algorithm is otherwise unchanged.
+    enabled = {k for k in mc.PREREQ_SWITCH_KEYS if _legacy_base_enabled(c, k)}
     auto = set()
     for key in enabled:
         if key not in mc.CATALOG:
             continue
         for dep in mc.prerequisite_outputs(key):
-            if dep in mc.OPTIONAL_MODULE_SHEETS and not _legacy_force_disabled(dep):
+            if dep in mc.PREREQ_SWITCH_KEYS and not _legacy_force_disabled(dep):
                 auto.add(dep)
     return enabled | auto
 

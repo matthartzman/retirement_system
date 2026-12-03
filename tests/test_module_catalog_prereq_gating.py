@@ -248,7 +248,9 @@ def test_module_status_reports_auto_enabled_with_required_by():
     toggles[PREREQ] = False
     c = _cfg(**toggles)
     status = module_status(c)
-    assert set(status.keys()) == set(OPTIONAL_MODULE_SHEETS)
+    # Sheet owners plus the sheetless modules in a hard-prerequisite relation (Draw Forecast and
+    # Reserve Requirements), so a sheetless dependency is enforced and reported too.
+    assert set(status.keys()) == set(mc.PREREQ_SWITCH_KEYS) >= set(OPTIONAL_MODULE_SHEETS)
 
     assert status[PREREQ]["enabled"] is True
     assert status[PREREQ]["auto_enabled"] is True

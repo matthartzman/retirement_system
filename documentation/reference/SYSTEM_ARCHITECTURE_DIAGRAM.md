@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 396 Python files under `src/`, 97 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 399 Python files under `src/`, 97 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (276 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (279 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -299,12 +299,19 @@ flowchart LR
     OUT_qlac["QLAC\n(optimization)"]
     OUT_insurance_inputs["Insurance\n(worksheet)"]
     OUT_reserve_requirements["Reserve Requirements\n(worksheet)"]
+    OUT_draw_forecast["Draw Forecast\n(worksheet)"]
+    IN_holdings --> OUT_draw_forecast
+    IN_pricing --> OUT_draw_forecast
+    IN_assets --> OUT_draw_forecast
+    IN_household --> OUT_draw_forecast
+    IN_planning_levers --> OUT_draw_forecast
+    OUT_reserve_requirements --> OUT_draw_forecast
     OUT_rental_property_income["Rental Properties\n(projection)"]
     OUT_account_import["Third-party transaction and account balance auto-import\n(worksheet)"]
     OUT_planning_workbench["Planning Workbench\n(worksheet)"]
 ```
 
-Input modules: 13. Output modules: 55.
+Input modules: 13. Output modules: 56.
 
 ## 4. Frontend ↔ Server API Surface
 
@@ -664,6 +671,9 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/detailed_results.py` | `results_model` | `openpyxl` |
 | `src/domain_models.py` | `money`, `person_labels`, `plan_data_migration` | — |
 | `src/dpapi_machine.py` | — | — |
+| `src/draw_asset_selection.py` | — | — |
+| `src/draw_forecast.py` | `draw_asset_selection`, `draw_timing` | — |
+| `src/draw_timing.py` | — | — |
 | `src/early_distribution.py` | — | — |
 | `src/engine_defaults.py` | — | — |
 | `src/engine_kernels.py` | `core`, `data_io`, `engine_sections.roth_conversion`, `fallback_log`, `hsa_schedule`, `person_labels`, `plan_config`, `stores.ref_getters.mortality_real_loss`, `tax_kernel`, `tax_law` | `numpy` |
