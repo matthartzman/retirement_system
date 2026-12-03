@@ -44,8 +44,16 @@ def test_plan_routes_delegate_snapshots_to_the_plan_file_service(monkeypatch):
     assert svc.calls[2][1] == ({"backup_suffix": "x"},)
 
 
-def test_load_file_refuses_a_missing_saved_plan_and_audits_a_load(tmp_path):
+def test_load_file_refuses_a_missing_saved_plan_and_audits_a_load(tmp_path, monkeypatch):
+    from src import active_plan, plan_registry
     from src.server_services.plan_file_service import PlanFileService, PlanFileServiceContext
+
+    # Load Saved Plan makes the loaded file the workspace's active plan. In a workspace of its own,
+    # or every later test on this worker reads this one-row file as the plan.
+    monkeypatch.setenv("RETIREMENT_SYSTEM_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.delenv(active_plan.PLAN_DB_ENV, raising=False)
+    monkeypatch.delenv("RETIREMENT_SYSTEM_APP_DB", raising=False)
+    plan_registry.invalidate()
 
     active, saved, audits = tmp_path / "plan.rpx", tmp_path / "saved.rpx", []
     _make_db(active, "active")
