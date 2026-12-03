@@ -1243,6 +1243,13 @@ _OUTPUTS: List[OutputModule] = [
         domain=WHOLE_PLAN, tier=EXPERT,
         optional=True, csv_row=False, default_on=False,
         requires_inputs=(_in("household", "dob"), _in("assets")),
+        # optimize mode only (planning_engines.optimize_owner_draw_policy).
+        degrades_without=(
+            _soft("market_luck_stress_test",
+                  "the feasibility check on the chosen owner policy; the choice is labelled unchecked"),
+            _soft("roth_conversion_plan",
+                  "the re-check of the Roth strategy under the chosen owner policy"),
+        ),
         engine_participation=True,
     ),
     # ── WP12.2: Rental Properties (design 2026-10-05 §5). ──

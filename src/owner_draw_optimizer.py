@@ -95,3 +95,57 @@ def select_owner_policies(c: Mapping, evaluate: Callable[[dict, str], dict],
     final = ev(chosen, _NEUTRAL)
     return {'policy': chosen, 'candidates': candidates, 'rejected': rejected, 'fixed': fixed,
             'baseline': dict(base_overall), 'final': dict(final)}
+
+
+# ---- scenario helpers for the real evaluation (Task 3.2) ---------------------------
+
+PRO_RATA = {'pre_tax': 'pro_rata', 'taxable': 'pro_rata'}
+
+
+def available_policies(c: Mapping) -> tuple[dict, list]:
+    """Policies worth testing per tax type, and notes on what was dropped and why."""
+    from .owner_draw_policy import POLICIES
+    avail = {t: tuple(POLICIES[t]) for t in TAX_TYPES}
+    notes = []
+    engine = c.get('lot_engine')
+    if not (engine and getattr(engine, 'use_lots', False)):
+        avail['taxable'] = tuple(p for p in avail['taxable'] if p != 'low_gain_first')
+        notes.append('low_gain_first not tested: no holdings lots with cost basis')
+    return avail, notes
+
+
+def return_neutral(c: Mapping) -> dict:
+    """A shallow copy of ``c`` whose accounts of each tax type share one expected return.
+
+    The shared rate is the balance-weighted mean of that type's account rates (an account with
+    no rate of its own uses the plan return), so a policy cannot win by draining the
+    lower-return holdings first. Types where no account has its own rate are already equal.
+    """
+    rates = dict(c.get('account_returns') or {})
+    out = dict(c)
+    if not rates:
+        return out
+    plan_ret = float(c.get('ret', 0.0) or 0.0)
+    bal = c.get('balances') or {}
+    by_type: Dict[str, list] = {}
+    for a in (c.get('account_registry') or []):
+        by_type.setdefault(a.get('tax'), []).append(a['id'])
+    for ids in by_type.values():
+        if not any(i in rates for i in ids):
+            continue
+        weights = [max(0.0, float(bal.get(i, 0.0) or 0.0)) for i in ids]
+        vals = [float(rates.get(i, plan_ret)) for i in ids]
+        total = sum(weights)
+        mean = (sum(w * v for w, v in zip(weights, vals)) / total) if total > 0 else sum(vals) / len(vals)
+        for i in ids:
+            rates[i] = mean
+    out['account_returns'] = rates
+    return out
+
+
+def swapped_deaths(c: Mapping) -> dict:
+    """A shallow copy of ``c`` with the two members' modeled death years exchanged."""
+    out = dict(c)
+    if 'h_death_yr' in c and 'w_death_yr' in c:
+        out['h_death_yr'], out['w_death_yr'] = c['w_death_yr'], c['h_death_yr']
+    return out
