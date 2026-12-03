@@ -3030,18 +3030,18 @@
     "consider": "Use this if you know something the plan doesn't — for example, you're taking unpaid leave in the fall or you have a big trip already booked."
   },
   "mode": {
-    "purpose": "Chooses whether the withdrawal engine takes each tax type's dollars in proportion to balances, by a named rule, or by the rule the build finds best for your plan.",
-    "impact": "pro_rata splits every draw across the accounts of a tax type by balance. rules uses the policies you name for pre-tax and taxable money. optimize tests the rules and keeps one only when it beats pro_rata by at least $5,000 in present value.",
+    "purpose": "Sets whose account is drawn first. The plan can split each draw by balance, follow your rules, or pick the best rule itself.",
+    "impact": "Pro rata splits every draw across the accounts of a tax type by balance. Rules uses the policies you name for pre-tax and taxable money. Optimize tests the rules. It keeps one only when it beats pro rata by at least $5,000 in today's value.",
     "consider": "The effect is usually small, often a fraction of a percent of ending net worth. It matters most when the two members differ in age or when one holds much more embedded gain."
   },
   "pre_tax_policy": {
     "purpose": "Which member's pre-tax accounts (IRA, 401(k)) the plan draws first when it needs pre-tax dollars.",
-    "impact": "member_1_first or member_2_first drains that member's accounts before the other's. rmd_pressure keeps a member under 59 1/2 for last, then draws the member who reaches required distributions first. The dollars drawn each year do not change, only whose account supplies them.",
-    "consider": "Drawing a member under 59 1/2 first can add the 10% early-distribution tax. A priority you set on an account in the Withdrawal order editor overrides this policy for the whole tax type."
+    "impact": "Member 1 first or member 2 first drains that member's accounts before the other's. RMD pressure keeps a member under 59 1/2 for last. Then it draws the member who must start taking money out first. The dollars drawn each year stay the same. Only the account that supplies them changes.",
+    "consider": "Drawing a member under 59 1/2 first can add a 10% early tax. If you set an order for an account in the Withdrawal order list, that order wins for the whole tax type."
   },
   "taxable_policy": {
     "purpose": "Which member's taxable (brokerage) accounts the plan sells from first when it needs taxable dollars.",
-    "impact": "member_1_first or member_2_first drains that member's accounts first. low_gain_first sells from the account whose sale realizes the least gain per dollar, counting basis-free dollars as no gain; it needs holdings lots with cost basis.",
-    "consider": "Lower realized gain this year can lower capital-gains tax, NIIT and the Medicare premium two years later. A priority you set in the Withdrawal order editor overrides this policy for the whole tax type."
+    "impact": "Member 1 first or member 2 first drains that member's accounts first. Low gain first sells where each dollar sold shows the least gain. Money with no built-in gain counts as no gain. It needs your lots and what you paid for them.",
+    "consider": "A smaller gain this year can cut your tax on gains. It can also cut your Medicare cost two years later. An order you set in the Withdrawal order list wins for the whole tax type."
   }
 }
