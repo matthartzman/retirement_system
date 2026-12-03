@@ -896,8 +896,7 @@ from the owner who owes them. The forecast follows the engine and does not re-sp
 
 ## 8. Which member's account is drawn (owner draw selection)
 
-Status: describes the code as of 2026-12-03 (rules mode; the build-time `optimize` mode is added in a
-later change). Design: `documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
+Status: describes the code as of 2026-12-03 (rules and optimize modes). Design: `documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
 
 The withdrawal cascade first fixes how many dollars each tax type (pre-tax, taxable, Roth, HSA) must raise
 this year. This section covers only the split of that amount between the accounts of one type, which today is
@@ -913,6 +912,15 @@ proportional to balance across both members. No policy changes an amount, a tax 
   `member_2_first`, `low_gain_first` (accounts in order of realized gain per dollar of the sale, from a
   preview of the lot selection, with basis-free dollars counted as no gain; needs holdings lots). The rank is
   computed once per year and reused by every tax top-up pass.
+- **Optimize mode.** After the Roth optimizer, the build scores the policies with coordinate descent (pre-tax
+  first, then taxable with the pre-tax choice held), each account of a type given the same balance-weighted
+  return so a policy cannot win on holdings. Ranking is the Roth objective with its 10x leakage term added
+  back; a candidate that raises Roth withdrawals while other money remains by more than $1,000 is rejected.
+  The winner must not lower after-tax terminal net worth, must gain at least $5,000 present value, must not
+  lose to proportional draws with the two death years swapped, and must not lower the Monte Carlo
+  essential-funded probability (200 paths; skipped and labelled unchecked when Monte Carlo is off). The top
+  three Roth candidates are then re-scored once under the chosen policy. On the frozen sample plan no policy
+  clears the $5,000 hurdle, so draws stay proportional.
 - **Precedence.** An order you set on any account of a type fixes that whole type; a policy never overrides it.
 - **What it cannot see.** The model prices the 10% early-distribution tax per owner, realized gain, NIIT and
   IRMAA two years later. It does not model state retirement exclusions per person, and the Monte Carlo replays
