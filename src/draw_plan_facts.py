@@ -37,12 +37,14 @@ def estimated_tax(row: Mapping[str, Any], withholding: Sequence[Mapping[str, Any
     return max(0.0, due)
 
 
-def _dated_outflows(rows: Sequence[Mapping[str, Any]],
-                    withholding: Sequence[Mapping[str, Any]]) -> dict[int, dict[int, float]]:
+def _dated_outflows(rows: Sequence[Mapping[str, Any]], withholding: Sequence[Mapping[str, Any]],
+                    purchases: Mapping[Any, Mapping[Any, float]]) -> dict[int, dict[int, float]]:
     quarter = {int(r["year"]): round(estimated_tax(r, withholding) / 4.0, 2) for r in rows}
     out: dict[int, dict[int, float]] = {}
     for year, q in quarter.items():
         months = {JANUARY: quarter.get(year - 1, q), **{m: q for m in ESTIMATED_TAX_MONTHS}}
+        for m, v in (purchases.get(year) or purchases.get(str(year)) or {}).items():
+            months[int(m)] = round(months.get(int(m), 0.0) + _f(v), 2)
         months = {m: v for m, v in months.items() if v > 0}
         if months:
             out[year] = months
@@ -93,21 +95,42 @@ def _early_exempt(row: Mapping[str, Any], holdings: Mapping[str, Mapping[str, An
     return sorted(out)
 
 
+def _income_starts(rows: Mapping[int, Mapping[str, Any]],
+                   streams: Sequence[Mapping[str, Any]]) -> dict[int, list[dict[str, Any]]]:
+    out: dict[int, list[dict[str, Any]]] = {}
+    for s in streams:
+        row = rows.get(int(s["year"]))
+        if row is None or not 1 < int(s["month"]) <= 12:
+            continue
+        amount = _f(row.get(s["key"])) - (_f(row.get(s["less"])) if s.get("less") else 0.0)
+        if amount > 0:
+            out.setdefault(int(s["year"]), []).append({"amount": round(amount, 2), "month": int(s["month"])})
+    return out
+
+
 def derive_plan_facts(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[Mapping[str, Any]],
                       holdings: Mapping[str, Mapping[str, Any]], *,
                       withholding: Sequence[Mapping[str, Any]] = (),
                       first_rmd_year: Mapping[str, int] | None = None,
                       exceptions: Mapping[str, Mapping[str, Any]] | None = None,
-                      birth_years: Mapping[str, int] | None = None) -> dict[str, Any]:
+                      birth_years: Mapping[str, int] | None = None,
+                      streams: Sequence[Mapping[str, Any]] = (),
+                      retirement: tuple[int, int] | None = None,
+                      purchases: Mapping[Any, Mapping[Any, float]] | None = None) -> dict[str, Any]:
     """``plan_facts`` for ``draw_forecast.build_draw_forecast``.
 
     ``withholding``: pension and annuity streams ``{first_yr, monthly}``. ``first_rmd_year`` and
     ``birth_years``: ``{member: year}``. ``exceptions``: ``{member: {separation_year, disability_year,
     sepp_year, sepp_amount}}``. ``holdings`` entries carry ``type``, ``member`` and ``acct_type``.
 
+    ``streams``: incomes that begin during a year, ``{key (row field), year, month, less?}``; the amount is
+    that year's row field. ``retirement``: ``(year, month)`` salary stops; when the row of that year still
+    has salary, its need starts in that month.
+
     Harvest amounts are the dollars sold, by account, from the lot sales. A year with no lot sales falls
     back to the row's total (gain realized or loss harvested) under the account ``""``, and is named in
-    ``harvest_basis``. Large one-time purchases carry only a year in the plan, so they are not dated here.
+    ``harvest_basis``. ``purchases``: one-time purchases that name a month, ``{year: {month: dollars}}``;
+    a purchase with only a year stays in the even spread.
     """
     rows = sorted(rows, key=lambda r: int(r["year"]))
     harvest: dict[str, dict[int, dict[str, float]]] = {"gain_harvest": {}, "tlh": {}}
@@ -129,6 +152,11 @@ def derive_plan_facts(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[Ma
             qcd[y] = q
         if e := _early_exempt(r, holdings, exceptions or {}, birth_years or {}):
             exempt[y] = e
-    return {"dated_outflows": _dated_outflows(rows, withholding), "qcd": qcd,
+    by_year = {int(r["year"]): r for r in rows}
+    first_need: dict[int, int] = {}
+    if retirement and 1 < retirement[1] <= 12 and _f((by_year.get(retirement[0]) or {}).get("earned")) > 0:
+        first_need[retirement[0]] = retirement[1]
+    return {"dated_outflows": _dated_outflows(rows, withholding, purchases or {}), "qcd": qcd,
+            "first_need_month": first_need, "income_starts": _income_starts(by_year, streams),
             "first_rmd_year": dict(first_rmd_year or {}), "early_exempt": exempt,
             "gain_harvest": harvest["gain_harvest"], "tlh": harvest["tlh"], "harvest_basis": basis}

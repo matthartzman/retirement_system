@@ -42,15 +42,41 @@ def year_gap(row: Mapping[str, Any] | None) -> float:
     return round(sum(max(0.0, float(v or 0.0)) for v in (row.get("_account_withdrawals") or {}).values()), 2)
 
 
+def _spread(total_c: int, active: Sequence[int], starts: Sequence[Mapping[str, Any]]) -> dict[int, int]:
+    """``total_c`` cents over the ``active`` months. An income stream starting in month ``s`` with ``amount``
+    for the year makes the months before ``s`` need more and the months from ``s`` need less, so the whole
+    stream is received from ``s``. A month never goes below zero; the shares are then rescaled to the total."""
+    level = total_c / len(active)
+    weights = {m: level for m in active}
+    for s in starts:
+        first, amount = int(s.get("month") or 0), _c(s.get("amount"))
+        if not 1 < first <= 12 or amount <= 0:
+            continue
+        for m in active:
+            weights[m] += amount / 12.0 - (amount / (13 - first) if m >= first else 0.0)
+    weights = {m: max(0.0, w) for m, w in weights.items()}
+    whole = sum(weights.values())
+    if whole <= 0:
+        weights, whole = {m: 1.0 for m in active}, float(len(active))
+    shares = {m: int(total_c * w / whole + 1e-6) for m, w in weights.items()}
+    left = total_c - sum(shares.values())
+    paying = [m for m in active if weights[m] > 0]
+    for i in range(left):
+        shares[paying[i % len(paying)]] += 1
+    return shares
+
+
 def year_needs(row: Mapping[str, Any] | None, first_month: int = 1,
-               dated: Mapping[int, float] | None = None) -> list[float]:
+               dated: Mapping[int, float] | None = None,
+               starts: Sequence[Mapping[str, Any]] | None = None) -> list[float]:
     """Twelve monthly needs that add up to ``year_gap(row)`` to the cent.
 
     The gap is spread evenly from ``first_month`` (the month the draws start, for example the
     retirement month). ``dated`` are one-off outflows by month number (an April estimated-tax
     payment): they sit in their month and the rest is spread evenly. One dated before
     ``first_month`` is already past and is ignored. If the dated outflows exceed the gap they are
-    scaled down so the total still equals the gap.
+    scaled down so the total still equals the gap. ``starts`` are income streams that begin during
+    the year, ``{amount, month}``: see ``_spread``.
     """
     gap_c = _c(year_gap(row))
     out = [0] * 12
@@ -63,10 +89,8 @@ def year_needs(row: Mapping[str, Any] | None, first_month: int = 1,
         scaled = {m: v * gap_c // dsum for m, v in dated_c.items()}
         dated_c, dsum = scaled, sum(scaled.values())
     active = list(range(first, 13))
-    spread = gap_c - dsum
-    base, extra = divmod(spread, len(active))
-    for i, m in enumerate(active):
-        out[m - 1] += base + (1 if i < extra else 0)
+    for m, v in _spread(gap_c - dsum, active, starts or ()).items():
+        out[m - 1] += v
     for m, v in dated_c.items():
         out[m - 1] += v
     # exact-cent total: any residual from integer scaling goes to the last active month
@@ -88,8 +112,8 @@ def monthly_need(rows_by_year: Mapping[int, Mapping[str, Any]], plan_facts: Mapp
     ``rows_by_year`` holds the engine row of every calendar year the window touches and the year
     after it, so a 24-month window starting in December spans three years, and the look-ahead at
     the end of the window reads the first month of the following year (design 6.2). A year with no
-    row has no need. ``plan_facts``: ``first_need_month`` {year: 1..12} and ``dated_outflows``
-    {year: {month: dollars}}. Each year's twelve months add up to that year's gap.
+    row has no need. ``plan_facts``: ``first_need_month`` {year: 1..12}, ``dated_outflows``
+    {year: {month: dollars}} and ``income_starts`` {year: [{amount, month}]}. Each year's twelve months add up to that year's gap.
     """
     if not months:
         return []
@@ -103,7 +127,8 @@ def monthly_need(rows_by_year: Mapping[int, Mapping[str, Any]], plan_facts: Mapp
         if yy not in cache:
             first = _facts_for_year(plan_facts, "first_need_month", yy, 1)
             dated = _facts_for_year(plan_facts, "dated_outflows", yy, None)
-            cache[yy] = year_needs((rows_by_year or {}).get(yy), first, dated)
+            starts = _facts_for_year(plan_facts, "income_starts", yy, None)
+            cache[yy] = year_needs((rows_by_year or {}).get(yy), first, dated, starts)
         out.append(cache[yy][mm - 1])
     return out
 

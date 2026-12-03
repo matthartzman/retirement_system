@@ -832,7 +832,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/remote_mode.py` | — | — |
 | `src/remote_worker.py` | `src`, `active_plan`, `blank_plan`, `bootstrap`, `gateway.plan_links`, `http_runtime.host_guard`, `http_runtime.server`, `server` | `financial_trends_reporter` |
 | `src/rental_tax.py` | `tax_law` | — |
-| `src/report_compute.py` | `data_io`, `governance`, `limitation_notices`, `local_store`, `market_data`, `plan_config`, `planning_engines`, `projection_pipeline`, `report_spec`, `result_contract`, `results_model`, `workspace_context` | — |
+| `src/report_compute.py` | `data_io`, `governance`, `limitation_notices`, `local_store`, `market_data`, `module_catalog`, `plan_config`, `planning_engines`, `projection_pipeline`, `report_spec`, `result_contract`, `results_model`, `workspace_context` | — |
 | `src/report_package.py` | `active_plan`, `build_snapshot`, `results_model`, `version` | — |
 | `src/report_spec.py` | — | — |
 | `src/result_contract.py` | `report_spec`, `results_model`, `tax_law`, `version` | — |

@@ -12,14 +12,14 @@ As of 2026-12-03. "Done" means committed, not necessarily merged.
 | --- | --- | --- |
 | 0 Spike | Done, merged | `main` (design §5.1, pull request 561) |
 | 1 Switch and dependencies | Done, merged | `main` (pull request 561) |
-| 2 Lot-sale recording | Partly done, merged | `main` (pull requests 560 and 561). **Not done:** `report_compute` does not set `_record_lot_sales`, and the engine's `_lot_sale_events` are not added to the saved event log |
+| 2 Lot-sale recording | Done, not merged | `main` (pull requests 560 and 561); the build records and saves the sales in pull request 570 |
 | 3 Pure forecast core | Done, merged | `main` (pull request 561) |
 | 4 Service and route | Done, merged | `main`. A follow-up supplies the rule inputs the plan and engine rows hold; what is still not supplied is in `FINANCIAL_METHODS.md` §7.3 |
 | 5 Planner page | Done, merged | `main` (pull request 563) |
 | 6 Insights card | Done, merged | `main`. Browser-checked on a sample build on 2026-12-03 (standalone mode, which shows no link) |
 | 7 Documentation | Done, merged | `main`. DESIGN §4.20 rechecked against the built page on 2026-12-03 |
 
-Do not archive this plan or its design until Phase 2 is finished and merged.
+Do not archive this plan or its design until Phase 2 is merged.
 
 > **Usage check.** The estimates below are relative, not measured. Check `/usage` at the end of
 > each phase against the rating given. If a phase runs more than about 1.5× its rating, stop

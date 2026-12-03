@@ -232,3 +232,58 @@ def _build(rows, as_of, holdings=None, plan_facts=None, settings=None):
                                {"account_import": True, "qcd_giving": True},
                                {"window_months": 24, "cover_months": 3, "floor": 0.0, **(settings or {})},
                                as_of, plan_facts=plan_facts)
+
+# --- income and retirement start months (design 6.1) -----------------------------------------
+
+def test_a_stream_starting_mid_year_leaves_more_need_before_it_starts():
+    from src.draw_timing import year_needs
+    row = {"_account_withdrawals": {"a": 12000.0}}
+    needs = year_needs(row, starts=[{"amount": 6000.0, "month": 7}])
+    assert needs == [1500.0] * 6 + [500.0] * 6
+
+
+def test_a_large_late_stream_never_makes_a_month_negative_and_the_total_holds():
+    from src.draw_timing import year_needs
+    row = {"_account_withdrawals": {"a": 1200.0}}
+    needs = year_needs(row, starts=[{"amount": 24000.0, "month": 7}])
+    assert min(needs) >= 0.0 and needs[6:] == [0.0] * 6
+    assert round(sum(needs), 2) == 1200.0
+
+
+def test_monthly_need_reads_the_start_months_for_each_year():
+    from src.draw_timing import monthly_need
+    rows = {2027: {"_account_withdrawals": {"a": 12000.0}}}
+    needs = monthly_need(rows, {"income_starts": {2027: [{"amount": 6000.0, "month": 7}]}}, ["2027-06", "2027-07"])
+    assert needs[:2] == [1500.0, 500.0]
+
+
+def test_facts_date_each_stream_from_the_rows_first_year_amount():
+    from src.draw_plan_facts import derive_plan_facts
+    rows = [{"year": 2027, "h_ss": 9000.0, "h_single_ann": 7000.0, "h_qlac_ann": 1000.0},
+            {"year": 2028, "h_ss": 18000.0}]
+    streams = [{"key": "h_ss", "year": 2027, "month": 7}, {"key": "h_single_ann", "year": 2027, "month": 4,
+                                                          "less": "h_qlac_ann"},
+               {"key": "w_ss", "year": 2027, "month": 3}, {"key": "h_ss", "year": 2028, "month": 13}]
+    facts = derive_plan_facts(rows, [], {}, streams=streams)
+    assert facts["income_starts"] == {2027: [{"amount": 9000.0, "month": 7}, {"amount": 6000.0, "month": 4}]}
+
+
+def test_facts_start_the_retirement_year_need_in_the_retirement_month():
+    from src.draw_plan_facts import derive_plan_facts
+    rows = [{"year": 2027, "earned": 90000.0}, {"year": 2028}]
+    assert derive_plan_facts(rows, [], {}, retirement=(2027, 7))["first_need_month"] == {2027: 7}
+    assert derive_plan_facts(rows, [], {}, retirement=(2027, 1))["first_need_month"] == {}
+    assert derive_plan_facts(rows, [], {}, retirement=(2028, 7))["first_need_month"] == {}   # no salary that year
+
+# --- a shortfall is not assumed away at the year boundary ------------------------------------
+
+def test_next_years_first_draw_starts_from_the_cash_really_left():
+    rows = [_row(2027, {"IRA": 1200.0}), _row(2028, {"IRA": 60000.0})]
+    r = _build(rows, as_of="2027-01-05", settings={"window_months": 24, "floor": 5000.0, "cover_months": 3})
+    months = {m["month"]: m for m in r["months"]}
+    assert months["2027-01"]["unfunded"]                          # 2027 cannot reach the floor
+    assert months["2027-12"]["cash_end"] == pytest.approx(0.0, abs=0.01)
+    january = months["2028-01"]
+    assert sum(d["amount"] for d in january["draws"]) >= 5000.0   # refills the floor from real cash
+    assert january["cash_end"] >= 5000.0
+    assert_matches_engine(r, rows)

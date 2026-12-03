@@ -183,15 +183,23 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
         for y, b in budgets_by_year.items()}
     if first_year == as_year:
         fnm = dict(facts.get("first_need_month") or {})
-        fnm[first_year] = int(as_of[5:7])
+        fnm[first_year] = max(int(as_of[5:7]), int(fnm.get(first_year) or fnm.get(str(first_year)) or 1))
         facts["first_need_month"] = fnm
     needs = monthly_need(need_rows, facts, months)
     start_cash = _r((cash or {}).get("balance"))
-    triggers = simulate_floor_trigger(needs, start_cash, floor, cover, months=months)
+
+    # Draws that are real cash movements (not transfers, harvests or undated notes).
+    def is_draw(it: Mapping[str, Any]) -> bool:
+        return it.get("account") is not None and it["type"] not in ("transfer", "harvest", "undated", "unfunded")
+
 
     # 6.3 schedule each year the window touches.
     window_years = sorted({int(m[:4]) for m in months})
     scheduled: dict[int, list[dict[str, Any]]] = {}
+    # Triggers are walked a year at a time, each year starting from the cash the scheduled draws really
+    # left, so a shortfall the plan had no budget for is not assumed to have been met.
+    triggers: list[dict[str, Any]] = []
+    carried = start_cash
     # Roth dollars already drawn: earlier ones use up the contribution basis first.
     drawn = {a: float(v) for a, v in (ytd or {}).items()}
     for y in window_years:
@@ -220,12 +228,15 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
         if conv > 0:
             sources = " and ".join(label(str(a)) for a, v in (row.get("_conversion_by_source") or {}).items() if _r(v) > 0)
             ctx["roth_conversion"] = {"amount": conv, "from": sources or row.get("roth_conv_src"), "to": None}
-        scheduled[y] = schedule_year([t for t in triggers if t["month"].startswith(f"{y:04d}")],
-                                     acct_budgets, ctx)
-
-    # Draws that are real cash movements (not transfers, harvests or undated notes).
-    def is_draw(it: Mapping[str, Any]) -> bool:
-        return it.get("account") is not None and it["type"] not in ("transfer", "harvest", "undated", "unfunded")
+        first = next(i for i, m in enumerate(months) if m.startswith(f"{y:04d}"))
+        wanted = [t for t in simulate_floor_trigger(needs[first:], carried, floor, cover, months=months[first:])
+                  if t["month"].startswith(f"{y:04d}")]
+        triggers += wanted
+        scheduled[y] = schedule_year(wanted, acct_budgets, ctx)
+        carried += sum(it["amount"] for it in scheduled[y]
+                       if is_draw(it) and it["rule"] != "qcd" and it["month"] in months)
+        carried -= sum(needs[i] for i, m in enumerate(months) if m.startswith(f"{y:04d}"))
+        carried = _r(carried)
 
     # 7. what to sell
     opening_first = {a: float(v) for a, v in (by_year_row[first_year].get("_account_opening") or {}).items()}

@@ -820,14 +820,21 @@ RMDs); these rules only place those dollars in months and choose what to sell.
 
 A year's need is the total the engine draws from accounts that year, less any QCD (it goes to charity), not
 a separate budget of spending less income. It is spread to the cent over the months, from the current month in
-the current year. Estimated tax payments sit in their own months and the rest is spread evenly; a payment
-month already past is dropped. If the payments exceed the need they are scaled to it.
+the current year, or from member 1's retirement month in a year that still has salary. Estimated tax payments
+and one-time purchases that name a month sit in their own months and the rest is spread; a payment month
+already past is dropped. If the dated payments exceed the need they are scaled to it.
+
+An income that starts during a year (Social Security, a month after the claim month because it pays in
+arrears; a pension or annuity from its first payment month) moves need earlier: with a yearly amount *A*
+starting in month *s*, each month's share changes by `A/12`, less `A/(13-s)` from month *s* on. No month goes
+below zero, and the shares are rescaled to the year's need. Example: a $12,000 need and $6,000 of income
+starting in July give $1,500 a month from January to June and $500 from July.
 
 The estimate for a year is total tax less payroll tax and IRMAA, less the share taken as withheld from wages
 (wages over gross income), less pension and annuity withholding (gross less net monthly payment) in years the
 stream pays. A quarter is due in April, June and September, and the fourth in the following January. Example:
 $46,000 total tax, $4,000 payroll tax, $2,000 IRMAA and wages of a quarter of gross income give
-$40,000 x 3/4 = $30,000, or $7,500 a quarter. One-time large purchases carry only a year, so are not dated.
+$40,000 x 3/4 = $30,000, or $7,500 a quarter.
 
 ### 7.2 Floor and look-ahead trigger
 
@@ -841,6 +848,8 @@ $40,000 x 3/4 = $30,000, or $7,500 a quarter. One-time large purchases carry onl
   setting (1 to 12, default 3). No draw if there is no shortfall, so with *k* = 1 a draw lands in the month
   whose own need would breach the floor.
 - The look-ahead at the end of the window reads the first month of the following year.
+- Triggers are walked a year at a time. Each year starts from the cash left by the draws actually scheduled
+  in the years before, so a shortfall the plan had no budget for carries into the next year's first draw.
 
 ### 7.3 Which account funds a draw
 
@@ -866,8 +875,8 @@ A trigger the year's remaining budget cannot cover is shown as "Not covered" in 
 more draws budgeted this year" and totalled by year. A shortfall under $500 on a partly funded draw is only
 rounding and is not shown. The engine's amounts are never raised.
 
-The engine's recorded lot sales do not reach the saved build yet, so the short-to-long-term rule has no lots
-to work on.
+The lot sales come from the baseline run of the last build (they are saved with it while Draw Forecast is on).
+A build made before that, or with the feature off, has none, and the rules that need lots do nothing.
 
 ### 7.4 Owner split
 

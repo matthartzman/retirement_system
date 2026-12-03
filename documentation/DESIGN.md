@@ -674,8 +674,10 @@ alimony/support modeling), and a stackable Combined Stress Test.
   The same rule covers Draw Forecast: the engine can record the tax lots it
   sells as `EvLotSale` events (withdrawals, loss harvesting and gain
   harvesting; only when `c['_record_lot_sales']` is set, and never as row
-  keys), so the forecast does not choose taxable lots of its own. The build
-  does not yet turn recording on (Part B section 4.20, known gaps).
+  keys), so the forecast does not choose taxable lots of its own.
+  `report_compute` sets the flag for the baseline run alone while Draw
+  Forecast is on and saves the records with the result snapshot's event log;
+  Monte Carlo and scenario runs do not record.
 - **Account-registry indirection.** `src/core.py`'s consolidated
   `account_registry`/`account_access` addresses accounts by owner/
   tax-treatment/type traits rather than hardcoded account names, with an
@@ -1371,10 +1373,12 @@ Current Snapshot also shows a **Next planned draw** card (`financial_trends_repo
 fed by the Planner's Draw Forecast (section 4.20):
 - It shows the next two scheduled draws (they can fall in the same month): month, account, amount and
   what to sell (the two largest pieces, then "and N more"), with an estimated share count from the
-  snapshot's live quotes.
+  snapshot's live quotes. When the window has months the plan has no draw left for, it names the first
+  one with its shortfall, and the total when there are more.
 - It is data on the `/api/live-snapshot` payload (`next_draw`), not a new route. The app calls the
   Planner's forecast service in process; there is no HTTP call to the Planner.
-- It is hidden when Draw Forecast is off, the forecast is not ready, there is no draw, this app is
+- It is hidden when Draw Forecast is off, the forecast is not ready, there is neither a draw nor a
+  shortfall, this app is
   looking at a different plan than the Planner's active one, loading it fails (logged), or the money
   view is not dollars.
 - A build from an earlier month adds "Plan built <date>; numbers may be stale."
@@ -1502,7 +1506,10 @@ floor is the Reserve Requirements reserve for the current year (years of spendin
 and the same floor is used for the whole window. A draw is scheduled when cash is below the floor, or
 when this month's and next month's need would take it below. Its size covers the cover months and is
 rounded up to $500; with a cover of 1 a draw lands in the month that needs it, not a month ahead. Estimated
-tax payments (April, June, September and January) make those months need more. A draw the year has no
+tax payments (April, June, September and January) and one-time purchases that name a month make those months
+need more. Salary stopping at retirement, and Social Security, pensions and annuities starting, move need
+between the months of that year. Each year starts from the cash the scheduled draws really left, so a
+shortfall is not assumed to have been covered. A draw the year has no
 budget left for is shown in its month as "Not covered", with a notice, and totalled by year.
 
 **What to sell.** In taxable and trust accounts: the lots the engine recorded selling, in the engine's
@@ -1517,8 +1524,13 @@ account, draw, what to sell, why, flags), where Roth conversions and harvests ar
 the by-year table (each account, tax-advantaged sales by asset class, realized gain, not covered, other
 planned moves, scheduled or estimate); this year so far (planned, withdrawn, remaining by account); and the
 limits. With the switch off the page says how to turn it on; before a build it shows only the strip, the
-controls and the limits. A plan with no saved Draw Forecast setting keeps a change for the session only (the
-sample and demo plans carry both settings). There is no workbook sheet.
+controls and the limits. Older plans get the two setting rows when they are opened, so a change is saved.
+There is no workbook sheet.
+
+**One-time purchase month.** A one-time Large Discretionary row, and a one-time budget detail line, has an
+optional Month. It changes no projected number; it only tells the forecast when the cash is needed. Left at
+"Any", the purchase is part of the year's even spread. It is stored as an extra column of the spending budget
+(`one_time_month`), so no plan-file migration is involved.
 
 **Dependencies** (declared in the module catalog and enforced through `feature_enabled()`):
 
@@ -1544,15 +1556,13 @@ is annual: months are a schedule laid over annual results. L4 the baseline proje
 Carlo band. L5 not advice.
 
 **Known gaps in the code as of 2026-12-03:**
-- The build does not set `_record_lot_sales`, and the engine's recorded lot sales are not added to the
-  saved event log. So no saved build carries them: every build reports the "Build again" notice (when it
-  has a taxable draw), taxable draws use the asset-class rule, realized gain by year shows zero, and a
-  harvest shows the year's total gain or loss for all taxable accounts instead of the sales by account.
-- One-time large purchases are entered by year only, so they are spread over the year like other spending.
-  Retirement and income start months do not shape the monthly need, and HSA draws are not matched to
-  dated expenses.
-- The cash simulation assumes each earlier trigger was met in full. After a "Not covered" month, later
-  months can show cash below zero with no new draw until the next trigger.
+- HSA draws are not matched to dated medical expenses: the plan holds one cumulative expense-bank total.
+- A reserve held in a bucket other than cash is still compared with checking cash, so a plan like the sample
+  can show a large "Not covered" amount early on.
+- Within a year, each trigger assumes the earlier ones of that year were met, so after a "Not covered" month
+  cash can show below zero until the next year's first draw.
+- In a mid-year retirement the engine counts that year's salary in full; the forecast only starts that
+  year's need in the retirement month.
 
 ### 5. Outputs and their audiences
 

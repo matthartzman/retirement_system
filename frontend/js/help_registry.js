@@ -707,7 +707,7 @@ export const HELP_SECTIONS = {
   "spending_core.large_discretionary": {
     pageId: "spending_core",
     title: "Large Discretionary",
-    body: "The table shows the year selected on Actual Spending; change it with the Year pull-down there. Add one row per one-time expense. A row counts toward that year's budget only when its year is the year shown. Each row is one-time: it projects only in its own year (inflated from today's dollars) and is never annualized. Large Discretionary rows are one-time: Weddings, Large Gifts, Education (not 529-funded), Auto, or Other. Enter amounts in today's dollars; the projection inflates each to its year.",
+    body: "The table shows the year selected on Actual Spending; change it with the Year pull-down there. Add one row per one-time expense. A row counts toward that year's budget only when its year is the year shown. Each row is one-time: it projects only in its own year (inflated from today's dollars) and is never annualized. Large Discretionary rows are one-time: Weddings, Large Gifts, Education (not 529-funded), Auto, or Other. Enter amounts in today's dollars; the projection inflates each to its year. Month is optional: it changes no projected number and only tells the Draw Forecast when the cash is needed.",
   },
   "spending_core.adjustments": {
     pageId: "spending_core",

@@ -170,8 +170,37 @@ def _members(c: Mapping[str, Any], data: Mapping[str, Any]) -> dict[str, str]:
     return out
 
 
+# Parsed income streams and the row field each one pays into. A single annuity's field includes the QLAC.
+_STREAM_ROWS = (("wife_pension", "pension", None), ("h_single", "h_single_ann", "h_qlac_ann"),
+                ("h_joint", "h_joint_ann", None), ("wife_single", "wife_single_ann", "wife_qlac_ann"),
+                ("wife_joint", "wife_joint_ann", None), ("h_qlac", "h_qlac_ann", None),
+                ("wife_qlac", "wife_qlac_ann", None))
+
+
+def _income_streams(c: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """When each income starts within its first year. Social Security pays a month in arrears."""
+    out = []
+    for who in ("h", "w"):
+        year, month = c.get(f"{who}_ss_claim_year"), c.get(f"{who}_ss_claim_month")
+        if year and month:
+            out.append({"key": f"{who}_ss", "year": int(year), "month": int(month) + 1})
+    for name, key, less in _STREAM_ROWS:
+        s = c.get(name) or {}
+        if s.get("first_yr") and s.get("first_payment_month"):
+            out.append({"key": key, "less": less, "year": int(s["first_yr"]), "month": int(s["first_payment_month"])})
+    return out
+
+
+def _retirement(data: Mapping[str, Any]) -> tuple[int, int] | None:
+    """``(year, month)`` member 1's salary stops (the plan's one earner)."""
+    from ..data_io import _v
+    from ..plan_dates import parse_plan_date
+    parts = parse_plan_date(_v(data, "Household", "", "member_1_retirement_date", ""))
+    return (parts[0], parts[1]) if parts else None
+
+
 def _plan_facts(c: Mapping[str, Any], rows: list[Mapping[str, Any]], events: list[dict[str, Any]],
-                holdings: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+                holdings: Mapping[str, Mapping[str, Any]], data: Mapping[str, Any]) -> dict[str, Any]:
     """The timing-rule inputs, from the engine rows and the parsed plan (``draw_plan_facts``)."""
     from ..draw_plan_facts import derive_plan_facts
     first_rmd, born, exceptions = {}, {}, {}
@@ -187,7 +216,8 @@ def _plan_facts(c: Mapping[str, Any], rows: list[Mapping[str, Any]], events: lis
     withholding = [{"first_yr": s.get("first_yr"), "monthly": s["monthly_withholding"]}
                    for s in c.values() if isinstance(s, Mapping) and (s.get("monthly_withholding") or 0) > 0]
     return derive_plan_facts(rows, events, holdings, withholding=withholding, first_rmd_year=first_rmd,
-                             exceptions=exceptions, birth_years=born)
+                             exceptions=exceptions, birth_years=born, streams=_income_streams(c),
+                             retirement=_retirement(data), purchases=c.get("lump_months"))
 
 
 def _reserve_floor(c: Mapping[str, Any], year: int) -> tuple[float, str | None]:
@@ -277,6 +307,6 @@ def build_payload(window_months: int | None = None, cover_months: int | None = N
     result = draw_forecast.build_draw_forecast(
         rows, events, holdings, targets,
         {"balance": cash_balance} if cash_balance is not None else None, ytd, _members(c, data), features,
-        settings, as_of, plan_facts=_plan_facts(c, rows, events, holdings),
+        settings, as_of, plan_facts=_plan_facts(c, rows, events, holdings, data),
         prices=dict(getattr(c.get("lot_engine"), "prices", {}) or {}))
     return {"success": True, "enabled": True, **result}

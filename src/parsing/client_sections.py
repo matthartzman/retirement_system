@@ -594,6 +594,7 @@ def parse_cashflow_and_retirement(data, c):
     # Home Improvement items route to housing costs.
     c['lump'] = {}
     c['home_improvement_lump'] = {}
+    c['lump_months'] = {}      # {year: {month: dollars}} for one-time purchases that name a month
 
 
 def parse_spending_and_home_sale(data, c):

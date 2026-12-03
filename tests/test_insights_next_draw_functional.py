@@ -197,3 +197,36 @@ def test_percent_only_viewers_never_receive_the_card():
     out = percent_view.percent_body("/api/live-snapshot", body, 0.0001)
     assert "next_draw" not in out
     assert "18,500" not in str(out)
+
+# --- months the plan has no draw left for -----------------------------------------------------
+
+def _short_months():
+    months = _payload()["months"]
+    months[0]["unfunded"] = [{"amount": 107500.0}]
+    months[2]["unfunded"] = [{"amount": 500.0}, {"amount": 1000.0}]
+    return months
+
+
+def test_uncovered_months_are_named_beside_the_next_draw():
+    out = next_draw.card(_payload(months=_short_months()), TODAY, {})
+    assert out["uncovered"] == "Not covered: December 2026, $107,500, with no planned draw left that year. "                                "2 months are short, $109,000 in all."
+    html = _render("dollars", out)
+    assert "Not covered: December 2026, $107,500" in html and "Then: April 2027" in html
+    assert _render("percent", out).strip() == ""
+
+
+def test_one_short_month_is_named_without_a_total():
+    months = _payload()["months"]
+    months[0]["unfunded"] = [{"amount": 2000.0}]
+    assert next_draw.card(_payload(months=months), TODAY)["uncovered"] ==         "Not covered: December 2026, $2,000, with no planned draw left that year."
+
+
+def test_the_card_still_shows_when_every_need_is_uncovered():
+    out = next_draw.card(_payload(months=[{"month": "2026-12", "draws": [], "unfunded": [{"amount": 900.0}]}]), TODAY)
+    assert out["draws"] == []
+    html = _render("dollars", out)
+    assert "Next planned draw" in html and "No draw is planned" in html and "Not covered: December 2026, $900" in html
+
+
+def test_a_fully_covered_forecast_has_no_uncovered_line():
+    assert next_draw.card(_payload(), TODAY)["uncovered"] is None

@@ -597,6 +597,14 @@ def _net_monthly_payment_row(sub: str) -> list[str]:
             "Optional: the monthly deposit after tax withholding (from the payer's statement). "
             "Reference only -- the projection taxes the gross payment itself. Blank = no withholding."]
 
+# Draw Forecast window and cover months: without the rows the page's choice lasts only for the session.
+DRAW_FORECAST_UI_PLAN_DATA_ROWS: list[list[str]] = [
+    ["Withdrawal Policy", "Draw Forecast", "draw_forecast_window_months", "24", "months",
+     "Months the Draw Forecast schedules ahead (6 to 36)"],
+    ["Withdrawal Policy", "Draw Forecast", "draw_forecast_cover_months", "3", "months",
+     "Months of cash need each planned draw covers (1 to 12)"],
+]
+
 # A7: PLAN_DATA_BACKFILL_ENTRIES replaces twelve near-identical
 # _ensure_*_ui_plan_data_rows functions with one declarative table over
 # plan_data_backfill.apply_backfill (WP4.4c: on the plan rows, no CSV files). An entry is
@@ -612,6 +620,7 @@ PLAN_DATA_BACKFILL_ENTRIES: list[plan_data_backfill.BackfillEntry] = [
     _BF.BackfillEntry(ROTH_UI_PLAN_DATA_ROWS),
     _BF.BackfillEntry(SSA44_UI_PLAN_DATA_ROWS),
     _BF.BackfillEntry(HSA_WITHDRAWAL_UI_PLAN_DATA_ROWS),
+    _BF.BackfillEntry(DRAW_FORECAST_UI_PLAN_DATA_ROWS),
     _BF.BackfillEntry(SOCIAL_SECURITY_FUNDING_UI_PLAN_DATA_ROWS),
     _BF.BackfillEntry(QLAC_UI_PLAN_DATA_ROWS, _BF.before_first(_BF.subsection_is("Joint-and-Survivor Percentage"))),
     *(
