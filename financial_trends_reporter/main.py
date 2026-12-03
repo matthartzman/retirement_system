@@ -37,7 +37,7 @@ from src.http_runtime import data_exposure_check  # noqa: E402
 from src.http_runtime.local_token_gate import LocalTokenGate, open_running_app, token_file_path  # noqa: E402
 from src.stores import SchemaVersionError  # noqa: E402
 
-from financial_trends_reporter import account_registry, balance_series, flows, liquid_change, live_snapshot, percent_view, plan_annuity_values, projections, realized_view, share_snapshot, spending_window  # noqa: E402
+from financial_trends_reporter import account_registry, balance_series, flows, liquid_change, live_snapshot, next_draw, percent_view, plan_annuity_values, projections, realized_view, share_snapshot, spending_window  # noqa: E402
 from financial_trends_reporter.access_routes import register_access  # noqa: E402
 from financial_trends_reporter.access_store import DB_FILENAME as ACCESS_DB_FILENAME  # noqa: E402
 from src.identity.store import DB_FILENAME as IDENTITY_DB_FILENAME, IdentityStore, open_identity_store  # noqa: E402
@@ -368,8 +368,14 @@ def create_app(retirement_system_dir: Path, log_path: Path | None = None, access
         force = str(request.args.get("refresh") or "") in {"1", "true"}
         try:
             inputs = live_snapshot.load_inputs(retirement_system_dir, _log_path(), _balances_db())
-            return _json(live_snapshot.build(inputs=inputs, data_dir=_log_path().parent, force=force,
-                                             start_from=request.args.get("from")))
+            body = live_snapshot.build(inputs=inputs, data_dir=_log_path().parent, force=force,
+                                       start_from=request.args.get("from"))
+            if not body.get("error"):
+                # Draw Forecast's "Next planned draw" card: data on this payload, not a route (design 14).
+                # Only the multi-user server has a Planner address to link to; the desktop Planner opens no socket.
+                body["next_draw"] = next_draw.load(retirement_system_dir, live_snapshot._DEFAULT_QUOTES.get, _today(),
+                                                   link=worker)
+            return _json(body)
         except Exception as exc:  # noqa: BLE001 - the page shows the cause and keeps its last good values
             logging.getLogger(__name__).exception("current snapshot failed")
             return _json({"success": False, "error": f"{exc.__class__.__name__}: {exc}"}, 500)

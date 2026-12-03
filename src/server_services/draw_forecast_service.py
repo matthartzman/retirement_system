@@ -183,8 +183,34 @@ def _ytd_withdrawn(year: int) -> dict[str, float] | None:
     return {a: cash_view.withdrawals_by_status(list(led), year)["external_withdrawal"] for a, led in ledgers.items()}
 
 
-def build_payload(window_months: int | None = None, cover_months: int | None = None) -> dict[str, Any]:
-    """The ``GET /api/draw-forecast`` payload. ``window_months`` and ``cover_months`` override the saved settings."""
+def _with_live_prices(c: Mapping[str, Any], events: list[dict[str, Any]], price_lookup: Any) -> dict[str, Any]:
+    """A copy of ``c`` whose lot engine prices come from ``price_lookup(symbols)`` where it knows a symbol.
+
+    The Financial Insights card passes its live quotes here so the share estimates agree with its Current Snapshot.
+    A symbol the lookup does not know keeps the plan's own price, and a lookup that fails changes nothing.
+    """
+    import copy
+    engine = c.get("lot_engine")
+    out = dict(c)
+    if engine is None:
+        return out
+    prices = dict(getattr(engine, "prices", {}) or {})
+    symbols = set(prices) | {str(e["symbol"]) for e in events if e.get("symbol")}
+    try:
+        live = price_lookup(symbols) or {}
+    except Exception:  # noqa: BLE001 - quotes are a refinement; the plan's prices still give a forecast
+        return out
+    prices.update({s: float(p) for s, p in live.items() if p and float(p) > 0})
+    engine = copy.copy(engine)
+    engine.prices = prices
+    out["lot_engine"] = engine
+    return out
+
+
+def build_payload(window_months: int | None = None, cover_months: int | None = None,
+                  price_lookup: Any = None) -> dict[str, Any]:
+    """The ``GET /api/draw-forecast`` payload. ``window_months`` and ``cover_months`` override the saved settings.
+    ``price_lookup`` (``symbols -> {symbol: price}``) replaces the plan's prices with live ones; the route passes none."""
     from .. import draw_forecast, local_store
     from ..active_plan import active_plan_data
     from ..module_catalog import feature_enabled
@@ -201,6 +227,9 @@ def build_payload(window_months: int | None = None, cover_months: int | None = N
     if not snap or not rows:
         return not_built_payload()
 
+    events = lot_sale_events(snap.get("event_log"))
+    if price_lookup is not None:
+        c = _with_live_prices(c, events, price_lookup)
     saved = stored_settings(data)
     window = window_months if window_months is not None else saved["window_months"]
     cover = cover_months if cover_months is not None else saved["cover_months"]
@@ -216,7 +245,7 @@ def build_payload(window_months: int | None = None, cover_months: int | None = N
     settings = {"window_months": window, "cover_months": cover, "floor": floor, "floor_bucket":
                 "cash" if bucket == "cash" else bucket, "snapshot_created_at": snap.get("created_at")}
     result = draw_forecast.build_draw_forecast(
-        rows, lot_sale_events(snap.get("event_log")), holdings, targets,
+        rows, events, holdings, targets,
         {"balance": cash_balance} if cash_balance is not None else None, ytd, _members(c), features, settings,
         as_of, prices=dict(getattr(c.get("lot_engine"), "prices", {}) or {}))
     return {"success": True, "enabled": True, **result}
