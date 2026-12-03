@@ -1,6 +1,6 @@
 # Owner Draw Selection Implementation Plan
 
-Status: draft (waits on the owner questions in the design, section 12)
+Status: approved 2026-12-03; Phases 0 to 3 in progress, Phases 4 and 5 awaiting a later owner decision (design section 12)
 
 Last verified: 2026-12-03
 
@@ -155,7 +155,7 @@ Skip the destination part if Q2 is no.
 - [ ] **Step 3:** Implement design 5.2 steps 3, 6 and 7. Monte Carlo sweeps and scenario runs must not re-enter the selector.
 - [ ] **Step 4:** Run tests and both golden tests. Commit and open the pull request for Phase 3.
 
-## Phase 4 (optional): Conversion source owner
+## Phase 4 (optional, awaiting a later owner decision): Conversion source owner
 
 ### Task 4.1: Make the conversion order a policy
 
@@ -166,7 +166,7 @@ Skip the destination part if Q2 is no.
 - [ ] **Step 1: Failing tests.** Default converts from member 2 first; `member_1_first` converts from member 1; a forced source is honored over any policy; each conversion lands in the same owner's Roth.
 - [ ] **Steps 2 to 4:** fail, implement, pass with golden tests, commit.
 
-## Phase 5: Page, workbook block, documents
+## Phase 5 (awaiting a later owner decision): Page, workbook block, documents
 
 ### Task 5.1: Show and set the choice
 
