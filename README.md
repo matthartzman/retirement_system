@@ -1,12 +1,14 @@
 # Retirement Planner
 
-Last verified: 2026-12-02
+Last verified: 2026-12-03
 Audience: the household using the planner and its companion apps. The person who runs and maintains the install
 uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/CONTRIBUTING.md`.
 
-A local-only retirement planning workspace. You enter your plan, the app saves
-it to a plan file on this computer, and it builds an Excel and HTML report package
-you can review with an advisor.
+A privacy-first retirement planning system for one household. You enter your plan, the app saves it to a plan file
+on a computer you control, and it builds an Excel and HTML report package you can review with an advisor. It runs
+as a desktop app on your own computer, and the owner can optionally run an always-on **multi-user server** so that
+family members can sign in from their own devices to view charts of the household's finances. There is no
+cloud service and no vendor account: your data stays on hardware you own.
 
 - **Where to start:** open the app and begin on **Plan Status** (the first item
   in the left-hand menu, which shows the Welcome message), then work down the
@@ -16,10 +18,33 @@ you can review with an advisor.
   **Settings → Data & Backups** in the app (the **Help: Concepts Guide** card). It has a page for
   every screen and a glossary, built from the same text as the help panel.
 
+## What it does
+
+- **Projects your whole plan year by year:** income, spending, Social Security, pensions and annuities (including
+  QLACs), taxes (federal and state), Medicare and IRMAA, required minimum distributions, rental property, equity
+  compensation, housing moves, insurance and estate items.
+- **Models how you actually draw money down:** a fixed withdrawal order (RMDs, HSA, pre-tax, taxable, then Roth
+  last), tax-loss and gain harvesting, phase-varying Roth conversions, and adoptable spending policies such as
+  Guyton-Klinger and floor-ceiling.
+- **Recommends what to change:** optimizers for Roth conversions, housing, charitable giving through a donor-advised
+  fund, QLAC purchase, asset allocation and withdrawal sequencing, each shown as a comparison, never applied behind
+  your back.
+- **Stress tests what could go wrong:** market, inflation, longevity and spending shocks against your plan.
+- **Tracks reality against the plan:** import transactions and balances (including from Monarch Money), reconcile
+  accounts, follow year-to-date investment growth, and walk the **Year-End Transition** checklist each January.
+- **Forecasts your next planned draw:** the **Draw Forecast** shows which accounts the next withdrawal comes from and
+  when, and the Financial Insight app shows it on a **Next planned draw** card.
+- **Builds an advisor-ready package:** an Excel workbook, an offline HTML dashboard and an in-app results browser.
+
+Taxes, benefit rules and reference data change every year. The planner shows plain-language **limitation notices**
+where it simplifies, and it is a planning aid, not tax, legal or investment advice. `documentation/FINANCIAL_METHODS.md`
+lists every method and the expert decisions behind it.
+
 ## The three apps
 
-The system is three separate programs. Each runs on this computer and listens only to this computer unless the
-owner has set up remote access.
+The system is three programs, plus an optional server that lets other people reach the Financial Insight app. On the
+owner's computer each program listens only to that computer. The only thing ever reachable from outside the home is
+the Financial Insight app, and only when the owner has turned on remote access (next section).
 
 | App | What it is for | How to open it |
 |---|---|---|
@@ -29,6 +54,26 @@ owner has set up remote access.
 
 The planner's shortcut never starts the Admin app; open it on its own when you need it.
 
+## Optional: the always-on multi-user server
+
+For a household where more than one person wants to see the numbers, the owner can run the **gateway**, a small
+Windows service that sits in front of the Financial Insight app. It is off unless you set it up, and the planner
+itself never moves onto it.
+
+- **Reached over HTTPS through Tailscale Funnel**, with no ports opened on your router. Everyone, including the owner
+  on a phone, uses the same `https://<pc>.<tailnet>.ts.net/` link and signs in with their own user name, password and
+  (when required) authenticator code.
+- **Roles and views:** people are administrators, members or viewers. Each person also gets a money view: **%** only
+  (the default, so no dollar figure is ever sent to their device), **$** only, or **Both**. Guests are view-only.
+- **Isolation:** each person's work runs under its own Windows account with its own permissions, and the gateway
+  strips identity and credential headers before anything reaches a worker.
+- **Backups and operations:** encrypted backups, health reports, scheduled snapshots and upgrades are run with
+  `python -m src.gateway.ops` and `python -m src.gateway.service`; the Windows administrator follows
+  `documentation/OPERATIONS_RUNBOOK.md` sections 2 and 3. The trust boundaries, controls and open findings are in
+  `documentation/SECURITY_MODEL.md`.
+- Remote users can open the sign-in page from `launchers/OPEN_REMOTE_USER.bat` and administrators the Admin console
+  from `launchers/OPEN_REMOTE_ADMIN.bat`.
+
 ## Signing in, two-factor and grants
 
 - **On this computer** the Planner and the Financial Insight app open without a password. The Financial Insight
@@ -36,6 +81,7 @@ The planner's shortcut never starts the Admin app; open it on its own when you n
 - **The Admin app** has no password either. It only answers on this computer, through its own shortcut.
 - **From outside the home** (a phone on mobile data, for example) only the Financial Insight app can be reached, and
   only when the owner has turned on remote access. There every person signs in with their own user name and password.
+  The planner and the Admin app are never exposed.
 - **Two-factor sign-in:** when the Admin app requires it for a person, they set it up at their next sign-in with an
   authenticator app and are given recovery codes. Keep the recovery codes somewhere safe. If a phone is lost, an
   administrator resets two-factor in the Admin app.
@@ -69,7 +115,8 @@ Plan Data is complete.
   people, password hashes and two-factor settings). Treat this folder as private.
 - **Automatic backups** of your plan go to `saved_plans/auto_backups/`. **Settings → Data & Backups** holds the
   automatic backup controls and **Export CSV backup**.
-- Nothing in these folders leaves the computer unless you copy it. The owner's encrypted full backup is described in
+- Nothing in these folders leaves the computer unless you copy it (remote viewers see only what the Financial Insight
+  app serves them, scaled to the money view they were given). The owner's encrypted full backup is described in
   the operations runbook.
 
 ## Importing and exporting CSV files
@@ -128,3 +175,60 @@ The application package keeps top-level files sparse: documentation is under `do
 recreated. A clean package built by `tools/build_release_package.py` leaves out the local folders that hold your data
 or settings (`.claude/`, `data/`, `input/`, `local_state/`, `output/` and `saved_plans/`): you load or create your
 plan when the app runs, and reports are rebuilt on this computer.
+
+## Privacy and what leaves the computer
+
+- Your plan file, accounts, backups and reports stay on the computer that runs the planner. Nothing is uploaded to a
+  vendor.
+- **Market prices** (the only routine outside traffic) send the ticker symbols of your holdings, and your IP address,
+  to the price services listed under "Running the app". **OFFLINE** pricing mode stops all of it.
+- **Monarch Money import**, if you turn it on, makes authenticated calls to `api.monarch.com` only.
+- **Remote access**, if you turn it on, exposes only the Financial Insight sign-in through Tailscale Funnel.
+- The controls, trust boundaries and known open findings are published in `documentation/SECURITY_MODEL.md`.
+
+## Requirements
+
+- **Using the app:** Windows 10 or 11 is the supported platform (the launchers, scheduled tasks, DPAPI protection and
+  the multi-user server are Windows features). The desktop window uses PyWebView; a browser/server mode also exists
+  (`python main.py --mode server`).
+- **Running from source:** Python 3.11 or later, and `pip install -r requirements.txt`. The multi-user server adds
+  `requirements-gateway.txt` and Python 3.12 or later installed for all users.
+- **Standalone build:** `launchers/BUILD.bat` (or `python build.py`) produces a one-folder executable with
+  PyInstaller, so a household computer does not need Python at all.
+
+## For developers
+
+```
+pip install -r requirements.txt -r requirements-dev.txt
+python main.py                  # desktop mode
+python main.py --mode server    # browser mode on port 5050
+pytest -m "not slow"            # fast test loop
+npm test                        # frontend unit tests
+ruff check src/ tests/
+```
+
+The repository is laid out as follows.
+
+| Folder | Holds |
+|---|---|
+| `src/` | The planning engine, tax and optimization code, plan storage, the local server, the identity store and the gateway (`src/gateway`) |
+| `frontend/` | The planner's screens |
+| `admin_app/` | The Admin app |
+| `financial_trends_reporter/` | The Financial Insight app and its server |
+| `Monarch Extractor/` | The scheduled job that refreshes Monarch Money transactions and balances |
+| `reference_src/` | Tax law, state tax, capital-market and mortality reference data |
+| `tests/` | The pytest suite, including documentation, security and financial regression checks |
+| `launchers/`, `tools/`, `scripts/` | Shortcuts, scheduled-task registration, build and release tooling |
+| `documentation/` | Everything below |
+
+## Documentation map
+
+| Read this | If you are |
+|---|---|
+| This README | A household member using the apps |
+| `documentation/OPERATIONS_RUNBOOK.md` | The owner or operator: yearly upkeep, remote access, the server, backups and restore, releases |
+| `documentation/FINANCIAL_METHODS.md` | The owner, CPA or estate attorney: how taxes, rental property, gains and Roth conversions are treated |
+| `documentation/SECURITY_MODEL.md` | An owner or auditor: trust boundaries, controls and findings |
+| `documentation/DESIGN.md` | A maintainer: architecture, behaviour and API contracts |
+| `documentation/CONTRIBUTING.md` | A maintainer or AI assistant: setup, tests, building, where things live |
+| `documentation/DOCUMENTATION_INDEX.md` | Anyone: a generated list of every document |
