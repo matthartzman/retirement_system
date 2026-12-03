@@ -1,57 +1,42 @@
 // ── In-app confirm/prompt/dialog modals ──
 // Extracted verbatim from dashboard_decomp_row_model.js (W4-06, ARC-005): the focus-trapping modal
 // primitives (confirm, prompt, static dialogs, save/discard/stay). Bare-global bridge below.
+// Shared shell: overlay, a {selector: value | () => value} button map, Escape and backdrop resolve `dismiss`, Tab trap,
+// focus restore. onKeyExtra(e, close) may handle a key first (return true). Returns the overlay.
+export function modalShell(resolve, html, buttons, dismiss, focusSel, onKeyExtra) {
+  const previouslyFocused = document.activeElement;
+  const overlay = document.createElement("div");
+  overlay.className = "inapp-modal-overlay";
+  overlay.innerHTML = html;
+  document.body.appendChild(overlay);
+  function close(v) {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey);
+    if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
+    resolve(v);
+  }
+  Object.entries(buttons).forEach(([sel, v]) => { overlay.querySelector(sel).onclick = () => close(typeof v === "function" ? v() : v); });
+  overlay.onclick = (e) => { if (e.target === overlay) close(dismiss); };
+  function onKey(e) {
+    if (e.key === "Escape") close(dismiss);
+    else if (!(onKeyExtra && onKeyExtra(e, close)) && e.key === "Tab") _trapTabWithinModal(e, overlay);
+  }
+  document.addEventListener("keydown", onKey);
+  setTimeout(() => { const b = overlay.querySelector(focusSel); if (b) b.focus(); }, 30);
+  return overlay;
+}
 export function showInAppConfirm(message, opts) {
   opts = opts || {};
   return new Promise(function (resolve) {
-    const previouslyFocused = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "inapp-modal-overlay";
     const variant = opts.variant || "";
-    const title = opts.title || "Confirm";
-    const confirmLabel = opts.confirmLabel || "Confirm";
-    const cancelLabel = opts.cancelLabel || "Cancel";
     const bodyHtml = opts.bodyIsHtml ? message : "<p>" + esc(message) + "</p>";
-    overlay.innerHTML =
-      '<div class="inapp-modal' +
-      (variant ? " modal-" + variant : "") +
-      '" role="dialog" aria-modal="true" aria-labelledby="inapp-modal-title-' + _inAppModalIdSeq + '"><b class="inapp-modal-title" id="inapp-modal-title-' + _inAppModalIdSeq++ + '">' +
-      esc(title) +
-      '</b><div class="inapp-modal-body">' +
-      bodyHtml +
-      '</div><div class="inapp-modal-actions"><button class="btn inapp-cancel" type="button">' +
-      esc(cancelLabel) +
-      '</button><button class="btn primary inapp-confirm" type="button">' +
-      esc(confirmLabel) +
-      "</button></div></div>";
-    document.body.appendChild(overlay);
-    function close(v) {
-      overlay.remove();
-      document.removeEventListener("keydown", onKey);
-      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
-      resolve(v);
-    }
-    overlay.querySelector(".inapp-confirm").onclick = function () {
-      close(true);
-    };
-    overlay.querySelector(".inapp-cancel").onclick = function () {
-      close(false);
-    };
-    overlay.onclick = function (e) {
-      if (e.target === overlay) close(false);
-    };
-    function onKey(e) {
-      if (e.key === "Escape") {
-        close(false);
-        return;
-      }
-      if (e.key === "Tab") _trapTabWithinModal(e, overlay);
-    }
-    document.addEventListener("keydown", onKey);
-    setTimeout(function () {
-      const b = overlay.querySelector(".inapp-cancel");
-      if (b) b.focus();
-    }, 30);
+    const id = "inapp-modal-title-" + _inAppModalIdSeq++;
+    modalShell(resolve,
+      '<div class="inapp-modal' + (variant ? " modal-" + variant : "") + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '"><b class="inapp-modal-title" id="' + id + '">' +
+      esc(opts.title || "Confirm") + '</b><div class="inapp-modal-body">' + bodyHtml +
+      '</div><div class="inapp-modal-actions"><button class="btn inapp-cancel" type="button">' + esc(opts.cancelLabel || "Cancel") +
+      '</button><button class="btn primary inapp-confirm" type="button">' + esc(opts.confirmLabel || "Confirm") + "</button></div></div>",
+      { ".inapp-confirm": true, ".inapp-cancel": false }, false, ".inapp-cancel");
   });
 }
 let _inAppModalIdSeq = 0;
@@ -122,48 +107,13 @@ export function closeStaticDialog(modal, opts) {
 export function showSaveDiscardStayModal(message, opts) {
   opts = opts || {};
   return new Promise(function (resolve) {
-    const previouslyFocused = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "inapp-modal-overlay";
-    const title = opts.title || "Unsaved Changes";
     const bodyHtml = opts.bodyIsHtml ? message : "<p>" + esc(message) + "</p>";
-    overlay.innerHTML =
-      '<div class="inapp-modal modal-warn" role="dialog" aria-modal="true" aria-labelledby="inapp-modal-title-' + _inAppModalIdSeq + '"><b class="inapp-modal-title" id="inapp-modal-title-' + _inAppModalIdSeq++ + '">' +
-      esc(title) +
-      '</b><div class="inapp-modal-body">' +
-      bodyHtml +
-      '</div><div class="inapp-modal-actions"><button class="btn sds-stay" type="button">Stay</button> <button class="btn warn sds-discard" type="button">Discard changes</button> <button class="btn primary sds-save" type="button">Save &amp; leave</button></div></div>';
-    document.body.appendChild(overlay);
-    function close(v) {
-      overlay.remove();
-      document.removeEventListener("keydown", onKey);
-      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
-      resolve(v);
-    }
-    overlay.querySelector(".sds-save").onclick = function () {
-      close("save");
-    };
-    overlay.querySelector(".sds-discard").onclick = function () {
-      close("discard");
-    };
-    overlay.querySelector(".sds-stay").onclick = function () {
-      close("stay");
-    };
-    overlay.onclick = function (e) {
-      if (e.target === overlay) close("stay");
-    };
-    function onKey(e) {
-      if (e.key === "Escape") {
-        close("stay");
-        return;
-      }
-      if (e.key === "Tab") _trapTabWithinModal(e, overlay);
-    }
-    document.addEventListener("keydown", onKey);
-    setTimeout(function () {
-      const b = overlay.querySelector(".sds-stay");
-      if (b) b.focus();
-    }, 30);
+    const id = "inapp-modal-title-" + _inAppModalIdSeq++;
+    modalShell(resolve,
+      '<div class="inapp-modal modal-warn" role="dialog" aria-modal="true" aria-labelledby="' + id + '"><b class="inapp-modal-title" id="' + id + '">' +
+      esc(opts.title || "Unsaved Changes") + '</b><div class="inapp-modal-body">' + bodyHtml +
+      '</div><div class="inapp-modal-actions"><button class="btn sds-stay" type="button">Stay</button> <button class="btn warn sds-discard" type="button">Discard changes</button> <button class="btn primary sds-save" type="button">Save &amp; leave</button></div></div>',
+      { ".sds-save": "save", ".sds-discard": "discard", ".sds-stay": "stay" }, "stay", ".sds-stay");
   });
 }
 
@@ -174,9 +124,6 @@ export function showInAppPrompt(message, defaultValue, opts) {
   defaultValue = defaultValue || "";
   opts = opts || {};
   return new Promise(function (resolve) {
-    const previouslyFocused = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "inapp-modal-overlay";
     const title = opts.title || message;
     const placeholder = opts.placeholder || "";
     const seq = _inAppModalIdSeq++;
@@ -211,49 +158,24 @@ export function showInAppPrompt(message, defaultValue, opts) {
         '" placeholder="' +
         esc(placeholder) +
         '">';
-    overlay.innerHTML =
-      '<div class="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="' +
-      titleId +
-      '"><b class="inapp-modal-title" id="' +
-      titleId +
-      '">' +
-      esc(title) +
-      '</b><div class="inapp-modal-body">' +
+    const accept = () => String(input.value || "").trim() || null;
+    const overlay = modalShell(resolve,
+      '<div class="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="' + titleId + '"><b class="inapp-modal-title" id="' + titleId + '">' +
+      esc(title) + '</b><div class="inapp-modal-body">' +
       (showLabel ? '<label class="inapp-modal-label" id="' + labelId + '" for="' + inputId + '">' + esc(message) + "</label>" : "") +
       control +
-      '</div><div class="inapp-modal-actions"><button class="btn inapp-cancel" type="button">Cancel</button><button class="btn primary inapp-confirm" type="button">OK</button></div></div>';
-    document.body.appendChild(overlay);
-    const input = overlay.querySelector(".inapp-modal-input");
-    function close(v) {
-      overlay.remove();
-      document.removeEventListener("keydown", onKey);
-      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
-      resolve(v);
-    }
-    function accept() {
-      close(String(input.value || "").trim() || null);
-    }
-    overlay.querySelector(".inapp-confirm").onclick = accept;
-    overlay.querySelector(".inapp-cancel").onclick = function () {
-      close(null);
-    };
-    overlay.onclick = function (e) {
-      if (e.target === overlay) close(null);
-    };
-    function onKey(e) {
-      if (e.key === "Escape") close(null);
-      else if (e.key === "Enter" && document.activeElement === input) {
+      '</div><div class="inapp-modal-actions"><button class="btn inapp-cancel" type="button">Cancel</button><button class="btn primary inapp-confirm" type="button">OK</button></div></div>',
+      { ".inapp-confirm": accept, ".inapp-cancel": null }, null, ".inapp-modal-input",
+      (e, close) => {
+        if (e.key !== "Enter" || document.activeElement !== input) return false;
         if (e.preventDefault) e.preventDefault();
-        accept();
-      } else if (e.key === "Tab") _trapTabWithinModal(e, overlay);
-    }
-    document.addEventListener("keydown", onKey);
-    setTimeout(function () {
-      if (input && input.focus) input.focus();
-      if (!choices && input && input.select) input.select();
-    }, 30);
+        close(accept());
+        return true;
+      });
+    const input = overlay.querySelector(".inapp-modal-input");
+    if (!choices) setTimeout(() => { if (input && input.select) input.select(); }, 30);
   });
 }
 Object.assign(window, {
-  closeStaticDialog, openStaticDialog, showInAppConfirm, showInAppPrompt, showSaveDiscardStayModal,
+  closeStaticDialog, modalShell, openStaticDialog, showInAppConfirm, showInAppPrompt, showSaveDiscardStayModal,
 });

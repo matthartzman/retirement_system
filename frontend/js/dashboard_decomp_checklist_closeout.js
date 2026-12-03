@@ -131,58 +131,11 @@ export function showYtdBlendChoiceModal(summary) {
       "<p><b>Use real actuals (recommended):</b> the new plan's current-year projection blends this real activity in for the remainder of the year — matches how the app models your actual ongoing plan.</p>" +
       '<p><b>Model as fully hypothetical:</b> ignores the real activity above and projects the whole current year from your entered assumptions only — use this for a detached "what-if" scenario that should not inherit real bank/brokerage activity.</p>' +
       '<p class="small" data-kind="state">You can change this later from the YTD Account Setup page.</p>';
-    const previouslyFocused = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "inapp-modal-overlay";
-    overlay.innerHTML =
+    window.modalShell(resolve,
       '<div class="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="ytd-choice-modal-title"><b class="inapp-modal-title" id="ytd-choice-modal-title">New plan and real year-to-date actuals</b><div class="inapp-modal-body">' +
       body +
-      '</div><div class="inapp-modal-actions"><button class="btn ytd-choice-cancel" type="button">Cancel</button><button class="btn ytd-choice-hypothetical" type="button">Model as fully hypothetical</button><button class="btn primary ytd-choice-blend" type="button">Use real actuals (recommended)</button></div></div>';
-    document.body.appendChild(overlay);
-    function close(v) {
-      overlay.remove();
-      document.removeEventListener("keydown", onKey);
-      if (previouslyFocused && typeof previouslyFocused.focus === "function") previouslyFocused.focus();
-      resolve(v);
-    }
-    overlay.querySelector(".ytd-choice-blend").onclick = function () {
-      close("blend");
-    };
-    overlay.querySelector(".ytd-choice-hypothetical").onclick = function () {
-      close("hypothetical");
-    };
-    overlay.querySelector(".ytd-choice-cancel").onclick = function () {
-      close(null);
-    };
-    overlay.onclick = function (e) {
-      if (e.target === overlay) close(null);
-    };
-    function onKey(e) {
-      if (e.key === "Escape") {
-        close(null);
-        return;
-      }
-      if (e.key === "Tab") {
-        const focusable = overlay.querySelectorAll(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        );
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    setTimeout(function () {
-      const b = overlay.querySelector(".ytd-choice-blend");
-      if (b) b.focus();
-    }, 30);
+      '</div><div class="inapp-modal-actions"><button class="btn ytd-choice-cancel" type="button">Cancel</button><button class="btn ytd-choice-hypothetical" type="button">Model as fully hypothetical</button><button class="btn primary ytd-choice-blend" type="button">Use real actuals (recommended)</button></div></div>',
+      { ".ytd-choice-blend": "blend", ".ytd-choice-hypothetical": "hypothetical", ".ytd-choice-cancel": null }, null, ".ytd-choice-blend");
   });
 }
 

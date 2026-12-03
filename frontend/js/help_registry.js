@@ -336,6 +336,8 @@ export const HELP_PAGES = {
     impact: "None on the projection. Closing the cash year freezes that year's reported withdrawals and the plan's figure for it, and feeds no tax number.",
     terms: ["Reconciliation"],
   },
+  "draw_forecast": { title: "Draw Forecast", summary: "See when to draw from your portfolio, from which account, and what to sell.",
+    whatFor: "Lays the plan's annual draws over a rolling window of months, then shows each year to the end of the plan and what has been withdrawn so far this year. It follows the amounts the projection already decided; it does not change them.", connections: "It reads the latest build, your cash balance and reserve floor, holdings with cost basis, the target allocation and member birth dates. The readiness list at the top links to the page that fixes anything missing. Reserve Requirements must stay on because the cash floor is what triggers a draw.", options: "Set how many months to schedule and how many months of cash each draw covers. Open a draw to see the lots or asset classes to sell. Build again after changing the plan so the schedule matches it. Export CSV saves the tables.", impact: "None on the projection. Later years are estimates: lots are valued at today's prices and asset classes grow together. Trades remain your decision.", terms: ["Reserve floor", "Tax lot", "Draw year"] },
   "reports_and_review": {
     title: "Build & Results",
     summary: "Check the plan is ready, build the reports, then review and download them.",

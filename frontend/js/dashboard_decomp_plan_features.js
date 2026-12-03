@@ -290,6 +290,14 @@ function rowlessSwitchHtml(key, on) {
 // WP1.3: a switchable feature with no CSV row (default-on page switch). WP5.1:
 // its first flip writes the row (rowlessSwitchHtml); from then on it is an
 // ordinary toggle row.
+// A hard dependency (catalog requires_outputs): on, or auto-enabled, it stays on while the module needing it is on.
+function requiredByHtml(status) {
+  const needers = (status.required_by || []).map((k) => ((planModuleTaxonomy().modules || {})[k] || {}).name || k);
+  if (!needers.length) return "";
+  return '<span class="badge ' + (status.auto_enabled ? "auto" : "pf-required-by") + '">' +
+    (status.auto_enabled ? "Auto-enabled — required by " : "Required by ") + esc(needers.join(", ")) + "</span>";
+}
+
 function rowlessFeatureRowHtml(entry) {
   const meta = entry.meta;
   const on = meta.default_on !== false;
@@ -298,7 +306,7 @@ function rowlessFeatureRowHtml(entry) {
   if (meta.kind) html += '<span class="badge pf-kind">' + esc(meta.answer_type || meta.kind) + "</span>";
   const desc = formatAcronyms(meta.description || "");
   if (desc) html += '<span class="opt-module-desc">' + esc(desc) + "</span>";
-  html += planTierDiffBadgeHtml(entry.key);
+  html += requiredByHtml(moduleStatus[entry.key] || {}) + planTierDiffBadgeHtml(entry.key);
   html += "</div>";
   html += rowlessSwitchHtml(entry.key, on) + "</div>";
   return html;
@@ -320,12 +328,7 @@ function featureRowHtml(entry) {
   if (meta.kind) html += '<span class="badge pf-kind">' + esc(meta.answer_type || meta.kind) + "</span>";
   if (hint) html += '<span class="pf-demand">' + esc(hint) + "</span>";
   if (desc) html += '<span class="opt-module-desc">' + esc(desc) + "</span>";
-  if (status.auto_enabled) {
-    html +=
-      '<span class="badge auto">Auto-enabled — required by ' +
-      esc((status.required_by || []).join(", ")) +
-      "</span>";
-  }
+  html += requiredByHtml(status);
   // #330 §3.4: what switching this OFF costs elsewhere, from the catalog's
   // reverse degrades_without map. Shown while the module is on, because that
   // is when it is a warning rather than a fact.

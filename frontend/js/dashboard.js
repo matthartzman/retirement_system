@@ -126,6 +126,11 @@ const STEPS = [
     title: "Build & Results",
   },
   {
+    id: "draw_forecast",
+    group: "Analyze",
+    title: "Draw Forecast",
+  },
+  {
     id: "detailed_results",
     group: "Analyze",
     title: "Results",
@@ -2976,6 +2981,7 @@ let renderMain = function() {
     content += renderStrategyWorkbench();
   else if (activeStep === "reports_and_review")
     content += renderReportsAndReview();
+  else if (activeStep === "draw_forecast") content += window.renderDrawForecast();
   else if (activeStep === "scenarios")
     content += analysisFrame(renderScenarios(), "strategy");
   else if (activeStep === "monte_carlo_options")
