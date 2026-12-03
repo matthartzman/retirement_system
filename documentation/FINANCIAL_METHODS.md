@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-11-28
+Last verified: 2026-12-02
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
@@ -17,6 +17,7 @@ The sources are kept in `documentation/archive/reference/` for history.
 4. Roth conversion modeling guide
 5. Limitation notice wording N8 and N10
 6. Professional review engagement notes
+7. Portfolio Draw Forecast scheduling rules
 
 ## 1. Planning assumptions and expert decisions register
 
@@ -807,3 +808,87 @@ Consequences: `qbi_sstb` TRUE (set it in the app: Plan inputs, QBI); `pte_electi
 - [ ] Answers recorded and Wave 3 items unblocked: ____
 
 The matching rows are in `documentation/reference/BACKLOG.md`.
+
+## 7. Portfolio Draw Forecast scheduling rules
+
+Status: describes the code as of 2026-12-02. What the feature does for the household is in
+`documentation/DESIGN.md` Part B section 4.20. The forecast changes no projected number or tax. The engine
+decides each year's draw from each account (cascade priority, bracket and IRMAA caps, the reserve floor,
+RMDs); these rules only place those dollars in months and choose what to sell.
+
+### 7.1 Monthly cash need
+
+A year's need is the total the engine draws from accounts that year (not a separate budget of spending less
+income). It is spread to the cent over the months. The calculation can start the spread at a given month and
+place dated outflows in their own months; the service currently supplies only the current month for the
+current year, so all later years are spread evenly over twelve months.
+
+### 7.2 Floor and look-ahead trigger
+
+- Floor: years of expenses on the Liquidity Buffer row for the current year, times base spending, held flat
+  over the window. If that row names a bucket other than cash, a notice says so. With no row for the year the
+  floor is zero.
+- Cash starts at the checking and savings balance, or zero if there is none.
+- A draw lands at the start of month *m* when `cash < floor`, or `cash - need[m] - need[m+1] < floor`.
+- Size: `floor - (cash - need over the next k months)`, rounded up to $500, where *k* is the cover months
+  setting (default 3) but never less than 2. No draw if there is no shortfall.
+- The look-ahead at the end of the window reads the first month of the following year.
+
+### 7.3 Which account funds a draw
+
+Each trigger is funded from the year's remaining budget per account, in this order: planned QCD dollars,
+RMD dollars, then the other accounts in the order of the engine's draws with Roth accounts last. A rule can
+move dollars between months, never between accounts or years.
+
+| Rule | What the schedule does |
+|---|---|
+| QCD before RMD | A QCD is funded first and counts toward the RMD. Unused QCD dollars go to December |
+| RMD first | RMD dollars fund the earliest draws. Unused RMD goes to December. A first RMD is flagged as one that may wait until April 1 of the next year (a second is then due that year) |
+| Rest of the year | Budget no trigger used is drawn in December |
+| Roth conversion | Listed as a December transfer, not a draw; the flag says its tax goes into the January 15 estimated payment |
+| Gain harvesting | Listed in December |
+| Tax-loss harvesting | Listed with no month: "when the lot is below basis" |
+| Short-term to long-term | A lot the engine sold as long-term that is still short-term in the draw's month is used only if other recorded lots cannot cover the draw, then flagged "sell after <date> to keep long-term treatment" (the first anniversary of purchase) |
+| 59½ | A pre-tax draw that is not an RMD or QCD, dated before the month the member reaches 59½ (birth month plus 59 years 6 months), moves to that month if it falls in the same year. Otherwise it is flagged as a possible early-withdrawal penalty, unless the member is marked exempt |
+| Roth five-year rule | A draw that goes past the member's own contributions before the five-year date is flagged as earnings withdrawn early |
+| HSA | Labelled as an HSA reimbursement; it is not matched to dated expenses |
+
+A trigger larger than the year's remaining budget is recorded as unfunded with "plan has no more draws
+budgeted this year" and is left out of the monthly draws. The engine's amounts are never raised.
+
+**Not yet supplied by the service.** The QCD amounts, first-RMD flag, Roth contributions and five-year date,
+harvest amounts, early-withdrawal exemptions and dated outflows are inputs to these rules that the service
+does not yet fill. In a real forecast today the QCD, April 1, five-year and harvest lines therefore do not
+appear, the 59½ exemption is never applied, and the Roth five-year flag never fires. The engine's recorded
+lot sales also do not reach the saved build yet, so the short-to-long-term rule has no lots to work on.
+
+### 7.4 Owner split
+
+The engine draws pro-rata by balance across spouses within an account type, except RMD dollars, which come
+from the owner who owes them. The forecast follows the engine and does not re-split a draw by owner.
+
+### 7.5 What to sell
+
+- **Taxable and trust accounts:** the engine's recorded lot sales for that year and account, in the engine's
+  order (highest cost first, long-term preferred), laid over the year's draws. Shares are estimated for the
+  first year only; later years show the fraction of the lot. A shortfall is flagged. With no recorded sales,
+  the rebalancing rule below is used instead.
+- **Tax-advantaged accounts** (pre-tax, Roth, HSA), where a sale has no tax effect: sell cash and money-market
+  positions first. Then lower the asset class most over target to the next most over, then both together, and
+  so on, with "over" measured against the household's target allocation applied to the account after the sale.
+  Within a class, sell the largest position first.
+- With no target allocation the whole amount is split in proportion to holdings (cash is not taken first).
+- A draw larger than the account's holdings sells everything and is flagged "holdings do not cover this draw".
+- Later years scale each account's holdings by its start-of-year balance relative to the first year, and are
+  shown by asset class.
+
+### 7.6 Limitations
+
+- **L1 Flat lot prices.** The engine values lots at today's price in every year while account balances grow,
+  so later-year lot fractions and gains are approximate.
+- **L2 No drift.** After the first year, asset classes are assumed to grow together.
+- **L3 Annual engine.** Months are a schedule laid over annual results. Monthly returns, sequence risk inside
+  a year and intra-year tax timing are not modeled.
+- **L4 Baseline only.** This is not a Monte Carlo band; a bad market year changes the right draws.
+- **L5 Not advice.** It shows what the plan's own rules imply. Trades are the household's decision; wash-sale
+  and tax questions belong with a tax advisor.

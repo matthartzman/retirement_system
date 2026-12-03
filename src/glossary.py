@@ -88,6 +88,7 @@ GLOSSARY: dict[str, str] = {
     "TLH": "Tax-Loss Harvesting — selling investments at a loss to offset taxable gains or income, then reinvesting",
     "NPV of Future Taxes": "Net present value of future taxes — all taxes still to be paid, discounted to today's dollars; lower is better",
     "Step-Up in Basis": "Reset of an asset's cost basis to fair market value at death for non-retirement assets, erasing built-in gain for the heir",
+    "Draw Forecast": "A month-by-month plan of which accounts to take money from and what to sell, based on the yearly amounts in your plan. It is an estimate, not advice.",
 }
 
 
