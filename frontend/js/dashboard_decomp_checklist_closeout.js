@@ -1,6 +1,7 @@
 import { firstRunHtml, firstRunShouldShow } from "./dashboard_decomp_first_run.js";
 import { showFailure } from "./dashboard_decomp_save_errors.js";
 import { planStaleReason } from "./dashboard_decomp_step_stats.js";
+import { modalShell } from "./dashboard_decomp_inapp_modals.js";
 // Extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
 
 export function showConfigCardHelp(key) {
@@ -131,7 +132,7 @@ export function showYtdBlendChoiceModal(summary) {
       "<p><b>Use real actuals (recommended):</b> the new plan's current-year projection blends this real activity in for the remainder of the year — matches how the app models your actual ongoing plan.</p>" +
       '<p><b>Model as fully hypothetical:</b> ignores the real activity above and projects the whole current year from your entered assumptions only — use this for a detached "what-if" scenario that should not inherit real bank/brokerage activity.</p>' +
       '<p class="small" data-kind="state">You can change this later from the YTD Account Setup page.</p>';
-    window.modalShell(resolve,
+    modalShell(resolve,
       '<div class="inapp-modal" role="dialog" aria-modal="true" aria-labelledby="ytd-choice-modal-title"><b class="inapp-modal-title" id="ytd-choice-modal-title">New plan and real year-to-date actuals</b><div class="inapp-modal-body">' +
       body +
       '</div><div class="inapp-modal-actions"><button class="btn ytd-choice-cancel" type="button">Cancel</button><button class="btn ytd-choice-hypothetical" type="button">Model as fully hypothetical</button><button class="btn primary ytd-choice-blend" type="button">Use real actuals (recommended)</button></div></div>',

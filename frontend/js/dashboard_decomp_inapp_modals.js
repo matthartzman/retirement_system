@@ -177,5 +177,5 @@ export function showInAppPrompt(message, defaultValue, opts) {
   });
 }
 Object.assign(window, {
-  closeStaticDialog, modalShell, openStaticDialog, showInAppConfirm, showInAppPrompt, showSaveDiscardStayModal,
+  closeStaticDialog, openStaticDialog, showInAppConfirm, showInAppPrompt, showSaveDiscardStayModal,
 });

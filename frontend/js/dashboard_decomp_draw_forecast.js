@@ -110,5 +110,4 @@ export function renderDrawForecast() {
   if (dfData === null || Date.now() - dfAt > 30000) setTimeout(dfLoad, 0);
   return `<div id="dfRoot" class="draw-forecast">${dfHtml(dfData)}</div>`;
 }
-Object.assign(window, { renderDrawForecast });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { dfSet, dfCsv });
