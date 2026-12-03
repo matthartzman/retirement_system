@@ -276,6 +276,19 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "Owner draw selection: off, no policy rank is built and every draw splits "
         "pro rata across the accounts of its tax type, exactly as before.",
     ),
+    ("src/planning_engines.py", "optimize_owner_draw_policy", "owner_draw_selection"): (
+        ENGINE, None, (),
+        "Owner draw selection, optimize mode: off, the selector returns the config untouched, "
+        "so no owner policy is chosen and draws stay pro rata.",
+    ),
+    ("src/planning_engines.py", "optimize_owner_draw_policy", "market_luck_stress_test"): (
+        SOFT, "owner_draw_selection", (),
+        "Monte Carlo off: the chosen owner policy gets no feasibility check and is labelled unchecked.",
+    ),
+    ("src/planning_engines.py", "optimize_owner_draw_policy", "roth_conversion_plan"): (
+        SOFT, "owner_draw_selection", (),
+        "Roth conversions off: the top Roth candidates are not re-scored under the chosen owner policy.",
+    ),
     ("src/parsing/withdrawal_order.py", "parse_owner_draw_selection", "owner_draw_selection"): (
         ENGINE, None, (),
         "Owner draw selection: off, parse_client ignores the saved Owner Selection rows "

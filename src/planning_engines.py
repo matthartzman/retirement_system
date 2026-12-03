@@ -948,6 +948,126 @@ def optimize_roth_conversion_strategy(c: dict) -> dict:
     return _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optimize, base, c, requested_policy)
 
 
+
+#: Feasibility sample for owner selection: the Roth sweep's size and seed (design 5.2 step 6).
+_OWNER_FEASIBILITY_MC_SIMS = 200
+_OWNER_FEASIBILITY_MC_SEED = 4242
+_OWNER_ROTH_RECHECK_TOP = 3
+
+
+def _owner_feasibility_probability(c: dict, policy: dict) -> float:
+    """Essential-funded probability for ``c`` drawn under ``policy`` (real returns)."""
+    c2, rows = run_scenario(c, {'owner_draw_policy': dict(policy)})
+    c2['mc_sims'] = _OWNER_FEASIBILITY_MC_SIMS
+    c2['mc_sensitivity_sims'] = 1
+    with contextlib.redirect_stdout(io.StringIO()):
+        mc = monte_carlo(c2, n_sims=_OWNER_FEASIBILITY_MC_SIMS, seed=_OWNER_FEASIBILITY_MC_SEED, base_rows=rows)
+    return float(mc.get('essential_fully_funded_probability', 0.0) or 0.0)
+
+
+def _owner_roth_recheck(c: dict, base: dict, policy: dict) -> dict:
+    """Re-score the top Roth candidates under the chosen owner policy; switch once if the winner changes."""
+    ro = c.get('roth_optimization') or {}
+    if not ro.get('auto_optimized') or not ro.get('candidates'):
+        return {'ran': False, 'reason': 'the Roth strategy was not chosen by the optimizer'}
+    pool = [x for x in ro['candidates'] if x.get('feasibility_gate_met', True)] or list(ro['candidates'])
+    top = pool[:_OWNER_ROTH_RECHECK_TOP]
+    scored = []
+    for cand in top:
+        over = {'roth_policy': cand.get('policy', 'none'), **(cand.get('overrides') or {}),
+                'owner_draw_policy': dict(policy)}
+        if cand.get('target_rate') is not None:
+            over['roth_target_rate'] = over['roth_brk'] = float(cand['target_rate'])
+        if cand.get('fixed_amount') is not None:
+            over['roth_fixed_amount'] = float(cand['fixed_amount'])
+        c2, rows = run_scenario(base, over)
+        m = _roth_strategy_metrics(c2, rows)
+        scored.append((m['score'], m['after_tax_terminal_nw'], -m['lifetime_tax'], cand))
+    scored.sort(key=lambda t: t[:3], reverse=True)
+    best = scored[0][3]
+    out = {'ran': True, 'rescored': [x.get('label', '') for _, _, _, x in scored],
+           'previous': ro.get('selected_label', ''), 'selected': best.get('label', ''), 'changed': False}
+    if best.get('label') != ro.get('selected_label'):
+        c['roth_policy'] = best.get('policy', 'none')
+        c['roth_optimized_policy'] = c['roth_policy']
+        if best.get('target_rate') is not None:
+            c['roth_target_rate'] = c['roth_brk'] = float(best['target_rate'])
+        if best.get('fixed_amount') is not None:
+            c['roth_fixed_amount'] = float(best['fixed_amount'])
+        if best.get('overrides'):
+            c.update(best['overrides'])
+        ro['selected_label'] = best.get('label', '')
+        ro['selected_policy'] = c['roth_policy']
+        ro['selected_strategy_code'] = best.get('strategy_code', c['roth_policy'])
+        ro['owner_draw_recheck_changed'] = True
+        out['changed'] = True
+    return out
+
+
+def optimize_owner_draw_policy(c: dict) -> dict:
+    """Pick the owner draw policy per tax type when ``owner_draw_mode`` is ``optimize``.
+
+    Runs after the Roth optimizer (design 2026-12-03 section 5.2). Every evaluation runs a
+    copy in mode ``rules``, so neither those runs nor any later Monte Carlo or scenario run
+    re-enters this selector. Sets ``c['owner_draw_policy']`` and
+    ``c['owner_draw_optimization']``; any other mode, or the module off, returns ``c`` as is.
+    """
+    from .module_catalog import feature_enabled, module_enabled
+    from .owner_draw_optimizer import (
+        PRO_RATA, available_policies, return_neutral, select_owner_policies, swapped_deaths,
+    )
+    if str(c.get('owner_draw_mode') or 'pro_rata') != 'optimize' or not feature_enabled(c, 'owner_draw_selection'):
+        return c
+    import time as _time
+    started = _time.perf_counter()
+    warnings = c.setdefault('config_contract_warnings', [])
+    if len(c.get('members') or []) < 2:
+        c['owner_draw_policy'] = dict(PRO_RATA)
+        c['owner_draw_optimization'] = {'skipped': 'single-member household'}
+        warnings.append('Owner draw selection: the household has one member, so optimize has '
+                        'nothing to choose and draws stay proportional.')
+        return c
+    available, notes = available_policies(c)
+    base = copy.deepcopy(c)
+    base['owner_draw_mode'] = 'rules'
+    base['owner_draw_policy'] = dict(PRO_RATA)
+    base.pop('owner_draw_optimization', None)
+    neutral = return_neutral(base)
+    variants = {'neutral': neutral, 'swapped_deaths': swapped_deaths(neutral)}
+
+    def _evaluate(overrides: dict, variant: str) -> dict:
+        c2, rows = run_scenario(variants[variant], overrides)
+        return _roth_strategy_metrics(c2, rows)
+
+    result = select_owner_policies(c, _evaluate, available)
+    chosen = dict(result['policy'])
+    feasibility = {'checked': False, 'reason': 'pro_rata kept; nothing to check'}
+    if chosen != PRO_RATA:
+        if module_enabled(c, 'market_luck_stress_test'):
+            p_base = _owner_feasibility_probability(base, PRO_RATA)
+            p_win = _owner_feasibility_probability(base, chosen)
+            ok = p_win >= min(p_base, LCV_FEASIBILITY_GATE_THRESHOLD)
+            feasibility = {'checked': True, 'baseline_probability': p_base, 'chosen_probability': p_win,
+                           'passed': ok}
+            if not ok:
+                result['rejected'][f"policy:{chosen['pre_tax']}/{chosen['taxable']}"] = (
+                    'lowers the Monte Carlo essential-funded probability')
+                chosen = dict(PRO_RATA)
+        else:
+            feasibility = {'checked': False, 'reason': 'Monte Carlo is off; the choice is unchecked'}
+    roth_recheck = {'ran': False, 'reason': 'pro_rata kept'}
+    if chosen != PRO_RATA:
+        if module_enabled(c, 'roth_conversion_plan'):
+            roth_recheck = _owner_roth_recheck(c, base, chosen)
+        else:
+            roth_recheck = {'ran': False, 'reason': 'Roth conversion module is off'}
+    c['owner_draw_policy'] = chosen
+    c['owner_draw_optimization'] = {
+        **result, 'policy': chosen, 'notes': notes, 'feasibility': feasibility,
+        'roth_recheck': roth_recheck, 'seconds': round(_time.perf_counter() - started, 2),
+    }
+    return c
+
 def _sample_return(rng: random.Random, mu: float, sig: float, year_idx: int, c: dict) -> float:
     """Regime/fat-tail return draw with glide-path volatility dampening.
 

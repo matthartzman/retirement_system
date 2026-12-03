@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 402 Python files under `src/`, 98 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 403 Python files under `src/`, 98 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (280 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (281 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -786,6 +786,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/onedrive_guard.py` | — | — |
 | `src/optimization.py` | `allocation_policy`, `holding_period`, `real_loss_curves`, `stores.ref_getters.cma`, `vectorized_fast_core` | `numpy`, `scipy` |
 | `src/other_asset_tax.py` | — | — |
+| `src/owner_draw_optimizer.py` | `owner_draw_policy` | — |
 | `src/owner_draw_policy.py` | `module_catalog` | — |
 | `src/parsing/__init__.py` | — | — |
 | `src/parsing/advanced_modules.py` | `data_io` | — |
@@ -818,7 +819,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/plan_manage.py` | `active_plan`, `blank_plan`, `plan_db_replace`, `roth_ui_build_guard` | — |
 | `src/plan_overrides.py` | `allocation_policy`, `optimization` | — |
 | `src/plan_registry.py` | `active_plan`, `plan_db_replace` | — |
-| `src/planning_engines.py` | `after_tax`, `core`, `engine_kernels`, `engine_sections.monte_carlo`, `engine_sections.monte_carlo_headline`, `observability`, `optimization`, `projection_stages`, `spending_budget_resolver`, `vectorized_fast_core` | `numpy` |
+| `src/planning_engines.py` | `after_tax`, `core`, `engine_kernels`, `engine_sections.monte_carlo`, `engine_sections.monte_carlo_headline`, `module_catalog`, `observability`, `optimization`, `owner_draw_optimizer`, `projection_stages`, `spending_budget_resolver`, `vectorized_fast_core` | `numpy` |
 | `src/planning_workbench.py` | — | — |
 | `src/platform_runtime.py` | `active_plan`, `app_state` | — |
 | `src/portfolio_analytics.py` | `csv_exchange`, `local_store`, `plan_datasets`, `sqlite_util`, `stores.ref_getters.security_master` | — |

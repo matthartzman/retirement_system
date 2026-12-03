@@ -571,7 +571,9 @@ under 59 1/2 without an exception last, then the earlier RMD start year). Taxabl
 non-mutating lot preview, basis-free dollars counting as no gain; needs lots). Default
 and off state are `pro_rata`; a user account priority beats a policy for its tax type.
 Unknown values, a single-member household, and a missing lot basis fall back to
-`pro_rata` with a build notice. Design:
+`pro_rata` with a build notice. Mode `optimize` runs
+`planning_engines.optimize_owner_draw_policy` after the Roth optimizer in `report_compute`
+(selector `owner_draw_optimizer.select_owner_policies`; result in `c['owner_draw_optimization']`). Design:
 `documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
 
 `src/projection_stages/deterministic_engine.py::run_deterministic_

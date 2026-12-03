@@ -18,7 +18,7 @@ from .data_io import (
     _apply_allocation_projection_assumptions,
 )
 from .plan_config import ensure_engine_config
-from .planning_engines import monte_carlo, optimize_roth_conversion_strategy, project
+from .planning_engines import monte_carlo, optimize_owner_draw_policy, optimize_roth_conversion_strategy, project
 from .projection_pipeline import run_projection_pipeline
 from .governance import advisor_readiness, stress_narratives, source_citations
 from .result_contract import attach_plan_result
@@ -251,6 +251,7 @@ def prepare_config_from_sectioned_data(data: Mapping[str, Any], url_template: st
         # policy) so the workbook's candidate comparison table is populated; the
         # function only overrides roth_policy when it was actually requested.
         c = optimize_roth_conversion_strategy(c)
+        c = optimize_owner_draw_policy(c)
         c = ensure_engine_config(c, source='sectioned.optimized')
     return c
 
@@ -260,6 +261,7 @@ def prepare_config_from_json(plan: Mapping[str, Any], url_template: str = '', op
     c = ensure_engine_config(c, source='json')
     if optimize_roth:
         c = optimize_roth_conversion_strategy(c)
+        c = optimize_owner_draw_policy(c)
         c = ensure_engine_config(c, source='json.optimized')
     return c
 

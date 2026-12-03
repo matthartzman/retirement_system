@@ -74,6 +74,10 @@ def parse_owner_draw_selection(data, c):
             warnings.append(f"Owner draw selection: '{name}' is not a {tax_type.replace('_', '-')} "
                             f"policy; using pro_rata.")
             policy[tax_type] = 'pro_rata'
+    if mode == 'optimize':
+        # The build's selector (planning_engines.optimize_owner_draw_policy) fills these in;
+        # until it runs, draws stay proportional rather than following the saved rows.
+        policy = {'pre_tax': 'pro_rata', 'taxable': 'pro_rata'}
     c['owner_draw_mode'] = mode
     c['owner_draw_policy'] = policy
     if mode == 'pro_rata':
