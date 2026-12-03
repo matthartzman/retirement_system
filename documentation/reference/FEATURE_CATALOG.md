@@ -60,7 +60,7 @@ group) are listed last.
 | `strategy_scenarios` | Scenarios | Save "what if" versions of your plan, such as retiring two years later. | module toggle `what_if_analysis` (What-If / Scenario) |
 | `strategy_workbench` | Planning Workbench | Compare your plan with the saved what-ifs and decide which to adopt. | module toggle `planning_workbench` (Planning Workbench) |
 | `reports_and_review` | Build & Results | Check the plan is ready, build the reports, then review and download them. | always on |
-| `draw_forecast` | Draw Forecast | See when to draw from your portfolio, from which account, and what to sell. | module toggle `draw_forecast` (Draw Forecast) |
+| `draw_forecast` | Draw Forecast | See when to draw from your savings, from which account, and what to sell. | module toggle `draw_forecast` (Draw Forecast) |
 
 ## Track & Reconcile
 
