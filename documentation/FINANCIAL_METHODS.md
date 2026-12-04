@@ -881,8 +881,9 @@ A build made before that, or with the feature off, has none, and the rules that 
 
 ### 7.4 Owner split
 
-The engine draws pro-rata by balance across spouses within an account type, except RMD dollars, which come
-from the owner who owes them. The forecast follows the engine and does not re-split a draw by owner.
+The forecast takes each account's amount from the engine and does not re-split a draw by owner. By default
+the engine draws pro-rata by balance across spouses within an account type; an account order you set or an
+owner draw selection policy changes that split (section 8). RMD dollars come from the owner who owes them.
 
 ### 7.5 What to sell
 
@@ -915,7 +916,7 @@ from the owner who owes them. The forecast follows the engine and does not re-sp
 Status: describes the code as of 2026-12-03 (rules and optimize modes). Design: `documentation/future/superpowers/plans/2026-12-03-owner-draw-selection-design.md`.
 
 The withdrawal cascade first fixes how many dollars each tax type (pre-tax, taxable, Roth, HSA) must raise
-this year. This section covers only the split of that amount between the accounts of one type, which today is
+this year. This section covers only the split of that amount between the accounts of one type, which by default is
 proportional to balance across both members. No policy changes an amount, a tax rate or a bracket cap.
 
 - **Account order you set.** A number on an account in the Withdrawal order editor makes that type drain

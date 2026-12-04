@@ -1,6 +1,6 @@
 # Owner Draw Selection Implementation Plan
 
-Status: approved 2026-12-03; Phases 0 to 3 built (draft pull requests), Phases 4 and 5 awaiting a later owner decision (design section 12)
+Status: approved 2026-12-03; Phases 0 to 3 merged to main (PRs #568, #569, #571, #572), Phases 4 and 5 awaiting a later owner decision (design section 12)
 
 Last verified: 2026-12-03
 

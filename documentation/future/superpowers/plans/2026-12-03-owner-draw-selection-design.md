@@ -1,6 +1,6 @@
 # Owner Draw Selection — Design
 
-Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 built in draft pull requests, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
+Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged to main in PRs #568, #569, #571 and #572, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
 
 Last verified: 2026-12-03
 

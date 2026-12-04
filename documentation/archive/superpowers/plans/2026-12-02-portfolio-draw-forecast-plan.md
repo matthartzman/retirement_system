@@ -1,25 +1,24 @@
 # Portfolio Draw Forecast — Implementation Plan
 
-Status: approved (in progress; see Status of phases. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12)
+Status: implemented (phases 0 to 7 merged to main in PRs #560 to #564 and #570; Phase 8 not built, see BACKLOG.md. Design: `2026-12-02-portfolio-draw-forecast-design.md`)
 
 Last verified: 2026-12-03
 
 ## Status of phases
 
-As of 2026-12-03. "Done" means committed, not necessarily merged.
+As of 2026-12-03. Phases 0 to 7 shipped.
 
 | Phase | State | Where |
 | --- | --- | --- |
 | 0 Spike | Done, merged | `main` (design §5.1, pull request 561) |
 | 1 Switch and dependencies | Done, merged | `main` (pull request 561) |
-| 2 Lot-sale recording | Done, not merged | `main` (pull requests 560 and 561); the build records and saves the sales in pull request 570 |
+| 2 Lot-sale recording | Done, merged | `main` (pull requests 560 and 561); the build records and saves the sales since pull request 570 |
 | 3 Pure forecast core | Done, merged | `main` (pull request 561) |
 | 4 Service and route | Done, merged | `main`. A follow-up supplies the rule inputs the plan and engine rows hold; what is still not supplied is in `FINANCIAL_METHODS.md` §7.3 |
 | 5 Planner page | Done, merged | `main` (pull request 563) |
 | 6 Insights card | Done, merged | `main`. Browser-checked on a sample build on 2026-12-03 (standalone mode, which shows no link) |
 | 7 Documentation | Done, merged | `main`. DESIGN §4.20 rechecked against the built page on 2026-12-03 |
-
-Do not archive this plan or its design until Phase 2 is merged.
+| 8 Workbook sheet, lot growth index | Not built | Optional; listed in `BACKLOG.md` |
 
 > **Usage check.** The estimates below are relative, not measured. Check `/usage` at the end of
 > each phase against the rating given. If a phase runs more than about 1.5× its rating, stop
