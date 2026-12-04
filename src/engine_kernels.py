@@ -1700,8 +1700,11 @@ def donate_taxable_in_kind(c: Mapping, bal: BalanceMap, year: int, amount: float
     non-taxable source for the in-kind path, and this function does not look
     for one.
 
-    Accounts are ranked by embedded long-term gain, largest first, so the most
-    appreciation escapes tax. Without lot data no such ranking is possible and
+    Accounts are ranked by the long-term gain the gift would actually avoid
+    (a preview of the gift out of that account), largest first, so the most
+    appreciation escapes tax. An account's total embedded gain is the wrong
+    measure: a large, lightly appreciated account out-ranks a small, heavily
+    appreciated one although the same dollars gifted avoid far less gain. Without lot data no such ranking is possible and
     the draw falls back to pro-rata by balance. The configured taxable
     liquidity reserve is honored exactly as it is for a cash draw, so a gift
     cannot push the bucket below its floor.
@@ -1743,7 +1746,8 @@ def donate_taxable_in_kind(c: Mapping, bal: BalanceMap, year: int, amount: float
 
     ranked = sorted(
         (aid for aid in taxable_ids if max(0.0, float(bal.get(aid, 0.0) or 0.0)) > 0),
-        key=lambda aid: -(lot_engine.embedded_long_term_gain(aid, current_year=year) or 0.0),
+        key=lambda aid: -lot_engine.donate_lots(
+            aid, min(budget, max(0.0, float(bal.get(aid, 0.0) or 0.0))), current_year=year, mutate=False)[1],
     )
     by_account: Dict[str, float] = {}
     gain_avoided = 0.0

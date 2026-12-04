@@ -377,12 +377,14 @@ class LotEngine(LotGrowth):
         return int(current_year) - acq >= 1
 
     def _donatable_lots(self, account, current_year=None):
-        """Long-term lots for ``account``, most-appreciated first.
+        """Long-term lots for ``account``, most-appreciated per dollar first.
 
         Charitable lot selection is the mirror image of sale lot selection, so
         it deliberately ignores ``self.method``. A sale wants the *highest*
-        basis (HIFO) to minimize the gain it realizes; an in-kind gift wants
-        the *lowest* basis, because that embedded gain disappears at the
+        basis fraction (HIFO) to minimize the gain it realizes; an in-kind gift
+        wants the *lowest* (basis / market value, the most gain per dollar
+        gifted -- cost per share is not comparable across symbols, as in
+        ``gain_on_withdrawal_detail``), because that embedded gain disappears at the
         charity and is never taxed to anyone -- gifting high-basis shares
         wastes the strategy and strands the low-basis shares in the portfolio
         for a future taxable sale.
@@ -401,7 +403,7 @@ class LotEngine(LotGrowth):
                 if lot.qty <= 0 or price <= 0:
                     continue
                 out.append((lot, price))
-        out.sort(key=lambda x: x[0].cost_per_share)
+        out.sort(key=lambda x: self._basis_fraction(x[0], x[1]))
         return out
 
     def donatable_value(self, account, current_year=None):
@@ -413,8 +415,8 @@ class LotEngine(LotGrowth):
     def embedded_long_term_gain(self, account, current_year=None):
         """Unrealized long-term gain sitting in ``account``.
 
-        Used to rank accounts for an in-kind gift: donate out of the account
-        carrying the most appreciation, so the most gain escapes tax.
+        Reporting only: the in-kind gift ranks accounts by the gain a gift
+        avoids (``donate_lots(..., mutate=False)``), not by this total.
         """
         if not self.use_lots:
             return None
