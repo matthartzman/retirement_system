@@ -1215,11 +1215,12 @@ _OUTPUTS: List[OutputModule] = [
     # tax_loss_harvesting / gain_harvesting are not dependencies either: their toggles gate
     # only their sheets; the engine follows tlh_policy / gain_harvest_policy.
     OutputModule(
-        "draw_forecast", "Draw Forecast", WORKSHEET, MEDIUM,
+        "draw_forecast", "Draw Forecast", PROJECTION, MEDIUM,
         "A rolling monthly schedule of which account and which holdings or tax lots to sell, "
         "built from the projection's annual draws.",
         domain=INVESTMENTS, tier=STANDARD,
         optional=True, csv_row=False, default_on=True,
+        sheet="41. Draw Forecast", tab="1H. Draw Forecast",
         dashboard_step="draw_forecast",
         requires_inputs=(_in("holdings", "lots", "basis"), _in("pricing"),
                          _in("assets", "cash"), _in("household", "dob"),
@@ -1732,6 +1733,9 @@ SHEET_REGISTRY = dict([
     # section 1 (Reports) after Balance Sheet (rank 3), before Lifetime Taxes (4), present
     # only while the rental_property_income feature is on (module_key gates it).
     _visible('40. Rental Properties', '1', 3.5, 3.5, 'Rental Properties', 'rental_property_income', slug='rental_properties'),
+    # Draw Forecast (plan 2026-12-02 Phase 8): the page's result as a sheet, the last report so
+    # no other sheet's letter moves; present only while draw_forecast is on.
+    _visible('41. Draw Forecast', '1', 7, 7, 'Draw Forecast', 'draw_forecast', slug='draw_forecast'),
 ])
 
 # OPTIONAL_MODULE_SHEETS maps each client_optional_functions.csv toggle key to

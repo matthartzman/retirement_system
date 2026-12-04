@@ -26,6 +26,7 @@ def test_workbook_uses_numbered_sections_and_lettered_children(built_workbook_pa
         '1E. Lifetime Taxes',
         '1F. Charts',
         '1G. Spending Summary',
+        '1H. Draw Forecast',
         '2. Optimizers',
         '2A. Social Security',
         '2B. Housing Comparison',

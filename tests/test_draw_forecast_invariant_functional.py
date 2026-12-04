@@ -9,6 +9,7 @@ import pytest
 from src import local_store
 from src.draw_forecast import assert_matches_engine
 from src.draw_plan_facts import estimated_tax
+from src import draw_forecast_payload as payload_module
 from src.server_services import draw_forecast_service as svc
 from tests.plan_fixture import make_plan
 
@@ -49,7 +50,7 @@ def test_the_plan_carries_the_draw_forecast_settings(built):
 
 
 def test_birth_dates_keep_the_plan_day(built):
-    born = svc._members(built["config"], built["data"])
+    born = payload_module._members(built["config"], built["data"])
     household = built["data"]["Household"][""]
     for member, iso in born.items():
         assert int(iso[8:]) == int(household[f"{member}_dob"].split("/")[1])
