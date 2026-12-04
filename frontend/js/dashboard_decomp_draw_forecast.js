@@ -25,7 +25,7 @@ const dfRow = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>
 function dfAsset(a) {
   const lot = a.purchase_date ? ` (lot of ${esc(a.purchase_date)})` : "";
   const size = a.est_shares ? `, about ${esc(String(a.est_shares))} shares` : a.fraction_of_lot ? `, about ${Math.round(a.fraction_of_lot * 100)}% of the lot` : "";
-  const gain = a.purchase_date && a.est_gain != null ? `, gain ${fmtMoney(a.est_gain)} (${a.long_term ? "long-term" : "short-term"})` : "";
+  const gain = a.purchase_date && a.est_gain != null ? `, ${a.est_gain < -0.5 ? "loss" : "gain"} ${fmtMoney(a.est_gain < -0.5 ? -a.est_gain : a.est_gain)} (${a.long_term ? "long-term" : "short-term"})` : "";
   return `<li>${esc(a.symbol || a.asset_class || "")}${lot}: ${fmtMoney(a.amount)}${size}${gain}</li>`;
 }
 function dfSell(d) {

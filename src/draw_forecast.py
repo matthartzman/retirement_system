@@ -50,6 +50,12 @@ _TRIGGERS = {
 }
 
 
+def lots_cover_draw(amount: float, assets: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether the lot pieces fund the draw. Each piece is rounded to the cent, so allow half a cent per piece."""
+    got = sum(float(a["amount"]) for a in assets)
+    return amount - got <= 0.005 * (len(assets) + 1) + 1e-9
+
+
 def _r(x: Any) -> float:
     return round(float(x or 0.0), 2)
 
@@ -318,8 +324,7 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
             draw["trigger_reason"] = _TRIGGERS.get(it["trigger"], "")
             if it["type"] in _TAXABLE and (y, it["account"]) in has_events:
                 draw["assets"] = lots.get(f"{y}:{i}", [])
-                got = sum(a["amount"] for a in draw["assets"])
-                if _r(it["amount"] - got) > 0.005:
+                if not lots_cover_draw(it["amount"], draw["assets"]):
                     draw["flags"] = list(draw["flags"]) + ["recorded lot sales do not cover this draw"]
             else:
                 draw["assets"], short = sell_from_holdings(y, it["account"], it["amount"])

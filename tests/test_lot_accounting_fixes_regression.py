@@ -176,3 +176,12 @@ def test_a_loss_realized_by_an_ordinary_withdrawal_reaches_the_capital_loss_pool
         in_out = (sum(bd["income"].values()) + sum(bd["draws"].values())
                   - sum(bd["expense"].values()) - sum(bd["tax"].values()))
         assert in_out == pytest.approx(bd["surplus"] - bd["unfunded_gap"], abs=1.0), r["year"]
+
+
+def test_a_draw_split_into_cent_rounded_lot_pieces_is_not_flagged_as_uncovered():
+    """Each lot piece is rounded to the cent, so a draw split over several lots can sit a cent under the draw."""
+    from src.draw_forecast import lots_cover_draw
+    pieces = [{"amount": 18765.65}, {"amount": 421.09}, {"amount": 0.02}]       # events 18765.6522 + 421.0919 + 0.0228
+    assert lots_cover_draw(19186.77, pieces)
+    assert not lots_cover_draw(19186.77, pieces[:2])                            # a real 2-cent shortfall still flags
+    assert not lots_cover_draw(19200.00, pieces)

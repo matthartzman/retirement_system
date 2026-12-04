@@ -71,7 +71,8 @@ def _asset(a: Mapping[str, Any]) -> str:
     elif a.get("fraction_of_lot"):
         text += f", about {a['fraction_of_lot']:.0%} of the lot"
     if a.get("purchase_date") and a.get("est_gain") is not None:
-        text += f", gain {_money(a['est_gain'])} ({'long-term' if a.get('long_term') else 'short-term'})"
+        g = a['est_gain']
+        text += f", {'loss' if g < -0.5 else 'gain'} {_money(abs(g) if g < -0.5 else g)} ({'long-term' if a.get('long_term') else 'short-term'})"
     return text
 
 
