@@ -638,12 +638,20 @@ def _plan_spending_rows(root, name: str) -> list[dict]:
     return workspace_dataset_rows(_root(root), f"spending_{name}")
 
 
+def _month_field(row) -> dict[str, str]:
+    """``{"one_time_month": "1".."12"}`` for a one-time purchase that carries a month, else ``{}``. The column is
+    optional: rows without it are stored exactly as before."""
+    text = str((row or {}).get("one_time_month") or "").strip()
+    return {"one_time_month": str(int(text))} if text.isdigit() and 1 <= int(text) <= 12 else {}
+
+
 def _write_plan_spending_rows(root, name: str, header: list[str], rows: list[dict]) -> None:
     """Replace spending dataset ``name`` in the plan of workspace ``root`` with ``rows``
     (only the ``header`` columns, as text)."""
     from .plan_datasets import write_workspace_dataset_rows  # noqa: PLC0415
 
-    clean = [{k: ("" if row.get(k) is None else str(row.get(k))) for k in header} for row in rows]
+    clean = [{**{k: ("" if row.get(k) is None else str(row.get(k))) for k in header}, **_month_field(row)}
+             for row in rows]
     write_workspace_dataset_rows(_root(root), f"spending_{name}", clean)
 
 
@@ -1039,6 +1047,7 @@ def _legacy_budget_to_unified(root=None) -> list[dict]:
             "line_section": (row.get("line_section") or "").strip(),
             "line_mode": (row.get("line_mode") or "").strip(),
             "no_annualize": (row.get("no_annualize") or "").strip(),
+            **_month_field(row),
         })
     return out
 
@@ -1114,6 +1123,7 @@ def recover_spending_budget_from_seed(root=None, *, persist: bool = True, force:
                     "end_year": (row.get("end_year") or "").strip(),
                     "one_time_year": (row.get("one_time_year") or "").strip(),
                     "notes": (row.get("notes") or "").strip(),
+                    **_month_field(row),
                 })
     if not seed or _budget_row_total(seed) == 0:
         return {"success": False, "recovered": 0, "error": "Recovery seed has no nonzero budget values."}
@@ -1180,6 +1190,7 @@ def save_unified_budget(root, rows: list[dict]) -> None:
                 else "FALSE" if _parse_bool_or_none(row.get("no_annualize")) is False
                 else ""
             ) if kind in {"category", "group"} else "",
+            **_month_field(row),
         }
         out.append(out_row)
     _write_plan_spending_rows(root, "budget", _BUDGET_HEADER, out)

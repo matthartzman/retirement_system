@@ -77,6 +77,12 @@ export function updateLargeDiscLine(lineId, field, val) {
   markBudgetLinesDirty();
 }
 
+// Optional month of a one-time purchase; the Draw Forecast puts the cash need there.
+export function oneTimeMonthSelect(call, value) {
+  const names = ["Any", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `<select aria-label="Month" data-on-change="${call}">${names.map((n, i) => `<option value="${i || ""}"${String(value || "") === String(i || "") ? " selected" : ""}>${n}</option>`).join("")}</select>`;
+}
+
 export function addLargeDiscLine() {
   budgetLines.push({
     section: "large_discretionary",
@@ -186,16 +192,16 @@ export function renderLargeDiscretionaryBudgetPage() {
     (budgetLinesChanged ? "" : "disabled") +
     ' data-on-click="saveAll(true)">Save Changes</button><button class="btn" data-on-click="loadBudgetLines(true)">Reload</button><button class="btn" data-on-click="addLargeDiscLine()">Add Row</button>' + (window.RPHelp?.sectionButtonHtml("spending_core.large_discretionary") || "") + '</div>';
   html +=
-    '<div class="lot-table-wrap"><table class="lot-table large-disc-table"><thead><tr><th>Category</th><th>Amount</th><th>Year</th><th>Note</th><th>In budget</th><th>Actions</th></tr></thead><tbody>';
+    '<div class="lot-table-wrap"><table class="lot-table large-disc-table"><thead><tr><th>Category</th><th>Amount</th><th>Year</th><th>Month</th><th>Note</th><th>In budget</th><th>Actions</th></tr></thead><tbody>';
   if (!lines.length) {
     html +=
-      '<tr><td colspan="6">' + emptyStateHtml("No large one-time purchases yet. Add one for each big expense, such as a new car or a wedding.", { label: "Add the first purchase", attrs: 'data-on-click="addLargeDiscLine()"' }) + '</td></tr>';
+      '<tr><td colspan="7">' + emptyStateHtml("No large one-time purchases yet. Add one for each big expense, such as a new car or a wedding.", { label: "Add the first purchase", attrs: 'data-on-click="addLargeDiscLine()"' }) + '</td></tr>';
   }
   lines.forEach(function (l) {
     const lid = esc(l.line_id);
     const typ = largeDiscTypeFromLine(l);
     const inBudget = parseInt(l.one_time_year, 10) === thisYear;
-    html += `<tr><td><select data-on-change="updateLargeDiscLine('${lid}','type',this.value)">${LARGE_DISC_TYPES.map((t) => `<option value="${esc(t)}" ${t === typ ? "selected" : ""}>${esc(largeDiscTypeLabel(t))}</option>`).join("")}</select></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateLargeDiscLineMoney('${lid}','amount_per_year',this)" data-on-blur="blurBudgetMoney(this)" style="width:110px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" data-on-input="updateLargeDiscLine('${lid}','one_time_year',this.value)" style="width:90px"></td><td><input value="${esc(l.notes || "")}" placeholder="Optional" data-on-input="updateLargeDiscLine('${lid}','notes',this.value)" style="width:200px"></td><td class="large-disc-in-budget">${inBudget ? "✓" : "—"}</td><td>${deleteIconBtn(`deleteLargeDiscLine('${lid}')`)}</td></tr>`;
+    html += `<tr><td><select data-on-change="updateLargeDiscLine('${lid}','type',this.value)">${LARGE_DISC_TYPES.map((t) => `<option value="${esc(t)}" ${t === typ ? "selected" : ""}>${esc(largeDiscTypeLabel(t))}</option>`).join("")}</select></td><td><input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(l.amount_per_year))}" data-on-focus="focusBudgetMoney(this)" data-on-input="updateLargeDiscLineMoney('${lid}','amount_per_year',this)" data-on-blur="blurBudgetMoney(this)" style="width:110px"></td><td><input type="number" value="${esc(l.one_time_year || "")}" data-on-input="updateLargeDiscLine('${lid}','one_time_year',this.value)" style="width:90px"></td><td>${oneTimeMonthSelect(`updateLargeDiscLine('${lid}','one_time_month',this.value)`, l.one_time_month)}</td><td><input value="${esc(l.notes || "")}" placeholder="Optional" data-on-input="updateLargeDiscLine('${lid}','notes',this.value)" style="width:200px"></td><td class="large-disc-in-budget">${inBudget ? "✓" : "—"}</td><td>${deleteIconBtn(`deleteLargeDiscLine('${lid}')`)}</td></tr>`;
   });
   html += `</tbody></table></div><div class="section-note" data-kind="state"><b>${thisYear} budget: $${Math.round(budgetThisYear).toLocaleString()}</b> (rows dated ${thisYear}). One-time rows project only in their own year; never annualized.</div></div>`;
   return html;

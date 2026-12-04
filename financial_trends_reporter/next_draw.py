@@ -60,6 +60,18 @@ def _sell_text(assets: list[Mapping[str, Any]], prices: Mapping[str, float]) -> 
     return "Sell " + "; ".join(parts) + (f"; and {more} more" if more > 0 else "") + "."
 
 
+def _uncovered_text(months: list[Mapping[str, Any]]) -> str | None:
+    """The months whose cash need the plan has no draw left for: the first one, and the total when there are more."""
+    short = [(m["month"], sum(float(u.get("amount") or 0) for u in m.get("unfunded") or [])) for m in months]
+    short = [(month, amount) for month, amount in short if amount > 0]
+    if not short:
+        return None
+    text = f"Not covered: {_month_label(short[0][0])}, {_money(short[0][1])}, with no planned draw left that year."
+    if len(short) > 1:
+        text += f" {len(short)} months are short, {_money(sum(a for _, a in short))} in all."
+    return text
+
+
 def card(payload: Mapping[str, Any], today: date, prices: Mapping[str, float] | None = None,
          link: bool = True) -> dict[str, Any] | None:
     """The card for a ``/api/draw-forecast`` style payload, or ``None`` when it must stay hidden."""
@@ -80,11 +92,12 @@ def card(payload: Mapping[str, Any], today: date, prices: Mapping[str, float] | 
                 break
         if len(draws) == 2:
             break
-    if not draws:
+    uncovered = _uncovered_text(list(payload.get("months") or []))
+    if not draws and not uncovered:
         return None
     built = _built_on((payload.get("snapshot") or {}).get("created_at"))
     stale = bool(built and (built.year, built.month) < (today.year, today.month))
-    return {"draws": draws, "built_on": built.isoformat() if built else None, "stale": stale,
+    return {"draws": draws, "uncovered": uncovered, "built_on": built.isoformat() if built else None, "stale": stale,
             "stale_note": f"Plan built {built.isoformat()}; {STALE_AFTER}." if stale and built else None,
             "planner_path": PLANNER_PAGE if link else None, "note": NOT_ADVICE}
 

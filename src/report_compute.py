@@ -266,11 +266,27 @@ def prepare_config_from_json(plan: Mapping[str, Any], url_template: str = '', op
     return c
 
 
+def _run_baseline_pipeline(cfg: Dict[str, Any]):
+    """The baseline projection, with the lots it sells recorded for the Draw Forecast when that feature is on.
+
+    The records go to the saved result snapshot only. The flag is cleared again so Monte Carlo and scenario
+    runs, which copy this config, do not record.
+    """
+    from .module_catalog import feature_enabled
+    if feature_enabled(cfg, 'draw_forecast'):
+        cfg['_record_lot_sales'] = True
+    try:
+        result = run_projection_pipeline(cfg)
+    finally:
+        cfg.pop('_record_lot_sales', None)
+    return result, cfg.pop('_lot_sale_events', [])
+
+
 def run_projection_artifacts(c: Mapping[str, Any], run_mc: bool = True, enforce_release_gate: bool | None = None) -> ProjectionArtifacts:
     cfg = ensure_engine_config(c, source='runtime')
     from . import cash_tax_floor
     cash_tax_floor.feed(cfg)          # no-op unless cash_pair_status_tax is TRUE
-    pipeline_result = run_projection_pipeline(cfg)
+    pipeline_result, lot_sales = _run_baseline_pipeline(cfg)
     rows = pipeline_result.rows
     cfg['projection_stage_order'] = [stage.name for stage in pipeline_result.stage_order]
     cfg['projection_event_log'] = pipeline_result.event_log()
@@ -335,7 +351,8 @@ def run_projection_artifacts(c: Mapping[str, Any], run_mc: bool = True, enforce_
     try:
         from .local_store import save_result_snapshot
         from .workspace_context import active_plan_id
-        save_result_snapshot(cfg.get('plan_result', {}), cfg.get('projection_event_log', []), plan_snapshot_id=active_plan_id())
+        save_result_snapshot(cfg.get('plan_result', {}), list(cfg.get('projection_event_log', [])) + lot_sales,
+                             plan_snapshot_id=active_plan_id())
     except Exception:
         _LOG.warning('save_result_snapshot failed', exc_info=True)
     return ProjectionArtifacts(cfg, rows, mc_data, validation)

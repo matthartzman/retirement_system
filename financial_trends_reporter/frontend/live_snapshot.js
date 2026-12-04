@@ -373,11 +373,12 @@ export function liveHeadParts(data) {
 
 // "Next planned draw" card (Draw Forecast design 14). Dollar amounts, so it stays hidden in the percent view.
 export function nextDrawHtml(nd) {
-  if (!nd || !nd.draws || !nd.draws.length || moneyView().shown !== "dollars") return "";
+  if (!nd || !nd.draws || !(nd.draws.length || nd.uncovered) || moneyView().shown !== "dollars") return "";
   const [a, b] = nd.draws;
   const link = nd.planner_path ? `<a href="${esc(nd.planner_path)}">Open the Draw Forecast page</a>` : `<span class="muted">The Draw Forecast page in the Planner shows the full schedule.</span>`;
-  return `<div class="card next-draw" title="${esc(nd.note)}"><h2>Next planned draw</h2><p class="next-draw-line">${esc(a.line)}</p>`
+  return `<div class="card next-draw" title="${esc(nd.note)}"><h2>Next planned draw</h2><p class="next-draw-line">${esc(a ? a.line : "No draw is planned.")}</p>`
     + (b ? `<p class="next-draw-line muted">Then: ${esc(b.line)}</p>` : "")
+    + (nd.uncovered ? `<p class="note">${esc(nd.uncovered)}</p>` : "")
     + (nd.stale_note ? `<p class="note">${esc(nd.stale_note)}</p>` : "")
     + `<p class="note">${esc(nd.note)} ${link}</p></div>`;
 }

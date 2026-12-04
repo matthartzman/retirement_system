@@ -42,21 +42,25 @@ export function dfReadinessHtml(r) {
   const items = (r.missing || []).map((x) => item(x, "error")).concat((r.degraded || []).map((x) => item(x, "state")));
   return items.length ? `<div class="section-note" data-kind="state"><b>Before you rely on this</b><ul>${items.join("")}</ul></div>` : "";
 }
+const dfFlags = (x) => (x.flags || []).map((f) => `<b>${esc(f)}</b>`).join("<br>");
+const dfWhy = (x) => esc(x.reason || "") + (x.trigger_reason ? `<br><span class="muted">${esc(x.trigger_reason)}</span>` : "");
+const dfWho = (o) => o.account || "All taxable accounts";
 export function dfMonthsHtml(months) {
   const body = months.map((m) => {
-    const need = fmtMoney(m.need);
-    if (!m.draws.length) return dfRow([esc(m.month), need, '<span class="muted">No draw</span>', "", "", "", ""]);
-    return m.draws.map((d, i) => dfRow([i ? "" : esc(m.month), i ? "" : need, esc(d.account), fmtMoney(d.amount), dfSell(d),
-      esc(d.reason) + (d.trigger_reason ? `<br><span class="muted">${esc(d.trigger_reason)}</span>` : ""),
-      (d.flags || []).map((f) => `<b>${esc(f)}</b>`).join("<br>")])).join("");
+    const lines = m.draws.map((d) => [esc(d.account), fmtMoney(d.amount), dfSell(d), dfWhy(d), dfFlags(d)])
+      .concat((m.unfunded || []).map((u) => ["<b>Not covered</b>", fmtMoney(u.amount), "", dfWhy(u), dfFlags(u)]),
+        (m.other || []).map((o) => [esc(dfWho(o)), fmtMoney(o.amount), '<span class="muted">Not a draw</span>', dfWhy(o), dfFlags(o)]));
+    if (!lines.length) lines.push(['<span class="muted">No draw</span>', "", "", "", ""]);
+    return lines.map((cells, i) => dfRow([i ? "" : esc(m.month), i ? "" : fmtMoney(m.need), ...cells])).join("");
   }).join("");
   return dfTable(["Month", "Cash need", "Account", "Draw", "What to sell", "Why", "Flags"], body);
 }
 export function dfYearsHtml(years) {
   const accts = [...new Set(years.flatMap((y) => Object.keys(y.by_account)))];
   const classes = (y) => Object.entries(y.by_asset_class || {}).map(([k, v]) => `${esc(k)} ${fmtMoney(v)}`).join(", ") || '<span class="muted">None</span>';
-  return dfTable(["Year", ...accts, "Tax-advantaged, by asset class", "Realized gain (taxable)", "Basis"], years.map((y) => dfRow([esc(String(y.year)),
-    ...accts.map((a) => fmtMoney(y.by_account[a] || 0)), classes(y), fmtMoney(y.realized_gain), y.estimate ? "Estimate" : "Scheduled"])).join(""));
+  const other = (y) => (y.other || []).map((o) => `${esc(o.reason)}: ${fmtMoney(o.amount)} (${esc(dfWho(o))})`).join("<br>") || '<span class="muted">None</span>';
+  return dfTable(["Year", ...accts, "Tax-advantaged, by asset class", "Realized gain (taxable)", "Not covered", "Other planned moves", "Basis"], years.map((y) => dfRow([esc(String(y.year)),
+    ...accts.map((a) => fmtMoney(y.by_account[a] || 0)), classes(y), fmtMoney(y.realized_gain), fmtMoney(y.unfunded || 0), other(y), y.estimate ? "Estimate" : "Scheduled"])).join(""));
 }
 export function dfThisYearHtml(c) {
   const rowsHtml = Object.keys(c.planned || {}).map((a) => dfRow([esc(a), fmtMoney(c.planned[a]),
@@ -100,8 +104,12 @@ export async function dfSet(kind, value) {
 export function dfCsv() {
   const d = dfData, q = (cells) => cells.map(csvEscape).join(",");
   const out = [q(["Month", "Cash need", "Account", "Draw", "Reason", "What to sell", "Flags"])];
-  d.months.forEach((m) => (m.draws.length ? m.draws : [{ account: "", amount: "", reason: "No draw" }]).forEach((x) => out.push(q([m.month, m.need, x.account,
-    x.amount, x.reason, (x.assets || []).map((a) => `${a.symbol || a.asset_class} ${a.amount}`).join("; "), (x.flags || []).join("; ")]))));
+  d.months.forEach((m) => {
+    const lines = m.draws.concat((m.unfunded || []).map((u) => ({ ...u, account: "Not covered", reason: u.trigger_reason })),
+      (m.other || []).map((o) => ({ ...o, account: dfWho(o) })));
+    (lines.length ? lines : [{ account: "", amount: "", reason: "No draw" }]).forEach((x) => out.push(q([m.month, m.need, x.account,
+      x.amount, x.reason, (x.assets || []).map((a) => `${a.symbol || a.asset_class} ${a.amount}`).join("; "), (x.flags || []).join("; ")])));
+  });
   out.push("", q(["Year", "Account", "Amount", "Basis"]));
   d.years.forEach((y) => Object.entries(y.by_account).forEach(([a, v]) => out.push(q([y.year, a, v, y.estimate ? "Estimate" : "Scheduled"]))));
   downloadBlob("draw_forecast.csv", out.join("\n") + "\n");
@@ -110,4 +118,14 @@ export function renderDrawForecast() {
   if (dfData === null || Date.now() - dfAt > 30000) setTimeout(dfLoad, 0);
   return `<div id="dfRoot" class="draw-forecast">${dfHtml(dfData)}</div>`;
 }
+// Financial Insight's "Next planned draw" card links here as /#draw_forecast (design 14). Wait for a plan to be open, then
+// show the page; a load still finishing can move the page again, so the hash is dropped only once the page has stayed.
+export function dfGoHash(stayed = false) {
+  if (typeof location === "undefined" || location.hash !== "#draw_forecast") return;
+  const here = !!window.planLoaded && window.activeStep === "draw_forecast";
+  if (here && stayed) return history.replaceState(null, "", location.pathname + location.search);
+  if (!here && window.planLoaded && typeof setStep === "function") setStep("draw_forecast");
+  setTimeout(() => dfGoHash(here), 700);
+}
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => dfGoHash());
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { dfSet, dfCsv });

@@ -162,6 +162,10 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         SOFT, "draw_forecast", (),
         "Off: the QCD-before-RMD scheduling rule is skipped.",
     ),
+    ("src/report_compute.py", "_run_baseline_pipeline", "draw_forecast"): (
+        OWN_GATE, None, (),
+        "Lot sales are recorded on the baseline run only for the Draw Forecast; nothing projected changes.",
+    ),
     # ── Soft dependencies: another module's output is shaped by this toggle ──
     ("src/reporting/sheets_summary_builder.py", "build_sheet_executive_summary", "market_luck_stress_test"): (
         SOFT, "executive_summary", (),

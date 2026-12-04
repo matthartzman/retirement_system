@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 403 Python files under `src/`, 98 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 404 Python files under `src/`, 98 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (281 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (282 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -595,7 +595,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/build_service.py` | `calc_code_fingerprint`, `schema_registry`, `server_services` | — |
 | `src/server_services/config_service.py` | `daf_optimizer`, `field_help`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
 | `src/server_services/demo_plan_service.py` | `active_plan`, `plan_db_replace` | — |
-| `src/server_services/draw_forecast_service.py` | `active_plan`, `allocation_policy`, `data_io`, `engine_kernels`, `module_catalog`, `platform_runtime`, `portfolio_analytics`, `report_compute`, `workspace_context` | — |
+| `src/server_services/draw_forecast_service.py` | `active_plan`, `allocation_policy`, `data_io`, `draw_plan_facts`, `engine_kernels`, `module_catalog`, `plan_dates`, `platform_runtime`, `portfolio_analytics`, `report_compute`, `workspace_context` | — |
 | `src/server_services/holdings_service.py` | `active_plan`, `import_preview`, `plan_datasets` | — |
 | `src/server_services/plan_file_service.py` | `active_plan`, `app_state`, `build_snapshot`, `plan_db_replace` | — |
 | `src/server_services/plan_forms_service.py` | `active_plan`, `csv_exchange.plan_csv`, `plan_label_rules`, `roth_ui_build_guard`, `schema_registry`, `server_services.config_service` | — |
@@ -681,6 +681,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/dpapi_machine.py` | — | — |
 | `src/draw_asset_selection.py` | — | — |
 | `src/draw_forecast.py` | `draw_asset_selection`, `draw_timing` | — |
+| `src/draw_plan_facts.py` | `early_distribution` | — |
 | `src/draw_timing.py` | — | — |
 | `src/early_distribution.py` | — | — |
 | `src/engine_defaults.py` | — | — |
@@ -836,7 +837,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/remote_mode.py` | — | — |
 | `src/remote_worker.py` | `src`, `active_plan`, `blank_plan`, `bootstrap`, `gateway.plan_links`, `http_runtime.host_guard`, `http_runtime.server`, `server` | `financial_trends_reporter` |
 | `src/rental_tax.py` | `tax_law` | — |
-| `src/report_compute.py` | `data_io`, `governance`, `limitation_notices`, `local_store`, `market_data`, `plan_config`, `planning_engines`, `projection_pipeline`, `report_spec`, `result_contract`, `results_model`, `workspace_context` | — |
+| `src/report_compute.py` | `data_io`, `governance`, `limitation_notices`, `local_store`, `market_data`, `module_catalog`, `plan_config`, `planning_engines`, `projection_pipeline`, `report_spec`, `result_contract`, `results_model`, `workspace_context` | — |
 | `src/report_package.py` | `active_plan`, `build_snapshot`, `results_model`, `version` | — |
 | `src/report_spec.py` | — | — |
 | `src/result_contract.py` | `report_spec`, `results_model`, `tax_law`, `version` | — |

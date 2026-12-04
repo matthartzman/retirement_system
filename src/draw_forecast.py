@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 from .draw_asset_selection import scale_holdings, select_rebalancing_sales, split_taxable_lots
-from .draw_timing import monthly_need, schedule_year, simulate_floor_trigger
+from .draw_timing import NO_BUDGET_FLAG, monthly_need, schedule_year, simulate_floor_trigger
 
 SCHEMA = "draw_forecast_v1"
 LIMITATIONS = ["L1", "L2", "L3", "L4", "L5"]
@@ -32,6 +32,7 @@ _REASONS = {
 _TRIGGERS = {
     "cash_floor": "Cash is below the reserve floor",
     "look_ahead": "Next month's need would take cash below the reserve floor",
+    "this_month": "This month's need would take cash below the reserve floor",
     "year_end": "",
     "none": "",
 }
@@ -120,7 +121,9 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
     ``cash``: ``{balance}``. ``ytd``: withdrawn so far this year per account, or ``None``.
     ``members``: ``{member: birth date}``. ``features``: soft-dependency switch states.
     ``settings``: ``window_months`` (6 to 36), ``cover_months``, ``floor``. ``plan_facts``:
-    ``first_need_month``, ``dated_outflows``, ``qcd`` {year: {acct: dollars}}.
+    ``first_need_month``, ``dated_outflows``, ``qcd`` {year: {acct: dollars}}, ``first_rmd_year``
+    {member: year}, ``early_exempt`` {year: [acct]}, ``gain_harvest`` and ``tlh`` {year: {acct: dollars}},
+    ``harvest_basis`` {year: [rule]} (``draw_plan_facts.derive_plan_facts``).
     """
     rows = sorted((r for r in rows), key=lambda r: int(r["year"]))
     by_year_row = {int(r["year"]): r for r in rows}
@@ -163,20 +166,42 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
         "remaining": {label(a): v for a, v in cur_remaining.items()} if have_ytd else None,
     }
 
-    # 6.1 monthly need and 6.2 triggers. The current year spreads only what is left.
-    need_rows: dict[int, dict[str, Any]] = {y: {"_account_withdrawals": dict(b)} for y, b in budgets_by_year.items()}
     facts = dict(plan_facts or {})
+
+    def fact(key: str, y: int) -> Any:
+        block = facts.get(key) or {}
+        return block.get(y) or block.get(str(y))
+
+    qcd_by_year = {y: {a: min(_r(v), b.get(a, 0.0)) for a, v in ((fact("qcd", y) or {}).items()
+                                                                 if feats.get("qcd_giving", True) else ())}
+                   for y, b in budgets_by_year.items()}
+
+    # 6.1 monthly need and 6.2 triggers. The current year spreads only what is left; a QCD goes to
+    # charity, so it is not household cash need.
+    need_rows: dict[int, dict[str, Any]] = {
+        y: {"_account_withdrawals": {a: v - qcd_by_year[y].get(a, 0.0) for a, v in b.items()}}
+        for y, b in budgets_by_year.items()}
     if first_year == as_year:
         fnm = dict(facts.get("first_need_month") or {})
-        fnm[first_year] = int(as_of[5:7])
+        fnm[first_year] = max(int(as_of[5:7]), int(fnm.get(first_year) or fnm.get(str(first_year)) or 1))
         facts["first_need_month"] = fnm
     needs = monthly_need(need_rows, facts, months)
     start_cash = _r((cash or {}).get("balance"))
-    triggers = simulate_floor_trigger(needs, start_cash, floor, cover, months=months)
+
+    # Draws that are real cash movements (not transfers, harvests or undated notes).
+    def is_draw(it: Mapping[str, Any]) -> bool:
+        return it.get("account") is not None and it["type"] not in ("transfer", "harvest", "undated", "unfunded")
+
 
     # 6.3 schedule each year the window touches.
     window_years = sorted({int(m[:4]) for m in months})
     scheduled: dict[int, list[dict[str, Any]]] = {}
+    # Triggers are walked a year at a time, each year starting from the cash the scheduled draws really
+    # left, so a shortfall the plan had no budget for is not assumed to have been met.
+    triggers: list[dict[str, Any]] = []
+    carried = start_cash
+    # Roth dollars already drawn: earlier ones use up the contribution basis first.
+    drawn = {a: float(v) for a, v in (ytd or {}).items()}
     for y in window_years:
         row = by_year_row.get(y)
         if row is None:
@@ -188,24 +213,30 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
             rm = rmd.get(a, 0.0)
             if y == first_year and have_ytd:
                 rm = max(0.0, rm - float((ytd or {}).get(a, 0.0)))
+            contrib = h.get("contributions")
+            if contrib is not None:
+                contrib = max(0.0, float(contrib) - drawn.get(a, 0.0))
+            drawn[a] = drawn.get(a, 0.0) + amt
+            first_rmd = (facts.get("first_rmd_year") or {}).get(h.get("member")) == y
             acct_budgets.append({"account": a, "type": h.get("type", "other"), "budget": amt, "rmd": rm,
-                                 "member": h.get("member"), "first_rmd": bool(h.get("first_rmd")),
-                                 "contributions": h.get("contributions"),
-                                 "five_year_date": h.get("five_year_date")})
-        ctx: dict[str, Any] = {"year": y, "birth_dates": dict(members or {})}
-        if feats.get("qcd_giving", True):
-            qcd = ((facts.get("qcd") or {}).get(y)) or ((facts.get("qcd") or {}).get(str(y)))
-            if qcd:
-                ctx["qcd"] = dict(qcd)
+                                 "member": h.get("member"), "first_rmd": first_rmd, "contributions": contrib,
+                                 "five_year_date": h.get("five_year_date"),
+                                 "early_exempt": a in (fact("early_exempt", y) or [])})
+        ctx: dict[str, Any] = {"year": y, "birth_dates": dict(members or {}), "qcd": qcd_by_year[y],
+                               **{k: fact(k, y) for k in ("gain_harvest", "tlh", "harvest_basis")}}
         conv = _r(row.get("roth_conv"))
         if conv > 0:
-            ctx["roth_conversion"] = {"amount": conv, "from": row.get("roth_conv_src"), "to": None}
-        scheduled[y] = schedule_year([t for t in triggers if t["month"].startswith(f"{y:04d}")],
-                                     acct_budgets, ctx)
-
-    # Draws that are real cash movements (not transfers, harvests or undated notes).
-    def is_draw(it: Mapping[str, Any]) -> bool:
-        return it.get("account") is not None and it["type"] not in ("transfer", "harvest", "undated", "unfunded")
+            sources = " and ".join(label(str(a)) for a, v in (row.get("_conversion_by_source") or {}).items() if _r(v) > 0)
+            ctx["roth_conversion"] = {"amount": conv, "from": sources or row.get("roth_conv_src"), "to": None}
+        first = next(i for i, m in enumerate(months) if m.startswith(f"{y:04d}"))
+        wanted = [t for t in simulate_floor_trigger(needs[first:], carried, floor, cover, months=months[first:])
+                  if t["month"].startswith(f"{y:04d}")]
+        triggers += wanted
+        scheduled[y] = schedule_year(wanted, acct_budgets, ctx)
+        carried += sum(it["amount"] for it in scheduled[y]
+                       if is_draw(it) and it["rule"] != "qcd" and it["month"] in months)
+        carried -= sum(needs[i] for i, m in enumerate(months) if m.startswith(f"{y:04d}"))
+        carried = _r(carried)
 
     # 7. what to sell
     opening_first = {a: float(v) for a, v in (by_year_row[first_year].get("_account_opening") or {}).items()}
@@ -247,12 +278,26 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
             class_sales[key][cls] = _r(class_sales[key].get(cls, 0.0) + amt)
         return entries, _r(amount - got)
 
-    month_rows = {m: {"month": m, "cash_start": 0.0, "need": 0.0, "draws": [], "cash_end": 0.0} for m in months}
+    month_rows = {m: {"month": m, "cash_start": 0.0, "need": 0.0, "draws": [], "unfunded": [], "other": [],
+                      "cash_end": 0.0} for m in months}
+
+    def described(it: Mapping[str, Any]) -> dict[str, Any]:
+        """A planned move that is not a draw (Roth conversion, harvest), with its account named."""
+        return dict(it, account=label(it["account"]) if it.get("account") else None,
+                    reason=_REASONS.get(it["rule"], it["rule"]))
     for i, m in enumerate(months):
         month_rows[m]["need"] = _r(needs[i])
     for y in window_years:
         for i, it in enumerate(scheduled.get(y, [])):
-            if not is_draw(it) or it["month"] not in month_rows:
+            if it["month"] not in month_rows:
+                continue
+            if it["type"] == "unfunded":
+                month_rows[it["month"]]["unfunded"].append(
+                    {"amount": it["unfunded"], "trigger_reason": _TRIGGERS.get(it["trigger"], ""),
+                     "flags": list(it["flags"])})
+                continue
+            if not is_draw(it):
+                month_rows[it["month"]]["other"].append(described(it))
                 continue
             draw = {k: (_r(v) if k == "amount" else v) for k, v in it.items()}
             draw["account_id"] = it["account"]
@@ -273,7 +318,7 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
     for m in months:
         mr = month_rows[m]
         mr["cash_start"] = _r(cash_now)
-        cash_now = cash_now + sum(d["amount"] for d in mr["draws"]) - mr["need"]
+        cash_now = cash_now + sum(d["amount"] for d in mr["draws"] if d["rule"] != "qcd") - mr["need"]
         mr["cash_end"] = _r(cash_now)
     result["months"] = [month_rows[m] for m in months]
 
@@ -308,8 +353,9 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
                     by_class[cls] = _r(by_class.get(cls, 0.0) + v)
         years.append({"year": y, "by_account": by_acct, "by_account_id": by_id, "by_asset_class": by_class,
                       "realized_gain": _r(event_gain.get(y, 0.0)), "estimate": estimate or y > window_years[-1],
-                      "other": [dict(it, account=label(it["account"]) if it.get("account") else None)
-                                for it in scheduled.get(y, []) if not is_draw(it) and it["type"] != "unfunded"]})
+                      "unfunded": _r(sum(it["unfunded"] for it in scheduled.get(y, []) if it["type"] == "unfunded")),
+                      "other": [described(it) for it in scheduled.get(y, [])
+                                if not is_draw(it) and it["type"] != "unfunded"]})
     result["years"] = years
 
     notices = [
@@ -331,6 +377,9 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
         notices.append(f"The reserve floor is held in the {settings['floor_bucket']} bucket, not cash.")
     if any(t["reason"] == "look_ahead" for t in triggers):
         notices.append("Some draws come a month early because the next month's need would breach the floor.")
+    if any(m["unfunded"] for m in result["months"]):
+        notices.append("Some months need more cash than the plan has draws left for that year: "
+                       f"{NO_BUDGET_FLAG}. The shortfall is shown in the month.")
     result["notices"] = notices
     return result
 

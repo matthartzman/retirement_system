@@ -323,6 +323,8 @@ def resolve_spending_inputs(root: str | Path | None = None, year_range: Iterable
     lump: dict[int, float] = defaultdict(float)
     lump_by_tt: dict[int, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     home_improvement_lump: dict[int, float] = defaultdict(float)
+    # One-time purchases that name a month (optional): {year: {month: dollars}}, a subset of the two lumps.
+    lump_months: dict[int, dict[int, float]] = defaultdict(lambda: defaultdict(float))
     by_year: dict[int, dict[str, dict[str, float]]] = {y: {} for y in years}
     by_category_year: dict[int, dict[str, float]] = {y: {} for y in years}
     business_reference = 0.0
@@ -526,6 +528,9 @@ def resolve_spending_inputs(root: str | Path | None = None, year_range: Iterable
                     tt_map[grp] = tt_map.get(grp, 0.0) + amount * _fa(cid, tt, y)
                     by_category_year.setdefault(y, {})[cid] = by_category_year.setdefault(y, {}).get(cid, 0.0) + amount * _fa(cid, tt, y)
                 continue
+            month = _int(row.get("one_time_month"), 0)
+            if one_year and 1 <= month <= 12 and (not years or one_year in years):
+                lump_months[one_year][month] += amount
             if tt == LD_TRACKING_TYPE and not is_home:
                 if one_year:
                     ld_items.append(LdItem(ld_category_for_id(cid, info.get("label")), amount, one_year,
@@ -643,6 +648,7 @@ def resolve_spending_inputs(root: str | Path | None = None, year_range: Iterable
         "lump": dict(lump),
         "lump_by_tracking_type": {y: dict(m) for y, m in lump_by_tt.items()},
         "home_improvement_lump": dict(home_improvement_lump),
+        "lump_months": {y: dict(m) for y, m in lump_months.items()},
         "business_reference_budget": round(business_reference, 2),
         "spending_rollup_by_year": by_year,
         "spending_category_rollup_by_year": by_category_year,
@@ -673,6 +679,7 @@ def apply_budget_to_engine_config(config: dict, root: str | Path | None = None) 
     config["lump"] = dict(resolved.get("lump") or {})
     config["lump_by_tracking_type"] = dict(resolved.get("lump_by_tracking_type") or {})
     config["home_improvement_lump"] = dict(resolved.get("home_improvement_lump") or {})
+    config["lump_months"] = dict(resolved.get("lump_months") or {})
     config["home_proj"] = 0.0
     config["home_proj_end"] = _int(config.get("plan_start"), 0) - 1
     config["vac"] = 0.0
