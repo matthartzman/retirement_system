@@ -26,8 +26,8 @@
   long-term losses long-term gains first, then the two net; the $3,000 ordinary-income offset uses short-term
   losses first, and the carryforward keeps its character. The net short-term gain is taxed as ordinary income;
   it was taxed at the long-term rate before.
-- These change no figure on the sample plan or the synthetic test plans. Plans that sell or harvest recently
-  bought lots, or gift appreciated stock from several accounts, can see differences.
+- These two changes move no figure on the sample plan or the synthetic test plans. Plans that sell or harvest
+  recently bought lots, or gift appreciated stock from several accounts, can see differences.
 
 **Who sees different numbers.** Plans with holdings lots in a taxable account that hold more than one symbol
 there. On the sample plan, lifetime tax falls $1,858 (0.2%) and ending net worth rises $3,383 (0.1%).

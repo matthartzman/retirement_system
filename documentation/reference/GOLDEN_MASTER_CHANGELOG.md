@@ -1,3 +1,9 @@
+## 2026-12-04 — Synthetic golden master re-recorded (catch-up for the lot accounting fixes)
+
+<!-- fixture-provenance: synthetic_golden_master_cases.json sha256=6f2e657712da41dac8a57f06044169d34ec44405c923ed60eca6a8325adbfe32 -->
+
+**Reason.** Missed when PR 580 re-recorded the other baselines, and not caused by the charitable-lot ranking or capital-loss character changes that stack on it: the same deltas appear on PR 580's own head commit. Two scenarios move, both because the ordinary-income capital-loss credit (3,000 x 22% = 660 a year) now lowers the cash gap and stays invested. `tax_loss_harvesting`: terminal net worth +55,800.28 (14,290,137.55 -> 14,345,937.83); the credit runs 33 years (16,380 in all) and the ACCOUNT_RECON validation failures are gone because harvest trading costs now foot to the roll-forward. `realized_ledger_loss_pool`: +20,159.01 (13,827,680.86 -> 13,847,839.87); the pool lasts 5 years (3,300 of credit). Hand check: 660 a year compounding at about 5% to 2058 gives about 54-56k for the first and 3,300 x about 6.1 = about 20k for the second. Lifetime tax is unchanged in both: the credit was already inside total tax and only the cash gap lacked it.
+
 ## 2026-12-04 — Lot accounting fixes: row snapshot and phase baselines re-recorded
 
 <!-- fixture-provenance: deterministic_engine_full_row_snapshot_cases.json sha256=fff149e40f855518825f0f94ce3fe8711a1e237b470dedce6d845e36c6b0084e -->
