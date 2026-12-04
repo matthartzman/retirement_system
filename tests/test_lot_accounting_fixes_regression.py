@@ -169,3 +169,10 @@ def test_a_loss_realized_by_an_ordinary_withdrawal_reaches_the_capital_loss_pool
                                                      "2024-06-01"))
     rows = project(c)
     assert any(float(r.get("cap_loss_used", 0) or 0) + float(r.get("cap_loss_carryforward", 0) or 0) > 0 for r in rows)
+    credited = [r for r in rows if float(r.get("tlh_ordinary_credit", 0) or 0) > 0]
+    assert credited, "the scenario must earn an ordinary-income credit"
+    for r in credited:                      # the credit is cash the year no longer has to find: it foots to surplus
+        bd = r["cashflow_breakdown"]
+        in_out = (sum(bd["income"].values()) + sum(bd["draws"].values())
+                  - sum(bd["expense"].values()) - sum(bd["tax"].values()))
+        assert in_out == pytest.approx(bd["surplus"] - bd["unfunded_gap"], abs=1.0), r["year"]

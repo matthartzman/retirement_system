@@ -480,6 +480,8 @@ def apply_investment_tax_cascade(
         _mtr = (compute_fed_tax_fn(taxable_inc, year, filing)
                 - compute_fed_tax_fn(max(0.0, taxable_inc - _ordinary_offset), year, filing)) / _ordinary_offset
         tlh_ordinary_credit = _ordinary_offset * max(0.0, _mtr)
+    # The credit lowers this year's tax after the draws were sized, so it lowers the cash still to find.
+    gap -= tlh_ordinary_credit
     row['cap_loss_used'] = _used_vs_gain + _ordinary_offset
     row['cap_loss_carryforward'] = cap_loss_carryforward
     row['tlh_ordinary_credit'] = tlh_ordinary_credit
