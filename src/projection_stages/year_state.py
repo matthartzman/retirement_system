@@ -38,10 +38,11 @@ class MutableYearState:
     first_death_done: bool = False
     cst_funded_total: float = 0.0
     cst_balance: float = 0.0
-    # Net capital-loss carryforward (magnitude, >= 0) rolled between years:
-    # harvested/realized losses beyond current-year gains + the $3k ordinary
-    # offset accumulate here and offset future gains first.
-    cap_loss_carryforward: float = 0.0
+    # Net capital-loss carryforward (magnitudes, >= 0) rolled between years, by
+    # character (IRC 1222): harvested/realized losses beyond current-year gains
+    # + the $3k ordinary offset accumulate here and offset future gains first.
+    cap_loss_carryforward_st: float = 0.0
+    cap_loss_carryforward_lt: float = 0.0
     # Per-note remaining balances, keyed by id(note item). note_balance above is
     # only the aggregate shown on the balance sheet.
     note_balances: dict[int, float] = field(default_factory=dict)
@@ -67,6 +68,11 @@ class MutableYearState:
     # 3-year gift add-back).
     recent_gift_totals: list = field(default_factory=list)
 
+    @property
+    def cap_loss_carryforward(self) -> float:
+        """Both characters together: the number the reports and the $3k-offset reader want."""
+        return self.cap_loss_carryforward_st + self.cap_loss_carryforward_lt
+
 
 def create_initial_year_state(config: Mapping[str, Any]) -> MutableYearState:
     balances = {str(k): float(v or 0.0) for k, v in dict(config.get("balances", {}) or {}).items()}
@@ -82,8 +88,17 @@ def create_initial_year_state(config: Mapping[str, Any]) -> MutableYearState:
         filing_status=str(config.get("filing_status", "MFJ") or "MFJ"),
         # Realized-sales ledger (step 3b.1): the net loss pool entered/earned before the plan starts. Absent seed
         # (empty ledger) leaves the exact 0.0 default.
-        cap_loss_carryforward=float((config.get("realized_seed") or {}).get("loss_pool", 0.0) or 0.0),
+        cap_loss_carryforward_st=_seed_pools(config.get("realized_seed"))[0],
+        cap_loss_carryforward_lt=_seed_pools(config.get("realized_seed"))[1],
     )
+
+
+def _seed_pools(seed: Any) -> tuple[float, float]:
+    """The ledger seed's loss pool as (short-term, long-term). A seed with only ``loss_pool`` is long-term."""
+    seed = seed or {}
+    if "loss_pool_st" in seed or "loss_pool_lt" in seed:
+        return float(seed.get("loss_pool_st", 0.0) or 0.0), float(seed.get("loss_pool_lt", 0.0) or 0.0)
+    return 0.0, float(seed.get("loss_pool", 0.0) or 0.0)
 
 
 @dataclass(slots=True)

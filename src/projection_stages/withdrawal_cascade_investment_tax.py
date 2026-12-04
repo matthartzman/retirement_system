@@ -9,15 +9,15 @@ from .. import tax_kernel as _tk
 from .. import tlh as _tlh
 from .. import gain_harvest as _gh
 from ..core import niit_tax
-from ..taxes import capital_loss_ordinary_limit
+from ..realized_tax import net_realized_year
 
 
 class WithdrawalCascadeInvestmentTaxResult(NamedTuple):
     """Everything sub-stage #6 (design doc addendum, "step 4") produces
     that code outside it still needs.
 
-    ``cap_loss_carryforward`` is genuine *cross-year* state, carried on
-    ``MutableYearState.cap_loss_carryforward`` (seeded by
+    ``cap_loss_carryforward`` (the total of ``cap_loss_carryforward_st`` and ``_lt``) is genuine *cross-year*
+    state, carried on ``MutableYearState.cap_loss_carryforward_st``/``_lt`` (seeded by
     ``create_initial_year_state``), as ``hsa_bank_balance`` is. The caller
     (``deterministic_engine._step_investment_tax``) MUST write this field
     back to that state on every call, or next year's capital-loss waterfall
@@ -49,6 +49,11 @@ class WithdrawalCascadeInvestmentTaxResult(NamedTuple):
     total_tax: float
     investment_tax_iterations: int
     investment_tax_funded_by_taxable: float
+    # The carryforward by character (IRC 1222): ``cap_loss_carryforward`` is their sum. The caller writes both back.
+    cap_loss_carryforward_st: float = 0.0
+    cap_loss_carryforward_lt: float = 0.0
+    # Federal ordinary tax on the net short-term lot gain (already inside ``total_tax``).
+    st_gain_tax: float = 0.0
     # WI-024 phase 2 (Social Security): extra taxable benefit caused by the cascade's
     # gain and the ordinary tax on it (0.0 unless the engine supplied ss_extra_fn).
     ss_extra_taxable: float = 0.0
@@ -56,6 +61,8 @@ class WithdrawalCascadeInvestmentTaxResult(NamedTuple):
     # State income tax on the year's net capital gain (0.0 unless the engine
     # supplied state_gain_tax_fn); see _InvestmentTaxState.state_gain_tax_fn.
     state_gain_tax: float = 0.0
+    # Federal ordinary tax on the net short-term lot gain (0.0 when losses or long-term gains absorb it all).
+    st_gain_tax: float = 0.0
 
 
 @dataclass
@@ -76,7 +83,7 @@ class _InvestmentTaxState:
     ltcg_tax: float
     ltcg_gain: float
     niit: float
-    available_losses: float
+    available_losses: float  # long-term loss pool: carryforward + harvested + realized
     agi: float
     taxable_inc: float
     filing: str
@@ -104,6 +111,43 @@ class _InvestmentTaxState:
     # Ordinary-rate gains taxed outside the brackets as a fixed amount (Other Asset short-term / collectible gain,
     # a note's short-term installment gain): still ordinary income under the LTCG stack (Schedule D worksheet).
     ltcg_stack_extra: float = 0.0
+    # Short-term lot gains and the short-term loss pool (carryforward + harvested + realized). ``ltcg_gain`` and
+    # ``available_losses`` above are the long-term bucket; IRC 1222 nets the four in ``_net_capital_result``.
+    st_gain: float = 0.0
+    st_losses: float = 0.0
+    # Federal tax on the net short-term gain, an ordinary-income increment (like ``ss_tax``).
+    st_gain_tax: float = 0.0
+
+
+class _NetCapital(NamedTuple):
+    """One year's capital gains and losses after IRC 1222 netting (``_net_capital_result``)."""
+    net_st_gain: float       # short-term gain left after netting: ordinary income
+    net_lt_gain: float       # long-term gain left after netting: preferential rates
+    used_vs_gain: float      # losses absorbed by gains
+    ordinary_offset: float   # net loss deducted against ordinary income (IRC 1211(b))
+    carry_st: float          # short-term loss carried forward
+    carry_lt: float          # long-term loss carried forward
+
+
+def _net_capital_result(st_gain: float, lt_gain: float, st_loss: float, lt_loss: float, filing: str) -> _NetCapital:
+    """IRC 1222 netting of the year's gains and losses by character.
+
+    Short-term losses offset short-term gains and long-term losses long-term gains first, then the buckets net
+    across; a net loss takes up to $3,000 ($1,500 married filing separately) off ordinary income, short-term
+    first, and the rest carries forward by character. Shares ``net_realized_year`` with the realized-sales ledger.
+    """
+    n = net_realized_year(st_gain, lt_gain, st_loss, lt_loss, filing)
+    net_st, net_lt = n['gain_to_tax_ordinary'], n['gain_to_tax_ltcg']
+    return _NetCapital(net_st, net_lt, max(0.0, st_gain) + max(0.0, lt_gain) - net_st - net_lt,
+                       n['ordinary_offset'], n['carryforward_st'], n['carryforward_lt'])
+
+
+class _RealizedLots(NamedTuple):
+    """Gains and losses (all >= 0) realized by a set of taxable draws, by holding period."""
+    st_gain: float
+    lt_gain: float
+    st_loss: float
+    lt_loss: float
 
 
 def _charge_trading_cost(bal: dict[str, float], row: dict[str, Any], account: str, cost: float) -> None:
@@ -123,7 +167,7 @@ def _apply_tax_loss_harvesting(
     row: dict[str, Any],
     year: int,
     emit: Callable[[Any], None] | None = None,
-) -> tuple[float, float]:
+) -> tuple[float, float, float]:
     """Tax-loss harvesting, "apply" mode only. Loops over harvest-lot
     candidates (not years), realizing each qualifying loss and resetting
     that lot's basis to market with a current-year acquisition date -- a
@@ -131,12 +175,14 @@ def _apply_tax_loss_harvesting(
     not on any local/``row``/``bal`` scalar (easy to miss when inventorying
     what this function writes). A transaction cost is charged against
     ``bal[account]``. Independent of gain-harvesting and of the
-    fixed-point loop below -- runs once, produces two scalars, done.
+    fixed-point loop below -- runs once, produces three scalars, done.
 
-    Sets ``row['tlh_harvested_loss']``/``row['tlh_transaction_cost']`` and
-    returns ``(harvested_loss, tlh_txn_cost)``.
+    Sets ``row['tlh_harvested_loss']`` (short- plus long-term)/
+    ``row['tlh_transaction_cost']`` and returns
+    ``(harvested_short_term_loss, harvested_long_term_loss, tlh_txn_cost)``.
     """
-    harvested_loss = 0.0
+    harvested_st = 0.0
+    harvested_lt = 0.0
     tlh_txn_cost = 0.0
     if str(c.get('tlh_policy', 'off')).lower() == 'apply':
         _tlh_bps = float(c.get('tlh_transaction_cost_bps', 0.0) or 0.0) / 10000.0
@@ -147,7 +193,10 @@ def _apply_tax_loss_harvesting(
             annual_ceiling=float(c.get('tlh_annual_ceiling', 0.0) or 0.0),
         ):
             _lot = _cand['lot']
-            harvested_loss += _cand['loss']
+            if _cand['long_term']:
+                harvested_lt += _cand['loss']
+            else:
+                harvested_st += _cand['loss']
             _cost = _cand['market_value'] * _tlh_bps
             tlh_txn_cost += _cost
             if emit is not None and c.get('_record_lot_sales'):
@@ -157,9 +206,9 @@ def _apply_tax_loss_harvesting(
             _lot.purchase_date = f'{year}-01-01'
             _acct = _cand['account']
             _charge_trading_cost(bal, row, _acct, _cost)
-    row['tlh_harvested_loss'] = harvested_loss
+    row['tlh_harvested_loss'] = harvested_st + harvested_lt
     row['tlh_transaction_cost'] = tlh_txn_cost
-    return harvested_loss, tlh_txn_cost
+    return harvested_st, harvested_lt, tlh_txn_cost
 
 
 def _apply_gain_harvesting(
@@ -222,19 +271,19 @@ def _realize_taxable_gain(
     year: int,
     draws_by_account: dict[str, float],
     emit: Callable[[Any], None] | None = None,
-) -> float:
+) -> _RealizedLots:
     """Consumes basis-free dollars first, then computes the taxable gain on
     the remainder via the lot engine (or the flat ``trust_gain_fraction``
-    when lots aren't in use). Returns ``(gain, loss)``: the gains of the lots
-    sold at a profit and the losses of those sold under water, both
-    non-negative and not netted here: the loss joins the capital-loss pool
-    the cascade already keeps (``available_losses``). ``bal_basis_free`` is mutated in place, like
+    when lots aren't in use). Returns the gains of the lots sold at a profit
+    and the losses of those sold under water, all non-negative, split by
+    holding period and not netted here: they join the short- and long-term
+    capital-loss pools the cascade keeps (``st_losses``/``available_losses``).
+    The balance-fraction fallback (no lot data) is long-term. ``bal_basis_free`` is mutated in place, like
     ``bal``/``row`` elsewhere in this stage decomposition. Was an inline
     closure (``_realize_taxable_gain``) closing over ``bal_basis_free``,
     ``year``, ``c``; now an ordinary function taking them explicitly.
     """
-    gain = 0.0
-    loss = 0.0
+    st_gain = lt_gain = st_loss = lt_loss = 0.0
     taxable_draw = 0.0
     lot_engine = c.get('lot_engine')
     for _aid, _draw in dict(draws_by_account or {}).items():
@@ -247,17 +296,22 @@ def _realize_taxable_gain(
             # Mutating pass only: a preview (mutate=False) never records a sale.
             recs = lot_engine.gain_on_withdrawal_detail(_aid, acct_taxable_draw, current_year=year, mutate=True)
             if lot_engine._has_lots(_aid):
-                gain += sum(max(0.0, r['gain']) for r in recs)
-                loss += sum(max(0.0, -r['gain']) for r in recs)
+                for r in recs:
+                    if r['long_term']:
+                        lt_gain += max(0.0, r['gain'])
+                        lt_loss += max(0.0, -r['gain'])
+                    else:
+                        st_gain += max(0.0, r['gain'])
+                        st_loss += max(0.0, -r['gain'])
                 if emit is not None and c.get('_record_lot_sales'):
                     for r in recs:
                         emit(EvLotSale(year, _aid, r['symbol'], r['purchase_date'], r['amount'], r['basis'],
                                        r['gain'], r['long_term'], 'withdrawal'))
             else:
-                gain += acct_taxable_draw * lot_engine.fallback
+                lt_gain += acct_taxable_draw * lot_engine.fallback
     if taxable_draw > 0 and not (lot_engine and getattr(lot_engine, 'use_lots', False)):
-        gain = taxable_draw * c.get('trust_gain_fraction', 0.50)
-    return gain, loss
+        lt_gain = taxable_draw * c.get('trust_gain_fraction', 0.50)
+    return _RealizedLots(st_gain, lt_gain, st_loss, lt_loss)
 
 
 def _refresh_investment_taxes(
@@ -283,7 +337,9 @@ def _refresh_investment_taxes(
     """
     # Capital losses (carryforward + harvested) offset realized gains
     # before any LTCG/NIIT is due.
-    net_gain = max(0.0, state.ltcg_gain - state.available_losses)
+    # Netted by character (IRC 1222): the net short-term gain is ordinary income, the net long-term gain is not.
+    net = _net_capital_result(state.st_gain, state.ltcg_gain, state.st_losses, state.available_losses, state.filing)
+    net_gain = net.net_st_gain + net.net_lt_gain
     extra = max(0.0, net_gain - state.gain_in_agi_already)
     # WI-024 phase 2 (Social Security): the gain raises provisional income, so more of
     # the benefit is taxable. That extra is ordinary income: it is taxed on the ordinary
@@ -300,8 +356,19 @@ def _refresh_investment_taxes(
         delta_ss = max(0.0, ss_tax - state.ss_tax)
         state.ss_tax = ss_tax
     state.ss_extra = ss_extra
-    stack_base = max(0, state.taxable_inc + ss_extra + state.ltcg_stack_extra)
-    new_ltcg_tax = _tk.ltcg_tax_on_gain(c, net_gain, stack_base, year, state.filing) if net_gain > 0 else 0.0
+    # The net short-term gain is taxed on the ordinary stack, above the extra Social Security and below the
+    # long-term gain (Schedule D worksheet), as the Other Asset / note short-term gains are.
+    delta_st = 0.0
+    if net.net_st_gain > 0 and state.fed_tax_fn is not None:
+        base_s = max(0.0, state.taxable_inc + ss_extra)
+        st_tax = max(0.0, float(state.fed_tax_fn(base_s + net.net_st_gain)) - float(state.fed_tax_fn(base_s)))
+    else:
+        st_tax = 0.0
+    delta_st = max(0.0, st_tax - state.st_gain_tax)
+    state.st_gain_tax = st_tax
+    stack_base = max(0, state.taxable_inc + ss_extra + state.ltcg_stack_extra + net.net_st_gain)
+    new_ltcg_tax = (_tk.ltcg_tax_on_gain(c, net.net_lt_gain, stack_base, year, state.filing)
+                    if net.net_lt_gain > 0 else 0.0)
     delta_ltcg = max(0.0, new_ltcg_tax - state.ltcg_tax)
     state.ltcg_tax = new_ltcg_tax
     delta_niit = 0.0
@@ -327,7 +394,7 @@ def _refresh_investment_taxes(
         new_state = max(0.0, float(state.state_gain_tax_fn(state_gain))) if state_gain > 0 else 0.0
         delta_state = max(0.0, new_state - state.state_gain_tax)
         state.state_gain_tax = new_state
-    return delta_ltcg + delta_niit + delta_aca + delta_ss + delta_state
+    return delta_ltcg + delta_niit + delta_aca + delta_ss + delta_state + delta_st
 
 
 def apply_investment_tax_cascade(
@@ -347,7 +414,8 @@ def apply_investment_tax_cascade(
     home_sale_ltcg_tax: float,
     home_sale_ltcg_gain: float,
     niit: float,
-    cap_loss_carryforward: float,
+    cap_loss_carryforward_st: float,
+    cap_loss_carryforward_lt: float,
     trust_wd: float,
     ht_wd: float,
     wt_wd: float,
@@ -376,9 +444,9 @@ def apply_investment_tax_cascade(
     ``niit``/``tlh_ordinary_credit`` to re-run this sub-stage's own
     ``total_tax`` recombination after its own true-up).
 
-    ``cap_loss_carryforward`` is cross-year state -- see
+    ``cap_loss_carryforward_st``/``_lt`` are cross-year state -- see
     ``WithdrawalCascadeInvestmentTaxResult``'s docstring; the caller must
-    reassign its own local from the returned field every year.
+    write both returned fields back every year.
 
     ``bal``, ``bal_basis_free``, and ``row`` are mutated in place, as
     elsewhere in this stage decomposition. TLH and gain-harvesting
@@ -396,10 +464,11 @@ def apply_investment_tax_cascade(
     investment_tax_funded_by_taxable = 0.0
 
     # ── Tax-loss harvesting (apply mode) ────────────────────────────────
-    harvested_loss, _tlh_txn_cost = _apply_tax_loss_harvesting(c, bal, row, year, emit)
-    # Loss pool available to offset gains this year: prior-year carryforward
-    # plus anything harvested this year.
-    available_losses = cap_loss_carryforward + harvested_loss
+    harvested_st, harvested_lt, _tlh_txn_cost = _apply_tax_loss_harvesting(c, bal, row, year, emit)
+    # Loss pools available to offset gains this year, by character: prior-year
+    # carryforward plus anything harvested this year.
+    st_losses = cap_loss_carryforward_st + harvested_st
+    available_losses = cap_loss_carryforward_lt + harvested_lt
 
     # ── 0%-bracket gain harvesting (apply mode) ──────────────────────────
     _apply_gain_harvesting(c, bal, row, year, taxable_inc, bracket_factor_fn, emit)
@@ -413,6 +482,7 @@ def apply_investment_tax_cascade(
         ltcg_gain=ltcg_gain,
         niit=niit,
         available_losses=available_losses,
+        st_losses=st_losses,
         agi=agi,
         taxable_inc=taxable_inc,
         filing=filing,
@@ -428,13 +498,15 @@ def apply_investment_tax_cascade(
 
     model_niit = c['model_niit']
 
-    if state.ltcg_gain > 0 or state.available_losses > 0:
+    if state.ltcg_gain > 0 or state.available_losses > 0 or state.st_losses > 0:
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
     if trust_wd > 0:
-        _gain, _loss = _realize_taxable_gain(c, bal_basis_free, year, trust_by_account, emit)
-        state.ltcg_gain += _gain
-        state.available_losses += _loss
+        _lots = _realize_taxable_gain(c, bal_basis_free, year, trust_by_account, emit)
+        state.st_gain += _lots.st_gain
+        state.ltcg_gain += _lots.lt_gain
+        state.st_losses += _lots.st_loss
+        state.available_losses += _lots.lt_loss
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 
@@ -460,9 +532,11 @@ def apply_investment_tax_cascade(
         gap = add_res['new_gap']
         if add_wd > 0:
             emit(EvWithdraw(year, 4, 'Taxable', add_wd, 'investment tax fixed-point'))
-        _gain, _loss = _realize_taxable_gain(c, bal_basis_free, year, add_by_account, emit)
-        state.ltcg_gain += _gain
-        state.available_losses += _loss
+        _lots = _realize_taxable_gain(c, bal_basis_free, year, add_by_account, emit)
+        state.st_gain += _lots.st_gain
+        state.ltcg_gain += _lots.lt_gain
+        state.st_losses += _lots.st_loss
+        state.available_losses += _lots.lt_loss
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 
@@ -470,11 +544,11 @@ def apply_investment_tax_cascade(
     # The gain-offset portion is already reflected in ltcg_tax/niit above.
     # Whatever loss remains offsets up to $3,000 of ordinary income ($1,500
     # married filing separately, IRC 1211(b)), valued at the federal marginal
-    # rate, and the rest rolls forward.
-    _used_vs_gain = min(state.available_losses, max(0.0, state.ltcg_gain))
-    _rem_loss = max(0.0, state.available_losses - _used_vs_gain)
-    _ordinary_offset = min(capital_loss_ordinary_limit(filing), _rem_loss)
-    cap_loss_carryforward = _rem_loss - _ordinary_offset
+    # rate, and the rest rolls forward by character (short-term used first).
+    _net = _net_capital_result(state.st_gain, state.ltcg_gain, state.st_losses, state.available_losses, filing)
+    _used_vs_gain = _net.used_vs_gain
+    _ordinary_offset = _net.ordinary_offset
+    cap_loss_carryforward = _net.carry_st + _net.carry_lt
     tlh_ordinary_credit = 0.0
     if _ordinary_offset > 0 and taxable_inc > 0:
         _mtr = (compute_fed_tax_fn(taxable_inc, year, filing)
@@ -497,7 +571,7 @@ def apply_investment_tax_cascade(
     row['trust_wd'] = trust_wd
     row['h_trust_wd'] = ht_wd
     row['w_trust_wd'] = wt_wd
-    row['ltcg_gain'] = state.ltcg_gain
+    row['ltcg_gain'] = state.ltcg_gain + state.st_gain   # every lot gain realized this year, either character
     row['ltcg_tax'] = state.ltcg_tax
     row['niit'] = state.niit
     row['investment_tax_iterations'] = investment_tax_iterations
@@ -506,8 +580,8 @@ def apply_investment_tax_cascade(
         emit(EvTax(year, 'niit', state.niit, 0))
     if state.state_gain_tax > 0:
         row['state_tax_on_capital_gains'] = state.state_gain_tax
-    total_tax = (total_tax_pre_niit + state.ss_tax + state.state_gain_tax + state.ltcg_tax + state.niit
-                 - tlh_ordinary_credit)
+    total_tax = (total_tax_pre_niit + state.ss_tax + state.st_gain_tax + state.state_gain_tax + state.ltcg_tax
+                 + state.niit - tlh_ordinary_credit)
     row['total_tax'] = total_tax
     row['net_income'] = row.get('gross_income', agi) - total_tax
     # Refresh total_cash_need now that ltcg_tax/niit reflect the fixed-point
@@ -527,11 +601,14 @@ def apply_investment_tax_cascade(
 
     return WithdrawalCascadeInvestmentTaxResult(
         gap=gap,
-        ltcg_gain=state.ltcg_gain,
+        ltcg_gain=state.ltcg_gain + state.st_gain,
         ltcg_tax=state.ltcg_tax,
         niit=state.niit,
         tlh_ordinary_credit=tlh_ordinary_credit,
         cap_loss_carryforward=cap_loss_carryforward,
+        cap_loss_carryforward_st=_net.carry_st,
+        cap_loss_carryforward_lt=_net.carry_lt,
+        st_gain_tax=state.st_gain_tax,
         trust_wd=trust_wd,
         ht_wd=ht_wd,
         wt_wd=wt_wd,

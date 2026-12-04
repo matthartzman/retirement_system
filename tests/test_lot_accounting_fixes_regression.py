@@ -56,7 +56,8 @@ def test_realize_taxable_gain_separates_gains_from_losses():
     lots = {"t": {"A": [TaxLot("A", 10.0, 1500.0, "2020-01-01")],         # $1,000 lot, $500 loss
                   "B": [TaxLot("B", 10.0, 400.0, "2020-01-01")]}}         # $1,000 lot, $600 gain
     c = {"lot_engine": _engine(lots, {"A": 100.0, "B": 100.0})}
-    gain, loss = _realize_taxable_gain(c, {}, 2026, {"t": 2000.0})
+    r = _realize_taxable_gain(c, {}, 2026, {"t": 2000.0})
+    gain, loss = r.lt_gain, r.lt_loss
     assert (gain, loss) == (pytest.approx(600.0), pytest.approx(500.0))
 
 

@@ -1177,7 +1177,8 @@ def _step_investment_tax(run, st, yf, tx):
         total_tax_pre_niit=tx.total_tax_pre_niit, total_spend_need=yf.total_spend_need,
         other_cash_need_yr=yf.other_cash_need_yr,
         home_sale_ltcg_tax=tx.home_sale_ltcg_tax, home_sale_ltcg_gain=tx.home_sale_ltcg_gain,
-        niit=tx.niit, cap_loss_carryforward=st.cap_loss_carryforward,
+        niit=tx.niit, cap_loss_carryforward_st=st.cap_loss_carryforward_st,
+        cap_loss_carryforward_lt=st.cap_loss_carryforward_lt,
         trust_wd=yf.trust_wd, ht_wd=yf.ht_wd, wt_wd=yf.wt_wd, trust_by_account=yf.trust_by_account,
         note_int_yr=yf.note_int_yr, portfolio_ordinary=yf.portfolio_ordinary,
         portfolio_qualified=yf.portfolio_qualified, spend=yf.spend, emit=emit,
@@ -1201,7 +1202,8 @@ def _step_investment_tax(run, st, yf, tx):
     tx.ltcg_tax = _inv_tax.ltcg_tax
     tx.niit = _inv_tax.niit
     tx.tlh_ordinary_credit = _inv_tax.tlh_ordinary_credit
-    st.cap_loss_carryforward = _inv_tax.cap_loss_carryforward
+    st.cap_loss_carryforward_st = _inv_tax.cap_loss_carryforward_st
+    st.cap_loss_carryforward_lt = _inv_tax.cap_loss_carryforward_lt
     yf.trust_wd = _inv_tax.trust_wd
     yf.ht_wd = _inv_tax.ht_wd
     yf.wt_wd = _inv_tax.wt_wd
@@ -1223,6 +1225,11 @@ def _step_investment_tax(run, st, yf, tx):
     if _inv_tax.state_gain_tax > 0:
         tx.total_tax_pre_niit += _inv_tax.state_gain_tax
         tx.other_fixed_tax += _inv_tax.state_gain_tax
+    # Federal ordinary tax on the net short-term lot gain: likewise a fixed addend.
+    if _inv_tax.st_gain_tax > 0:
+        tx.total_tax_pre_niit += _inv_tax.st_gain_tax
+        tx.other_fixed_tax += _inv_tax.st_gain_tax
+        row['st_gain_tax_from_lot_sales'] = _inv_tax.st_gain_tax
 
 
 def _step_final_pretax_draw(run, st, yf, tx):
