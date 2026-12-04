@@ -1539,7 +1539,10 @@ def build_sheet_tlh(ws, c, rows):
     write_cell(ws, r, 1,
                f"Marginal LTCG+NIIT rate applied: {scan['marginal_ltcg_rate']:.1%}. "
                f"Values are lifetime-net-of-cost: Gross Benefit is this year's tax saved (offsetting gains, "
-               f"then up to $3,000 of ordinary income, then carryforward); Future Give-Back is the "
+               f"then up to $3,000 of ordinary income, then carryforward). Short-term losses offset short-term "
+               f"gains first and long-term losses long-term gains first; the $3,000 uses short-term losses "
+               f"first and the carryforward keeps its type (the table below shows the total). This scan sizes a "
+               f"loss against long-term gain only. Future Give-Back is the "
                f"present-value tax cost of the replacement's lower basis, reduced for the share of the "
                f"position expected to receive a basis step-up at death instead of being sold.")
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=10)

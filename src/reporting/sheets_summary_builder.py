@@ -77,7 +77,7 @@ def _tlh_recommendation_row(c, rows, rec_no):
         if lifetime_value <= 0:
             return None
         return (rec_no, 'Tax-Loss Harvesting (Active)',
-                'Qualifying loss lots in taxable accounts are harvested annually against gains, then up to $3,000/yr of ordinary income, with carryforward tracked.',
+                'Qualifying loss lots in taxable accounts are harvested annually against gains (short-term with short-term first), then up to $3,000/yr of ordinary income, with carryforward tracked by type.',
                 f"~{c.get('tlh_transaction_cost_bps', 2):.0f} bps transaction cost",
                 f"~${lifetime_value:,.0f} lifetime tax value (net of cost)", 'Sheet 2I')
     plan_start = int(c.get('plan_start', rows[0]['year'] if rows else 2026))

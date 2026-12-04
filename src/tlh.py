@@ -219,7 +219,10 @@ def scan_harvest_opportunities(c: Mapping[str, Any], year: int, *,
     )
 
     # Loss "waterfall": losses offset existing LT gains first, then up to $3,000
-    # of ordinary income, remainder carries forward.
+    # of ordinary income, remainder carries forward. This is the analysis-only
+    # scan's own estimate: it sizes losses against long-term gain alone and does
+    # not net by holding period. The projection engine (withdrawal_cascade_
+    # investment_tax._net_capital_result) does, per IRC 1222.
     gain_pool = max(0.0, existing_lt_gain)
     ordinary_pool = 3_000.0
     opportunities = []

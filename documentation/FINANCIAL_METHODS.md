@@ -974,9 +974,13 @@ Status: describes the code as of 2026-12-03. Design:
   pool holds the carryforward, harvested losses and realized losses. The ordinary-income credit lowers the cash
   still to be found that year.
 - The net short-term gain is ordinary income: it is taxed at the federal ordinary rate on top of the year's
-  taxable income (below the long-term gain in the stack) and shows as `st_gain_tax_from_lot_sales`. Before
+  taxable income (below the long-term gain in the stack) and shows as `st_gain_tax_from_lot_sales`. It is
+  inside Total Tax; the Lifetime Tax sheet adds a last column, `Short-Term Lot Gain Tax`, only in a plan with
+  such a year, so the named tax columns can be reconciled to Total Tax. Before
   December 2026 a short-term lot gain was taxed at the long-term rate. A balance-fraction estimate (no lot data)
   is long-term. A realized-sales ledger loss keeps its character when it seeds year 1 (`loss_pool_st` / `_lt`).
+  The analysis-only tax-loss-harvesting scan (`src/tlh.py`) is a simpler estimate: it sizes a harvest against
+  long-term gain alone and does not net by holding period.
 - When an account's money moves at a death (spousal rollover, second-death consolidation) its lots move with it,
   at the same value, with basis and dates unchanged.
 - A harvest's trading cost leaves the account and is a line of the account roll-forward (`_account_trading_costs`;
