@@ -63,6 +63,7 @@ from .sheets_wealth import build_education_funding, build_equity_comp, build_spe
 from .sheets_qc_reference import validate_all, build_sheet_quality_control, build_sheet_glossary, build_sheet_methodology, build_sheet_asset_location, account_reconciliation_rows, build_sheet_account_reconciliation
 from .sheets_current_vs_proposed import build_sheet_current_vs_proposed
 from .sheets_rental import build_sheet_rental
+from .sheets_draw_forecast import build_sheet_draw_forecast
 from .dashboard import post_save_patch, build_html_dashboard
 from ..governance import advisor_readiness, source_citations, tax_law_dashboard, stress_narratives, workbook_consistency_warnings
 from ..after_tax import estimate_after_tax_terminal_net_worth
@@ -537,6 +538,20 @@ def build_sheet_planning_levers(ws, c, rows, mc_data):
 _SUBGROUP_DIVIDERS = {
     '2': (('12B. Tax-Loss Harvesting', '12C. Gain Harvesting'), "This year’s actions"),
 }
+
+
+def _draw_forecast_payload(result_id):
+    """The Draw Forecast result for the run saved as ``result_id``. A failure leaves the sheet saying to build
+    again; it never blocks the workbook."""
+    from .. import draw_forecast_payload as forecast
+    if not result_id:
+        print('Build warning: Draw Forecast sheet is empty because this run was not saved.')
+        return forecast.not_built_payload()
+    try:
+        return forecast.build_payload(snapshot_id=result_id)
+    except Exception as exc:  # noqa: BLE001 - one optional sheet must not cost the whole build
+        print(f'Build warning: Draw Forecast sheet is empty ({exc}).')
+        return forecast.not_built_payload()
 
 
 def build_workbook_section_divider(ws, area):
@@ -1228,6 +1243,10 @@ def _main(plan_read):
     if '40. Rental Properties' in sheets:
         print('  Sheet 40 — Rental Properties')
         build_sheet_rental(sheets['40. Rental Properties'], c, rows)
+    # Present only while draw_forecast is on. Writes what GET /api/draw-forecast returns for this build's run.
+    if '41. Draw Forecast' in sheets:
+        print('  Sheet 41 — Draw Forecast')
+        build_sheet_draw_forecast(sheets['41. Draw Forecast'], _draw_forecast_payload(artifacts.result_id))
 
     # QC last
     print('  Sheet 21 — Quality Control')

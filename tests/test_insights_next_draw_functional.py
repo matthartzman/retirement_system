@@ -12,6 +12,7 @@ import pytest
 
 from financial_trends_reporter import next_draw
 from src import local_store
+from src import draw_forecast_payload as payload_module
 from src.server_services import draw_forecast_service as svc
 from tests.plan_fixture import make_plan
 
@@ -145,10 +146,10 @@ def test_the_lookup_replaces_plan_prices_only_where_it_knows_a_symbol():
         prices = {"VTI": 100.0, "BND": 70.0}
         lots = {}
     c = {"lot_engine": Engine()}
-    out = svc._with_live_prices(c, [{"symbol": "VXUS"}], lambda syms: {"VTI": 120.0, "VXUS": 60.0, "BND": 0})
+    out = payload_module._with_live_prices(c, [{"symbol": "VXUS"}], lambda syms: {"VTI": 120.0, "VXUS": 60.0, "BND": 0})
     assert out["lot_engine"].prices == {"VTI": 120.0, "BND": 70.0, "VXUS": 60.0}
     assert Engine.prices == {"VTI": 100.0, "BND": 70.0}          # the plan's own engine is untouched
-    broken = svc._with_live_prices(c, [], lambda syms: (_ for _ in ()).throw(OSError("offline")))
+    broken = payload_module._with_live_prices(c, [], lambda syms: (_ for _ in ()).throw(OSError("offline")))
     assert broken["lot_engine"].prices == {"VTI": 100.0, "BND": 70.0}
 
 
