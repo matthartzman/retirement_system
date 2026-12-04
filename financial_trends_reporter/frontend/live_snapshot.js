@@ -386,7 +386,7 @@ export function nextDrawHtml(nd) {
 // ``opts.head === false`` leaves the header pieces out: the page shows them in its top rows (liveHeadParts).
 export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
   if (!data) return `<p class="empty">Loading live prices…</p>`;
-  if (data.error) return `<p class="live-error">Current Snapshot is unavailable: ${esc(data.error)}</p>`;
+  if (data.error) return `<p class="live-error">Snapshot is unavailable: ${esc(data.error)}</p>`;
   accountLabels = data.account_labels || {};
   startDay = startDayText(data.baseline_date, data.as_of);
   const L = data.liquid, t = data.totals;
@@ -589,7 +589,7 @@ export function initLiveView(doc = document, win = window) {
         : err && err.message ? err.message : String(err);
       errorBox.textContent = data
         ? `Couldn't update prices (${msg}). Showing the values from ${clock(data.as_of)}.`
-        : `Couldn't load the Current Snapshot (${msg}).`;
+        : `Couldn't load the Snapshot (${msg}).`;
       if (!data) { out.innerHTML = ""; headlineSlot.innerHTML = ""; headlineSlot.hidden = true; }
       msg = `Couldn't update prices: ${msg}. Showing the previous values${data ? ` from ${clock(data.as_of)}` : ""}.`;
     } finally {

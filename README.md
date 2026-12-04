@@ -1,6 +1,6 @@
 # Retirement Planner
 
-Last verified: 2026-12-03
+Last verified: 2026-12-04
 Audience: the household using the planner and its companion apps. The person who runs and maintains the install
 uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/CONTRIBUTING.md`.
 
@@ -160,10 +160,13 @@ under **Accounts & Property**.
 net worth and spending over time, alongside the main planner. Run it with
 `python financial_trends_reporter/main.py` from this folder; it opens its own
 browser tab showing a running history built from the same plan data. Its
-**Current Snapshot** switch shows today's balance sheet instead: your holdings at
+view switch has three views: **Trends** (the charts), **Snapshot** and **Projections**.
+Snapshot has two tabs. **Holdings** shows today's balance sheet: your holdings at
 market prices (delayed about 15 minutes, refreshed every minute while the
 market is open), today's and this year's change by asset class, and net worth
-after debt and estimated taxes. To have
+after debt and estimated taxes. **Realized** lists the gains and losses on your
+confirmed sales. **Projections** shows the latest plan build's Net Worth and Cash
+Flow tables. A **Help** button explains each view. To have
 it log a fresh snapshot automatically every weekday at 5pm instead of only
 when you open it, run
 `launchers/register_trends_report_task.ps1`

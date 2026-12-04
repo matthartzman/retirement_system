@@ -9,7 +9,7 @@ import { buildTree, visibleColumns, windowRows, clampYears, windowTotal, reconci
 
 export const VIEW_KEY = "trendsView_v1";   // shared with live_snapshot.js
 export const KEYS = { table: "trends.proj.table", years: "trends.proj.years", open: (t) => `trends.proj.open.${t}` };
-export const EMPTY_TEXT = "Recent Projections appear after the plan is rebuilt. Rebuild in the Retirement Planner, then refresh.";
+export const EMPTY_TEXT = "Projections appear after the plan is built. Build it in the Retirement Planner, then refresh.";
 const STALE_DAYS = 30;
 const DASH = "–";
 const TABLE_KEY = { nw: "net_worth", cf: "cash_flow" };
@@ -147,7 +147,7 @@ export function mountProjections(doc = document, win = window, clock = () => new
       render();
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
-      out.innerHTML = `<p class="live-error">Couldn't load Recent Projections (${esc(msg)}).</p>`;
+      out.innerHTML = `<p class="live-error">Couldn't load Projections (${esc(msg)}).</p>`;
     } finally {
       busy = false;
     }

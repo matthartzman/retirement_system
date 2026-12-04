@@ -1,6 +1,6 @@
 # Design
 
-Last verified: 2026-12-03. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
+Last verified: 2026-12-04. Merged without rewriting from the design spec and the functional spec (both first generated 2026-08-29, updated through 2026-11-12) and the API contracts.
 Audience: maintainers and AI assistants. Household users start with the root `README.md`; contributors with
 `documentation/CONTRIBUTING.md`; the owner and operator with `documentation/OPERATIONS_RUNBOOK.md`.
 
@@ -1353,9 +1353,14 @@ Liquid Investments and Cash, Investment Net Flows (from a daily flows ledger) an
 updates its data on open (with an Updating Data overlay) instead of a Run now button;
 All Time starts 2025-02-01.
 
-A **Current Snapshot | Trends | Recent Projections** switch beside the Time scope pulldown
-swaps the charts for a live balance sheet (Current Snapshot) or the latest workbook build's
-Net Worth and Cash Flow tables (Recent Projections); the page remembers the choice. Current Snapshot:
+A **Snapshot | Trends | Projections** switch beside the Time scope pulldown
+swaps the charts for a live balance sheet (Snapshot) or the latest workbook build's
+Net Worth and Cash Flow tables (Projections); the page remembers the choice. Snapshot has two tabs,
+**Holdings** (below) and **Realized** (the gains and losses on confirmed ledger sales, grouped by
+Symbol, Account and Term, with a tax-year pick, "Taxable accounts only" and "Wash-flagged only" filters,
+and an "Include unconfirmed (estimate)" option; unconfirmed sales are never in the totals, the tax or the
+projection). Projections has a Net Worth | Cash Flow table switch, a Years box (1 to 30), column groups that
+open and close (Expand all and Collapse all), and a line saying when the plan was built. Snapshot Holdings:
 - values the plan's holdings lots at live market prices, which are delayed about 15 minutes;
 - shows today's change and the change since the prior year-end close, by asset class and
   equity sub-class, with each row expandable to its tickers;
@@ -1395,7 +1400,7 @@ The result rolls up to after-tax net worth.
 Prices refresh every 60 seconds only while the view is shown, the tab is in front and the
 market is in pre-market, regular or after-hours trading; a Refresh now button fetches at once.
 
-Current Snapshot also shows a **Next planned draw** card (`financial_trends_reporter/next_draw.py`),
+Snapshot (Holdings) also shows a **Next planned draw** card (`financial_trends_reporter/next_draw.py`),
 fed by the Planner's Draw Forecast (section 4.20):
 - It shows the next two scheduled draws (they can fall in the same month): month, account, amount and
   what to sell (the two largest pieces, then "and N more"), with an estimated share count from the
@@ -1413,6 +1418,12 @@ fed by the Planner's Draw Forecast (section 4.20):
   start", otherwise after Open Current Plan). The desktop app says in words where the full schedule is.
 - It carries the line "A planning estimate from your saved plan, not advice. Check the lots and
   prices before you sell."
+
+A **Help** button in the page header opens a plain-language panel for the view in front, and for
+Snapshot for the tab in front (`frontend/shared/app_help.js`: `INSIGHTS_HELP`, one entry per view or tab, each
+with the words it uses from `INSIGHTS_GLOSSARY`). The help must name every control, column and term the
+view shows and use the labels on the buttons (`tests/frontend/app_help_copy.test.mjs` checks both). Add a
+tab or control, and its help, in the same change.
 
 #### 4.11 Settings
 Economic and tax assumptions (capital market assumptions, correlations, tax
