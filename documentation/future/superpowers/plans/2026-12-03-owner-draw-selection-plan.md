@@ -1,6 +1,6 @@
 # Owner Draw Selection Implementation Plan
 
-Status: approved 2026-12-03; Phases 0 to 3 merged; Phase 5 will not be built; Phase 4 awaiting a later owner decision (design section 12)
+Status: approved 2026-12-03; Phases 0 to 3 merged to main (PRs #568, #569, #571, #572); Phase 5 will not be built; Phase 4 awaiting a later owner decision (design section 12)
 
 Last verified: 2026-12-03
 
