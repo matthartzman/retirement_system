@@ -1,6 +1,6 @@
 # Owner Draw Selection — Design
 
-Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged, measured value in section 7.1; Phase 5 will not be built; Phase 4 awaits a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
+Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged to main in PRs #568, #569, #571 and #572, measured value in section 7.1; Phase 5 will not be built; Phase 4 awaits a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
 
 Last verified: 2026-12-03
 
