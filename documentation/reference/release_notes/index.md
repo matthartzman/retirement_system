@@ -24,6 +24,8 @@ Entries:
 
 - [`2026-10-engine-tax-correctness.md`](2026-10-engine-tax-correctness.md) -- October tax-correctness engine changes: senior bonus for itemizers, qualified-dividend stacking, brokerage and home/rental sale gains in income tests, symmetric survivor step-up, the rental and housing changes (H2 to H6), and the September engine changes.
 
+- [`2026-12-lot-growth-index.md`](2026-12-lot-growth-index.md) -- tax lot values now grow with each account's price return, so later-year gains and taxes are higher.
+
 ## Golden-master changelog map
 
 Every `GOLDEN_MASTER_CHANGELOG.md` entry dated 2026-09 or later maps to a note
@@ -31,6 +33,7 @@ below, or is explicitly marked "no user-visible change".
 
 | Changelog entry | Note |
 |---|---|
+| 2026-12-04 pin regen, row snapshot, synthetic and phase baselines (lot growth index) | `2026-12-lot-growth-index.md` |
 | 2026-11-28 W0-01 2027 tax refresh (demo phase baseline, reference goldens) | `2026-12-2027-tax-refresh.md` |
 | 2026-10-20 WI-023b Roth LTCG cap basis | `2026-10-engine-tax-correctness.md` |
 | 2026-10-20 pin regen (WI-024 phase 2: NIIT, ACA, Social Security) | `2026-10-engine-tax-correctness.md` |

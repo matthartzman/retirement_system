@@ -20,8 +20,8 @@ SCHEMA = "draw_forecast_v1"
 LIMITATIONS = ["L1", "L2", "L3", "L4", "L5"]
 # The workbook sheet's wording; the page keeps the same text in dashboard_decomp_draw_forecast.js.
 LIMITATION_TEXT = {
-    "L1": "Flat lot prices: lots are valued at today's price in every year while balances grow, so later-year "
-          "lot fractions and gains are approximate.",
+    "L1": "One price path per account: all holdings of an account are assumed to appreciate alike, so later-year "
+          "lot fractions and gains are estimates.",
     "L2": "No drift in later years: asset classes are assumed to grow together after the first year.",
     "L3": "Annual engine: months are a schedule laid over annual results. Monthly returns, sequence risk inside "
           "a year and tax timing within a year are not modeled.",

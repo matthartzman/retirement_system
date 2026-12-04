@@ -19,6 +19,7 @@ The sources are kept in `documentation/archive/reference/` for history.
 6. Professional review engagement notes
 7. Portfolio Draw Forecast scheduling rules
 8. Which member's account is drawn (owner draw selection)
+9. Tax lot values (lot growth index)
 
 ## 1. Planning assumptions and expert decisions register
 
@@ -902,8 +903,9 @@ owner draw selection policy changes that split (section 8). RMD dollars come fro
 
 ### 7.6 Limitations
 
-- **L1 Flat lot prices.** The engine values lots at today's price in every year while account balances grow,
-  so later-year lot fractions and gains are approximate.
+- **L1 One price path per account.** Lot values follow each account's price return (section 9), so all
+  holdings of an account appreciate alike and later-year lot fractions and gains are estimates. With the plan
+  row `lot_growth` set to `flat`, lots stay at today's price and gains are understated.
 - **L2 No drift.** After the first year, asset classes are assumed to grow together.
 - **L3 Annual engine.** Months are a schedule laid over annual results. Monthly returns, sequence risk inside
   a year and intra-year tax timing are not modeled.
@@ -944,3 +946,24 @@ proportional to balance across both members. No policy changes an amount, a tax 
   only the pre-tax owner split.
 - **Size of the effect.** Measured on the frozen sample plan, 0.1% to 0.3% of ending net worth, and part of
   that is each account's own return rather than who owns it.
+
+## 9. Tax lot values (lot growth index)
+
+Status: describes the code as of 2026-12-03. Design:
+`documentation/future/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md`.
+
+- A lot in a taxable account is worth today's price times its account's index. The index compounds, year by
+  year, the return the account's balance earned less its distribution yield (dividends and interest are taxed
+  as income each year, so they are not price). Cash and money-market positions hold their price.
+- Cost basis does not move with growth. A sale, a gift in kind or a harvest moves it.
+- Money that enters a taxable account becomes a lot at cost: reinvested distributions, the year-end surplus,
+  Other Asset sale proceeds and working-balance transfers. Home and rental sale proceeds and the step-up at
+  death are tracked as gain-free dollars instead. Distributions not reinvested stay as cash.
+- Withdrawal gains, tax-loss and gain harvesting, in-kind charitable gifts, the `low_gain_first` draw policy
+  and the terminal deferred-gain estimate all read the grown value.
+- Plan row `Withdrawal Policy,,lot_growth`: `account` (default) or `flat` (lots stay at today's price).
+- Not modeled: different appreciation by holding or asset class inside one account; a loss on an ordinary
+  withdrawal (gain is floored at zero). The vectorized Monte Carlo takes the effect from the deterministic
+  rows; scalar paths use their own returns.
+- Size of the effect on the frozen sample plan: lifetime tax +$30,285 (+3.6%), ending net worth -$43,804
+  (-1.0%).

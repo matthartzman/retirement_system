@@ -87,16 +87,24 @@ def test_aca_step_bites_end_to_end_in_bridge_years(monkeypatch):
 
 
 def test_frozen_plan_zeros_are_explained():
-    """Frozen plan: no benefit to tax in gain years before Social Security starts, benefit at
-    the 85% cap after; the credit is zero in every year (bridge year 2026 has MAGI ~350k)."""
+    """Frozen plan: no benefit to tax in gain years before Social Security starts. In later gain years
+    the benefit is either already at the 85% cap, or each gain dollar adds 85 cents of it up to the cap.
+    The credit is zero in every year (bridge year 2026 has MAGI ~350k)."""
     from tests.test_frozen_sample_plan_golden_master_regression import _frozen_config
     with frozen_holdings_prices(FROZEN_GOLDEN_MASTER_PRICES):
         rows = project(_frozen_config())
     gain_years = [r for r in rows if float(r.get("ltcg_gain") or 0) > 0]
     assert gain_years
+    lifted = []
     for r in gain_years:
-        pct = float(r.get("ss_taxable_pct_actual") or 0.0)
-        assert pct == 0.0 or pct == pytest.approx(0.85), r["year"]
-        assert not r.get("ss_extra_taxable_from_brokerage_gain"), r["year"]
+        pct = float(r.get("ss_taxable_pct_actual") or 0.0)  # before the cascade's gain
+        extra = float(r.get("ss_extra_taxable_from_brokerage_gain") or 0.0)
+        if pct == 0.0 or pct == pytest.approx(0.85):
+            assert not extra, r["year"]
+            continue
+        headroom = (r["ss_taxable"] - extra) * (0.85 / pct - 1.0)
+        assert extra == pytest.approx(min(0.85 * float(r["ltcg_gain"]), headroom), rel=1e-4), r["year"]
+        lifted.append(r["year"])
+    assert {2048, 2052} <= set(lifted)  # capped at the headroom in 2048, 85% of the gain in 2052
     assert all(float(r.get("aca_premium_tax_credit") or 0.0) == 0.0 for r in rows)
     assert float(rows[0]["irmaa_magi_current"]) > 300_000.0

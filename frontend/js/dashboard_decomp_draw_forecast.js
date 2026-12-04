@@ -10,7 +10,7 @@ const DF_FIX = {
   account_import: ["optional_functions", "Open Plan Features"], qcd_giving: ["optional_functions", "Open Plan Features"],
 };
 const DF_LIMITS = {
-  L1: "Flat lot prices: lots are valued at today's price in every year while balances grow, so later-year lot fractions and gains are approximate.",
+  L1: "One price path per account: all holdings of an account are assumed to appreciate alike, so later-year lot fractions and gains are estimates.",
   L2: "No drift in later years: asset classes are assumed to grow together after the first year.",
   L3: "Annual engine: months are a schedule laid over annual results. Monthly returns, sequence risk inside a year and tax timing within a year are not modeled.",
   L4: "Baseline only: this is not a Monte Carlo band. A bad market year changes the right draws.",

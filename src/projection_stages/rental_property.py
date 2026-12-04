@@ -1102,6 +1102,7 @@ def deposit_sale_proceeds(c: dict[str, Any], row: dict[str, Any], bal: dict[str,
             _tag_deposit_source(row, acct, f'Rental Sale Proceeds ({p.name})', part)
             if acct in bal_basis_free:
                 bal_basis_free[acct] += part
+                _add_account_flow(row.setdefault('_account_basis_free_deposits', {}), acct, part)
         total += amt
     return total
 

@@ -1,3 +1,37 @@
+## 2026-12-04 — Phase baselines re-recorded: lot growth merged with the Draw Forecast sheet
+
+**Reason.** Merging the lot growth index (PR 579) with the Draw Forecast sheet (PR 578) moves only sheet
+"1H. Draw Forecast" in `demo.json` and `sample_frozen.json` (`golden_compare.py record --reason ...`): engine rows,
+KPIs, summary keys, year-to-date spending and every other sheet equal the lot growth baseline, and no frozen pin
+moved. On the sheet, draws use grown lot values and modeled purchase lots, and the L1 limitation is reworded. Hand
+check on the frozen sample plan: the 2027-03 draw from Sue's Trust, 22,795.10, is the 4,478 and 18,317 lot slices
+it lists (before the merge, 22,759.52 from one lot).
+
+## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
+
+<!-- pin-provenance: terminal_nw=4145402.17 lifetime_tax=860737.79 -->
+
+**Old pins.** terminal_nw=4,189,206.24, lifetime_tax=830,452.61
+
+**New pins.** terminal_nw=4,145,402.17, lifetime_tax=860,737.79
+
+**Reason.**
+
+Lot growth index: taxable tax lots are now valued at each year's price (account return less distribution yield) and money entering a taxable account becomes a lot at cost, replacing flat today prices (FINANCIAL_METHODS 7.6 L1). Hand check on the frozen plan: the 2027 Member_1_Trust index is 1 + 0.0501308 - 0.0212724 = 1.0288584, and an ITOT sale of 2,179.03 has basis share 0.907131/1.028858 = 0.881687, gain 257.81; with lot_growth=flat the old pins reproduce to the cent. Lifetime tax rises 30,285.18 and terminal net worth falls 43,804.07.
+
+## 2026-12-04 — Lot growth index: row snapshot and synthetic goldens re-recorded
+
+<!-- fixture-provenance: deterministic_engine_full_row_snapshot_cases.json sha256=734e3d7ffee0e0dd1049f53a2cd2aa18a34f9f4a9c4eda668e40d583d70956a0 -->
+<!-- fixture-provenance: synthetic_golden_master_cases.json sha256=5571d7e8880174e39f2374fa603ea1ab8f766e653abbab44e811773a4562c558 -->
+
+**Reason.** Same engine change as the pin entry above. Only the `tax_loss_harvesting` scenario moves in either file:
+with lots growing, gain harvesting re-harvests the appreciated lot each year inside the 0% bracket, adding trading
+costs. Terminal liquid net worth falls 3,130.85, which equals the extra costs compounded at 6% (3,130.84); lifetime
+tax and realized `ltcg_gain` are unchanged. The added `ACCOUNT_RECON` validation failures are an existing gap (the
+harvest trading cost is not in the account roll-forward), now showing in every harvest year.
+
+**Phase baselines.** `golden_compare.py record --reason ...` for the same change.
+
 ## 2026-12-03 — Phase baselines re-recorded: Draw Forecast sheet added
 
 **Reason.** Draw Forecast Phase 8 adds workbook sheet "1H. Draw Forecast" and puts it on the required sheet list

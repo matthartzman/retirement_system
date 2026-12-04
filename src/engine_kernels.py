@@ -62,7 +62,7 @@ from collections import namedtuple
 from .fallback_log import log_fallback as _log_fallback
 from math import isfinite
 
-GrowthResult = namedtuple('GrowthResult', ['total_growth', 'by_account', 'warnings'])
+GrowthResult = namedtuple('GrowthResult', ['total_growth', 'by_account', 'warnings', 'price_returns', 'reinvested'])
 
 
 
@@ -286,7 +286,7 @@ def apply_end_of_year_growth(c, balances, default_return=None, emit=None, event_
         min_event_balance: only emit growth events for balances above this.
 
     Returns:
-        GrowthResult(total_growth, by_account, warnings)
+        GrowthResult(total_growth, by_account, warnings, price_returns, reinvested)
     """
     if default_return is None:
         default_return = c.get('ret', 0.0)
@@ -300,6 +300,8 @@ def apply_end_of_year_growth(c, balances, default_return=None, emit=None, event_
     total_growth = 0.0
     by_account = {}
     warnings = []
+    price_returns = {}  # the part of the return that is price, and the dividends reinvested: lot growth
+    reinvested = {}
     cash_rate = float(c.get('cash_yield_rate', 0.0) or 0.0)
     if not isfinite(cash_rate):
         cash_rate = 0.0
@@ -344,13 +346,16 @@ def apply_end_of_year_growth(c, balances, default_return=None, emit=None, event_
             warnings.append(f"Non-finite growth result for {acct}; balance left unchanged")
             continue
         balances[acct] = after
+        price_returns[acct] = rate - distribution_yield
+        reinvested[acct] = invested_before * distribution_yield if reinvest else 0.0
         cash_subbal[acct] = acct_cash
         by_account[acct] = growth
         total_growth += growth
         if emit and event_factory and before > min_event_balance:
             emit(event_factory(acct, before, rate, growth))
 
-    return GrowthResult(total_growth=total_growth, by_account=by_account, warnings=warnings)
+    return GrowthResult(total_growth=total_growth, by_account=by_account, warnings=warnings,
+                        price_returns=price_returns, reinvested=reinvested)
 
 # ===== END growth_engine.py =====
 

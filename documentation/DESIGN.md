@@ -1583,8 +1583,8 @@ Asset Allocation is a core module and the harvesting switches only control workb
 them is a dependency. Turning Draw Forecast off releases Reserve Requirements to its own switch, makes
 the route answer that the feature is off, and removes the Insights card (section 4.10).
 
-**Limitations.** L1 the engine values lots at today's price in every year, so later-year lot amounts and
-gains are approximate. L2 asset classes are assumed to grow together after the first year. L3 the engine
+**Limitations.** L1 lot values follow each account's price return (`src/lot_growth.py`, FINANCIAL_METHODS
+section 9), so all holdings of an account appreciate alike and later-year lot amounts and gains are estimates. L2 asset classes are assumed to grow together after the first year. L3 the engine
 is annual: months are a schedule laid over annual results. L4 the baseline projection only, not a Monte
 Carlo band. L5 not advice.
 

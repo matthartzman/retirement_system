@@ -344,6 +344,7 @@ def apply_home_sale(
             # Track as basis-free so future trust draws don't tax them again.
             if _dep_acct in bal_basis_free:
                 bal_basis_free[_dep_acct] += _dep_amt
+                _add_account_flow(row.setdefault('_account_basis_free_deposits', {}), _dep_acct, _dep_amt)
         row['home_sale_splits_applied'] = [
             {'account': a, 'amount': amt} for a, amt in deposits if amt > 0
         ] if len(deposits) > 1 else []
@@ -451,6 +452,7 @@ def apply_next_housing_sale(
         # the original home's sale proceeds.
         if acct in bal_basis_free:
             bal_basis_free[acct] += net_proceeds
+            _add_account_flow(row.setdefault('_account_basis_free_deposits', {}), acct, net_proceeds)
     row['next_housing_sale_gross'] = gross_proceeds
     row['next_housing_sale_costs'] = econ.selling_costs
     row['next_housing_sale_mort_off'] = mort_payoff

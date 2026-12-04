@@ -36,6 +36,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from . import tax_kernel as _tk
+from .lot_growth import lot_price
 from .tlh import _is_long_term
 
 
@@ -65,10 +66,7 @@ def select_gain_harvest_lots(c: Mapping[str, Any], year: int, *,
     never selected: the 0% rate this strategy targets is specific to the
     long-term preferential-rate schedule, not ordinary income.
     """
-    prices = {}
     le = c.get('lot_engine')
-    if le is not None and getattr(le, 'prices', None):
-        prices = le.prices
     taxable = set(c.get('taxable_ids', []) or [])
     lots_by_account = c.get('lots_by_account', {}) or {}
 
@@ -77,7 +75,7 @@ def select_gain_harvest_lots(c: Mapping[str, Any], year: int, *,
         if acct not in taxable:
             continue
         for sym, lot_list in (syms or {}).items():
-            price = float(prices.get(str(sym).strip().upper(), prices.get(sym, 0.0)) or 0.0)
+            price = lot_price(le, acct, sym, year)
             if price <= 0:
                 continue
             for lot in lot_list:

@@ -1236,6 +1236,9 @@ def _clone_for_mc(c: dict) -> dict:
     for k in deep_keys:
         if k in c:
             c2[k] = copy.deepcopy(c[k])
+    # Harvesting reads lots_by_account: it must be the clone's own lots, not the caller's.
+    if c.get('lot_engine') is not None and c.get('lots_by_account') is getattr(c['lot_engine'], 'lots', None):
+        c2['lots_by_account'] = c2['lot_engine'].lots
     return c2
 
 

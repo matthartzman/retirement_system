@@ -1375,6 +1375,8 @@ def run_deterministic_projection_stage(c):
     projection source of truth.
     """
     c = ensure_engine_config(c, source='project')
+    if hasattr(c.get('lot_engine'), 'begin_run'):
+        c['lot_engine'].begin_run()  # no lot prices or purchases carried over from an earlier run
     rows = []
     event_log = []  # append-only event log for traceability
 
