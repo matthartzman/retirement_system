@@ -1,3 +1,12 @@
+## 2026-12-03 — Phase baselines re-recorded: Draw Forecast sheet added
+
+**Reason.** Draw Forecast Phase 8 adds workbook sheet "1H. Draw Forecast" and puts it on the required sheet list
+(`tests/fixtures/workbook_snapshot_expectations.json`), so `demo.json` and `sample_frozen.json` gain that one sheet
+(`golden_compare.py record --reason ...`). `golden_compare.py compare` before recording reported only the new key: no
+engine row, KPI, other sheet or frozen pin moved. Hand check: a build of the frozen sample plan writes by-year account
+amounts for 2027 to 2029 equal to the `_account_withdrawals` of the run that build saved (2027: 401(k) 2,370.74,
+Member 1 IRA 123,782.67, Member 1 trust 45,550.20, Member 2 IRA 19,036.87, Member 2 trust 62,719.52).
+
 ## 2026-12-03 — Phase baselines re-recorded: one more glossary term
 
 **Reason.** Commit 4e731c43 (PR 564) added the "Draw Forecast" glossary term, so the Quality Control sheet's "22. Glossary / All key terms defined" detail moves from `64 terms` to `65 terms`. That one cell, in `tests/fixtures/golden_phase_baseline/demo.json` and `sample_frozen.json`, is the whole change (`golden_compare.py record --reason ...`); no engine figure and no frozen pin moved. Hand check: `len(build_glossary(...))` is one higher after the `src/glossary.py` addition than before it. The golden test is `slow`, so PR CI did not run it and the nightly caught it.

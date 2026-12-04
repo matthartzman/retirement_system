@@ -224,4 +224,4 @@ def test_real_workbook_has_the_rental_sheet_only_when_the_feature_is_on(tmp_path
     # the off workbook is unchanged in shape: every historic section-1 tab keeps its letter
     assert [n for n in off.sheetnames if n[:1] == "1"] == [
         "1. Reports", "1A. Executive Summary", "1B. Net Worth", "1C. Cash Flow", "1D. Balance Sheet",
-        "1E. Lifetime Taxes", "1F. Charts", "1G. Spending Summary"]
+        "1E. Lifetime Taxes", "1F. Charts", "1G. Spending Summary", "1H. Draw Forecast"]

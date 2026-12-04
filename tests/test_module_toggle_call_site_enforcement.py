@@ -149,16 +149,16 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "above and needs its own gate before _extract_scorp_sheet(wb) runs.",
     ),
 
-    # ── Draw Forecast service (design section 13): its own gate and its two soft inputs ──
-    ("src/server_services/draw_forecast_service.py", "build_payload", "draw_forecast"): (
+    # ── Draw Forecast payload (design section 13): its own gate and its two soft inputs ──
+    ("src/draw_forecast_payload.py", "build_payload", "draw_forecast"): (
         OWN_GATE, None, (),
         "The route answers {enabled: false} with the enable path while the switch is off.",
     ),
-    ("src/server_services/draw_forecast_service.py", "build_payload", "account_import"): (
+    ("src/draw_forecast_payload.py", "build_payload", "account_import"): (
         SOFT, "draw_forecast", (),
         "Off: no year-to-date withdrawn or remaining amounts; the forecast says so.",
     ),
-    ("src/server_services/draw_forecast_service.py", "build_payload", "qcd_giving"): (
+    ("src/draw_forecast_payload.py", "build_payload", "qcd_giving"): (
         SOFT, "draw_forecast", (),
         "Off: the QCD-before-RMD scheduling rule is skipped.",
     ),

@@ -1514,7 +1514,8 @@ decides the amounts; the forecast only schedules them. For every year and accoun
 add up to the engine's figure within one cent, and no projected number, tax or golden pin changes. It
 reads the newest saved build and never runs the engine. The rules are in
 `documentation/FINANCIAL_METHODS.md` section 7. Code: `src/draw_forecast.py`, `src/draw_timing.py`,
-`src/draw_asset_selection.py` and `src/draw_plan_facts.py` (pure), `src/server_services/draw_forecast_service.py`,
+`src/draw_asset_selection.py` and `src/draw_plan_facts.py` (pure), `src/draw_forecast_payload.py` (loads the inputs;
+`src/server_services/draw_forecast_service.py` re-exports it), `src/reporting/sheets_draw_forecast.py` (the sheet),
 `GET /api/draw-forecast` (Part C).
 
 **Window.** A rolling monthly window from the current month: 24 months by default, 6 to 36. The by-year
@@ -1551,7 +1552,13 @@ the by-year table (each account, tax-advantaged sales by asset class, realized g
 planned moves, scheduled or estimate); this year so far (planned, withdrawn, remaining by account); and the
 limits. With the switch off the page says how to turn it on; before a build it shows only the strip, the
 controls and the limits. Older plans get the two setting rows when they are opened, so a change is saved.
-There is no workbook sheet.
+
+**Workbook sheet** (Draw Forecast, the last of the Reports group; build-time name `41. Draw Forecast`). Present only
+while the switch is on. The build hands the same payload `GET /api/draw-forecast` returns, for the run it has just
+saved, to the sheet, which computes no figure of its own: the note on Reserve Requirements, the readiness items and
+notices, the monthly window, by year, this year so far and the limits. It uses the saved window and cover-month
+settings. If the run could not be saved or the forecast fails, the sheet says to build again, the build log carries
+a warning and the rest of the workbook is built.
 
 **One-time purchase month.** A one-time Large Discretionary row, and a one-time budget detail line, has an
 optional Month. It changes no projected number; it only tells the forecast when the cash is needed. Left at
@@ -2256,7 +2263,8 @@ Representative typed contracts are also exposed by `/api/contracts` using the `l
 ### `/api/draw-forecast`
 
 Purpose: the Portfolio Draw Forecast (Part B section 4.20). Route in `src/server/draw_forecast_routes.py`;
-logic in `src/server_services/draw_forecast_service.py` and `src/draw_forecast.py`.
+logic in `src/draw_forecast_payload.py` (re-exported by `src/server_services/draw_forecast_service.py`) and
+`src/draw_forecast.py`.
 
 Method:
 - `GET`, read-only, allowed in remote mode; needs the `view_dashboard` permission.

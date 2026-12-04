@@ -33,7 +33,8 @@ cloud service and no vendor account: your data stays on hardware you own.
 - **Tracks reality against the plan:** import transactions and balances (including from Monarch Money), reconcile
   accounts, follow year-to-date investment growth, and walk the **Year-End Transition** checklist each January.
 - **Forecasts your next planned draw:** the **Draw Forecast** shows which accounts the next withdrawal comes from and
-  when, and the Financial Insight app shows it on a **Next planned draw** card.
+  when. The workbook has the same schedule on its Draw Forecast sheet, and the Financial Insight app shows it on a
+  **Next planned draw** card.
 - **Builds an advisor-ready package:** an Excel workbook, an offline HTML dashboard and an in-app results browser.
 
 Taxes, benefit rules and reference data change every year. The planner shows plain-language **limitation notices**
