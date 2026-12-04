@@ -6,38 +6,78 @@
 export const INSIGHTS_HELP = {
   trends: {
     title: "Trends",
-    summary: "How your money has changed over time, drawn from your linked accounts.",
+    summary: "How your money has changed over time.",
     sections: [
-      ["What the charts show", "Net worth is everything you own minus everything you owe. Liquid investments and cash is the money you could reach in a few days. Net flows show money moving into or out of your investments. Spending shows what you spent by type."],
-      ["How to use it", "Pick a time range at the top. Switch between dollars and percent with the $ | % button. Hover over or tap a point to see its value."],
-      ["Good to know", "The numbers come from your last account update. If an account was not linked for part of the range, its line starts later."],
+      ["What the charts show", "Net Worth adds your investments, annuities, home and cash, then takes away what you owe. Liquid Investments and Cash is money you could reach in a few days. Investment Net Flows shows money moved between your investment accounts and checking. Spending shows what you spent, by type."],
+      ["Controls", "Time scope sets the dates for all four charts. Pick Custom to type your own dates. The $ and % button shows amounts as dollars or as a share of your net worth. Accounts on a chart lets you choose which accounts it counts. Show full-year budget adds the budget for the whole year to Spending. Exit closes the page."],
+      ["Spending detail", "Hover over a row name to see its categories. Click it to keep them open. Then hover over a category to see its merchants."],
+      ["Flows and matching", "A withdrawal and a same-size deposit in two investment accounts within 30 days are matched. Neither counts as a flow. Close matches are flagged for you to approve or deny."],
+      ["Good to know", "The page updates its data when it opens and shows an Updating Data box. If the update fails, use Try again. If an account was not linked for part of the range, its line starts later. All Time starts on February 1, 2025."],
     ],
+    terms: ["Net worth", "Liquid", "Net flow", "Time scope"],
   },
   live: {
-    title: "Snapshot",
-    summary: "Your balances right now, grouped by kind of account.",
+    title: "Snapshot: Holdings",
+    summary: "What you hold right now at live prices, and what it is worth after tax.",
     sections: [
-      ["What it shows", "Each group adds up the latest balance of its accounts. The page checks for new balances every minute."],
-      ["How to use it", "Open a group to see the accounts in it. Use Trends to see how the totals got here."],
+      ["What it shows", "After-tax net worth is at the top. Beside it are the S&P 500, Dow and Nasdaq. When your plan has one, a Next planned draw card shows the next sales to make. The Liquid investments table values your holdings at live prices, which can be about 15 minutes late. Below it are Non-liquid assets, Checking, Debt and the Estimated tax."],
+      ["Table controls", "Group by sets the levels: Sub-class, Asset class, Symbol, Account and Lot. Add, remove or move a level with the buttons on its chip. Lot is always the last level. Sort by picks the column and the direction. Open a row to see what is inside it."],
+      ["Columns", "Start is the value at the start of the Time scope. Bought/sold since is new money put in or taken out. Current is the value now. Share is a row's part of the total. Day is today's change. Market gain is the change from prices and dividends, not counting new money. Return is that gain as a percent. Annualized turns it into a yearly rate."],
+      ["Prices", "Prices refresh every minute while this page is in front and the market is open. Refresh now gets them at once."],
+      ["Good to know", "The Estimated tax uses the Retirement Planner's method on today's balances. Holdings are checked against your imported balances. A gap of more than 1% is flagged. The Next planned draw is an estimate, not advice."],
     ],
+    terms: ["After-tax net worth", "Liquid", "Non-liquid", "Cost basis", "Market gain", "Return", "Annualized", "Time scope"],
+  },
+  realized: {
+    title: "Snapshot: Realized",
+    summary: "Gains and losses on the investments you have already sold.",
+    sections: [
+      ["What it shows", "A summary of Proceeds, Basis and Gain sits above a table of sales. Each sale shows its Return, whether it was short or long term, its Source, its Flags and whether it matches your 1099-B. Only confirmed sales count. Proceeds are after fees."],
+      ["Table controls", "Group by sets the levels: Symbol, Account and Term. Sort by picks the column and the direction. Choose a tax year to see one year. Taxable accounts only hides sales in tax-deferred and Roth accounts. Wash-flagged only shows sales that may be wash sales."],
+      ["Sales not confirmed yet", "A sale waiting for lots is not in the totals. Confirm its lots on the Sales ledger page in the Retirement Planner. Include unconfirmed adds an estimate for those sales. The estimate is never used for tax, the projection or the daily log."],
+      ["Good to know", "Short term means held one year or less. Long term means held longer. A sale with no holding period yet is listed apart."],
+    ],
+    terms: ["Proceeds", "Cost basis", "Gain", "Short term and long term", "Wash sale", "1099-B"],
   },
   projections: {
     title: "Projections",
-    summary: "Where your plan expects your money to go in the years ahead.",
+    summary: "Where your plan expects your money to go in the coming years, as two tables.",
     sections: [
-      ["What it shows", "The lines come from the latest plan build in the Retirement Planner. They are estimates, not promises."],
-      ["How to use it", "Compare the projection with your real balances on Trends. A big gap is a sign to update the plan."],
-      ["Good to know", "If the plan has not been built yet, there is nothing to show here. Build it in the Planner first."],
+      ["What it shows", "The tables come from the latest plan build in the Retirement Planner. Net Worth lists what you own and owe each year. Cash Flow lists money in and out each year, with a total row for the years shown. Each row is a year, with ages beside it."],
+      ["Controls", "Net Worth and Cash Flow switch the table. Years sets how many years to show, from 1 to 30. A column group opens and closes when you click its name. Expand all and Collapse all open or close every group. The $ and % button shows amounts as dollars or as a share of today's net worth."],
+      ["Good to know", "A note above the table says when the plan was built. It warns you when the plan has changed since, or the build is old. The figures are estimates, not promises. If the plan has not been built, build it in the Planner first, then refresh."],
     ],
+    terms: ["Projection", "Net worth", "Cash flow"],
   },
 };
 
 export const INSIGHTS_GLOSSARY = {
   "Net worth": "Everything you own minus everything you owe.",
+  "After-tax net worth": "Net worth after taking out the tax you would owe if you sold or cashed out today. It is an estimate.",
   "Liquid": "Money you can get to fast, such as cash and funds you can sell. Most retirement savings are not in this group.",
+  "Non-liquid": "Things that are hard to turn into cash quickly, such as a home, annuities and a pension.",
   "Net flow": "Money you put in minus money you took out. Gains and losses do not count.",
+  "Time scope": "The dates a view covers, such as 1 Month or Year to date. It sets the start for changes and returns.",
+  "Cost basis": "What you paid for an investment. The gain is what it sold for, or is worth now, minus this.",
+  "Market gain": "The change in value from prices and dividends. Money you added or took out is left out.",
+  "Return": "The gain as a percent. New money is weighted by how long it was invested.",
+  "Annualized": "A return turned into a yearly rate, so short and long periods can be compared.",
+  "Proceeds": "The money from a sale, after fees.",
+  "Gain": "What a sale brought in minus its cost basis. A negative gain is a loss.",
+  "Short term and long term": "A sale of something held one year or less is short term. Held longer is long term. They are taxed differently.",
+  "Wash sale": "Selling at a loss and buying the same thing again within 30 days. The tax rules may not let you count that loss.",
+  "1099-B": "The tax form your broker sends that lists your sales.",
+  "Cash flow": "Money coming in and going out of your household in a year.",
   "Projection": "An estimate of future values from your plan. Real results will differ.",
 };
+
+// Which help entry shows: the view that is pressed, and for Snapshot the tab that is pressed.
+export function insightsHelpKey(doc) {
+  const view = doc.querySelector('[data-view][aria-pressed="true"]')?.getAttribute("data-view") || "trends";
+  if (view !== "live") return view;
+  const tab = doc.querySelector('[data-live-tab][aria-pressed="true"]')?.getAttribute("data-live-tab");
+  return tab === "realized" ? "realized" : "live";
+}
 
 // The remote sign-in site (the gateway, src/gateway/pages): one entry per page, keyed by <body data-page>.
 export const GATEWAY_HELP = {
@@ -102,7 +142,9 @@ const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 export function helpHtml(entry, glossary) {
   if (!entry) return "";
   const parts = entry.sections.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join("");
-  const terms = Object.entries(glossary || {}).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("");
+  // An entry can list the words it uses (``terms``); without a list the whole glossary shows.
+  const words = Object.entries(glossary || {}).filter(([t]) => !Array.isArray(entry.terms) || entry.terms.includes(t));
+  const terms = words.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("");
   return `<h2 id="rpHelpTitle">${esc(entry.title)}</h2><p class="rp-help-plain"><b>In plain English:</b> ${esc(entry.summary)}</p>${parts}${terms ? `<h3>Words on this page</h3><dl>${terms}</dl>` : ""}`;
 }
 
@@ -158,14 +200,13 @@ export function mountHelpPanel(doc, host, entries, glossary, currentKey) {
     if (e.key === "Escape" && !panel.hidden) toggle(false);
   });
   doc.addEventListener("click", (e) => {
-    if (!panel.hidden && e.target.closest && e.target.closest("[data-view]")) setTimeout(render, 0);
+    if (!panel.hidden && e.target.closest && e.target.closest("[data-view], [data-live-tab]")) setTimeout(render, 0);
   });
   return { toggle, render };
 }
 
 if (typeof document !== "undefined" && document.querySelector && document.querySelector(".title-row #moneyToggle")) {
-  const current = () => document.querySelector('[data-view][aria-pressed="true"]')?.getAttribute("data-view") || "trends";
-  mountHelpPanel(document, document.querySelector(".title-row"), INSIGHTS_HELP, INSIGHTS_GLOSSARY, current);
+  mountHelpPanel(document, document.querySelector(".title-row"), INSIGHTS_HELP, INSIGHTS_GLOSSARY, () => insightsHelpKey(document));
 } else if (typeof document !== "undefined" && document.querySelector && document.body
            && GATEWAY_HELP[document.body.dataset.page] && document.querySelector("header.top")) {
   mountHelpPanel(document, document.querySelector("header.top"), GATEWAY_HELP, GATEWAY_GLOSSARY, () => document.body.dataset.page);

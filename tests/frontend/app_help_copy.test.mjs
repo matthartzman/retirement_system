@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const { INSIGHTS_HELP, INSIGHTS_GLOSSARY, GATEWAY_HELP, GATEWAY_GLOSSARY, helpHtml } = await import("../../frontend/shared/app_help.js");
+const { INSIGHTS_HELP, INSIGHTS_GLOSSARY, GATEWAY_HELP, GATEWAY_GLOSSARY, helpHtml, insightsHelpKey } = await import("../../frontend/shared/app_help.js");
 
 function adminHelp() {
   const src = fs.readFileSync(new URL("../../admin_app/frontend/admin.js", import.meta.url), "utf8");
@@ -46,7 +46,7 @@ function texts() {
 }
 
 test("every Insights view and Admin area has help", () => {
-  assert.deepEqual(Object.keys(INSIGHTS_HELP).sort(), ["live", "projections", "trends"]);
+  assert.deepEqual(Object.keys(INSIGHTS_HELP).sort(), ["live", "projections", "realized", "trends"]);
   assert.ok(Object.keys(adminHelp()).length >= 11);
 });
 
@@ -74,4 +74,70 @@ test("the panel renders the view's help with its glossary, escaped", () => {
   const html = helpHtml({ title: "T<b>", summary: "S", sections: [["H", "P"]] }, { Term: "Def" });
   assert.match(html, /T&lt;b&gt;/);
   assert.match(html, /<dt>Term<\/dt><dd>Def<\/dd>/);
+});
+
+// ---- Financial Insights help follows the page's own navigation, controls and vocabulary ----
+
+const INDEX_HTML = fs.readFileSync(new URL("../../financial_trends_reporter/frontend/index.html", import.meta.url), "utf8");
+const navLabel = (attr, value) => (INDEX_HTML.match(new RegExp(`${attr}="${value}"[^>]*>([^<]+)<`)) || [])[1];
+const helpText = (key) => {
+  const e = INSIGHTS_HELP[key];
+  return [e.title, e.summary, ...e.sections.flat()].join(" ");
+};
+
+test("each Insights view and Snapshot tab is titled with the label on its button", () => {
+  assert.equal(navLabel("data-view", "trends"), "Trends");
+  assert.equal(navLabel("data-view", "live"), "Snapshot");
+  assert.equal(navLabel("data-view", "projections"), "Projections");
+  assert.equal(navLabel("data-live-tab", "holdings"), "Holdings");
+  assert.equal(navLabel("data-live-tab", "realized"), "Realized");
+  assert.equal(INSIGHTS_HELP.trends.title, "Trends");
+  assert.equal(INSIGHTS_HELP.projections.title, "Projections");
+  assert.equal(INSIGHTS_HELP.live.title, "Snapshot: Holdings");
+  assert.equal(INSIGHTS_HELP.realized.title, "Snapshot: Realized");
+});
+
+test("the help key follows the view and the Snapshot tab", () => {
+  const doc = (view, tab) => ({
+    querySelector: (sel) => (sel.includes("data-view") ? { getAttribute: () => view }
+      : sel.includes("data-live-tab") && tab ? { getAttribute: () => tab } : null),
+  });
+  assert.equal(insightsHelpKey(doc("trends")), "trends");
+  assert.equal(insightsHelpKey(doc("projections")), "projections");
+  assert.equal(insightsHelpKey(doc("live", "holdings")), "live");
+  assert.equal(insightsHelpKey(doc("live", "realized")), "realized");
+  assert.equal(insightsHelpKey(doc(null)), "trends");
+});
+
+test("each view's help names every control and function the page offers there", () => {
+  const needs = {
+    trends: ["Time scope", "Custom", "$ and %", "Accounts", "Show full-year budget", "Net Worth", "Liquid Investments and Cash",
+      "Investment Net Flows", "Spending", "Updating Data", "Try again", "Exit"],
+    live: ["After-tax net worth", "Group by", "Sort by", "Sub-class", "Asset class", "Symbol", "Account", "Lot", "Start",
+      "Bought/sold since", "Current", "Share", "Day", "Market gain", "Return", "Annualized", "Refresh now", "Next planned draw",
+      "Non-liquid assets", "Checking", "Debt", "Estimated tax"],
+    realized: ["Group by", "Sort by", "Symbol", "Account", "Term", "Proceeds", "Basis", "Gain", "Return", "Source", "Flags", "1099-B",
+      "Taxable accounts only", "Wash-flagged only", "Include unconfirmed", "Sales ledger"],
+    projections: ["Net Worth", "Cash Flow", "Years", "Expand all", "Collapse all", "Year", "total", "Planner"],
+  };
+  const missing = [];
+  for (const [key, words] of Object.entries(needs)) for (const w of words) if (!helpText(key).includes(w)) missing.push(`${key}: ${w}`);
+  assert.deepEqual(missing, []);
+});
+
+test("help describes what the page shows, not what it no longer shows", () => {
+  assert.doesNotMatch(helpText("projections"), /\blines?\b/i);          // the Projections view is two tables
+  assert.doesNotMatch(helpText("live"), /grouped by kind of account/i);  // the Snapshot groups by sub-class, class, symbol, account, lot
+  assert.doesNotMatch(Object.values(INSIGHTS_HELP).map((e) => helpText(Object.keys(INSIGHTS_HELP).find((k) => INSIGHTS_HELP[k] === e))).join(" "), /\bRebuild\b/);
+});
+
+test("each view lists only its own words, and every word is defined and used", () => {
+  const used = new Set();
+  for (const [key, e] of Object.entries(INSIGHTS_HELP)) {
+    assert.ok(Array.isArray(e.terms) && e.terms.length, `${key}: no words list`);
+    for (const t of e.terms) { assert.ok(INSIGHTS_GLOSSARY[t], `${key}: "${t}" is not defined`); used.add(t); }
+    const html = helpHtml(e, INSIGHTS_GLOSSARY);
+    for (const t of Object.keys(INSIGHTS_GLOSSARY)) assert.equal(html.includes(`<dt>${t}</dt>`), e.terms.includes(t), `${key}: ${t}`);
+  }
+  assert.deepEqual(Object.keys(INSIGHTS_GLOSSARY).filter((t) => !used.has(t)), []);
 });
