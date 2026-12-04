@@ -158,7 +158,9 @@ class RecommendationCompletionTests(unittest.TestCase):
                 # year that also drew a real elective withdrawal — previously this
                 # could be large (thousands to tens of thousands of dollars)
                 # because the gross-up's flat-rate tax estimate went untrued.
-                reinvested_surplus = max(0.0, -cash_bridge_gap)
+                # A capital-loss credit realized by the year's own sales lowers tax after the draws are
+                # sized, so it is cash the year did not need to find: it is surplus by construction.
+                reinvested_surplus = max(0.0, -cash_bridge_gap - float(r.get('tlh_ordinary_credit', 0) or 0))
                 self.assertLess(reinvested_surplus, 25.0,
                                  msg=f"Reinvested surplus should be near zero alongside an elective withdrawal in {r['year']}")
 

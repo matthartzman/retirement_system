@@ -41,6 +41,7 @@
         "Member_2_IRA": 750000.0,
         "Member_2_Roth": 150000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -377,6 +378,7 @@
         "Member_2_IRA": 795000.0,
         "Member_2_Roth": 159000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -711,6 +713,7 @@
         "Member_2_IRA": 842700.0,
         "Member_2_Roth": 168540.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -1054,6 +1057,7 @@
         "Member_2_IRA": 843696.5531085313,
         "Member_2_Roth": 178652.4
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -1397,6 +1401,7 @@
         "Member_2_IRA": 843487.743949927,
         "Member_2_Roth": 189371.544
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -1735,6 +1740,7 @@
         "Member_2_IRA": 841969.1015161908,
         "Member_2_Roth": 200733.83664
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {
         "Member_1_IRA": 785837.828081778
       },
@@ -2084,6 +2090,7 @@
         "Member_2_IRA": 603335.8056636415,
         "Member_2_Roth": 487283.59999374795
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -2429,6 +2436,7 @@
         "Member_2_IRA": 349684.01472486905,
         "Member_2_Roth": 796516.463810793
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -2776,6 +2784,7 @@
         "Member_2_IRA": 82328.75925255893,
         "Member_2_Roth": 1129903.2164121391
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -3116,6 +3125,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1284965.89420458
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -3459,6 +3469,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1362063.8478568548
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -3798,6 +3809,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1443787.6787282662
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -4137,6 +4149,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1530414.939451962
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -4467,6 +4480,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1622239.8358190798
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -4795,6 +4809,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1719574.2259682245
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -5123,6 +5138,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1822748.6795263179
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -5451,6 +5467,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1932113.600297897
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -5779,6 +5796,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2048040.4163157707
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -6107,6 +6125,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2170922.841294717
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -6435,6 +6454,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2301178.2117724
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -6763,6 +6783,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2439248.904478744
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -7091,6 +7112,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2585603.838747469
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -7419,6 +7441,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2740740.069072317
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -7747,6 +7770,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2905184.4732166557
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -8075,6 +8099,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3079495.541609655
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -8412,6 +8437,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3264265.2741062343
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -8747,6 +8773,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3460121.1905526086
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -9082,6 +9109,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3667728.461985765
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -9438,6 +9466,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3887792.169704911
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {
         "Member_2_IRA": 1038298.5136776118,
         "Member_2_Roth": 2538915.829106414
@@ -9778,6 +9807,7 @@
         "Member_2_IRA": 1020260.9190604386,
         "Member_2_Roth": 6812310.478740005
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -10112,6 +10142,7 @@
         "Member_2_IRA": 997641.1808549126,
         "Member_2_Roth": 7221049.107464405
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -10446,6 +10477,7 @@
         "Member_2_IRA": 970819.3523860264,
         "Member_2_Roth": 7654312.053912269
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -10801,6 +10833,7 @@
         "Member_2_IRA": 939584.2949614326,
         "Member_2_Roth": 8113570.777147005
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -11137,6 +11170,7 @@
         "Member_2_IRA": 750000.0,
         "Member_2_Roth": 150000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -11473,6 +11507,7 @@
         "Member_2_IRA": 795000.0,
         "Member_2_Roth": 159000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -11807,6 +11842,7 @@
         "Member_2_IRA": 842700.0,
         "Member_2_Roth": 168540.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -12150,6 +12186,7 @@
         "Member_2_IRA": 843696.5531085313,
         "Member_2_Roth": 178652.4
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -12493,6 +12530,7 @@
         "Member_2_IRA": 843487.743949927,
         "Member_2_Roth": 189371.544
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -12852,6 +12890,7 @@
         "Member_2_IRA": 841969.1015161908,
         "Member_2_Roth": 200733.83664
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {
         "Member_2_IRA": 1571675.656163556,
         "Member_2_Roth": 281027.37129599997
@@ -13195,6 +13234,7 @@
         "Member_2_IRA": 2229863.4431405314,
         "Member_2_Roth": 785172.6135744104
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -13531,6 +13571,7 @@
         "Member_2_IRA": 2223171.3758722777,
         "Member_2_Roth": 972734.5125241023
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -13867,6 +13908,7 @@
         "Member_2_IRA": 2212398.9070907948,
         "Member_2_Roth": 1174359.1562534804
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -14203,6 +14245,7 @@
         "Member_2_IRA": 2197312.4351557465,
         "Member_2_Roth": 1390946.4900661798
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -14535,6 +14578,7 @@
         "Member_2_IRA": 2177664.5667773853,
         "Member_2_Roth": 1623451.579596391
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -14863,6 +14907,7 @@
         "Member_2_IRA": 2236550.9817079813,
         "Member_2_Roth": 1720858.6743721743
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -15191,6 +15236,7 @@
         "Member_2_IRA": 2296906.9779653163,
         "Member_2_Roth": 1824110.1948345047
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -15519,6 +15565,7 @@
         "Member_2_IRA": 2360817.3180884616,
         "Member_2_Roth": 1933556.806524575
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -15847,6 +15894,7 @@
         "Member_2_IRA": 2426431.011731536,
         "Member_2_Roth": 2049570.2149160495
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -16184,6 +16232,7 @@
         "Member_2_IRA": 2493791.3051350764,
         "Member_2_Roth": 2172544.4278110126
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -16518,6 +16567,7 @@
         "Member_2_IRA": 2535962.7353357347,
         "Member_2_Roth": 2302897.0934796734
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -16852,6 +16902,7 @@
         "Member_2_IRA": 2574697.6935716644,
         "Member_2_Roth": 2441070.919088454
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -17186,6 +17237,7 @@
         "Member_2_IRA": 2610001.4086712934,
         "Member_2_Roth": 2587535.174233761
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -17520,6 +17572,7 @@
         "Member_2_IRA": 2640846.8798646815,
         "Member_2_Roth": 2742787.284687787
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -17854,6 +17907,7 @@
         "Member_2_IRA": 2666629.555563834,
         "Member_2_Roth": 2907354.5217690542
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -18188,6 +18242,7 @@
         "Member_2_IRA": 2686695.282912631,
         "Member_2_Roth": 3081795.7930751974
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -18522,6 +18577,7 @@
         "Member_2_IRA": 2701098.185460204,
         "Member_2_Roth": 3266703.5406597094
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -18856,6 +18912,7 @@
         "Member_2_IRA": 2708398.4508263124,
         "Member_2_Roth": 3462705.753099292
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -19190,6 +19247,7 @@
         "Member_2_IRA": 2708704.48454957,
         "Member_2_Roth": 3670468.0982852494
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -19524,6 +19582,7 @@
         "Member_2_IRA": 2700320.39924025,
         "Member_2_Roth": 3890696.1841823645
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -19858,6 +19917,7 @@
         "Member_2_IRA": 2683443.396744998,
         "Member_2_Roth": 4124137.955233306
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -20192,6 +20252,7 @@
         "Member_2_IRA": 2657315.132092481,
         "Member_2_Roth": 4371586.232547305
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -20526,6 +20587,7 @@
         "Member_2_IRA": 2621146.1205723337,
         "Member_2_Roth": 4633881.406500143
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -20860,6 +20922,7 @@
         "Member_2_IRA": 2575610.8813974275,
         "Member_2_Roth": 4911914.290890152
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -21194,6 +21257,7 @@
         "Member_2_IRA": 2518508.1905385386,
         "Member_2_Roth": 5206629.14834356
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -21528,6 +21592,7 @@
         "Member_2_IRA": 2450797.478530617,
         "Member_2_Roth": 5519026.897244174
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -21883,6 +21948,7 @@
         "Member_2_IRA": 2371945.733569197,
         "Member_2_Roth": 5850168.511078824
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -22213,6 +22279,7 @@
         "Member_1_IRA": 700000.0,
         "Member_1_Roth": 210000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -22543,6 +22610,7 @@
         "Member_1_IRA": 742000.0,
         "Member_1_Roth": 222600.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -22871,6 +22939,7 @@
         "Member_1_IRA": 786520.0,
         "Member_1_Roth": 235956.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -23201,6 +23270,7 @@
         "Member_1_IRA": 780347.78096993,
         "Member_1_Roth": 250113.36
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -23538,6 +23608,7 @@
         "Member_1_IRA": 813830.9221655582,
         "Member_1_Roth": 397470.78667166387
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -23875,6 +23946,7 @@
         "Member_1_IRA": 847766.538149825,
         "Member_1_Roth": 556316.6714450759
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {
         "Member_1_IRA": 579453.3193367476
       },
@@ -24214,6 +24286,7 @@
         "Member_1_IRA": 1348530.7463448378,
         "Member_1_Roth": 727393.262053108
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -24549,6 +24622,7 @@
         "Member_1_IRA": 1260879.4675681873,
         "Member_1_Roth": 911488.3999039254
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -24884,6 +24958,7 @@
         "Member_1_IRA": 1163728.2614390894,
         "Member_1_Roth": 1109438.276868217
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -25216,6 +25291,7 @@
         "Member_1_IRA": 1074285.4457257928,
         "Member_1_Roth": 1322130.3579178005
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -25553,6 +25629,7 @@
         "Member_1_IRA": 989670.6469388511,
         "Member_1_Roth": 1550506.479519109
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -25886,6 +25963,7 @@
         "Member_1_IRA": 966553.5849992221,
         "Member_1_Roth": 1643536.8682902555
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -26219,6 +26297,7 @@
         "Member_1_IRA": 939679.1199332159,
         "Member_1_Roth": 1742149.0803876708
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -26552,6 +26631,7 @@
         "Member_1_IRA": 917014.6365956467,
         "Member_1_Roth": 1846678.025210931
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -26888,6 +26968,7 @@
         "Member_1_IRA": 889979.8831809725,
         "Member_1_Roth": 1957478.706723587
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -27224,6 +27305,7 @@
         "Member_1_IRA": 858906.4419167637,
         "Member_1_Roth": 2074927.4291270021
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -27560,6 +27642,7 @@
         "Member_1_IRA": 823567.5687427636,
         "Member_1_Roth": 2199423.0748746223
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -27896,6 +27979,7 @@
         "Member_1_IRA": 787582.4591639556,
         "Member_1_Roth": 2331388.4593670997
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -28232,6 +28316,7 @@
         "Member_1_IRA": 750950.7913719064,
         "Member_1_Roth": 2471271.7669291254
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -28568,6 +28653,7 @@
         "Member_1_IRA": 713674.0584844262,
         "Member_1_Roth": 2619548.072944873
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -28904,6 +28990,7 @@
         "Member_1_IRA": 675804.3008536414,
         "Member_1_Roth": 2776720.9573215656
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -29231,6 +29318,7 @@
         "Member_1_IRA": 637303.5450658819,
         "Member_1_Roth": 2943324.2147608595
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -29553,6 +29641,7 @@
         "Member_1_IRA": 597864.3593538093,
         "Member_1_Roth": 3119923.667646511
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -29875,6 +29964,7 @@
         "Member_1_IRA": 557365.9193538947,
         "Member_1_Roth": 3307119.0877053016
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -30197,6 +30287,7 @@
         "Member_1_IRA": 515810.7098463167,
         "Member_1_Roth": 3505546.23296762
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -30519,6 +30610,7 @@
         "Member_1_IRA": 473179.20501068316,
         "Member_1_Roth": 3715879.006945677
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -30841,6 +30933,7 @@
         "Member_1_IRA": 429454.4305456456,
         "Member_1_Roth": 3938831.7473624176
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -31163,6 +31256,7 @@
         "Member_1_IRA": 384651.1786284198,
         "Member_1_Roth": 4175161.6522041624
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -31511,6 +31605,7 @@
         "Member_1_IRA": 338733.94982581073,
         "Member_1_Roth": 4425671.351336412
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -31816,7 +31911,7 @@
   "tax_loss_harvesting": [
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 994671.29529,
+      "Joint_Trust": 995370.89529,
       "Member_1_401k": 742000.0,
       "Member_1_HSA": 100700.0,
       "Member_1_IRA": 742000.0,
@@ -31828,16 +31923,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 39150.0,
+            "amount": 39810.0,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 39150.0
+        "Joint_Trust": 39810.0
       },
       "_account_growth": {
-        "Joint_Trust": 56302.14879,
+        "Joint_Trust": 56341.74879,
         "Member_1_401k": 42000.0,
         "Member_1_HSA": 5700.0,
         "Member_1_IRA": 42000.0,
@@ -31854,6 +31949,9 @@
         "Member_1_Roth": 210000.0,
         "Member_2_IRA": 750000.0,
         "Member_2_Roth": 150000.0
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 780.8534999999683
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -31912,7 +32010,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 39150.0,
+        "surplus": 39810.0,
         "tax": {
           "federal": 21940.0,
           "home_sale": 0,
@@ -32101,7 +32199,7 @@
       "state_tax": 8910.0,
       "std_ded": 32200.0,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 39150.0,
+      "surplus": 39810.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 147800.0,
       "tlh_gain_offset_value": 0.0,
@@ -32111,11 +32209,11 @@
       "tlh_transaction_cost": 780.8535,
       "total_cash_need": 140190.0,
       "total_liabilities": 0.0,
-      "total_nw": 3875971.29529,
-      "total_nw_real": 3875971.29529,
+      "total_nw": 3876670.89529,
+      "total_nw_real": 3876670.89529,
       "total_spend": 110000.0,
       "total_tax": 30190.0,
-      "trust_nw": 994671.29529,
+      "trust_nw": 995370.89529,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 60,
@@ -32152,7 +32250,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1097491.3470074001,
+      "Joint_Trust": 1098932.5230074,
       "Member_1_401k": 786520.0,
       "Member_1_HSA": 106742.0,
       "Member_1_IRA": 786520.0,
@@ -32164,16 +32262,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 40697.90000000002,
+            "amount": 41357.90000000002,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 40697.90000000002
+        "Joint_Trust": 41357.90000000002
       },
       "_account_growth": {
-        "Joint_Trust": 62122.151717400004,
+        "Joint_Trust": 62203.7277174,
         "Member_1_401k": 44520.0,
         "Member_1_HSA": 6042.0,
         "Member_1_IRA": 44520.0,
@@ -32183,7 +32281,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 994671.29529,
+        "Joint_Trust": 995370.89529,
         "Member_1_401k": 742000.0,
         "Member_1_HSA": 100700.0,
         "Member_1_IRA": 742000.0,
@@ -32191,6 +32289,7 @@
         "Member_2_IRA": 795000.0,
         "Member_2_Roth": 159000.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {},
@@ -32248,7 +32347,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 40697.90000000002,
+        "surplus": 41357.90000000002,
         "tax": {
           "federal": 22774.8,
           "home_sale": 0,
@@ -32271,7 +32370,7 @@
       "conv_guardrail_caps": "[{\"id\": \"aca\", \"name\": \"ACA PTC MAGI guardrail\", \"cap\": 0.0, \"active\": true}, {\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 59918.4, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 89870.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 455800.0, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2279000.0, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 449747.1, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 61370.0, \"active\": false}]",
       "conv_h_ira_avail": 1484000.0,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1035369.1952900001,
+      "conv_non_roth_surp": 1036068.7952899999,
       "conv_pre_agi": 185400.0,
       "conv_secondary_binding_limit": "",
       "conv_top_24": 215628.0,
@@ -32435,7 +32534,7 @@
       "state_tax": 9177.300000000001,
       "std_ded": 32844.0,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 40697.90000000002,
+      "surplus": 41357.90000000002,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 152556.0,
       "tlh_gain_offset_value": 0.0,
@@ -32445,11 +32544,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 144042.09999999998,
       "total_liabilities": 0.0,
-      "total_nw": 4144469.3470074004,
-      "total_nw_real": 4144469.3470074004,
+      "total_nw": 4145910.5230074003,
+      "total_nw_real": 4145910.5230074003,
       "total_spend": 112749.99999999999,
       "total_tax": 31292.1,
-      "trust_nw": 1097491.3470074001,
+      "trust_nw": 1098932.5230074,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 61,
@@ -32486,7 +32585,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1163329.7576055208,
+      "Joint_Trust": 1165557.0041655207,
       "Member_1_401k": 787450.1166919657,
       "Member_1_HSA": 113146.52,
       "Member_1_IRA": 787450.1166919657,
@@ -32495,10 +32594,19 @@
       "Member_2_Roth": 178652.4,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 660.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 660.0
+      },
       "_account_growth": {
-        "Joint_Trust": 65848.85420408608,
+        "Joint_Trust": 65974.92476408607,
         "Member_1_401k": 44572.64811463957,
         "Member_1_HSA": 6404.5199999999995,
         "Member_1_IRA": 44572.64811463957,
@@ -32508,7 +32616,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1097491.3470074001,
+        "Joint_Trust": 1098932.5230074,
         "Member_1_401k": 786520.0,
         "Member_1_HSA": 106742.0,
         "Member_1_IRA": 786520.0,
@@ -32516,6 +32624,7 @@
         "Member_2_IRA": 842700.0,
         "Member_2_Roth": 168540.0
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -32584,7 +32693,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 660.0,
         "tax": {
           "federal": 18486.61154703539,
           "home_sale": 0,
@@ -32607,7 +32716,7 @@
       "conv_guardrail_caps": "[{\"id\": \"aca\", \"name\": \"ACA PTC MAGI guardrail\", \"cap\": 4.2, \"active\": true}, {\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 240769.37, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 273600.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 483148.0, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2415740.0, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 97750.78, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1573040.0,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 981922.5970074001,
+      "conv_non_roth_surp": 983363.7730074001,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "",
       "conv_top_24": 219940.56,
@@ -32767,7 +32876,7 @@
       "state_tax": 0,
       "std_ded": 33500.88,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 660.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 134044.91794106996,
       "tlh_gain_offset_value": 0.7832704474071963,
@@ -32777,11 +32886,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 133395.36154703537,
       "total_liabilities": 0.0,
-      "total_nw": 4243838.824587988,
-      "total_nw_real": 4243838.824587988,
+      "total_nw": 4246066.071147988,
+      "total_nw_real": 4246066.071147988,
       "total_spend": 115568.74999999999,
       "total_tax": 17826.61154703539,
-      "trust_nw": 1163329.7576055208,
+      "trust_nw": 1165557.0041655207,
       "trust_wd": 10.443605965429285,
       "unfunded_gap": 0.0,
       "w_age": 62,
@@ -32818,7 +32927,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1233118.057850292,
+      "Joint_Trust": 1236178.539203892,
       "Member_1_401k": 787255.2286458557,
       "Member_1_HSA": 119935.3112,
       "Member_1_IRA": 787255.2286458557,
@@ -32827,10 +32936,19 @@
       "Member_2_Roth": 189371.544,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 660.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 660.0
+      },
       "_account_growth": {
-        "Joint_Trust": 69799.13535001653,
+        "Joint_Trust": 69972.37014361653,
         "Member_1_401k": 44561.616715803146,
         "Member_1_HSA": 6788.7912,
         "Member_1_IRA": 44561.616715803146,
@@ -32840,7 +32958,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1163329.7576055208,
+        "Joint_Trust": 1165557.0041655207,
         "Member_1_401k": 787450.1166919657,
         "Member_1_HSA": 113146.52,
         "Member_1_IRA": 787450.1166919657,
@@ -32848,6 +32966,7 @@
         "Member_2_IRA": 843696.5535985345,
         "Member_2_Roth": 178652.4
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -32916,7 +33035,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 660.0,
         "tax": {
           "federal": 19019.27383826415,
           "home_sale": 0,
@@ -32939,7 +33058,7 @@
       "conv_guardrail_caps": "[{\"id\": \"aca\", \"name\": \"ACA PTC MAGI guardrail\", \"cap\": 4.31, \"active\": true}, {\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 247248.2, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 281200.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 483719.36, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2418596.79, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 99705.8, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1574900.2333839315,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1044871.7888555208,
+      "conv_non_roth_surp": 1047099.0354155207,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "",
       "conv_top_24": 224339.37120000002,
@@ -33099,7 +33218,7 @@
       "state_tax": 0,
       "std_ded": 35921.89080000001,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 660.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 137466.40748301888,
       "tlh_gain_offset_value": 0.8126328933927741,
@@ -33109,11 +33228,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 136817.2425882641,
       "total_liabilities": 0.0,
-      "total_nw": 4345543.276919706,
-      "total_nw_real": 4345543.276919706,
+      "total_nw": 4348603.758273305,
+      "total_nw_real": 4348603.758273305,
       "total_spend": 118457.96874999996,
       "total_tax": 18359.27383826415,
-      "trust_nw": 1233118.057850292,
+      "trust_nw": 1236178.539203892,
       "trust_wd": 10.835105245236988,
       "unfunded_gap": 0.0,
       "w_age": 63,
@@ -33150,7 +33269,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1307093.2279811085,
+      "Joint_Trust": 1311036.9382159247,
       "Member_1_401k": 785837.8295907577,
       "Member_1_HSA": 127131.429872,
       "Member_1_IRA": 785837.8295907577,
@@ -33159,10 +33278,19 @@
       "Member_2_Roth": 200733.83664,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 660.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 660.0
+      },
       "_account_growth": {
-        "Joint_Trust": 73986.40913100613,
+        "Joint_Trust": 74209.63801222215,
         "Member_1_401k": 44481.38658060893,
         "Member_1_HSA": 7196.118672,
         "Member_1_IRA": 44481.38658060893,
@@ -33172,7 +33300,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1233118.057850292,
+        "Joint_Trust": 1236178.539203892,
         "Member_1_401k": 787255.2286458557,
         "Member_1_HSA": 119935.3112,
         "Member_1_IRA": 787255.2286458557,
@@ -33180,6 +33308,7 @@
         "Member_2_IRA": 843487.7449777024,
         "Member_2_Roth": 189371.544
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -33248,7 +33377,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 660.0,
         "tax": {
           "federal": 19566.662626824713,
           "home_sale": 0,
@@ -33271,7 +33400,7 @@
       "conv_guardrail_caps": "[{\"id\": \"aca\", \"name\": \"ACA PTC MAGI guardrail\", \"cap\": 4.42, \"active\": true}, {\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 252193.16, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 286900.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 483599.64, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2417998.2, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 101699.91, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1574510.4572917114,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1111698.639881542,
+      "conv_non_roth_surp": 1114759.121235142,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "",
       "conv_top_24": 228826.158624,
@@ -33431,7 +33560,7 @@
       "state_tax": 0,
       "std_ded": 36640.328616,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 660.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 140974.84159538505,
       "tlh_gain_offset_value": 0.8429250142236359,
@@ -33441,11 +33570,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 140326.08059557466,
       "total_liabilities": 0.0,
-      "total_nw": 4449630.628103578,
-      "total_nw_real": 4449630.628103578,
+      "total_nw": 4453574.338338395,
+      "total_nw_real": 4453574.338338395,
       "total_spend": 121419.41796874996,
       "total_tax": 18906.662626824713,
-      "trust_nw": 1307093.2279811085,
+      "trust_nw": 1311036.9382159247,
       "trust_wd": 11.239000189648479,
       "unfunded_gap": 0.0,
       "w_age": 64,
@@ -33482,7 +33611,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1256123.5663677445,
+      "Joint_Trust": 1261067.0992166498,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 134759.31566432,
       "Member_1_IRA": 1626518.4800312228,
@@ -33495,10 +33624,19 @@
       "_account_conversions_out": {
         "Member_2_IRA": 258967.67279457598
       },
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 720.0000000000146,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 720.0000000000146
+      },
       "_account_growth": {
-        "Joint_Trust": 71101.33394534403,
+        "Joint_Trust": 71381.156559433,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 7627.885792319999,
         "Member_1_IRA": 92067.08377535224,
@@ -33508,7 +33646,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1307093.2279811085,
+        "Joint_Trust": 1311036.9382159247,
         "Member_1_401k": 785837.8295907577,
         "Member_1_HSA": 127131.429872,
         "Member_1_IRA": 785837.8295907577,
@@ -33516,6 +33654,7 @@
         "Member_2_IRA": 841969.1031329548,
         "Member_2_Roth": 200733.83664
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {
         "Member_1_IRA": 785837.8295907577
       },
@@ -33523,7 +33662,7 @@
         "Member_1_401k": 785837.8295907577
       },
       "_account_withdrawals": {
-        "Joint_Trust": 122070.99555870787,
+        "Joint_Trust": 122070.99555870789,
         "Member_1_IRA": 37224.26292564477,
         "Member_2_IRA": 13808.064279779248
       },
@@ -33545,7 +33684,7 @@
       "_rmd_by_account": {},
       "_roth_by_account": {},
       "_trust_by_account": {
-        "Joint_Trust": 122070.99555870787
+        "Joint_Trust": 122070.99555870789
       },
       "aca_premium_tax_credit": 0.0,
       "aca_premium_tax_credit_pre_conversion": 0.0,
@@ -33556,7 +33695,7 @@
       "autos_val": 0.0,
       "business_expenses_yr": 0.0,
       "cap_loss_carryforward": 400615.3933649459,
-      "cap_loss_used": 64035.49777935394,
+      "cap_loss_used": 64035.497779353944,
       "cash_nw": 120000.0,
       "cashflow_breakdown": {
         "draws": {
@@ -33564,7 +33703,7 @@
           "hsa_wd": 0.0,
           "ira_elective": 51032.327205424015,
           "roth_wd": 0.0,
-          "trust_wd": 122070.99555870787
+          "trust_wd": 122070.99555870789
         },
         "expense": {
           "business_expenses": 0.0,
@@ -33590,7 +33729,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 720.0000000000146,
         "tax": {
           "federal": 48648.41934616321,
           "home_sale": 0,
@@ -33613,7 +33752,7 @@
       "conv_guardrail_caps": "[{\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 258967.67, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 294500.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 482728.95, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2413644.76, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 103733.91, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1571675.6591815155,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1182638.3245631398,
+      "conv_non_roth_surp": 1186582.034797956,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "Tier 2",
       "conv_top_24": 233402.68179648,
@@ -33639,7 +33778,7 @@
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
-      "gross_cash_flow_yr": 173103.32276413188,
+      "gross_cash_flow_yr": 173103.3227641319,
       "gross_income": 258967.67279457598,
       "h_age": 67,
       "h_alive": true,
@@ -33657,7 +33796,7 @@
       "h_single_pv": 0.0,
       "h_ss": 0.0,
       "h_ss_claim_age_used": 70,
-      "h_trust_wd": 122070.99555870787,
+      "h_trust_wd": 122070.99555870789,
       "heloc_balance": 0.0,
       "heloc_draw": 0.0,
       "heloc_interest": 0.0,
@@ -33705,7 +33844,7 @@
       "liability_student_loan_interest": 0.0,
       "lifetime_exemption_used_cumulative": 0.0,
       "ltc_prem_yr": 0.0,
-      "ltcg_gain": 61035.49777935394,
+      "ltcg_gain": 61035.497779353944,
       "ltcg_tax": 0.0,
       "lump": 0,
       "medical_expense_deduction": 0.0,
@@ -33773,7 +33912,7 @@
       "state_tax": 0,
       "std_ded": 39194.8685136,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 720.0000000000146,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 270805.13148640003,
       "tlh_gain_offset_value": 9155.32466690309,
@@ -33783,12 +33922,12 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 172383.32276413188,
       "total_liabilities": 0.0,
-      "total_nw": 4525918.943659814,
-      "total_nw_real": 4525918.943659814,
+      "total_nw": 4530862.476508719,
+      "total_nw_real": 4530862.476508719,
       "total_spend": 124454.90341796869,
       "total_tax": 47928.41934616321,
-      "trust_nw": 1256123.5663677445,
-      "trust_wd": 122070.99555870787,
+      "trust_nw": 1261067.0992166498,
+      "trust_wd": 122070.99555870789,
       "unfunded_gap": 0.0,
       "w_age": 65,
       "w_alive": true,
@@ -33824,7 +33963,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1200298.288963619,
+      "Joint_Trust": 1206301.6337834585,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 142844.8746041792,
       "Member_1_IRA": 1676875.7012799825,
@@ -33837,10 +33976,19 @@
       "_account_conversions_out": {
         "Member_2_IRA": 264147.0262504675
       },
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 720.0000000000146,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 720.0000000000146
+      },
       "_account_growth": {
-        "Joint_Trust": 67941.41258284636,
+        "Joint_Trust": 68281.22455378067,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 8085.558939859199,
         "Member_1_IRA": 94917.49252528202,
@@ -33850,7 +33998,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1256123.5663677445,
+        "Joint_Trust": 1261067.0992166498,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 134759.31566432,
         "Member_1_IRA": 1626518.4800312228,
@@ -33858,10 +34006,11 @@
         "Member_2_IRA": 603344.9680221155,
         "Member_2_Roth": 487283.6000006505
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
-        "Joint_Trust": 123766.68998697188,
+        "Joint_Trust": 123766.6899869719,
         "Member_1_IRA": 44560.27127652243,
         "Member_2_IRA": 9292.702473010051
       },
@@ -33875,15 +34024,15 @@
       "_niit_hs_taxable": 0.0,
       "_niit_ws_taxable": 0.0,
       "_pretax_elective_by_account": {
-        "Member_1_IRA": 44560.27127652244,
-        "Member_2_IRA": 9292.702473010055
+        "Member_1_IRA": 44560.27127652243,
+        "Member_2_IRA": 9292.702473010051
       },
       "_qbi_income": 0.0,
       "_qbi_w2_wages": 0.0,
       "_rmd_by_account": {},
       "_roth_by_account": {},
       "_trust_by_account": {
-        "Joint_Trust": 123766.68998697188
+        "Joint_Trust": 123766.6899869719
       },
       "aca_premium_tax_credit": 0.0,
       "aca_premium_tax_credit_pre_conversion": 0.0,
@@ -33894,15 +34043,15 @@
       "autos_val": 0.0,
       "business_expenses_yr": 0.0,
       "cap_loss_carryforward": 335732.04837145994,
-      "cap_loss_used": 64883.34499348594,
+      "cap_loss_used": 64883.34499348595,
       "cash_nw": 120000.0,
       "cashflow_breakdown": {
         "draws": {
           "heloc_draw": 0.0,
           "hsa_wd": 0.0,
-          "ira_elective": 53852.973749532495,
+          "ira_elective": 53852.97374953248,
           "roth_wd": 0.0,
-          "trust_wd": 123766.68998697188
+          "trust_wd": 123766.6899869719
         },
         "expense": {
           "business_expenses": 0.0,
@@ -33928,7 +34077,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 4.104386346462444e-12,
+        "surplus": 720.0000000000146,
         "tax": {
           "federal": 50053.38773308646,
           "home_sale": 0,
@@ -33951,7 +34100,7 @@
       "conv_guardrail_caps": "[{\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 264147.03, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 302100.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 445972.69, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2229863.45, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 105808.59, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1626518.4800312228,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1128557.2903643267,
+      "conv_non_roth_surp": 1133500.823213232,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "Tier 2",
       "conv_top_24": 238070.73543240962,
@@ -33982,10 +34131,10 @@
       "h_age": 68,
       "h_alive": true,
       "h_ira_conversion": 0.0,
-      "h_ira_elective": 44560.27127652244,
+      "h_ira_elective": 44560.27127652243,
       "h_ira_rmd_pct": 0.0,
-      "h_ira_total_outflow": 44560.27127652244,
-      "h_ira_total_wd": 44560.27127652244,
+      "h_ira_total_outflow": 44560.27127652243,
+      "h_ira_total_wd": 44560.27127652243,
       "h_joint_ann": 0.0,
       "h_joint_pv": 0.0,
       "h_qcd_yr": 0.0,
@@ -33995,7 +34144,7 @@
       "h_single_pv": 0.0,
       "h_ss": 0.0,
       "h_ss_claim_age_used": 70,
-      "h_trust_wd": 123766.68998697188,
+      "h_trust_wd": 123766.6899869719,
       "heloc_balance": 0.0,
       "heloc_draw": 0.0,
       "heloc_interest": 0.0,
@@ -34028,7 +34177,7 @@
       "investment_tax_funded_by_taxable": 0.0,
       "investment_tax_iterations": 0,
       "ira_tax_true_up_iterations": 1,
-      "ira_wd": 53852.9737495325,
+      "ira_wd": 53852.97374953248,
       "irmaa": 0.0,
       "irmaa_filing_used": "MFJ",
       "irmaa_magi_current": 318000.0,
@@ -34043,7 +34192,7 @@
       "liability_student_loan_interest": 0.0,
       "lifetime_exemption_used_cumulative": 0.0,
       "ltc_prem_yr": 0.0,
-      "ltcg_gain": 61883.34499348594,
+      "ltcg_gain": 61883.34499348595,
       "ltcg_tax": 0.0,
       "lump": 0,
       "medical_expense_deduction": 0.0,
@@ -34105,36 +34254,36 @@
       "state_earned_net": 0,
       "state_investment": 0.0,
       "state_nonqual_ann": 0,
-      "state_retirement": 53852.9737495325,
+      "state_retirement": 53852.97374953248,
       "state_roth_conv": 264147.0262504675,
       "state_ss_taxable": 0.0,
       "state_tax": 0,
       "std_ded": 39978.765883872,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 4.104386346462444e-12,
+      "surplus": 720.0000000000146,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 278021.234116128,
-      "tlh_gain_offset_value": 9282.501749022891,
+      "tlh_gain_offset_value": 9282.501749022893,
       "tlh_harvested_loss": 0.0,
       "tlh_ordinary_credit": 720.0,
-      "tlh_tax_value": 10002.501749022891,
+      "tlh_tax_value": 10002.501749022893,
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 176899.66373650436,
       "total_liabilities": 0.0,
-      "total_nw": 4601997.236718708,
-      "total_nw_real": 4601997.236718708,
+      "total_nw": 4608000.581538548,
+      "total_nw_real": 4608000.581538548,
       "total_spend": 127566.2760034179,
       "total_tax": 49333.38773308646,
-      "trust_nw": 1200298.288963619,
-      "trust_wd": 123766.68998697188,
+      "trust_nw": 1206301.6337834585,
+      "trust_wd": 123766.6899869719,
       "unfunded_gap": 0.0,
       "w_age": 66,
       "w_alive": true,
       "w_ira_conversion": 264147.0262504675,
-      "w_ira_elective": 9292.702473010055,
+      "w_ira_elective": 9292.702473010051,
       "w_ira_rmd_pct": 0.0,
       "w_ira_total_outflow": 273439.7287234776,
-      "w_ira_total_wd": 9292.702473010055,
+      "w_ira_total_wd": 9292.702473010051,
       "w_joint_pv": 0.0,
       "w_qcd_yr": 0.0,
       "w_roth_wd": 0.0,
@@ -34162,7 +34311,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1136287.8118247038,
+      "Joint_Trust": 1143414.557333734,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 151415.56708042996,
       "Member_1_IRA": 1720263.2832693174,
@@ -34175,10 +34324,19 @@
       "_account_conversions_out": {
         "Member_2_IRA": 269429.9667754769
       },
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 720.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 720.0
+      },
       "_account_growth": {
-        "Joint_Trust": 64318.178027813425,
+        "Joint_Trust": 64721.5787170038,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 8570.692476250751,
         "Member_1_IRA": 97373.39339260287,
@@ -34188,7 +34346,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1200298.288963619,
+        "Joint_Trust": 1206301.6337834585,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 142844.8746041792,
         "Member_1_IRA": 1676875.7012799825,
@@ -34196,6 +34354,7 @@
         "Member_2_IRA": 349699.55365655624,
         "Member_2_Roth": 796516.4638261851
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -34266,7 +34425,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 720.0,
         "tax": {
           "federal": 51448.05548774819,
           "home_sale": 0,
@@ -34289,7 +34448,7 @@
       "conv_guardrail_caps": "[{\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 269429.97, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 309700.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 405315.05, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 2026575.25, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 107924.76, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1676875.7012799825,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1066847.6560601157,
+      "conv_non_roth_surp": 1072851.0008799552,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "Tier 2",
       "conv_top_24": 242832.1501410578,
@@ -34449,7 +34608,7 @@
       "state_tax": 0,
       "std_ded": 40778.34120154944,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 720.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 285221.65879845055,
       "tlh_gain_offset_value": 9624.649137504632,
@@ -34459,11 +34618,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 184178.68839125155,
       "total_liabilities": 0.0,
-      "total_nw": 4674924.461227103,
-      "total_nw_real": 4674924.461227103,
+      "total_nw": 4682051.206736133,
+      "total_nw_real": 4682051.206736133,
       "total_spend": 130755.43290350334,
       "total_tax": 53423.25548774819,
-      "trust_nw": 1136287.8118247038,
+      "trust_nw": 1143414.557333734,
       "trust_wd": 128328.65516672842,
       "unfunded_gap": 0.0,
       "w_age": 67,
@@ -34500,7 +34659,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1069343.6269335307,
+      "Joint_Trust": 1077661.1771731025,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 160500.50110525577,
       "Member_1_IRA": 1574503.879326695,
@@ -34515,10 +34674,19 @@
         "Member_1_IRA": 192472.07914757275,
         "Member_2_IRA": 82346.48696341371
       },
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 719.9999999999854,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 719.9999999999854
+      },
       "_account_growth": {
-        "Joint_Trust": 60528.884543407396,
+        "Joint_Trust": 60999.6892739492,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 9084.934024825798,
         "Member_1_IRA": 89122.86109396386,
@@ -34528,7 +34696,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1136287.8118247038,
+        "Joint_Trust": 1143414.557333734,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 151415.56708042996,
         "Member_1_IRA": 1720263.2832693174,
@@ -34536,6 +34704,7 @@
         "Member_2_IRA": 82346.48696341371,
         "Member_2_Roth": 1129903.2164377617
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -34554,7 +34723,7 @@
       "_niit_hs_taxable": 0.0,
       "_niit_ws_taxable": 0.0,
       "_pretax_elective_by_account": {
-        "Member_1_IRA": 42410.18588901354
+        "Member_1_IRA": 42410.18588901352
       },
       "_qbi_income": 0.0,
       "_qbi_w2_wages": 0.0,
@@ -34578,7 +34747,7 @@
         "draws": {
           "heloc_draw": 0.0,
           "hsa_wd": 0.0,
-          "ira_elective": 42410.18588901354,
+          "ira_elective": 42410.18588901352,
           "roth_wd": 0.0,
           "trust_wd": 127473.0694345805
         },
@@ -34606,7 +34775,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 4.595341651063218e-12,
+        "surplus": 719.9999999999854,
         "tax": {
           "federal": 52832.216597503146,
           "home_sale": 0,
@@ -34629,7 +34798,7 @@
       "conv_guardrail_caps": "[{\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 274818.57, \"active\": true, \"rate\": 0.22}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 317300.0, \"active\": true}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 360521.95, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 1802609.77, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 110083.26, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1720263.2832693174,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 1019236.7730986128,
+      "conv_non_roth_surp": 1026363.5186076429,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "Tier 2",
       "conv_top_24": 247688.79314387898,
@@ -34660,10 +34829,10 @@
       "h_age": 70,
       "h_alive": true,
       "h_ira_conversion": 192472.07914757275,
-      "h_ira_elective": 42410.18588901354,
+      "h_ira_elective": 42410.18588901352,
       "h_ira_rmd_pct": 0.0,
-      "h_ira_total_outflow": 234882.2650365863,
-      "h_ira_total_wd": 42410.18588901354,
+      "h_ira_total_outflow": 234882.26503658626,
+      "h_ira_total_wd": 42410.18588901352,
       "h_joint_ann": 0.0,
       "h_joint_pv": 0.0,
       "h_qcd_yr": 0.0,
@@ -34706,7 +34875,7 @@
       "investment_tax_funded_by_taxable": 0.0,
       "investment_tax_iterations": 0,
       "ira_tax_true_up_iterations": 1,
-      "ira_wd": 42410.18588901354,
+      "ira_wd": 42410.18588901352,
       "irmaa": 2757.6000000000004,
       "irmaa_filing_used": "MFJ",
       "irmaa_magi_current": 334000.0,
@@ -34783,13 +34952,13 @@
       "state_earned_net": 0,
       "state_investment": 0.0,
       "state_nonqual_ann": 0,
-      "state_retirement": 42410.18588901354,
+      "state_retirement": 42410.18588901352,
       "state_roth_conv": 274818.56611098646,
       "state_ss_taxable": 16771.248,
       "state_tax": 0,
       "std_ded": 41593.90802558044,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 4.595341651063218e-12,
+      "surplus": 719.9999999999854,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 292406.09197441954,
       "tlh_gain_offset_value": 9560.480207593537,
@@ -34799,11 +34968,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 188894.13532359403,
       "total_liabilities": 0.0,
-      "total_nw": 4768143.67825772,
-      "total_nw_real": 4768143.67825772,
+      "total_nw": 4776461.228497291,
+      "total_nw_real": 4776461.228497291,
       "total_spend": 134024.3187260909,
       "total_tax": 54869.816597503144,
-      "trust_nw": 1069343.6269335307,
+      "trust_nw": 1077661.1771731025,
       "trust_wd": 127473.0694345805,
       "unfunded_gap": 0.0,
       "w_age": 68,
@@ -34840,7 +35009,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 999223.1522260259,
+      "Joint_Trust": 1008802.9554799721,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 170130.5311715711,
       "Member_1_IRA": 1342720.258761497,
@@ -34853,10 +35022,19 @@
       "_account_conversions_out": {
         "Member_1_IRA": 280314.9374332061
       },
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 720.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 720.0
+      },
       "_account_growth": {
-        "Joint_Trust": 56559.80106939769,
+        "Joint_Trust": 57102.054083772004,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 9630.030066315345,
         "Member_1_IRA": 76003.03351480172,
@@ -34866,7 +35044,7 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1069343.6269335307,
+        "Joint_Trust": 1077661.1771731025,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 160500.50110525577,
         "Member_1_IRA": 1574503.879326695,
@@ -34874,6 +35052,7 @@
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1284984.6856052459
       },
+      "_account_trading_costs": {},
       "_account_transfers_in": {},
       "_account_transfers_out": {},
       "_account_withdrawals": {
@@ -34942,7 +35121,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 720.0,
         "tax": {
           "federal": 54205.66092945321,
           "home_sale": 0,
@@ -34965,7 +35144,7 @@
       "conv_guardrail_caps": "[{\"id\": \"bracket\", \"name\": \"22% bracket\", \"cap\": 280314.94, \"active\": true, \"rate\": 0.22}, {\"id\": \"pct\", \"name\": \"Annual IRA percentage cap\", \"cap\": 314900.78, \"active\": true}, {\"id\": \"irmaa\", \"name\": \"Tier 2\", \"cap\": 324900.0, \"active\": true}, {\"id\": \"balance\", \"name\": \"IRA balance\", \"cap\": 1574503.88, \"active\": true}, {\"id\": \"ltcg\", \"name\": \"LTCG rate tier\", \"cap\": 112284.92, \"active\": false}, {\"id\": \"niit\", \"name\": \"NIIT threshold\", \"cap\": 237500.0, \"active\": false}]",
       "conv_h_ira_avail": 1574503.879326695,
       "conv_ira_draw_reserve": 0.0,
-      "conv_non_roth_surp": 969397.2954392874,
+      "conv_non_roth_surp": 977714.8456788593,
       "conv_pre_agi": 0.0,
       "conv_secondary_binding_limit": "Annual IRA percentage cap",
       "conv_top_24": 252642.56900675656,
@@ -35125,7 +35304,7 @@
       "state_tax": 0,
       "std_ded": 42425.786186092046,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 720.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 299574.21381390793,
       "tlh_gain_offset_value": 9501.020683267687,
@@ -35135,11 +35314,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 193682.9876236964,
       "total_liabilities": 0.0,
-      "total_nw": 4883631.186984066,
-      "total_nw_real": 4883631.186984066,
+      "total_nw": 4893210.990238012,
+      "total_nw_real": 4893210.990238012,
       "total_spend": 137374.9266942432,
       "total_tax": 56308.06092945321,
-      "trust_nw": 999223.1522260259,
+      "trust_nw": 1008802.9554799721,
       "trust_wd": 126680.2757769025,
       "unfunded_gap": 0.0,
       "w_age": 69,
@@ -35176,7 +35355,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1059140.085840689,
+      "Joint_Trust": 1069675.686310132,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 180338.36304186538,
       "Member_1_IRA": 1327638.5050961245,
@@ -35185,10 +35364,19 @@
       "Member_2_Roth": 1443808.7927460542,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 59951.3256136239,
+        "Joint_Trust": 60547.68035717728,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 10207.831870294267,
         "Member_1_IRA": 75149.34934506366,
@@ -35198,13 +35386,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 999223.1522260259,
+        "Joint_Trust": 1008802.9554799721,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 170130.5311715711,
         "Member_1_IRA": 1342720.258761497,
         "Member_1_Roth": 889473.4780834105,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1362083.7667415605
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 34.93665091926232
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -35270,7 +35461,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 10223.111128934943,
           "home_sale": 0,
@@ -35314,8 +35505,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10223.111128934943,
       "filing": "MFJ",
-      "gain_harvest_realized": 28060.34572559572,
-      "gain_harvest_transaction_cost": 34.37912286279787,
+      "gain_harvest_realized": 28515.40183853748,
+      "gain_harvest_transaction_cost": 34.93665091926875,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -35453,7 +35644,7 @@
       "state_tax": 0,
       "std_ded": 43274.30190981388,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 90231.10301043619,
       "tlh_gain_offset_value": 0.0,
@@ -35463,11 +35654,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 153559.61099053416,
       "total_liabilities": 0.0,
-      "total_nw": 5073767.633493149,
-      "total_nw_real": 5073767.633493149,
+      "total_nw": 5084303.233962592,
+      "total_nw_real": 5084303.233962592,
       "total_spend": 140809.29986159923,
       "total_tax": 12750.311128934944,
-      "trust_nw": 1059140.085840689,
+      "trust_nw": 1069675.686310132,
       "trust_wd": 0.012876097986822987,
       "unfunded_gap": 0.0,
       "w_age": 70,
@@ -35504,7 +35695,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1122649.850491753,
+      "Joint_Trust": 1134198.5605508385,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 191158.6648243773,
       "Member_1_IRA": 1318148.5278929458,
@@ -35513,10 +35704,19 @@
       "Member_2_Roth": 1530437.3203108176,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 63546.217952363375,
+        "Joint_Trust": 64199.91852174557,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 10820.301782511922,
         "Member_1_IRA": 74612.18082412901,
@@ -35526,13 +35726,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1059140.085840689,
+        "Joint_Trust": 1069675.686310132,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 180338.36304186538,
         "Member_1_IRA": 1327638.5050961245,
         "Member_1_Roth": 942841.8867684151,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1443808.7927460542
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 37.032849974464625
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -35598,7 +35801,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9475.545306313175,
           "home_sale": 0,
@@ -35642,8 +35845,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9475.545306313175,
       "filing": "MFJ",
-      "gain_harvest_realized": 4125.494743535732,
-      "gain_harvest_transaction_cost": 36.44187023456574,
+      "gain_harvest_realized": 4192.39811031225,
+      "gain_harvest_transaction_cost": 37.03284997442488,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -35781,7 +35984,7 @@
       "state_tax": 0,
       "std_ded": 44139.78794801016,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 84102.1580273077,
       "tlh_gain_offset_value": 0.0,
@@ -35791,11 +35994,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 156399.47766445237,
       "total_liabilities": 0.0,
-      "total_nw": 5281806.763494414,
-      "total_nw_real": 5281806.763494414,
+      "total_nw": 5293355.473553499,
+      "total_nw_real": 5293355.473553499,
       "total_spend": 144329.5323581392,
       "total_tax": 12069.945306313175,
-      "trust_nw": 1122649.850491753,
+      "trust_nw": 1134198.5605508385,
       "trust_wd": 0.011431064674864766,
       "unfunded_gap": 0.0,
       "w_age": 71,
@@ -35832,7 +36035,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1189967.88366903,
+      "Joint_Trust": 1202589.8258683004,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 202628.18471383996,
       "Member_1_IRA": 1309066.8114961106,
@@ -35841,10 +36044,19 @@
       "Member_2_Roth": 1622263.5595294666,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 67356.67266051112,
+        "Joint_Trust": 68071.1222189604,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 11469.519889462637,
         "Member_1_IRA": 74098.12140544022,
@@ -35854,13 +36066,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1122649.850491753,
+        "Joint_Trust": 1134198.5605508385,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 191158.6648243773,
         "Member_1_IRA": 1318148.5278929458,
         "Member_1_Roth": 999412.39997452,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1530437.3203108176
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 39.84580071270466
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -35926,7 +36141,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9352.532606170022,
           "home_sale": 0,
@@ -35970,8 +36185,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9352.532606170022,
       "filing": "MFJ",
-      "gain_harvest_realized": 4373.024428147895,
-      "gain_harvest_transaction_cost": 38.628382448639684,
+      "gain_harvest_realized": 4965.90147664928,
+      "gain_harvest_transaction_cost": 39.84580071274952,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -36109,7 +36324,7 @@
       "state_tax": 0,
       "std_ded": 45022.58370697036,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 83179.83780227537,
       "tlh_gain_offset_value": 0.0,
@@ -36119,11 +36334,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 156930.3032732627,
       "total_liabilities": 0.0,
-      "total_nw": 5503303.583381438,
-      "total_nw_real": 5503303.583381438,
+      "total_nw": 5515925.525580708,
+      "total_nw_real": 5515925.525580708,
       "total_spend": 147937.77066709267,
       "total_tax": 8992.532606170022,
-      "trust_nw": 1189967.88366903,
+      "trust_nw": 1202589.8258683004,
       "trust_wd": 0.01110078571957851,
       "unfunded_gap": 0.0,
       "w_age": 72,
@@ -36160,7 +36375,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1261322.5538386526,
+      "Joint_Trust": 1275082.0822650292,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 214785.87579667036,
       "Member_1_IRA": 1296780.5980181873,
@@ -36169,10 +36384,19 @@
       "Member_2_Roth": 1719599.3731012344,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 71395.61625501806,
+        "Joint_Trust": 72174.45748669976,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 12157.691082830397,
         "Member_1_IRA": 73402.67535952003,
@@ -36182,13 +36406,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1189967.88366903,
+        "Joint_Trust": 1202589.8258683004,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 202628.18471383996,
         "Member_1_IRA": 1309066.8114961106,
         "Member_1_Roth": 1059377.1439729913,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1622263.5595294666
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 42.20108997100033
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -36254,7 +36481,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9645.337361279162,
           "home_sale": 0,
@@ -36298,8 +36525,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9645.337361279162,
       "filing": "MFJ",
-      "gain_harvest_realized": 4635.405893836767,
-      "gain_harvest_transaction_cost": 40.94608539555807,
+      "gain_harvest_realized": 5232.537996465126,
+      "gain_harvest_transaction_cost": 42.20108997112294,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -36437,7 +36664,7 @@
       "state_tax": 0,
       "std_ded": 45923.035381109774,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 85724.71874986871,
       "tlh_gain_offset_value": 0.0,
@@ -36447,11 +36674,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 160921.55229504913,
       "total_liabilities": 0.0,
-      "total_nw": 5735428.173366115,
-      "total_nw_real": 5735428.173366115,
+      "total_nw": 5749187.701792492,
+      "total_nw_real": 5749187.701792492,
       "total_spend": 151636.21493376995,
       "total_tax": 9285.337361279162,
-      "trust_nw": 1261322.5538386526,
+      "trust_nw": 1275082.0822650292,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 73,
@@ -36488,7 +36715,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1336955.9000474212,
+      "Joint_Trust": 1351921.2276425508,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 227673.02834447057,
       "Member_1_IRA": 1280882.7425009613,
@@ -36497,10 +36724,19 @@
       "Member_2_Roth": 1822775.3354873084,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000018,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000018
+      },
       "_account_growth": {
-        "Joint_Trust": 75676.74905928799,
+        "Joint_Trust": 76523.84307410665,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 12887.15254780022,
         "Member_1_IRA": 72502.79674533743,
@@ -36510,13 +36746,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1261322.5538386526,
+        "Joint_Trust": 1275082.0822650292,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 214785.87579667036,
         "Member_1_IRA": 1296780.5980181873,
         "Member_1_Roth": 1122939.7726113708,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1719599.3731012344
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 44.69769658497535
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -36582,7 +36821,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 1.8189894035458565e-12,
+        "surplus": 360.0000000000018,
         "tax": {
           "federal": 10078.04868220707,
           "home_sale": 0,
@@ -36626,8 +36865,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10078.04868220707,
       "filing": "MFJ",
-      "gain_harvest_realized": 4913.530247466959,
-      "gain_harvest_transaction_cost": 43.40285051929155,
+      "gain_harvest_realized": 5515.172707469934,
+      "gain_harvest_transaction_cost": 44.697696584998766,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -36765,7 +37004,7 @@
       "state_tax": 0,
       "std_ded": 46841.49608873197,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 1.8189894035458565e-12,
+      "surplus": 360.0000000000018,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89437.58457238546,
       "tlh_gain_offset_value": 0.0,
@@ -36775,11 +37014,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 165145.1689893213,
       "total_liabilities": 0.0,
-      "total_nw": 5978603.165348215,
-      "total_nw_real": 5978603.165348215,
+      "total_nw": 5993568.492943345,
+      "total_nw_real": 5993568.492943345,
       "total_spend": 155427.12030711424,
       "total_tax": 9718.04868220707,
-      "trust_nw": 1336955.9000474212,
+      "trust_nw": 1351921.2276425508,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 74,
@@ -36816,7 +37055,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1417124.4866074228,
+      "Joint_Trust": 1433367.8596065757,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 241333.4100451388,
       "Member_1_IRA": 1261114.9480456004,
@@ -36825,10 +37064,19 @@
       "Member_2_Roth": 1932141.855616547,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000002,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000002
+      },
       "_account_growth": {
-        "Joint_Trust": 80214.59358155224,
+        "Joint_Trust": 81134.02978905145,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 13660.381700668233,
         "Member_1_IRA": 71383.86498371323,
@@ -36838,13 +37086,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1336955.9000474212,
+        "Joint_Trust": 1351921.2276425508,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 227673.02834447057,
         "Member_1_IRA": 1280882.7425009613,
         "Member_1_Roth": 1190316.158968053,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1822775.3354873084
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 47.397825026651844
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -36910,7 +37161,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 2.4804400957443516e-13,
+        "surplus": 360.0000000000002,
         "tax": {
           "federal": 10485.468185574868,
           "home_sale": 0,
@@ -36954,8 +37205,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10485.468185574868,
       "filing": "MFJ",
-      "gain_harvest_realized": 5208.342062315016,
-      "gain_harvest_transaction_cost": 46.00702155044905,
+      "gain_harvest_realized": 5862.216362927645,
+      "gain_harvest_transaction_cost": 47.397825026603456,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -37093,7 +37344,7 @@
       "state_tax": 0,
       "std_ded": 47778.32601050661,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 2.4804400957443516e-13,
+      "surplus": 360.0000000000002,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 92941.82401153029,
       "tlh_gain_offset_value": 0.0,
@@ -37103,11 +37354,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169438.2665003669,
       "total_liabilities": 0.0,
-      "total_nw": 6233449.828820845,
-      "total_nw_real": 6233449.828820845,
+      "total_nw": 6249693.201819998,
+      "total_nw_real": 6249693.201819998,
       "total_spend": 159312.79831479205,
       "total_tax": 10125.468185574868,
-      "trust_nw": 1417124.4866074228,
+      "trust_nw": 1433367.8596065757,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 75,
@@ -37144,7 +37395,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1502100.2623144542,
+      "Joint_Trust": 1519698.3159900191,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 255813.41464784712,
       "Member_1_IRA": 1241942.591812815,
@@ -37153,10 +37404,19 @@
       "Member_2_Roth": 2048070.3669535397,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000002,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000002
+      },
       "_account_growth": {
-        "Joint_Trust": 85024.54314987476,
+        "Joint_Trust": 86020.65939566145,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 14480.004602708326,
         "Member_1_IRA": 70298.63727242348,
@@ -37166,13 +37426,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1417124.4866074228,
+        "Joint_Trust": 1433367.8596065757,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 241333.4100451388,
         "Member_1_IRA": 1261114.9480456004,
         "Member_1_Roth": 1261735.1285061361,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 1932141.855616547
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 50.20301221800037
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -37238,7 +37501,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 2.4804400957443516e-13,
+        "surplus": 360.0000000000002,
         "tax": {
           "federal": 10377.734392935836,
           "home_sale": 0,
@@ -37282,8 +37545,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10377.734392935836,
       "filing": "MFJ",
-      "gain_harvest_realized": 5520.842586053885,
-      "gain_harvest_transaction_cost": 48.767442843476,
+      "gain_harvest_realized": 6179.784724212627,
+      "gain_harvest_transaction_cost": 50.20301221795434,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -37421,7 +37684,7 @@
       "state_tax": 0,
       "std_ded": 48733.892530716745,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 2.4804400957443516e-13,
+      "surplus": 360.0000000000002,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 92155.30085550649,
       "tlh_gain_offset_value": 0.0,
@@ -37431,11 +37694,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169330.5327077279,
       "total_liabilities": 0.0,
-      "total_nw": 6505365.8719451595,
-      "total_nw_real": 6505365.8719451595,
+      "total_nw": 6522963.925620725,
+      "total_nw_real": 6522963.925620725,
       "total_spend": 159312.79831479205,
       "total_tax": 10017.734392935836,
-      "trust_nw": 1502100.2623144542,
+      "trust_nw": 1519698.3159900191,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 76,
@@ -37472,7 +37735,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1592171.4829545424,
+      "Joint_Trust": 1611205.447848141,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 271162.21952671796,
       "Member_1_IRA": 1223422.4123922684,
@@ -37481,10 +37744,19 @@
       "Member_2_Roth": 2170954.588970752,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 90122.9141295024,
+        "Joint_Trust": 91200.3083687627,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 15348.804878870827,
         "Member_1_IRA": 69250.32522975105,
@@ -37494,13 +37766,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1502100.2623144542,
+        "Joint_Trust": 1519698.3159900191,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 255813.41464784712,
         "Member_1_IRA": 1241942.591812815,
         "Member_1_Roth": 1337439.2362165044,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2048070.3669535397
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 53.17651064088568
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -37566,7 +37841,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 10281.636322074753,
           "home_sale": 0,
@@ -37610,8 +37885,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10281.636322074753,
       "filing": "MFJ",
-      "gain_harvest_realized": 5852.093141217134,
-      "gain_harvest_transaction_cost": 51.69348941408457,
+      "gain_harvest_realized": 6516.407187174744,
+      "gain_harvest_transaction_cost": 53.17651064078627,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -37749,7 +38024,7 @@
       "state_tax": 0,
       "std_ded": 49708.57038133108,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 91467.9672166183,
       "tlh_gain_offset_value": 0.0,
@@ -37759,11 +38034,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169234.4346368668,
       "total_liabilities": 0.0,
-      "total_nw": 6795396.294233775,
-      "total_nw_real": 6795396.294233775,
+      "total_nw": 6814430.259127374,
+      "total_nw_real": 6814430.259127374,
       "total_spend": 159312.79831479205,
       "total_tax": 9921.636322074753,
-      "trust_nw": 1592171.4829545424,
+      "trust_nw": 1611205.447848141,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 77,
@@ -37800,7 +38075,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1687643.6891271092,
+      "Joint_Trust": 1708199.6665949223,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 287431.952698321,
       "Member_1_IRA": 1205612.5781843364,
@@ -37809,10 +38084,19 @@
       "Member_2_Roth": 2301211.864308997,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000001,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000001
+      },
       "_account_growth": {
-        "Joint_Trust": 95527.0012713458,
+        "Joint_Trust": 96690.54716575032,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 16269.733171603077,
         "Member_1_IRA": 68242.22140666055,
@@ -37822,13 +38106,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1592171.4829545424,
+        "Joint_Trust": 1611205.447848141,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 271162.21952671796,
         "Member_1_IRA": 1223422.4123922684,
         "Member_1_Roth": 1417685.5903894946,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2170954.588970752
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 56.32841896894388
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -37894,7 +38181,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 1.2402200478721758e-13,
+        "surplus": 360.0000000000001,
         "tax": {
           "federal": 10199.66588610103,
           "home_sale": 0,
@@ -37938,8 +38225,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10199.66588610103,
       "filing": "MFJ",
-      "gain_harvest_realized": 6203.218729690154,
-      "gain_harvest_transaction_cost": 54.79509877892964,
+      "gain_harvest_realized": 6873.226997914553,
+      "gain_harvest_transaction_cost": 56.3284189689881,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -38077,7 +38364,7 @@
       "state_tax": 0,
       "std_ded": 50702.741788957705,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 1.2402200478721758e-13,
+      "surplus": 360.0000000000001,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 90900.63354082384,
       "tlh_gain_offset_value": 0.0,
@@ -38087,11 +38374,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169152.46420089307,
       "total_liabilities": 0.0,
-      "total_nw": 7104646.810131628,
-      "total_nw_real": 7104646.810131628,
+      "total_nw": 7125202.787599442,
+      "total_nw_real": 7125202.787599442,
       "total_spend": 159312.79831479205,
       "total_tax": 9839.66588610103,
-      "trust_nw": 1687643.6891271092,
+      "trust_nw": 1708199.6665949223,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 78,
@@ -38128,7 +38415,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1788840.7427017477,
+      "Joint_Trust": 1811009.0550503924,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 304677.8698602203,
       "Member_1_IRA": 1188611.8271839032,
@@ -38137,10 +38424,19 @@
       "Member_2_Roth": 2439284.576167537,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000009,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000009
+      },
       "_account_growth": {
-        "Joint_Trust": 101255.13637934421,
+        "Joint_Trust": 102509.94651228636,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 17245.917161899262,
         "Member_1_IRA": 67279.91474625867,
@@ -38150,13 +38446,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1687643.6891271092,
+        "Joint_Trust": 1708199.6665949223,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 287431.952698321,
         "Member_1_IRA": 1205612.5781843364,
         "Member_1_Roth": 1502746.7258128643,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2301211.864308997
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 60.55805681622587
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -38222,7 +38521,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 9.094947017729282e-13,
+        "surplus": 360.0000000000009,
         "tax": {
           "federal": 10097.484189926488,
           "home_sale": 0,
@@ -38266,8 +38565,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10097.484189926488,
       "filing": "MFJ",
-      "gain_harvest_realized": 6575.411853471553,
-      "gain_harvest_transaction_cost": 58.08280470566542,
+      "gain_harvest_realized": 7846.726556186592,
+      "gain_harvest_transaction_cost": 60.55805681618513,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -38405,7 +38704,7 @@
       "state_tax": 0,
       "std_ded": 51716.79662473686,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 9.094947017729282e-13,
+      "surplus": 360.0000000000009,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 90167.1877625023,
       "tlh_gain_offset_value": 0.0,
@@ -38415,11 +38714,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169050.28250471855,
       "total_liabilities": 0.0,
-      "total_nw": 7434326.545275045,
-      "total_nw_real": 7434326.545275045,
+      "total_nw": 7456494.85762369,
+      "total_nw_real": 7456494.85762369,
       "total_spend": 159312.79831479205,
       "total_tax": 9737.484189926488,
-      "trust_nw": 1788840.7427017477,
+      "trust_nw": 1811009.0550503924,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 79,
@@ -38456,7 +38755,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 1896105.9254244852,
+      "Joint_Trust": 1919983.9362274222,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 322958.54205183353,
       "Member_1_IRA": 1172445.6606239374,
@@ -38465,10 +38764,19 @@
       "Member_2_Roth": 2585641.650737589,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0000000000009,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0000000000009
+      },
       "_account_growth": {
-        "Joint_Trust": 107326.75049572557,
+        "Joint_Trust": 108678.33601287295,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 18280.672191613216,
         "Member_1_IRA": 66364.84871456248,
@@ -38478,13 +38786,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1788840.7427017477,
+        "Joint_Trust": 1811009.0550503924,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 304677.8698602203,
         "Member_1_IRA": 1188611.8271839032,
         "Member_1_Roth": 1592911.5293616361,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2439284.576167537
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 63.45483584306203
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -38550,7 +38861,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 9.094947017729282e-13,
+        "surplus": 360.0000000000009,
         "tax": {
           "federal": 10050.42605292332,
           "home_sale": 0,
@@ -38594,8 +38905,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10050.42605292332,
       "filing": "MFJ",
-      "gain_harvest_realized": 6969.936564679869,
-      "gain_harvest_transaction_cost": 61.56777298800535,
+      "gain_harvest_realized": 7678.238954023019,
+      "gain_harvest_transaction_cost": 63.4548358429973,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -38733,7 +39044,7 @@
       "state_tax": 0,
       "std_ded": 52751.1325572316,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 9.094947017729282e-13,
+      "surplus": 360.0000000000009,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89895.46634440486,
       "tlh_gain_offset_value": 0.0,
@@ -38743,11 +39054,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169003.22436771536,
       "total_liabilities": 0.0,
-      "total_nw": 7785637.99996118,
-      "total_nw_real": 7785637.99996118,
+      "total_nw": 7809516.010764116,
+      "total_nw_real": 7809516.010764116,
       "total_spend": 159312.79831479205,
       "total_tax": 9690.42605292332,
-      "trust_nw": 1896105.9254244852,
+      "trust_nw": 1919983.9362274222,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 80,
@@ -38784,7 +39095,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2009803.103400225,
+      "Joint_Trust": 2035492.3616652268,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 342336.05457494356,
       "Member_1_IRA": 1157220.3902833252,
@@ -38793,10 +39104,19 @@
       "Member_2_Roth": 2740780.1497818446,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 113762.43981510708,
+        "Joint_Trust": 115216.5487735034,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 19377.51252311001,
         "Member_1_IRA": 65503.04095943351,
@@ -38806,13 +39126,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 1896105.9254244852,
+        "Joint_Trust": 1919983.9362274222,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 322958.54205183353,
         "Member_1_IRA": 1172445.6606239374,
         "Member_1_Roth": 1688486.2211233343,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2585641.650737589
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 68.12333569885232
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -38878,7 +39201,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9984.366260304354,
           "home_sale": 0,
@@ -38922,8 +39245,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9984.366260304354,
       "filing": "MFJ",
-      "gain_harvest_realized": 7388.132758560649,
-      "gain_harvest_transaction_cost": 65.26183936728567,
+      "gain_harvest_realized": 8642.859929193972,
+      "gain_harvest_transaction_cost": 68.12333569890582,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -39061,7 +39384,7 @@
       "state_tax": 0,
       "std_ded": 53806.15520837623,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89467.80639064769,
       "tlh_gain_offset_value": 0.0,
@@ -39071,11 +39394,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 168937.1645750964,
       "total_liabilities": 0.0,
-      "total_nw": 8159935.092431073,
-      "total_nw_real": 8159935.092431073,
+      "total_nw": 8185624.350696075,
+      "total_nw_real": 8185624.350696075,
       "total_spend": 159312.79831479205,
       "total_tax": 9624.366260304354,
-      "trust_nw": 2009803.103400225,
+      "trust_nw": 2035492.3616652268,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 81,
@@ -39112,7 +39435,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2130317.9614015254,
+      "Joint_Trust": 2157928.016596877,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 362876.2178494402,
       "Member_1_IRA": 1142955.5061670197,
@@ -39121,10 +39444,19 @@
       "Member_2_Roth": 2905226.958768755,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 120584.03555102974,
+        "Joint_Trust": 122146.86886397416,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 20540.163274496612,
         "Member_1_IRA": 64695.59468869923,
@@ -39134,13 +39466,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2009803.103400225,
+        "Joint_Trust": 2035492.3616652268,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 342336.05457494356,
         "Member_1_IRA": 1157220.3902833252,
         "Member_1_Roth": 1789795.3943907344,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2740780.1497818446
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 71.21393232396804
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -39206,7 +39541,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9987.910830764527,
           "home_sale": 0,
@@ -39250,8 +39585,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9987.910830764527,
       "filing": "MFJ",
-      "gain_harvest_realized": 7831.420724074298,
-      "gain_harvest_transaction_cost": 69.17754972932282,
+      "gain_harvest_realized": 8498.06616023676,
+      "gain_harvest_transaction_cost": 71.21393232398974,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -39389,7 +39724,7 @@
       "state_tax": 0,
       "std_ded": 54882.278312543756,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89622.6395622447,
       "tlh_gain_offset_value": 0.0,
@@ -39399,11 +39734,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 168940.70914555658,
       "total_liabilities": 0.0,
-      "total_nw": 8558559.76224092,
-      "total_nw_real": 8558559.76224092,
+      "total_nw": 8586169.81743627,
+      "total_nw_real": 8586169.81743627,
       "total_spend": 159312.79831479205,
       "total_tax": 9627.910830764527,
-      "trust_nw": 2130317.9614015254,
+      "trust_nw": 2157928.016596877,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 82,
@@ -39440,7 +39775,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2258059.3111907407,
+      "Joint_Trust": 2287705.3397822226,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 384648.7909204066,
       "Member_1_IRA": 1129763.628767576,
@@ -39449,10 +39784,19 @@
       "Member_2_Roth": 3079540.5762948804,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.0,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.0
+      },
       "_account_growth": {
-        "Joint_Trust": 127814.67799192872,
+        "Joint_Trust": 129492.75508201259,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 21772.57307096641,
         "Member_1_IRA": 63948.88464722128,
@@ -39462,13 +39806,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2130317.9614015254,
+        "Joint_Trust": 2157928.016596877,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 362876.2178494402,
         "Member_1_IRA": 1142955.5061670197,
         "Member_1_Roth": 1897183.1180541785,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 2905226.958768755
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 75.43189666699618
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -39534,7 +39881,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 0,
+        "surplus": 360.0,
         "tax": {
           "federal": 9974.998679235761,
           "home_sale": 0,
@@ -39578,8 +39925,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9974.998679235761,
       "filing": "MFJ",
-      "gain_harvest_realized": 8301.30596751874,
-      "gain_harvest_transaction_cost": 73.32820271308219,
+      "gain_harvest_realized": 8975.571557563178,
+      "gain_harvest_transaction_cost": 75.4318966670399,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -39717,7 +40064,7 @@
       "state_tax": 0,
       "std_ded": 55979.92387879463,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 0,
+      "surplus": 360.0,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89642.83928562245,
       "tlh_gain_offset_value": 0.0,
@@ -39727,11 +40074,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 168927.7969940278,
       "total_liabilities": 0.0,
-      "total_nw": 8983026.412311032,
-      "total_nw_real": 8983026.412311032,
+      "total_nw": 9012672.440902514,
+      "total_nw_real": 9012672.440902514,
       "total_spend": 159312.79831479205,
       "total_tax": 9614.998679235761,
-      "trust_nw": 2258059.3111907407,
+      "trust_nw": 2287705.3397822226,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 83,
@@ -39768,7 +40115,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2393460.478293617,
+      "Joint_Trust": 2425263.302536565,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 407727.71837563097,
       "Member_1_IRA": 1117712.3033400278,
@@ -39777,10 +40124,19 @@
       "Member_2_Roth": 3264313.010872573,
       "_account_conversions_in": {},
       "_account_conversions_out": {},
-      "_account_deposit_sources": {},
-      "_account_deposits": {},
+      "_account_deposit_sources": {
+        "Joint_Trust": [
+          {
+            "amount": 360.00000000000006,
+            "source": "Year-End Surplus Sweep"
+          }
+        ]
+      },
+      "_account_deposits": {
+        "Joint_Trust": 360.00000000000006
+      },
       "_account_growth": {
-        "Joint_Trust": 135478.8949977519,
+        "Joint_Trust": 137279.05486056028,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 23078.927455224395,
         "Member_1_IRA": 63266.73415132232,
@@ -39790,13 +40146,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2258059.3111907407,
+        "Joint_Trust": 2287705.3397822226,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 384648.7909204066,
         "Member_1_IRA": 1129763.628767576,
         "Member_1_Roth": 2011014.1051374292,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3079540.5762948804
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 81.09210621798411
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -39862,7 +40221,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 6.201100239360879e-14,
+        "surplus": 360.00000000000006,
         "tax": {
           "federal": 9995.236910388745,
           "home_sale": 0,
@@ -39906,8 +40265,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 9995.236910388745,
       "filing": "MFJ",
-      "gain_harvest_realized": 8799.384325569874,
-      "gain_harvest_transaction_cost": 77.72789487586714,
+      "gain_harvest_realized": 10082.831935064813,
+      "gain_harvest_transaction_cost": 81.09210621814393,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -40045,7 +40404,7 @@
       "state_tax": 0,
       "std_ded": 57099.52235637053,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 6.201100239360879e-14,
+      "surplus": 360.00000000000006,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 89941.84821773715,
       "tlh_gain_offset_value": 0.0,
@@ -40055,11 +40414,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 168948.0352251808,
       "total_liabilities": 0.0,
-      "total_nw": 9434888.462327523,
-      "total_nw_real": 9434888.462327523,
+      "total_nw": 9466691.28657047,
+      "total_nw_real": 9466691.28657047,
       "total_spend": 159312.79831479205,
       "total_tax": 9635.236910388745,
-      "trust_nw": 2393460.478293617,
+      "trust_nw": 2425263.302536565,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 84,
@@ -40096,7 +40455,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2540824.175435812,
+      "Joint_Trust": 2574912.6656371052,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 432191.3814781688,
       "Member_1_IRA": 1102498.9969890108,
@@ -40108,16 +40467,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 3625.852365340659,
+            "amount": 3985.852365340659,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 3625.852365340659
+        "Joint_Trust": 3985.852365340659
       },
       "_account_growth": {
-        "Joint_Trust": 143820.23634542333,
+        "Joint_Trust": 145749.7735266286,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 24463.663102537856,
         "Member_1_IRA": 62405.60360315155,
@@ -40127,13 +40486,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2393460.478293617,
+        "Joint_Trust": 2425263.302536565,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 407727.71837563097,
         "Member_1_IRA": 1117712.3033400278,
         "Member_1_Roth": 2131674.951445675,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3264313.010872573
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 86.26279142871499
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -40197,7 +40559,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 3625.852365340659,
+        "surplus": 3985.852365340659,
         "tax": {
           "federal": 10550.034433272227,
           "home_sale": 0,
@@ -40241,8 +40603,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10550.034433272227,
       "filing": "MFJ",
-      "gain_harvest_realized": 9327.347385104047,
-      "gain_harvest_transaction_cost": 82.39156856841916,
+      "gain_harvest_realized": 11122.117949016672,
+      "gain_harvest_transaction_cost": 86.26279142875305,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -40380,7 +40742,7 @@
       "state_tax": 0,
       "std_ded": 58241.512803497935,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 3625.852365340659,
+      "surplus": 3985.852365340659,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 94698.12505438944,
       "tlh_gain_offset_value": 0.0,
@@ -40390,11 +40752,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169502.83274806428,
       "total_liabilities": 0.0,
-      "total_nw": 9915261.793960335,
-      "total_nw_real": 9915261.793960335,
+      "total_nw": 9949350.284161627,
+      "total_nw_real": 9949350.284161627,
       "total_spend": 159312.79831479205,
       "total_tax": 10190.034433272227,
-      "trust_nw": 2540824.175435812,
+      "trust_nw": 2574912.6656371052,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 85,
@@ -40431,7 +40793,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2701473.5053389515,
+      "Joint_Trust": 2737984.388601783,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 458122.86436685896,
       "Member_1_IRA": 1083346.094705552,
@@ -40443,16 +40805,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 7823.070323994354,
+            "amount": 8183.070323994354,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 7823.070323994354
+        "Joint_Trust": 8183.070323994354
       },
       "_account_growth": {
-        "Joint_Trust": 152913.59464182743,
+        "Joint_Trust": 154980.2484114217,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 25931.482888690127,
         "Member_1_IRA": 61321.477058804834,
@@ -40462,13 +40824,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2540824.175435812,
+        "Joint_Trust": 2574912.6656371052,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 432191.3814781688,
         "Member_1_IRA": 1102498.9969890108,
         "Member_1_Roth": 2259575.4485324156,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3460171.7915249276
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 91.5957707380876
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -40532,7 +40897,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 7823.070323994354,
+        "surplus": 8183.070323994354,
         "tax": {
           "federal": 11125.681365898241,
           "home_sale": 0,
@@ -40576,8 +40941,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 11125.681365898241,
       "filing": "MFJ",
-      "gain_harvest_realized": 9886.988228210306,
-      "gain_harvest_transaction_cost": 87.33506268252431,
+      "gain_harvest_realized": 11769.824225275177,
+      "gain_harvest_transaction_cost": 91.59577073846489,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -40715,7 +41080,7 @@
       "state_tax": 0,
       "std_ded": 59406.343059567895,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 7823.070323994354,
+      "surplus": 8183.070323994354,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 99630.80625514865,
       "tlh_gain_offset_value": 0.0,
@@ -40725,11 +41090,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 170078.47968069027,
       "total_liabilities": 0.0,
-      "total_nw": 10425874.538872147,
-      "total_nw_real": 10425874.538872147,
+      "total_nw": 10462385.422134979,
+      "total_nw_real": 10462385.422134979,
       "total_spend": 159312.79831479205,
       "total_tax": 10765.681365898241,
-      "trust_nw": 2701473.5053389515,
+      "trust_nw": 2737984.388601783,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 86,
@@ -40766,7 +41131,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 2876783.604131467,
+      "Joint_Trust": 2915863.3944791355,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 485610.2362288705,
       "Member_1_IRA": 1059327.723923708,
@@ -40778,16 +41143,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 12565.86617793265,
+            "amount": 12925.86617793265,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 12565.86617793265
+        "Joint_Trust": 12925.86617793265
       },
       "_account_growth": {
-        "Joint_Trust": 162836.80778102644,
+        "Joint_Trust": 165048.87138561142,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 27487.371862011536,
         "Member_1_IRA": 59961.946637191024,
@@ -40797,13 +41162,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2701473.5053389515,
+        "Joint_Trust": 2737984.388601783,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 458122.86436685896,
         "Member_1_IRA": 1083346.094705552,
         "Member_1_Roth": 2395149.9754443606,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3667782.0990164233
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 95.731686192099
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -40867,7 +41235,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 12565.86617793265,
+        "surplus": 12925.86617793265,
         "tax": {
           "federal": 11844.567001979824,
           "home_sale": 0,
@@ -40911,8 +41279,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 11844.567001979824,
       "filing": "MFJ",
-      "gain_harvest_realized": 10480.207521902921,
-      "gain_harvest_transaction_cost": 92.57516644347577,
+      "gain_harvest_realized": 11771.559131339833,
+      "gain_harvest_transaction_cost": 95.73168619219642,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -41050,7 +41418,7 @@
       "state_tax": 0,
       "std_ded": 60594.46992075926,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 12565.86617793265,
+      "surplus": 12925.86617793265,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 105759.85578661511,
       "tlh_gain_offset_value": 0.0,
@@ -41060,11 +41428,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 170797.36531677187,
       "total_liabilities": 0.0,
-      "total_nw": 10968429.563212477,
-      "total_nw_real": 10968429.563212477,
+      "total_nw": 11007509.353560146,
+      "total_nw_real": 11007509.353560146,
       "total_spend": 159312.79831479205,
       "total_tax": 11484.567001979824,
-      "trust_nw": 2876783.604131467,
+      "trust_nw": 2915863.3944791355,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 87,
@@ -41101,7 +41469,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 3059281.22383228,
+      "Joint_Trust": 3101081.724956531,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 514746.85040260275,
       "Member_1_IRA": 0.0,
@@ -41110,7 +41478,7 @@
       "Member_2_Roth": 6812310.478864137,
       "_account_balances": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3059281.22383228,
+        "Joint_Trust": 3101081.724956531,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 514746.85040260275,
         "Member_1_IRA": 0.0,
@@ -41134,16 +41502,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 9442.101784959988,
+            "amount": 9802.101784959988,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 9442.101784959988
+        "Joint_Trust": 9802.101784959988
       },
       "_account_growth": {
-        "Joint_Trust": 173166.86172635548,
+        "Joint_Trust": 175532.92782772818,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 29136.61417373223,
         "Member_1_IRA": 0.0,
@@ -41153,13 +41521,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 2876783.604131467,
+        "Joint_Trust": 2915863.3944791355,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 485610.2362288705,
         "Member_1_IRA": 1059327.723923708,
         "Member_1_Roth": 2538858.9739710223,
         "Member_2_IRA": 0.0,
         "Member_2_Roth": 3887849.0249574087
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 116.69913529232144
       },
       "_account_transfers_in": {
         "Member_2_IRA": 1059327.723923708,
@@ -41228,7 +41599,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 9442.101784959988,
+        "surplus": 9802.101784959988,
         "tax": {
           "federal": 10306.063784708835,
           "home_sale": 0,
@@ -41272,8 +41643,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 10306.063784708835,
       "filing": "MFJ",
-      "gain_harvest_realized": 13522.499251356647,
-      "gain_harvest_transaction_cost": 111.34381050278792,
+      "gain_harvest_realized": 15583.168166214475,
+      "gain_harvest_transaction_cost": 116.69913529194082,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -41411,7 +41782,7 @@
       "state_tax": 0,
       "std_ded": 61806.359319174444,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 9442.101784959988,
+      "surplus": 9802.101784959988,
       "survivor_spend_factor_yr": 1.0,
       "taxable_inc": 93080.09825809252,
       "tlh_gain_offset_value": 0.0,
@@ -41421,11 +41792,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 169258.86209950087,
       "total_liabilities": 0.0,
-      "total_nw": 11547263.357439237,
-      "total_nw_real": 11547263.357439237,
+      "total_nw": 11589063.858563488,
+      "total_nw_real": 11589063.858563488,
       "total_spend": 159312.79831479205,
       "total_tax": 9946.063784708835,
-      "trust_nw": 3059281.22383228,
+      "trust_nw": 3101081.724956531,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 88,
@@ -41462,7 +41833,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 3268673.928212305,
+      "Joint_Trust": 3313676.281548338,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 545631.6614267589,
       "Member_1_IRA": 0.0,
@@ -41474,16 +41845,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 24494.165400155005,
+            "amount": 25154.165400155005,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 24494.165400155005
+        "Joint_Trust": 25154.165400155005
       },
       "_account_growth": {
-        "Joint_Trust": 185019.2789554135,
+        "Joint_Trust": 187566.58197443423,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 30884.811024156163,
         "Member_1_IRA": 0.0,
@@ -41493,13 +41864,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3059281.22383228,
+        "Joint_Trust": 3101081.724956531,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 514746.85040260275,
         "Member_1_IRA": 0.0,
         "Member_1_Roth": 0.0,
         "Member_2_IRA": 1040924.804340216,
         "Member_2_Roth": 6812310.478864137
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 126.19078278215602
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -41562,7 +41936,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 24494.165400155005,
+        "surplus": 25154.165400155005,
         "tax": {
           "federal": 12455.222495898573,
           "home_sale": 0,
@@ -41606,8 +41980,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 12455.222495898573,
       "filing": "Single",
-      "gain_harvest_realized": 13668.676476586663,
-      "gain_harvest_transaction_cost": 120.73997554318197,
+      "gain_harvest_realized": 15674.058725364412,
+      "gain_harvest_transaction_cost": 126.19078278196076,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -41745,7 +42119,7 @@
       "state_tax": 0,
       "std_ded": 32231.581128897928,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 24494.165400155005,
+      "surplus": 25154.165400155005,
       "survivor_spend_factor_yr": 0.65,
       "taxable_inc": 99299.4964463239,
       "tlh_gain_offset_value": 0.0,
@@ -41755,11 +42129,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 115348.54140051341,
       "total_liabilities": 0.0,
-      "total_nw": 12173201.633820126,
-      "total_nw_real": 12173201.633820126,
+      "total_nw": 12218203.987156158,
+      "total_nw_real": 12218203.987156158,
       "total_spend": 103553.31890461483,
       "total_tax": 11795.222495898573,
-      "trust_nw": 3268673.928212305,
+      "trust_nw": 3313676.281548338,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 89,
@@ -41796,7 +42170,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 3494250.4393942454,
+      "Joint_Trust": 3542644.346258776,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 578369.5611123644,
       "Member_1_IRA": 0.0,
@@ -41808,16 +42182,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 27932.142847436815,
+            "amount": 28592.142847436815,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 27932.142847436815
+        "Joint_Trust": 28592.142847436815
       },
       "_account_growth": {
-        "Joint_Trust": 197787.76072042898,
+        "Joint_Trust": 200527.03846747786,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 32737.89968560553,
         "Member_1_IRA": 0.0,
@@ -41827,13 +42201,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3268673.928212305,
+        "Joint_Trust": 3313676.281548338,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 545631.6614267589,
         "Member_1_IRA": 0.0,
         "Member_1_Roth": 0.0,
         "Member_2_IRA": 1017846.9365850763,
         "Member_2_Roth": 7221049.107595986
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 151.11660447716713
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -41896,7 +42273,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 27932.142847436815,
+        "surplus": 28592.142847436815,
         "tax": {
           "federal": 12951.693750253724,
           "home_sale": 0,
@@ -41940,8 +42317,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 12951.693750253724,
       "filing": "Single",
-      "gain_harvest_realized": 16492.207184332914,
-      "gain_harvest_transaction_cost": 143.39238592580523,
+      "gain_harvest_realized": 19248.22984642427,
+      "gain_harvest_transaction_cost": 151.11660447706322,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -42079,7 +42456,7 @@
       "state_tax": 0,
       "std_ded": 32876.21275147589,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 27932.142847436815,
+      "surplus": 28592.142847436815,
       "survivor_spend_factor_yr": 0.65,
       "taxable_inc": 102409.88094087393,
       "tlh_gain_offset_value": 0.0,
@@ -42089,11 +42466,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 115845.01265486855,
       "total_liabilities": 0.0,
-      "total_nw": 12837413.925963111,
-      "total_nw_real": 12837413.925963111,
+      "total_nw": 12885807.832827643,
+      "total_nw_real": 12885807.832827643,
       "total_spend": 103553.31890461483,
       "total_tax": 12291.693750253724,
-      "trust_nw": 3494250.4393942454,
+      "trust_nw": 3542644.346258776,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 90,
@@ -42130,7 +42507,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 3736978.6998621095,
+      "Joint_Trust": 3788968.3543888656,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 613071.7347791062,
       "Member_1_IRA": 0.0,
@@ -42142,16 +42519,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 31365.392543605136,
+            "amount": 32025.392543605136,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 31365.392543605136
+        "Joint_Trust": 32025.392543605136
       },
       "_account_growth": {
-        "Joint_Trust": 211527.09621860995,
+        "Joint_Trust": 214469.90685219993,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 34702.173666741866,
         "Member_1_IRA": 0.0,
@@ -42161,13 +42538,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3494250.4393942454,
+        "Joint_Trust": 3542644.346258776,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 578369.5611123644,
         "Member_1_IRA": 0.0,
         "Member_1_Roth": 0.0,
         "Member_2_IRA": 990481.8714047562,
         "Member_2_Roth": 7654312.054051745
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 171.29126571537927
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -42230,7 +42610,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 31365.392543605136,
+        "surplus": 32025.392543605136,
         "tax": {
           "federal": 13437.367242499848,
           "home_sale": 0,
@@ -42274,8 +42654,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 13437.367242499848,
       "filing": "Single",
-      "gain_harvest_realized": 18591.88237938886,
-      "gain_harvest_transaction_cost": 164.2282943512679,
+      "gain_harvest_realized": 20684.057081253413,
+      "gain_harvest_transaction_cost": 171.29126571562455,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -42413,7 +42793,7 @@
       "state_tax": 0,
       "std_ded": 33533.737006505406,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 31365.392543605136,
+      "surplus": 32025.392543605136,
       "survivor_spend_factor_yr": 0.65,
       "taxable_inc": 105488.25863805981,
       "tlh_gain_offset_value": 0.0,
@@ -42423,11 +42803,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 116330.68614711468,
       "total_liabilities": 0.0,
-      "total_nw": 13542235.405739103,
-      "total_nw_real": 13542235.405739103,
+      "total_nw": 13594225.06026586,
+      "total_nw_real": 13594225.06026586,
       "total_spend": 103553.31890461483,
       "total_tax": 12777.367242499848,
-      "trust_nw": 3736978.6998621095,
+      "trust_nw": 3788968.3543888656,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 91,
@@ -42464,7 +42844,7 @@
     },
     {
       "Family_Checking": 120000.0,
-      "Joint_Trust": 3997851.6523715183,
+      "Joint_Trust": 4053651.931958196,
       "Member_1_401k": 0.0,
       "Member_1_HSA": 649856.0388658526,
       "Member_1_IRA": 0.0,
@@ -42473,7 +42853,7 @@
       "Member_2_Roth": 8600385.02393254,
       "_account_balances": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3997851.6523715183,
+        "Joint_Trust": 4053651.931958196,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 649856.0388658526,
         "Member_1_IRA": 0.0,
@@ -42497,16 +42877,16 @@
       "_account_deposit_sources": {
         "Joint_Trust": [
           {
-            "amount": 34772.89437325644,
+            "amount": 35432.89437325644,
             "source": "Year-End Surplus Sweep"
           }
         ]
       },
       "_account_deposits": {
-        "Joint_Trust": 34772.89437325644
+        "Joint_Trust": 35432.89437325644
       },
       "_account_growth": {
-        "Joint_Trust": 226293.48975687838,
+        "Joint_Trust": 229451.99614857713,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 36784.30408674637,
         "Member_1_IRA": 0.0,
@@ -42516,13 +42896,16 @@
       },
       "_account_opening": {
         "Family_Checking": 120000.0,
-        "Joint_Trust": 3736978.6998621095,
+        "Joint_Trust": 3788968.3543888656,
         "Member_1_401k": 0.0,
         "Member_1_HSA": 613071.7347791062,
         "Member_1_IRA": 0.0,
         "Member_1_Roth": 0.0,
         "Member_2_IRA": 958614.193803038,
         "Member_2_Roth": 8113570.777294849
+      },
+      "_account_trading_costs": {
+        "Joint_Trust": 201.31295250263065
       },
       "_account_transfers_in": {},
       "_account_transfers_out": {},
@@ -42585,7 +42968,7 @@
           "wife_joint_ann": 0.0,
           "wife_single_ann": 0.0
         },
-        "surplus": 34772.89437325644,
+        "surplus": 35432.89437325644,
         "tax": {
           "federal": 13906.124936261524,
           "home_sale": 0,
@@ -42629,8 +43012,8 @@
       "estate_trust": "Joint_Trust",
       "fed_tax": 13906.124936261524,
       "filing": "Single",
-      "gain_harvest_realized": 22189.051830029744,
-      "gain_harvest_transaction_cost": 193.43162072603548,
+      "gain_harvest_realized": 24402.77677931931,
+      "gain_harvest_transaction_cost": 201.31295250244034,
       "gift_excess_over_exclusion_yr": 0.0,
       "gift_total_last_3yr": 0.0,
       "gift_total_yr": 0.0,
@@ -42768,7 +43151,7 @@
       "state_tax": 0,
       "std_ded": 34204.41174663552,
       "student_loan_interest_deduction": 0.0,
-      "surplus": 34772.89437325644,
+      "surplus": 35432.89437325644,
       "survivor_spend_factor_yr": 0.65,
       "taxable_inc": 108507.16176041955,
       "tlh_gain_offset_value": 0.0,
@@ -42778,11 +43161,11 @@
       "tlh_transaction_cost": 0.0,
       "total_cash_need": 116799.44384087635,
       "total_liabilities": 0.0,
-      "total_nw": 14290137.552690834,
-      "total_nw_real": 14290137.552690834,
+      "total_nw": 14345937.832277512,
+      "total_nw_real": 14345937.832277512,
       "total_spend": 103553.31890461483,
       "total_tax": 13246.124936261524,
-      "trust_nw": 3997851.6523715183,
+      "trust_nw": 4053651.931958196,
       "trust_wd": 0.0,
       "unfunded_gap": 0.0,
       "w_age": 92,

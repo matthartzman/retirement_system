@@ -68,6 +68,7 @@ def validate_projection(rows: Sequence[Dict[str, Any]], c: Dict[str, Any]) -> Li
         conv_out_map = row.get('_account_conversions_out', {}) or {}
         withdrawals_map = row.get('_account_withdrawals', {}) or {}
         growth_map = row.get('_account_growth', {}) or {}
+        costs_map = row.get('_account_trading_costs', {}) or {}
         for acct in acct_ids:
             bal = row.get(acct, 0)
             if isinstance(bal, (int, float)) and bal < -0.01:
@@ -80,7 +81,8 @@ def validate_projection(rows: Sequence[Dict[str, Any]], c: Dict[str, Any]) -> Li
                             float(conv_in_map.get(acct, 0) or 0) -
                             float(conv_out_map.get(acct, 0) or 0) -
                             float(withdrawals_map.get(acct, 0) or 0) +
-                            float(growth_map.get(acct, 0) or 0))
+                            float(growth_map.get(acct, 0) or 0) -
+                            float(costs_map.get(acct, 0) or 0))
                 delta = float(bal or 0) - calc_bal
                 if abs(delta) > 10:
                     failures.append((yr, 'FAIL', 'ACCOUNT_RECON',

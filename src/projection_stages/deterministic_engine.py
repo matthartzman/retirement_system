@@ -1581,6 +1581,7 @@ def run_deterministic_projection_stage(c):
         row['_account_conversions_out'] = {}
         row['_account_withdrawals'] = {}
         row['_account_growth'] = {}
+        row['_account_trading_costs'] = {}
         yf.row = row
 
         # The year's stages, in order. Each reads and writes run/st/yf/tx (DESIGN.md section 6.7).

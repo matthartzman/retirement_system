@@ -1,3 +1,27 @@
+## 2026-12-04 — Lot accounting fixes: synthetic goldens re-recorded
+
+<!-- fixture-provenance: synthetic_golden_master_cases.json sha256=6f2e657712da41dac8a57f06044169d34ec44405c923ed60eca6a8325adbfe32 -->
+
+**Reason.** Same engine change as the entries below. The ordinary-income credit from a capital-loss offset (up to $3,000 a year at the marginal rate) is now netted out of the year's cash gap, so it reaches the year-end surplus and is reinvested; before, it lowered the reported tax but the draws had already been sized, and the dollars vanished. Only `terminal_liquid_nw` moves, in the two scenarios that carry a loss pool: `realized_ledger_loss_pool` 13,707,680.86 to 13,727,839.87 (+20,159.01) and `tax_loss_harvesting` 14,170,137.55 to 14,225,937.83 (+55,800.28); lifetime tax and every other metric are unchanged except that the `ACCOUNT_RECON` validation failures pinned for `tax_loss_harvesting` (the harvest trading cost missing from the roll-forward, noted in the lot growth entry below) are gone. Hand check: a $3,000 offset at about 22% is about $660 a year (the row snapshot's year-0 surplus rises by exactly 660 in `tax_loss_harvesting`); reinvested at 6% for the remaining years it compounds to about $20k, in line with the +20,159 for the 20,000 pool that is used up over seven years.
+
+## 2026-12-04 — Lot accounting fixes: row snapshot and phase baselines re-recorded
+
+<!-- fixture-provenance: deterministic_engine_full_row_snapshot_cases.json sha256=fff149e40f855518825f0f94ce3fe8711a1e237b470dedce6d845e36c6b0084e -->
+
+**Reason.** Same engine change as the pin entry above. Every scenario's rows gain the `_account_trading_costs` ledger (an empty dict unless a harvest paid a cost); only `tax_loss_harvesting` moves in value. Hand check, year 0: surplus rises 39,150 to 39,810 (+660), which is the $3,000 ordinary-income capital-loss offset at 22% now netted out of the cash gap (the credit lowered tax after the draws were sized and was left out of the surplus); Joint_Trust growth rises 56,302.15 to 56,341.75 (+39.60), which is 6% of that 660. The synthetic golden aggregates are unchanged. The phase baselines (`golden_compare.py record --reason ...`) carry the same movement plus the new Account Reconciliation "Trading Costs" column. After PR 578 (Draw Forecast sheet) merged, sheet "1H. Draw Forecast" was re-recorded too: it picks lots by basis per dollar, a sale below basis reads "loss $N" instead of a floored gain of $0 (Morgan's Trust, 2026-08: VTI sale 18,765.65, gain -10.60), and a draw split into cent-rounded lot pieces is no longer flagged "recorded lot sales do not cover this draw" over a one-cent rounding gap (`lots_cover_draw`).
+
+## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
+
+<!-- pin-provenance: terminal_nw=4148785.65 lifetime_tax=858879.71 -->
+
+**Old pins.** terminal_nw=4,145,402.17, lifetime_tax=860,737.79
+
+**New pins.** terminal_nw=4,148,785.65, lifetime_tax=858,879.71
+
+**Reason.**
+
+Lot accounting fixes (stacked on the lot growth index). Highest-cost-first lot selection now ranks lots by basis per dollar of value instead of cost per share, which is not comparable across symbols; a withdrawal from an underwater lot now realizes its loss into the capital-loss pool; the ordinary-income loss credit now lowers the cash gap; harvest trading costs enter the account roll-forward and lots follow their money at a death transition (these two do not move the pin). Attribution on the frozen plan: restoring the cost-per-share order alone reproduces the old pin to the cent (4,145,402.17 / 860,737.79); loss realization alone is worth +108.41 net worth and -53.02 tax. Hand check: the 2026 Member_1_Trust sale sells IXUS (basis share 7692.89/7747.62 = 0.99294) before ITOT (0.9865), gain 54.72 against about 104.6 under the old order. Old -> new: terminal_nw 4,145,402.17 -> 4,148,785.65, lifetime_tax 860,737.79 -> 858,879.71.
+
 ## 2026-12-04 — Phase baselines re-recorded: lot growth merged with the Draw Forecast sheet
 
 **Reason.** Merging the lot growth index (PR 579) with the Draw Forecast sheet (PR 578) moves only sheet
