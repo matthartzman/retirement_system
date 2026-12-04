@@ -96,7 +96,7 @@ def read_projection_tables(nw_ws, nw_cols, cf_ws, cf_cols, rows) -> dict | None:
                 "cash_flow": table_from_sheet(cf_ws, cf_cols)}
     except Exception as exc:  # noqa: BLE001 - Recent Projections only; the workbook carries on
         print(f"WARNING: projection tables not read back ({exc.__class__.__name__}: {exc}); "
-              "Recent Projections will ask for a rebuild.")
+              "Projections in Financial Insight will ask for a build.")
         return None
 
 

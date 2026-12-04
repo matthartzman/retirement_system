@@ -275,7 +275,7 @@ describe("render", () => {
     const html = renderProjections({ missing: true }, UI());
     assert.ok(html.includes(EMPTY_TEXT));
     assert.doesNotMatch(html, /data-proj-all|projYears/);   // nothing to expand or count yet
-    assert.equal(EMPTY_TEXT, "Recent Projections appear after the plan is rebuilt. Rebuild in the Retirement Planner, then refresh.");
+    assert.equal(EMPTY_TEXT, "Projections appear after the plan is built. Build it in the Retirement Planner, then refresh.");
   });
   test("a window past the plan's end says where the plan ends", () => {
     assert.match(renderProjections(DOC(), UI({ years: 5 })), /The plan ends in 2027\./);

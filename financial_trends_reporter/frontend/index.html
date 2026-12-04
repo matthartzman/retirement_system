@@ -391,7 +391,7 @@
   <input type="date" id="customTo" style="display:none" aria-label="Custom range end date">
   <span class="scope-label" id="scopeLabel" role="status"></span>
   <div class="live-toolbar">
-    <div class="snap-tabs" role="group" aria-label="Current Snapshot section"><button type="button" data-live-tab="holdings" aria-pressed="true">Holdings</button><button type="button" data-live-tab="realized" aria-pressed="false">Realized</button></div>
+    <div class="snap-tabs" role="group" aria-label="Snapshot section"><button type="button" data-live-tab="holdings" aria-pressed="true">Holdings</button><button type="button" data-live-tab="realized" aria-pressed="false">Realized</button></div>
     <div class="live-cluster"><div class="indices" id="liveIndices"></div><div class="live-cluster-line"><span id="liveStatus" class="live-status" role="status"></span><button type="button" id="liveRefresh">Refresh now</button><span id="liveError" class="live-error" role="alert"></span></div></div>
   </div>
   <button id="exitBtn" title="Leave this page">Exit</button>
@@ -414,11 +414,11 @@
     <div class="spend-fallback" id="spendingFallback" role="status" style="display:none"></div><div id="chartCategories" aria-live="polite"></div>
     <div class="note" id="noteSpending">Totals follow the Spending Analysis mapping and include taxes. Markers: same period last year, budget for this period, and full-year budget. Hover a row label to see its categories (click to pin), then hover a category to see its merchants.</div></div>
 </div>
-<section id="liveView" aria-label="Current Snapshot" hidden>
+<section id="liveView" aria-label="Snapshot" hidden>
   <div id="liveBody"></div>
   <div id="realizedBody" hidden></div>
 </section>
-<section id="projView" aria-label="Recent Projections" hidden>
+<section id="projView" aria-label="Projections" hidden>
   <div id="projBody"></div>
 </section>
 <div id="accountsMsg" role="status"></div>
