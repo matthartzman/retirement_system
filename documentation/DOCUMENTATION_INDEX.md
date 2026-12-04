@@ -40,8 +40,8 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `future/Add 4 Missing Planning Strategies Implementation plan.md` | planned (a search of `src/` for SEPP, backdoor and NUA code finds none, checked in WI-016, 2026-10-20). |
 | `future/superpowers/plans/2026-08-17-roth-conversion-gap-design.md` | planned (design only; no conversion tax-source or asset-location-aware conversion code exists in `src/`, re-checked 2026-11-11; no merge) |
 | `future/superpowers/plans/2026-11-04-left-nav-redesign-followups.md` | planned |
-| `future/superpowers/plans/2026-12-03-owner-draw-selection-design.md` | approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged to main in PRs #568, #569, #571 and #572, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-… |
-| `future/superpowers/plans/2026-12-03-owner-draw-selection-plan.md` | approved 2026-12-03; Phases 0 to 3 merged to main (PRs #568, #569, #571, #572), Phases 4 and 5 awaiting a later owner decision (design section 12) |
+| `future/superpowers/plans/2026-12-03-owner-draw-selection-design.md` | approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged to main in PRs #568, #569, #571 and #572, measured value in section 7.1; Phase 5 will not be built; Phase 4 awaits a later owner decision. Compani… |
+| `future/superpowers/plans/2026-12-03-owner-draw-selection-plan.md` | approved 2026-12-03; Phases 0 to 3 merged to main (PRs #568, #569, #571, #572); Phase 5 will not be built; Phase 4 awaiting a later owner decision (design section 12) |
 
 ## archive/
 
