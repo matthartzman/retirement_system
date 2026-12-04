@@ -2770,7 +2770,7 @@
     "consider": "Use today's law for your main plan. Run the higher-rates test as a second scenario to see the risk."
   },
   "tax_loss_harvesting": {
-    "purpose": "Tax-loss harvesting means deliberately selling an investment that's currently worth less than what was paid for it, to realize (\"harvest\") a capital loss on paper — that loss can then offset capital gains elsewhere, and up to $3,000/year of any leftover loss can offset ordinary income. This toggle turns on a dedicated workbook sheet modeling that strategy.",
+    "purpose": "Tax-loss harvesting means deliberately selling an investment that's currently worth less than what was paid for it, to realize (\"harvest\") a capital loss on paper — that loss can then offset capital gains elsewhere, and up to $3,000/year of any leftover loss can offset ordinary income. Short-term and long-term gains and losses are netted separately first, as the tax law requires, and any loss carried forward keeps its type. This toggle turns on a dedicated workbook sheet modeling that strategy.",
     "impact": "When enabled, the projection assumes available paper losses are periodically harvested and used to reduce taxable gains/income, which can meaningfully lower lifetime taxes for a household with taxable-account holdings that fluctuate in value. It has no effect on tax-deferred or Roth accounts, since those aren't taxed on individual sales.",
     "consider": "Only enable this if the household (or advisor) actually intends to harvest losses opportunistically — the model isn't assuming a specific market downturn, it's assuming a disciplined ongoing practice. Leave it off if this isn't part of the actual investment approach, since it would otherwise overstate expected tax savings."
   },

@@ -26,6 +26,9 @@
   long-term losses long-term gains first, then the two net; the $3,000 ordinary-income offset uses short-term
   losses first, and the carryforward keeps its character. The net short-term gain is taxed as ordinary income;
   it was taxed at the long-term rate before.
+- The Lifetime Tax sheet adds a `Short-Term Lot Gain Tax` column in a plan where a year has that tax (it is
+  already inside Total Tax). The tax-loss-harvesting sheet note and the help for the tax-loss-harvesting setting
+  now describe the netting by holding period.
 - These two changes move no figure on the sample plan or the synthetic test plans. Plans that sell or harvest
   recently bought lots, or gift appreciated stock from several accounts, can see differences.
 

@@ -1,3 +1,7 @@
+## 2026-12-04 — Charitable lot ranking and capital-loss character: no golden moved (PR 581)
+
+**Reason.** Recorded so the next reader does not look for a missing entry. PR 581 changed how in-kind gifts rank lots and accounts (basis per dollar, gain avoided) and how capital gains and losses are netted and carried (short-term and long-term kept apart, IRC 1222), and taxed the net short-term lot gain as ordinary income. Measured with `tools/regen_golden_master.py measure`, `tools/golden_compare.py compare`, the row-snapshot test and the slow phase-equality test: the frozen pin, row snapshot, synthetic cases and phase baselines are all unchanged. No pin, fixture or baseline was re-recorded for it. (`golden_compare` needs scipy installed, as the baselines were recorded with it.)
+
 ## 2026-12-04 — Lot accounting fixes: synthetic goldens re-recorded
 
 <!-- fixture-provenance: synthetic_golden_master_cases.json sha256=6f2e657712da41dac8a57f06044169d34ec44405c923ed60eca6a8325adbfe32 -->
