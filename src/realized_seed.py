@@ -1,14 +1,15 @@
 """What the realized-sales ledger hands the projection for year 1 (plan section 7.3, step 3b.1). Pure, no I/O.
 
 ``build_realized_seed`` nets the plan year with ``realized_tax`` and returns ``None`` (the empty-ledger guard:
-nothing is added anywhere, so output is unchanged) or ``{year, gain_ordinary, gain_ltcg, loss_pool}``:
+nothing is added anywhere, so output is unchanged) or ``{year, gain_ordinary, gain_ltcg, loss_pool, loss_pool_st, loss_pool_lt}``:
 
 * ``gain_ordinary`` - net short-term gain left after netting; the engine adds it to ordinary investment income.
 * ``gain_ltcg`` - net long-term gain left after netting; the engine adds it to the realized-gain line that already
   carries home and rental sale gains (so it reaches AGI, NIIT and IRMAA MAGI and is taxed as LTCG).
 * ``loss_pool`` - the net capital loss (carryforward in plus the year's losses, as one magnitude); it seeds
   ``cap_loss_carryforward``, so the engine's own waterfall offsets simulated gains first, then takes its ordinary
-  offset, then rolls the rest forward. Short/long character is collapsed (documented v1 limit).
+  offset, then rolls the rest forward. ``loss_pool_st``/``loss_pool_lt`` split it by character (IRC 1222); the
+  engine carries both (a seed with only ``loss_pool`` is read as long-term).
 
 A year has either gains or a pool, never both: netting leaves one or the other.
 """
@@ -44,8 +45,16 @@ def build_realized_seed(sales: Iterable[Mapping[str, Any]], adjustments: Mapping
         return None
     n = by_year[year]
     total = n["net_st"] + n["net_lt"]
+    # The pool keeps its character: both buckets losing keeps both; a loss left after cross-netting is the losing
+    # bucket's.
+    if total < 0 and n["net_st"] < 0 and n["net_lt"] < 0:
+        pool_st, pool_lt = -n["net_st"], -n["net_lt"]
+    elif total < 0:
+        pool_st, pool_lt = (-total, 0.0) if n["net_st"] < 0 else (0.0, -total)
+    else:
+        pool_st = pool_lt = 0.0
     return {"year": year, "gain_ordinary": n["gain_to_tax_ordinary"] + 0.0, "gain_ltcg": n["gain_to_tax_ltcg"] + 0.0,
-            "loss_pool": (-total if total < 0 else 0.0) + 0.0}
+            "loss_pool": (-total if total < 0 else 0.0) + 0.0, "loss_pool_st": pool_st + 0.0, "loss_pool_lt": pool_lt + 0.0}
 
 
 def active_realized_seed(year: int, filing: str = "MFJ") -> dict[str, Any] | None:

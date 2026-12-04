@@ -34,7 +34,8 @@ def test_other_years_voided_and_non_taxable_rows_give_no_seed():
 
 def test_gains_split_ordinary_and_long_term_with_no_loss_pool():
     s = seed([sale(1500.0, "short"), sale(800.0, "long")])
-    assert s == {"year": YEAR, "gain_ordinary": 1500.0, "gain_ltcg": 800.0, "loss_pool": 0.0}
+    assert s == {"year": YEAR, "gain_ordinary": 1500.0, "gain_ltcg": 800.0, "loss_pool": 0.0,
+                 "loss_pool_st": 0.0, "loss_pool_lt": 0.0}
 
 
 def test_cross_net_leaves_ordinary_gain_only():
@@ -103,7 +104,8 @@ def test_active_seed_reads_the_active_plans_ledger():
         assert active_realized_seed(YEAR, "MFJ") is None  # empty ledger
         _record(root)  # +500 long-term
         s = active_realized_seed(YEAR, "MFJ")
-        assert s == {"year": YEAR, "gain_ordinary": 0.0, "gain_ltcg": 500.0, "loss_pool": 0.0}
+        assert s == {"year": YEAR, "gain_ordinary": 0.0, "gain_ltcg": 500.0, "loss_pool": 0.0,
+                     "loss_pool_st": 0.0, "loss_pool_lt": 0.0}
 
 
 def test_parse_client_puts_the_seed_in_the_config():
@@ -118,7 +120,8 @@ def test_parse_client_puts_the_seed_in_the_config():
             assert c["realized_seed"] is None
             _record(root, sale_date=f"{c['plan_start']}-06-10", proceeds=1000.0, basis=1400.0)
             c = parse_client(plan_data(), "")
-            assert c["realized_seed"] == {"year": c["plan_start"], "gain_ordinary": 0.0, "gain_ltcg": 0.0, "loss_pool": 400.0}
+            assert c["realized_seed"] == {"year": c["plan_start"], "gain_ordinary": 0.0, "gain_ltcg": 0.0, "loss_pool": 400.0,
+                                      "loss_pool_st": 0.0, "loss_pool_lt": 400.0}
 
 
 def test_use_realized_sales_setting_defaults_on_and_false_drops_the_seed():

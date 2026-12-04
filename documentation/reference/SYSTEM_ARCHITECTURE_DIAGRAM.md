@@ -943,7 +943,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/projection_stages/withdrawal_cascade_gap_assembly.py` | — | — |
 | `src/projection_stages/withdrawal_cascade_hsa_priority_draws.py` | — | — |
 | `src/projection_stages/withdrawal_cascade_hsa_reimbursement_correction.py` | — | — |
-| `src/projection_stages/withdrawal_cascade_investment_tax.py` | `core`, `engine_kernels`, `taxes` | — |
+| `src/projection_stages/withdrawal_cascade_investment_tax.py` | `core`, `engine_kernels`, `realized_tax` | — |
 | `src/projection_stages/withdrawal_cascade_ira_true_up.py` | `engine_kernels`, `owner_draw_policy` | — |
 | `src/projection_stages/withdrawal_cascade_taxable_trust.py` | `engine_kernels`, `owner_draw_policy` | — |
 | `src/projection_stages/working_balance_transfer.py` | `projection_stages.appreciation_divorce_qlac` | — |

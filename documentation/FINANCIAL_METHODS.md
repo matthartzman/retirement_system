@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-12-03
+Last verified: 2026-12-04
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
@@ -963,11 +963,20 @@ Status: describes the code as of 2026-12-03. Design:
   and the terminal deferred-gain estimate all read the grown value.
 - Plan row `Withdrawal Policy,,lot_growth`: `account` (default) or `flat` (lots stay at today's price).
 - Lot selection (HIFO) takes the lots with the most basis per dollar of value first, long-term before
-  short-term. Cost per share is not used: it cannot compare lots of different symbols.
-- A lot sold at a loss in an ordinary withdrawal realizes the loss. Losses join the year's capital-loss pool
-  (with harvested losses and the carryforward): they offset gains, then up to $3,000 of ordinary income, and
-  the rest carries forward. Short-term and long-term are not netted separately. The ordinary-income credit lowers
-  the cash still to be found that year.
+  short-term. Cost per share is not used: it cannot compare lots of different symbols. A gift in kind is the
+  mirror image: it takes the long-term lots with the least basis per dollar of value first (the most gain per
+  dollar gifted), and ranks accounts by the gain the gift would avoid, not by their total embedded gain.
+- A lot sold at a loss in an ordinary withdrawal realizes the loss. Gains and losses keep their holding period
+  and are netted as IRC 1222 requires: short-term losses offset short-term gains first, long-term losses
+  long-term gains first, then the buckets net across. A net loss takes up to $3,000 ($1,500 married filing
+  separately) off ordinary income, short-term first, and the rest carries forward by character
+  (`cap_loss_carryforward_st` / `_lt` in the year state; the row's `cap_loss_carryforward` is their sum). The
+  pool holds the carryforward, harvested losses and realized losses. The ordinary-income credit lowers the cash
+  still to be found that year.
+- The net short-term gain is ordinary income: it is taxed at the federal ordinary rate on top of the year's
+  taxable income (below the long-term gain in the stack) and shows as `st_gain_tax_from_lot_sales`. Before
+  December 2026 a short-term lot gain was taxed at the long-term rate. A balance-fraction estimate (no lot data)
+  is long-term. A realized-sales ledger loss keeps its character when it seeds year 1 (`loss_pool_st` / `_lt`).
 - When an account's money moves at a death (spousal rollover, second-death consolidation) its lots move with it,
   at the same value, with basis and dates unchanged.
 - A harvest's trading cost leaves the account and is a line of the account roll-forward (`_account_trading_costs`;

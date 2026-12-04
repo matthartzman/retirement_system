@@ -17,6 +17,18 @@
 - Lots follow their account's money at a death, at the same value.
 - Harvest trading costs are a column on the Account Reconciliation sheet and in the roll-forward check.
 
+**Follow-up (same month): charitable lots and capital-loss character.**
+
+- A gift of stock in kind now takes the lots with the most gain per dollar first. Before, it ranked by cost per
+  share, which cannot compare a $10 stock with a $100 one, and ranked accounts by their total embedded gain, so a
+  large, lightly appreciated account beat a small, heavily appreciated one.
+- Capital losses and gains keep their holding period. Short-term losses offset short-term gains first,
+  long-term losses long-term gains first, then the two net; the $3,000 ordinary-income offset uses short-term
+  losses first, and the carryforward keeps its character. The net short-term gain is taxed as ordinary income;
+  it was taxed at the long-term rate before.
+- These two changes move no figure on the sample plan or the synthetic test plans. Plans that sell or harvest
+  recently bought lots, or gift appreciated stock from several accounts, can see differences.
+
 **Who sees different numbers.** Plans with holdings lots in a taxable account that hold more than one symbol
 there. On the sample plan, lifetime tax falls $1,858 (0.2%) and ending net worth rises $3,383 (0.1%).
 The reconciliation and death-transition fixes change no sample-plan figure.
