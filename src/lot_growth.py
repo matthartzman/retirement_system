@@ -91,6 +91,27 @@ class LotGrowth:
         if symbol is not None:
             self._buy(account, symbol, year, reinvested, self.price_for(account, symbol, int(year) + 1))
 
+    def move_lots(self, src: str, dst: str, year: int | None) -> None:
+        """Hand ``src``'s lots to ``dst`` when the account's money moves (a death transition).
+
+        Basis and acquisition dates travel with the lot. A lot is worth today's price times its account's index,
+        and the two accounts' indexes differ, so the quantity is rescaled to keep the lot worth what it was.
+        """
+        held = self.lots.get(src) or {}
+        if src == dst or not any(held.values()):
+            return
+        target = self.lots.setdefault(dst, {})
+        moved: dict[int, tuple[str, Any]] = {}
+        for symbol, lots in held.items():
+            into = self.growth_index(dst, symbol, year)
+            scale = self.growth_index(src, symbol, year) / into if into > 0 else 1.0
+            for lot in lots:
+                lot.qty *= scale
+                moved[id(lot)] = (dst, symbol)
+            target.setdefault(symbol, []).extend(lots)
+        held.clear()  # in place: ``lots`` is the same dict the config's ``lots_by_account`` names
+        self._bought = [(*moved.get(id(lot), (account, symbol)), lot) for account, symbol, lot in self._bought]
+
     def _buy_symbol(self, account: str, year: int) -> str | None:
         """The account's largest non-cash holding. Which one does not change any gain: the index is per account."""
         held = {s: sum(lot.qty for lot in lots) * self.price_for(account, s, year)

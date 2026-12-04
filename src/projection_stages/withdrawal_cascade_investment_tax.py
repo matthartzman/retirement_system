@@ -106,6 +106,17 @@ class _InvestmentTaxState:
     ltcg_stack_extra: float = 0.0
 
 
+def _charge_trading_cost(bal: dict[str, float], row: dict[str, Any], account: str, cost: float) -> None:
+    """Take a harvest's trading cost out of ``account`` and into the row's roll-forward ledger.
+
+    The ledger records what actually left (the balance never goes below zero), so opening + flows + growth
+    - trading costs still foots to the ending balance.
+    """
+    before = float(bal.get(account, 0.0) or 0.0)
+    bal[account] = max(0.0, before - cost)
+    _add_account_flow(row.setdefault('_account_trading_costs', {}), account, before - bal[account])
+
+
 def _apply_tax_loss_harvesting(
     c: dict[str, Any],
     bal: dict[str, float],
@@ -145,7 +156,7 @@ def _apply_tax_loss_harvesting(
             _lot.cost_basis = _cand['market_value']
             _lot.purchase_date = f'{year}-01-01'
             _acct = _cand['account']
-            bal[_acct] = max(0.0, float(bal.get(_acct, 0.0) or 0.0) - _cost)
+            _charge_trading_cost(bal, row, _acct, _cost)
     row['tlh_harvested_loss'] = harvested_loss
     row['tlh_transaction_cost'] = tlh_txn_cost
     return harvested_loss, tlh_txn_cost
@@ -199,7 +210,7 @@ def _apply_gain_harvesting(
             _lot.cost_basis = _cand['market_value']
             _lot.purchase_date = f'{year}-01-01'
             _acct = _cand['account']
-            bal[_acct] = max(0.0, float(bal.get(_acct, 0.0) or 0.0) - _cost)
+            _charge_trading_cost(bal, row, _acct, _cost)
     row['gain_harvest_realized'] = gain_harvest_realized
     row['gain_harvest_transaction_cost'] = gain_harvest_txn_cost
     return gain_harvest_realized, gain_harvest_txn_cost
@@ -214,12 +225,16 @@ def _realize_taxable_gain(
 ) -> float:
     """Consumes basis-free dollars first, then computes the taxable gain on
     the remainder via the lot engine (or the flat ``trust_gain_fraction``
-    when lots aren't in use). ``bal_basis_free`` is mutated in place, like
+    when lots aren't in use). Returns ``(gain, loss)``: the gains of the lots
+    sold at a profit and the losses of those sold under water, both
+    non-negative and not netted here: the loss joins the capital-loss pool
+    the cascade already keeps (``available_losses``). ``bal_basis_free`` is mutated in place, like
     ``bal``/``row`` elsewhere in this stage decomposition. Was an inline
     closure (``_realize_taxable_gain``) closing over ``bal_basis_free``,
     ``year``, ``c``; now an ordinary function taking them explicitly.
     """
     gain = 0.0
+    loss = 0.0
     taxable_draw = 0.0
     lot_engine = c.get('lot_engine')
     for _aid, _draw in dict(draws_by_account or {}).items():
@@ -232,7 +247,8 @@ def _realize_taxable_gain(
             # Mutating pass only: a preview (mutate=False) never records a sale.
             recs = lot_engine.gain_on_withdrawal_detail(_aid, acct_taxable_draw, current_year=year, mutate=True)
             if lot_engine._has_lots(_aid):
-                gain += sum(r['gain'] for r in recs)
+                gain += sum(max(0.0, r['gain']) for r in recs)
+                loss += sum(max(0.0, -r['gain']) for r in recs)
                 if emit is not None and c.get('_record_lot_sales'):
                     for r in recs:
                         emit(EvLotSale(year, _aid, r['symbol'], r['purchase_date'], r['amount'], r['basis'],
@@ -241,7 +257,7 @@ def _realize_taxable_gain(
                 gain += acct_taxable_draw * lot_engine.fallback
     if taxable_draw > 0 and not (lot_engine and getattr(lot_engine, 'use_lots', False)):
         gain = taxable_draw * c.get('trust_gain_fraction', 0.50)
-    return gain
+    return gain, loss
 
 
 def _refresh_investment_taxes(
@@ -416,7 +432,9 @@ def apply_investment_tax_cascade(
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
     if trust_wd > 0:
-        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, trust_by_account, emit)
+        _gain, _loss = _realize_taxable_gain(c, bal_basis_free, year, trust_by_account, emit)
+        state.ltcg_gain += _gain
+        state.available_losses += _loss
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 
@@ -442,7 +460,9 @@ def apply_investment_tax_cascade(
         gap = add_res['new_gap']
         if add_wd > 0:
             emit(EvWithdraw(year, 4, 'Taxable', add_wd, 'investment tax fixed-point'))
-        state.ltcg_gain += _realize_taxable_gain(c, bal_basis_free, year, add_by_account, emit)
+        _gain, _loss = _realize_taxable_gain(c, bal_basis_free, year, add_by_account, emit)
+        state.ltcg_gain += _gain
+        state.available_losses += _loss
         inv_tax_delta = _refresh_investment_taxes(c, state, model_niit, year)
         gap += inv_tax_delta
 

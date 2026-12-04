@@ -460,6 +460,7 @@ def account_reconciliation_rows(c, rows):
         conv_out_map = row.get('_account_conversions_out', {}) or {}
         withdrawals_map = row.get('_account_withdrawals', {}) or {}
         growth_map = row.get('_account_growth', {}) or {}
+        costs_map = row.get('_account_trading_costs', {}) or {}
 
         for acct in c.get('all_acct_ids', []):
             meta = registry.get(acct, {})
@@ -471,13 +472,15 @@ def account_reconciliation_rows(c, rows):
             conv_out = float(conv_out_map.get(acct, 0.0) or 0.0)
             withdrawals = float(withdrawals_map.get(acct, 0.0) or 0.0)
             growth = float(growth_map.get(acct, 0.0) or 0.0)
+            trading_costs = float(costs_map.get(acct, 0.0) or 0.0)
             ending = float(row.get(acct, 0.0) or 0.0)
             deposit_source_entries = deposit_sources_map.get(acct, []) or []
             deposit_sources_text = '; '.join(
                 f"{entry.get('source', 'unknown')}: ${float(entry.get('amount', 0.0) or 0.0):,.0f}"
                 for entry in deposit_source_entries
             )
-            calc = opening + deposits + transfers_in - transfers_out + conv_in - conv_out - withdrawals + growth
+            calc = (opening + deposits + transfers_in - transfers_out + conv_in - conv_out - withdrawals + growth
+                    - trading_costs)
             delta = ending - calc
             max_abs_delta = max(max_abs_delta, abs(delta))
 
@@ -490,6 +493,8 @@ def account_reconciliation_rows(c, rows):
                 notes.append('withdrawal')
             if deposits:
                 notes.append('deposit')
+            if trading_costs:
+                notes.append('harvest trading cost')
 
             recs.append({
                 'year': row.get('year'),
@@ -505,6 +510,7 @@ def account_reconciliation_rows(c, rows):
                 'conv_out': conv_out,
                 'withdrawals': withdrawals,
                 'growth': growth,
+                'trading_costs': trading_costs,
                 'ending': ending,
                 'calc_ending': calc,
                 'delta': delta,
@@ -518,25 +524,25 @@ def build_sheet_account_reconciliation(ws, c, rows):
     """Account Reconciliation — foots every account from year to year."""
     ws.sheet_view.showGridLines = False
     ws.freeze_panes = 'A5'
-    section_title(ws, 1, 'Roll Forward by Account and Year', 16)
+    section_title(ws, 1, 'Roll Forward by Account and Year', 17)
     write_cell(ws, 2, 1,
-               'Formula: Opening + Deposits + Transfers In - Transfers Out + Roth Conversion In - Roth Conversion Out - Withdrawals + Growth = Ending. '
+               'Formula: Opening + Deposits + Transfers In - Transfers Out + Roth Conversion In - Roth Conversion Out - Withdrawals + Growth - Harvest Trading Costs = Ending. '
                'This sheet explains movements that do not appear as cash-flow withdrawals, such as Roth conversions and death-year rollovers.',
                bg=LGRAY)
-    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=16)
+    ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=17)
 
     recs, max_abs_delta = account_reconciliation_rows(c, rows)
 
     hdrs = [
         'Year', 'Account', 'Owner', 'Tax', 'Type',
         'Opening', 'Deposits', 'Transfers In', 'Transfers Out',
-        'Roth Conv In', 'Roth Conv Out', 'Withdrawals', 'Growth',
+        'Roth Conv In', 'Roth Conv Out', 'Withdrawals', 'Growth', 'Trading Costs',
         'Calculated Ending', 'Reported Ending', 'Foot Delta', 'Notes',
         'Deposit Sources',
     ]
     r = 4
     for i, h in enumerate(hdrs, 1):
-        bg = NAVY if i <= 5 else (GREEN if i in (6, 14, 15, 16) else DGRAY)
+        bg = NAVY if i <= 5 else (GREEN if i in (6, 15, 16, 17) else DGRAY)
         write_hdr(ws, r, i, h, bg, WHITE, size=9)
     r += 1
 
@@ -547,24 +553,24 @@ def build_sheet_account_reconciliation(ws, c, rows):
         vals = [
             rec['year'], display_account(rec['account'], c), rec['owner'], rec['tax'], rec['type'],
             rec['opening'], rec['deposits'], rec['transfers_in'], rec['transfers_out'],
-            rec['conv_in'], rec['conv_out'], rec['withdrawals'], rec['growth'],
+            rec['conv_in'], rec['conv_out'], rec['withdrawals'], rec['growth'], rec['trading_costs'],
             rec['calc_ending'], rec['ending'], rec['delta'], rec['notes'],
             rec['deposit_sources'],
         ]
         delta = abs(rec['delta'])
         row_bg = bad_fill if delta > 10 else (warn_fill if delta > 1 else None)
         for i, val in enumerate(vals, 1):
-            fmt = FMT_YEAR if i == 1 else (FMT_DOLLAR if 6 <= i <= 16 else None)
-            align = 'right' if 6 <= i <= 16 else ('center' if i in (1, 4) else 'left')
+            fmt = FMT_YEAR if i == 1 else (FMT_DOLLAR if 6 <= i <= 17 else None)
+            align = 'right' if 6 <= i <= 17 else ('center' if i in (1, 4) else 'left')
             write_cell(ws, r, i, val, fmt=fmt, bg=row_bg, align=align)
         r += 1
 
-    ws.auto_filter.ref = f'A4:R{max(4, r-1)}'
+    ws.auto_filter.ref = f'A4:S{max(4, r-1)}'
     widths = {
         'A': 8, 'B': 20, 'C': 14, 'D': 12, 'E': 16,
         'F': 14, 'G': 14, 'H': 14, 'I': 14, 'J': 14, 'K': 14,
-        'L': 14, 'M': 14, 'N': 15, 'O': 15, 'P': 12, 'Q': 28,
-        'R': 40,
+        'L': 14, 'M': 14, 'N': 14, 'O': 15, 'P': 15, 'Q': 12, 'R': 28,
+        'S': 40,
     }
     for col, width in widths.items():
         ws.column_dimensions[col].width = width

@@ -467,7 +467,7 @@ class LotEngine(LotGrowth):
         """
         Compute realized gain for a withdrawal of $amount from account.
         Uses HIFO/LIFO/FIFO lot selection when lot data is available.
-        Returns (gain_amount, lots_consumed). Set mutate=False for preview.
+        Returns (gain_amount, lots_consumed); the gain is net of any lot sold at a loss. Set mutate=False for preview.
         When current_year is supplied, long-term lots are preferred over
         short-term lots for equal selection methods to avoid ordinary-rate gains.
         Thin wrapper over ``gain_on_withdrawal_detail``.
@@ -477,9 +477,14 @@ class LotEngine(LotGrowth):
         recs = self.gain_on_withdrawal_detail(account, amount, current_year=current_year, mutate=mutate)
         return sum(r['gain'] for r in recs), [(r['symbol'], r['amount'], r['gain']) for r in recs]
 
+    @staticmethod
+    def _basis_fraction(lot, price):
+        mv = lot.qty * price
+        return lot.cost_basis / mv if mv > 0 else float('-inf')  # a worthless or unpriced lot sells last
+
     def gain_on_withdrawal_detail(self, account, amount, current_year=None, mutate=True):
         """Same lot selection as ``gain_on_withdrawal``, returning one record per lot touched:
-        ``{symbol, purchase_date, amount, basis, gain, long_term}``. Returns ``[]`` when lots
+        ``{symbol, purchase_date, amount, basis, gain, long_term}``; ``gain`` is negative for a lot sold at a loss. Returns ``[]`` when lots
         are not in use or the account has none (the caller applies the flat-fraction fallback).
         ``mutate=False`` is a side-effect-free preview."""
         if not self._has_lots(account):
@@ -494,8 +499,9 @@ class LotEngine(LotGrowth):
                 all_lots.append((lot, price))
 
         if self.method == 'HIFO':
-            # Prefer long-term lots, then highest basis to minimize tax drag.
-            all_lots.sort(key=lambda x: (not self.is_long_term(x[0], current_year), -x[0].cost_per_share))
+            # Prefer long-term lots, then the most basis per dollar of value (the least gain per dollar sold).
+            # Cost per share is not comparable across symbols: $9 on a $10 stock is more basis than $50 on a $100 one.
+            all_lots.sort(key=lambda x: (not self.is_long_term(x[0], current_year), -self._basis_fraction(x[0], x[1])))
         elif self.method == 'LIFO':
             all_lots.sort(key=lambda x: (not self.is_long_term(x[0], current_year), x[0].purchase_date), reverse=True)
         else:  # FIFO
@@ -510,7 +516,7 @@ class LotEngine(LotGrowth):
             sell_mv = min(remaining, mv)
             sell_fraction = sell_mv / mv if mv > 0 else 0
             sell_basis = lot.cost_basis * sell_fraction
-            gain = max(0, sell_mv - sell_basis)
+            gain = sell_mv - sell_basis  # a loss is realized too: negative
             records.append({
                 'symbol': lot.symbol, 'purchase_date': lot.purchase_date, 'amount': sell_mv,
                 'basis': sell_basis, 'gain': gain, 'long_term': self.is_long_term(lot, current_year),

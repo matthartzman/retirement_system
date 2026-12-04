@@ -653,6 +653,22 @@ def beneficiary_titling_audit(c: Mapping) -> list:
 def apply_death_transition(c: dict, balance: Dict[str, float], year: int,
                            h_alive: bool, w_alive: bool,
                            basis_free: Optional[Dict[str, float]] = None) -> InheritanceResult:
+    """Apply the year's death transition, then move each moved account's tax lots with its money.
+
+    A lot is looked up by account id, so a balance that moves without its lots leaves the survivor's account
+    drawing on the flat gain fraction while the decedent's id keeps lots that no money backs.
+    """
+    result = _death_transition(c, balance, year, h_alive, w_alive, basis_free)
+    engine = c.get('lot_engine')
+    if hasattr(engine, 'move_lots'):
+        for t in result.transfers:
+            engine.move_lots(t.from_acct, t.to_acct, year)
+    return result
+
+
+def _death_transition(c: dict, balance: Dict[str, float], year: int,
+                      h_alive: bool, w_alive: bool,
+                      basis_free: Optional[Dict[str, float]] = None) -> InheritanceResult:
     """Apply spousal rollover or second-death taxable consolidation for one year.
 
     Rules:
