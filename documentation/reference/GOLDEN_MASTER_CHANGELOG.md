@@ -1,3 +1,9 @@
+## 2026-12-04 — Lot accounting fixes: synthetic goldens re-recorded
+
+<!-- fixture-provenance: synthetic_golden_master_cases.json sha256=6f2e657712da41dac8a57f06044169d34ec44405c923ed60eca6a8325adbfe32 -->
+
+**Reason.** Same engine change as the entries below. The ordinary-income credit from a capital-loss offset (up to $3,000 a year at the marginal rate) is now netted out of the year's cash gap, so it reaches the year-end surplus and is reinvested; before, it lowered the reported tax but the draws had already been sized, and the dollars vanished. Only `terminal_liquid_nw` moves, in the two scenarios that carry a loss pool: `realized_ledger_loss_pool` 13,707,680.86 to 13,727,839.87 (+20,159.01) and `tax_loss_harvesting` 14,170,137.55 to 14,225,937.83 (+55,800.28); lifetime tax and every other metric are unchanged except that the `ACCOUNT_RECON` validation failures pinned for `tax_loss_harvesting` (the harvest trading cost missing from the roll-forward, noted in the lot growth entry below) are gone. Hand check: a $3,000 offset at about 22% is about $660 a year (the row snapshot's year-0 surplus rises by exactly 660 in `tax_loss_harvesting`); reinvested at 6% for the remaining years it compounds to about $20k, in line with the +20,159 for the 20,000 pool that is used up over seven years.
+
 ## 2026-12-04 — Lot accounting fixes: row snapshot and phase baselines re-recorded
 
 <!-- fixture-provenance: deterministic_engine_full_row_snapshot_cases.json sha256=fff149e40f855518825f0f94ce3fe8711a1e237b470dedce6d845e36c6b0084e -->
