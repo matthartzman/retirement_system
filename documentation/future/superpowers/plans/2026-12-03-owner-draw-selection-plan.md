@@ -1,6 +1,6 @@
 # Owner Draw Selection Implementation Plan
 
-Status: approved 2026-12-03; Phases 0 to 3 built (draft pull requests), Phases 4 and 5 awaiting a later owner decision (design section 12)
+Status: approved 2026-12-03; Phases 0 to 3 merged to main (PRs #568, #569, #571, #572); Phase 5 will not be built; Phase 4 awaiting a later owner decision (design section 12)
 
 Last verified: 2026-12-03
 
@@ -166,7 +166,9 @@ Skip the destination part if Q2 is no.
 - [ ] **Step 1: Failing tests.** Default converts from member 2 first; `member_1_first` converts from member 1; a forced source is honored over any policy; each conversion lands in the same owner's Roth.
 - [ ] **Steps 2 to 4:** fail, implement, pass with golden tests, commit.
 
-## Phase 5 (awaiting a later owner decision): Page, workbook block, documents
+## Phase 5 (will not be built): Page, workbook block, documents
+
+Declined by the owner on 2026-12-03 (design section 12, item 10). Do not execute the task below; it is kept as the record of what was proposed.
 
 ### Task 5.1: Show and set the choice
 

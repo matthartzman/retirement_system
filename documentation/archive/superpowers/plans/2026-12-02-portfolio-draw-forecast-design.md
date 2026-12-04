@@ -1,6 +1,6 @@
 # Portfolio Draw Forecast — Design
 
-Status: approved (owner answers recorded in §12, 2026-12-02; Phase 0 findings in §5.1. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`)
+Status: implemented (merged to main in PRs #560 to #564 and #570; owner answers in §12, Phase 0 findings in §5.1; optional Phase 8 not built, see BACKLOG.md. Current behavior: `DESIGN.md` §4.20 and `FINANCIAL_METHODS.md` §7)
 
 Last verified: 2026-12-02
 

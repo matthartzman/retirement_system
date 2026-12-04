@@ -1,6 +1,6 @@
 # Owner Draw Selection — Design
 
-Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 built in draft pull requests, measured value in section 7.1; Phases 4 and 5 await a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
+Status: approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged to main in PRs #568, #569, #571 and #572, measured value in section 7.1; Phase 5 will not be built; Phase 4 awaits a later owner decision. Companion plan: `2026-12-03-owner-draw-selection-plan.md`)
 
 Last verified: 2026-12-03
 
@@ -312,6 +312,8 @@ actually gates the feasibility Monte Carlo is confirmed in the plan's first task
 
 ## 10. Output
 
+Not built: Phase 5 was declined (section 12, item 10). The workbook block and page control below are the design as proposed.
+
 - Workbook: a block on the Retirement Strategy sheet: mode, chosen policy per tax type,
   candidates with score, net worth, tax and rejection reason, and which types a user priority
   fixed.
@@ -338,7 +340,7 @@ The owner approved every recommendation.
 7. **Return differences.** Equalize returns within a tax type when scoring.
 8. **Hurdle.** $5,000 present value minimum to leave pro-rata.
 9. **RMD within one member.** Stays proportional.
-10. **Scope.** Build Phases 0 to 3, then decide. Phases 4 (conversion source owner) and 5 (page, workbook block, documents) are **awaiting a later owner decision** and are not built.
+10. **Scope.** Build Phases 0 to 3, then decide. **Phase 5 (page, workbook block, documents) will not be built** (owner decision, 2026-12-03, after Phase 3 was merged), so the output in section 10 does not exist. Phase 4 (conversion source owner) is **awaiting a later owner decision** and is not built.
 11. **Default.** `pro_rata` stays the default.
 
 ### Confirmations made while starting (plan Task 0.1)
