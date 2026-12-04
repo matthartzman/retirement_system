@@ -881,8 +881,9 @@ A build made before that, or with the feature off, has none, and the rules that 
 
 ### 7.4 Owner split
 
-The engine draws pro-rata by balance across spouses within an account type, except RMD dollars, which come
-from the owner who owes them. The forecast follows the engine and does not re-split a draw by owner.
+The engine decides which spouse's account is drawn: pro-rata by balance within an account type, unless an
+account order or an Owner Draw Selection policy changes the split (section 8). RMD dollars come from the owner
+who owes them. The forecast follows the engine and does not re-split a draw by owner.
 
 ### 7.5 What to sell
 

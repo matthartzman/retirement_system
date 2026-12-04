@@ -4,8 +4,9 @@ Pure: plain dicts and lists in and out. No store, clock or file access; ``as_of`
 
 The engine decides the amounts. This module only schedules them: for every year and account the
 scheduled draws add up to the engine's ``_account_withdrawals`` within one cent
-(``assert_matches_engine``). Who owns a draw is not decided here: the engine draws pro-rata by
-balance across spouses within an account type, and RMD dollars come from the owner who owes them.
+(``assert_matches_engine``). Who owns a draw is not decided here: the engine splits each account
+type between spouses (pro-rata by balance unless an account order or Owner Draw Selection changes
+it), and RMD dollars come from the owner who owes them.
 """
 
 from __future__ import annotations
@@ -17,6 +18,17 @@ from .draw_timing import NO_BUDGET_FLAG, monthly_need, schedule_year, simulate_f
 
 SCHEMA = "draw_forecast_v1"
 LIMITATIONS = ["L1", "L2", "L3", "L4", "L5"]
+# The workbook sheet's wording; the page keeps the same text in dashboard_decomp_draw_forecast.js.
+LIMITATION_TEXT = {
+    "L1": "Flat lot prices: lots are valued at today's price in every year while balances grow, so later-year "
+          "lot fractions and gains are approximate.",
+    "L2": "No drift in later years: asset classes are assumed to grow together after the first year.",
+    "L3": "Annual engine: months are a schedule laid over annual results. Monthly returns, sequence risk inside "
+          "a year and tax timing within a year are not modeled.",
+    "L4": "Baseline only: this is not a Monte Carlo band. A bad market year changes the right draws.",
+    "L5": "Not advice: it shows what the plan's own rules imply. Trades are your decision, and wash-sale and tax "
+          "questions belong with a tax advisor.",
+}
 _TAX_ADVANTAGED = ("pretax", "roth", "hsa")
 _TAXABLE = ("taxable", "trust")
 _REASONS = {
@@ -361,8 +373,9 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
     notices = [
         "The engine decides the amounts (cascade priority, bracket and IRMAA caps, the reserve floor and RMDs); "
         "this schedule only places them in months.",
-        "Owner split: the engine draws pro-rata by balance across spouses within an account type, "
-        "except RMD dollars, which come from the owner who owes them.",
+        "Owner split: the engine splits each account type between spouses pro-rata by balance. A number you "
+        "set in the Withdrawal order editor, or Owner Draw Selection, can change that split. RMD dollars come "
+        "from the owner who owes them.",
     ]
     if not have_ytd:
         notices.append("No year-to-date withdrawals are available, so this year shows planned draws only.")
