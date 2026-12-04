@@ -42,6 +42,7 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `future/superpowers/plans/2026-11-04-left-nav-redesign-followups.md` | planned |
 | `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-design.md` | approved (owner answers recorded in §12, 2026-12-02; Phase 0 findings in §5.1. Companion plan: `2026-12-02-portfolio-draw-forecast-plan.md`) |
 | `future/superpowers/plans/2026-12-02-portfolio-draw-forecast-plan.md` | approved (in progress; see Status of phases. Design: `2026-12-02-portfolio-draw-forecast-design.md`, owner decisions in its §12) |
+| `future/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md` | approved 2026-12-03 (owner decision to design and build); built in a pull request awaiting review |
 | `future/superpowers/plans/2026-12-03-owner-draw-selection-design.md` | approved 2026-12-03 (owner decisions in section 12; Phases 0 to 3 merged, measured value in section 7.1; Phase 5 will not be built; Phase 4 awaits a later owner decision. Companion plan: `2026-12-03-owner-draw-selection… |
 | `future/superpowers/plans/2026-12-03-owner-draw-selection-plan.md` | approved 2026-12-03; Phases 0 to 3 merged; Phase 5 will not be built; Phase 4 awaiting a later owner decision (design section 12) |
 
