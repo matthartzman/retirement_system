@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from .. import engine_kernels as _legacy_pe
+from .. import lot_growth as _lot_growth
 from .. import other_asset_tax as _oat
 from . import other_asset_sale_tax as _oas
 from ..engine_kernels import EvGrowth, EvWarning, annuity_cash_income
@@ -111,6 +112,8 @@ def apply_portfolio_growth_and_net_worth(
 
     growth_res = _legacy_pe.apply_end_of_year_growth(c, bal, port_ret, emit, _growth_event, year=year)
     row['_account_growth'] = dict(growth_res.by_account or {})
+    _lot_growth.record_growth(c, year, growth_res, row.get('_account_deposits') or {},
+                              row.get('_account_basis_free_deposits') or {})
     for _msg in growth_res.warnings:
         emit(EvWarning(year, 'GROWTH_WARNING', _msg))
 

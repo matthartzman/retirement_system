@@ -28,6 +28,7 @@ import os
 from typing import Any, Mapping
 
 from . import tax_kernel as _tk
+from .lot_growth import lot_price
 
 
 
@@ -107,10 +108,7 @@ def select_harvest_lots(c: Mapping[str, Any], year: int, *,
     (the engine) can reset its basis/date in place. Pure otherwise — selection
     itself mutates nothing.
     """
-    prices = {}
     le = c.get('lot_engine')
-    if le is not None and getattr(le, 'prices', None):
-        prices = le.prices
     taxable = set(c.get('taxable_ids', []) or [])
     lots_by_account = c.get('lots_by_account', {}) or {}
 
@@ -119,7 +117,7 @@ def select_harvest_lots(c: Mapping[str, Any], year: int, *,
         if acct not in taxable:
             continue
         for sym, lot_list in (syms or {}).items():
-            price = float(prices.get(str(sym).strip().upper(), prices.get(sym, 0.0)) or 0.0)
+            price = lot_price(le, acct, sym, year)
             if price <= 0:
                 continue
             for lot in lot_list:

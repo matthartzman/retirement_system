@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 404 Python files under `src/`, 98 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 405 Python files under `src/`, 98 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (7 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (282 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (283 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -629,7 +629,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/access_core.py` | `common_passwords` | — |
 | `src/account_numbers.py` | — | — |
 | `src/active_plan.py` | `csv_exchange`, `csv_exchange.flat_csv`, `roth_ui_build_guard`, `stores`, `stores.plan_store`, `workspace_context` | — |
-| `src/after_tax.py` | `core` | — |
+| `src/after_tax.py` | `core`, `lot_growth` | — |
 | `src/allocation_policy.py` | — | — |
 | `src/api_contracts.py` | — | — |
 | `src/app_state.py` | `stores` | — |
@@ -664,7 +664,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/cash_year_close.py` | `local_store`, `platform_runtime`, `workspace_context` | — |
 | `src/common_passwords.py` | — | — |
 | `src/config_backend.py` | `active_plan`, `app_state`, `engine_defaults`, `system_config` | — |
-| `src/core.py` | `person_labels`, `tax_law` | — |
+| `src/core.py` | `lot_growth`, `person_labels`, `tax_law` | — |
 | `src/csv_exchange/__init__.py` | `csv_exchange`, `csv_exchange.core`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `csv_exchange.plan_set`, `csv_exchange.text_csv`, `plan_label_rules` | — |
 | `src/csv_exchange/core.py` | `csv_exchange`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `money`, `schema_registry`, `stores.datasets` | — |
 | `src/csv_exchange/flat_csv.py` | — | — |
@@ -695,7 +695,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/feature_entry_counts.py` | — | — |
 | `src/field_help.py` | — | — |
 | `src/funnel_guard.py` | — | — |
-| `src/gain_harvest.py` | `tlh` | — |
+| `src/gain_harvest.py` | `lot_growth`, `tlh` | — |
 | `src/gateway/__init__.py` | — | — |
 | `src/gateway/__main__.py` | `gateway.server` | — |
 | `src/gateway/accounts.py` | `gateway` | — |
@@ -772,6 +772,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/limitation_notices.py` | `planning_engines`, `projection_stages.life_insurance_proceeds`, `stores.ref_getters.tax_law`, `stores.ref_getters.tax_update_dashboard`, `tax_law` | — |
 | `src/local_backup_scheduler.py` | `app_state`, `onedrive_guard`, `plan_db_replace` | — |
 | `src/local_store.py` | `app_state`, `sqlite_util` | — |
+| `src/lot_growth.py` | `core` | — |
 | `src/market_data.py` | `app_state`, `platform_runtime`, `secrets_store`, `security`, `version` | `requests` |
 | `src/module_catalog.py` | — | — |
 | `src/monarch_autoimport_job.py` | `monarch_balances_import` | — |
@@ -893,7 +894,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/tax_kernel.py` | `core` | — |
 | `src/tax_law.py` | `stores.ref_getters.tax_law` | — |
 | `src/taxes.py` | `tax_law` | — |
-| `src/tlh.py` | `stores.ref_getters.security_master` | — |
+| `src/tlh.py` | `lot_growth`, `stores.ref_getters.security_master` | — |
 | `src/transactions.py` | `broker_import`, `sales_confirm`, `sales_ledger`, `wash_adjustments` | — |
 | `src/transactions_view.py` | — | — |
 | `src/us_states.py` | — | — |

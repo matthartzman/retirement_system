@@ -176,7 +176,7 @@ def split_taxable_lots(lot_events: Sequence[Mapping[str, Any]],
     while other lots can cover the draw; if none can, it is used and flagged
     "sell after <date> to keep long-term treatment" (design section 6.3). It can only move a
     lot later within the year, never change an amount. Shares are estimated only for
-    ``first_year`` (today's price); later years carry a fraction of the lot (limitation L1).
+    ``first_year`` (today's price); later years carry a fraction of the sale (limitation L1).
     """
     out: dict[str, list[dict[str, Any]]] = {str(d["id"]): [] for d in scheduled_draws}
     pools: dict[tuple[int, str], list[dict[str, Any]]] = {}

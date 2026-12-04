@@ -1739,6 +1739,10 @@ def parse_harvest_policies_and_lots(data, c, LotEngine, lots_by_account):
     c['gain_harvest_min_gain_pct'] = _n(_v(data, 'Withdrawal Policy', 'Gain Harvesting', 'gain_harvest_min_gain_pct', '0%'), 0.0)
     c['gain_harvest_transaction_cost_bps'] = _n(_v(data, 'Withdrawal Policy', 'Gain Harvesting', 'gain_harvest_transaction_cost_bps', '2'), 2.0)
 
+    # Lot growth index (design 2026-12-03): 'account' values lots at each year's price, 'flat' at today's.
+    _lot_growth = str(_v(data, 'Withdrawal Policy', '', 'lot_growth', 'account') or 'account').strip().lower()
+    c['lot_growth'] = 'flat' if _lot_growth == 'flat' else 'account'
+
     # Instantiate LotEngine with current prices
     lot_method = _v(data, 'Withdrawal Policy', '', 'lot_method', 'HIFO') or 'HIFO'
     c['lot_engine'] = LotEngine(

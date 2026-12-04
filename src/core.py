@@ -289,6 +289,9 @@ def deposit(bal: MutableMapping[str, float], acct_id: str | None, amount: float)
 
 # ── Lot-level basis engine ───────────────────────────────────────────────────
 
+from .lot_growth import LotGrowth
+
+
 class TaxLot:
     """A single tax lot with purchase price and quantity."""
     __slots__ = ('symbol', 'qty', 'cost_basis', 'purchase_date')
@@ -311,8 +314,10 @@ class TaxLot:
         return max(0, mv - self.cost_basis) / mv if mv > 0 else 0
 
 
-class LotEngine:
+class LotEngine(LotGrowth):
     """HIFO/LIFO/FIFO lot selection for capital gains on withdrawals.
+
+    A lot is valued at today's price grown by its account's index for the year (``LotGrowth``).
 
     Falls back to flat trust_gain_fraction when < 10% of positions have lot data,
     printing a warning.
@@ -331,6 +336,7 @@ class LotEngine:
         self.method = method
         self.fallback = fallback_gain_fraction
         self.warnings = []
+        self.begin_run()
 
         # Check coverage: what fraction of market value has lot data?
         total_mv = 0
@@ -388,7 +394,7 @@ class LotEngine:
         """
         out = []
         for sym, lot_list in (self.lots.get(account, {}) or {}).items():
-            price = self.prices.get(sym, 0)
+            price = self.price_for(account, sym, current_year)
             for lot in lot_list:
                 if not self.is_long_term(lot, current_year):
                     continue
@@ -483,7 +489,7 @@ class LotEngine:
         # Flatten all lots for this account, sorted by method
         all_lots = []
         for sym, lot_list in acct_lots.items():
-            price = self.prices.get(sym, 0)
+            price = self.price_for(account, sym, current_year)
             for lot in lot_list:
                 all_lots.append((lot, price))
 

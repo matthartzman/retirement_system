@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Dict, Tuple
 
+from .lot_growth import lot_price
+
 from .core import (
     ltcg_tax_on_gain, niit_tax, state_income_tax, illinois_estate_tax, state_estate_tax,
     indexed_federal_estate_exemption, resolved_state_estate_exemption, state_for_year,
@@ -477,13 +479,13 @@ def estimate_terminal_hsa_deferred_tax(c: Mapping[str, Any],
     }
 
 
-def _lot_mv_basis_for_account(c: Mapping[str, Any], account_id: str) -> Tuple[float, float]:
-    """Return remaining lot market value and basis for an account.
+def _lot_mv_basis_for_account(c: Mapping[str, Any], account_id: str, year: int = 0) -> Tuple[float, float]:
+    """Return remaining lot market value (at ``year``'s grown price; 0 = today) and basis for an account.
 
     The projection's LotEngine mutates quantities and basis when taxable lots are
-    sold.  Because account balances receive annual growth at the account level,
-    terminal balances may not equal current-price lot market value.  We therefore
-    use the residual lot basis ratio and apply that ratio to terminal balances.
+    sold.  Cash sub-balances and basis-free dollars are not lots, so terminal
+    balances may not equal lot market value.  We therefore use the residual lot
+    basis ratio and apply that ratio to terminal balances.
     """
     lot_engine = c.get("lot_engine")
     if not lot_engine or not getattr(lot_engine, "lots", None):
@@ -497,8 +499,8 @@ def _lot_mv_basis_for_account(c: Mapping[str, Any], account_id: str) -> Tuple[fl
         for lot in list(lots or []):
             qty = max(0.0, _f(getattr(lot, "qty", 0.0), 0.0))
             lot_basis = max(0.0, _f(getattr(lot, "cost_basis", 0.0), 0.0))
-            price = _f(prices.get(sym_u, prices.get(sym, 0.0)), 0.0)
-            if price <= 0 and qty > 0:
+            price = lot_price(lot_engine, account_id, sym, year or None)
+            if price <= 0 and qty > 0 and not prices.get(sym_u, prices.get(sym)):
                 price = lot_basis / qty if lot_basis > 0 else 0.0
             mv += qty * max(0.0, price)
             basis += lot_basis
@@ -608,15 +610,16 @@ def estimate_terminal_taxable_deferred_cap_gain_tax(c: Mapping[str, Any], termin
     lot_covered_balance = 0.0
     fallback_balance = 0.0
 
+    # The terminal balance is end of year: value the lots at the price after that year's growth.
+    end_year = int(_f(terminal.get("year", c.get("plan_end", c.get("plan_start", 0))), 0))
     for aid in taxable_ids:
         bal = _terminal_account_balance(terminal, aid)
         if bal <= 0:
             continue
-        lot_mv, lot_basis = _lot_mv_basis_for_account(c, aid)
+        lot_mv, lot_basis = _lot_mv_basis_for_account(c, aid, end_year + 1 if end_year else 0)
         if lot_mv > 0:
-            # Apply the residual basis ratio to terminal balance.  This makes the
-            # estimate compatible with account-level growth that is not reflected
-            # as updated lot prices.
+            # Apply the residual basis ratio to terminal balance: the balance also
+            # holds cash and basis-free dollars that are not lots.
             basis_ratio = lot_basis / lot_mv if lot_mv > 0 else 0.0
             basis_est = max(0.0, bal * basis_ratio)
             taxable_basis += basis_est
