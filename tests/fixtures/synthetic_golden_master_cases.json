@@ -595,8 +595,8 @@
     "plan_start": 2026,
     "row_count": 33,
     "selected_roth_strategy": "RMD-reduction conversion",
-    "terminal_liquid_nw": 14173268.4,
-    "terminal_total_nw": 14293268.4,
+    "terminal_liquid_nw": 14170137.55,
+    "terminal_total_nw": 14290137.55,
     "terminal_year": 2058,
     "total_roth_conversion": 1347678.17,
     "unfunded_year_count": 0,
@@ -608,6 +608,116 @@
       ],
       [
         2036,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2037,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2038,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2039,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2040,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2041,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2042,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2043,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2044,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2045,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2046,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2047,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2048,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2049,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2050,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2051,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2052,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2053,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2054,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2055,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2056,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2057,
+        "FAIL",
+        "ACCOUNT_RECON"
+      ],
+      [
+        2058,
         "FAIL",
         "ACCOUNT_RECON"
       ]

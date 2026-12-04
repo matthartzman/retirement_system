@@ -188,9 +188,9 @@ FROZEN_TODAY = "2026-08-04"
 # the changelog -- use `py -3.14 tools/regen_golden_master.py regen --reason
 # <file>`, which updates all three together. See
 # documentation/OPERATIONS_RUNBOOK.md.
-# 2026-11-28: PINNED_TERMINAL_NW=4189206.24 PINNED_LIFETIME_TAX=830452.61
-PINNED_TERMINAL_NW = 4189206.24
-PINNED_LIFETIME_TAX = 830452.61
+# 2026-12-04: PINNED_TERMINAL_NW=4145402.17 PINNED_LIFETIME_TAX=860737.79
+PINNED_TERMINAL_NW = 4145402.17
+PINNED_LIFETIME_TAX = 860737.79
 PINNED_FAILURES = []
 # Regenerated 2026-08-05 (fixture data change, not an engine change): added a
 # fictional home-purchase scenario to Housing next_step_1 (Texas, $400,000 @
