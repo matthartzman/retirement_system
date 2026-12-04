@@ -962,8 +962,17 @@ Status: describes the code as of 2026-12-03. Design:
 - Withdrawal gains, tax-loss and gain harvesting, in-kind charitable gifts, the `low_gain_first` draw policy
   and the terminal deferred-gain estimate all read the grown value.
 - Plan row `Withdrawal Policy,,lot_growth`: `account` (default) or `flat` (lots stay at today's price).
-- Not modeled: different appreciation by holding or asset class inside one account; a loss on an ordinary
-  withdrawal (gain is floored at zero). The vectorized Monte Carlo takes the effect from the deterministic
+- Lot selection (HIFO) takes the lots with the most basis per dollar of value first, long-term before
+  short-term. Cost per share is not used: it cannot compare lots of different symbols.
+- A lot sold at a loss in an ordinary withdrawal realizes the loss. Losses join the year's capital-loss pool
+  (with harvested losses and the carryforward): they offset gains, then up to $3,000 of ordinary income, and
+  the rest carries forward. Short-term and long-term are not netted separately. The ordinary-income credit lowers
+  the cash still to be found that year.
+- When an account's money moves at a death (spousal rollover, second-death consolidation) its lots move with it,
+  at the same value, with basis and dates unchanged.
+- A harvest's trading cost leaves the account and is a line of the account roll-forward (`_account_trading_costs`;
+  the Account Reconciliation sheet's "Trading Costs" column).
+- Not modeled: different appreciation by holding or asset class inside one account. The vectorized Monte Carlo takes the effect from the deterministic
   rows; scalar paths use their own returns.
 - Size of the effect on the frozen sample plan: lifetime tax +$30,285 (+3.6%), ending net worth -$43,804
   (-1.0%).

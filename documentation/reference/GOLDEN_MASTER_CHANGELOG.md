@@ -1,3 +1,9 @@
+## 2026-12-04 — Lot accounting fixes: row snapshot and phase baselines re-recorded
+
+<!-- fixture-provenance: deterministic_engine_full_row_snapshot_cases.json sha256=fff149e40f855518825f0f94ce3fe8711a1e237b470dedce6d845e36c6b0084e -->
+
+**Reason.** Same engine change as the pin entry above. Every scenario's rows gain the `_account_trading_costs` ledger (an empty dict unless a harvest paid a cost); only `tax_loss_harvesting` moves in value. Hand check, year 0: surplus rises 39,150 to 39,810 (+660), which is the $3,000 ordinary-income capital-loss offset at 22% now netted out of the cash gap (the credit lowered tax after the draws were sized and was left out of the surplus); Joint_Trust growth rises 56,302.15 to 56,341.75 (+39.60), which is 6% of that 660. The synthetic golden aggregates are unchanged. The phase baselines (`golden_compare.py record --reason ...`) carry the same movement plus the new Account Reconciliation "Trading Costs" column.
+
 ## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
 
 <!-- pin-provenance: terminal_nw=4148785.65 lifetime_tax=858879.71 -->
