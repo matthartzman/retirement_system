@@ -16,6 +16,15 @@
 
 Lot accounting fixes (stacked on the lot growth index). Highest-cost-first lot selection now ranks lots by basis per dollar of value instead of cost per share, which is not comparable across symbols; a withdrawal from an underwater lot now realizes its loss into the capital-loss pool; the ordinary-income loss credit now lowers the cash gap; harvest trading costs enter the account roll-forward and lots follow their money at a death transition (these two do not move the pin). Attribution on the frozen plan: restoring the cost-per-share order alone reproduces the old pin to the cent (4,145,402.17 / 860,737.79); loss realization alone is worth +108.41 net worth and -53.02 tax. Hand check: the 2026 Member_1_Trust sale sells IXUS (basis share 7692.89/7747.62 = 0.99294) before ITOT (0.9865), gain 54.72 against about 104.6 under the old order. Old -> new: terminal_nw 4,145,402.17 -> 4,148,785.65, lifetime_tax 860,737.79 -> 858,879.71.
 
+## 2026-12-04 — Phase baselines re-recorded: lot growth merged with the Draw Forecast sheet
+
+**Reason.** Merging the lot growth index (PR 579) with the Draw Forecast sheet (PR 578) moves only sheet
+"1H. Draw Forecast" in `demo.json` and `sample_frozen.json` (`golden_compare.py record --reason ...`): engine rows,
+KPIs, summary keys, year-to-date spending and every other sheet equal the lot growth baseline, and no frozen pin
+moved. On the sheet, draws use grown lot values and modeled purchase lots, and the L1 limitation is reworded. Hand
+check on the frozen sample plan: the 2027-03 draw from Sue's Trust, 22,795.10, is the 4,478 and 18,317 lot slices
+it lists (before the merge, 22,759.52 from one lot).
+
 ## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
 
 <!-- pin-provenance: terminal_nw=4145402.17 lifetime_tax=860737.79 -->
@@ -40,6 +49,15 @@ tax and realized `ltcg_gain` are unchanged. The added `ACCOUNT_RECON` validation
 harvest trading cost is not in the account roll-forward), now showing in every harvest year.
 
 **Phase baselines.** `golden_compare.py record --reason ...` for the same change.
+
+## 2026-12-03 — Phase baselines re-recorded: Draw Forecast sheet added
+
+**Reason.** Draw Forecast Phase 8 adds workbook sheet "1H. Draw Forecast" and puts it on the required sheet list
+(`tests/fixtures/workbook_snapshot_expectations.json`), so `demo.json` and `sample_frozen.json` gain that one sheet
+(`golden_compare.py record --reason ...`). `golden_compare.py compare` before recording reported only the new key: no
+engine row, KPI, other sheet or frozen pin moved. Hand check: a build of the frozen sample plan writes by-year account
+amounts for 2027 to 2029 equal to the `_account_withdrawals` of the run that build saved (2027: 401(k) 2,370.74,
+Member 1 IRA 123,782.67, Member 1 trust 45,550.20, Member 2 IRA 19,036.87, Member 2 trust 62,719.52).
 
 ## 2026-12-03 — Phase baselines re-recorded: one more glossary term
 

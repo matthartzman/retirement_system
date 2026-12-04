@@ -37,6 +37,7 @@ class ProjectionArtifacts:
     rows: Sequence[Mapping[str, Any]]
     mc_data: Dict[str, Any]
     validation: Dict[str, Any]
+    result_id: str | None = None   # the saved result snapshot of this run; None when saving failed
 
     @property
     def config_contract_warnings(self) -> list:
@@ -348,11 +349,12 @@ def run_projection_artifacts(c: Mapping[str, Any], run_mc: bool = True, enforce_
     except Exception as exc:
         _LOG.exception('ReportSpec contract build failed')
         cfg.setdefault('config_contract_warnings', []).append(f'ReportSpec contract build failed: {exc}')
+    result_id = None
     try:
         from .local_store import save_result_snapshot
         from .workspace_context import active_plan_id
-        save_result_snapshot(cfg.get('plan_result', {}), list(cfg.get('projection_event_log', [])) + lot_sales,
+        result_id = save_result_snapshot(cfg.get('plan_result', {}), list(cfg.get('projection_event_log', [])) + lot_sales,
                              plan_snapshot_id=active_plan_id())
     except Exception:
         _LOG.warning('save_result_snapshot failed', exc_info=True)
-    return ProjectionArtifacts(cfg, rows, mc_data, validation)
+    return ProjectionArtifacts(cfg, rows, mc_data, validation, result_id)

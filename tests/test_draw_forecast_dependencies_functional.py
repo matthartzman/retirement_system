@@ -1,8 +1,8 @@
 """Portfolio Draw Forecast: feature switch and dependency enforcement (design section 13).
 
 ``draw_forecast`` has a hard dependency on ``reserve_requirements`` (the cash floor that
-triggers a draw) and soft dependencies on ``account_import`` and ``qcd_giving``. Neither
-``draw_forecast`` nor ``reserve_requirements`` owns a workbook sheet, so these tests also guard
+triggers a draw) and soft dependencies on ``account_import`` and ``qcd_giving``.
+``draw_forecast`` owns sheet 41; ``reserve_requirements`` owns no sheet, so these tests also guard
 the resolver rule that sheetless modules take part in prerequisite auto-selection.
 """
 import pytest
@@ -34,7 +34,7 @@ def test_catalog_entry_shape():
     assert m.dashboard_step == "draw_forecast"
     assert m.requires_outputs == (HARD,)
     assert not m.engine_participation
-    assert not m.sheet
+    assert m.sheet == "41. Draw Forecast"
     assert {dep for dep, _ in m.degrades_without} == set(SOFT)
 
 

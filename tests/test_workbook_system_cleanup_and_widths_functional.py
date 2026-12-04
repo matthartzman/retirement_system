@@ -20,7 +20,7 @@ def test_system_section_uses_clean_sheet_sequence_without_feature_toggle(built_w
     # test_workbook_numbered_section_tabs_functional.py for the full
     # per-sheet rationale.
     expected = [
-        '1. Reports','1A. Executive Summary','1B. Net Worth','1C. Cash Flow','1D. Balance Sheet','1E. Lifetime Taxes','1F. Charts','1G. Spending Summary',
+        '1. Reports','1A. Executive Summary','1B. Net Worth','1C. Cash Flow','1D. Balance Sheet','1E. Lifetime Taxes','1F. Charts','1G. Spending Summary','1H. Draw Forecast',
         '2. Optimizers','2A. Social Security','2B. Housing Comparison','2C. Withdrawal Sequencing','2D. Asset Location',
         '2E. Roth Conversion','2F. HSA Drawdown','2G. Charitable Giving','2H. Tax-Loss Harvesting','2I. Gain Harvesting',
         '2J. Estate & Legacy Planning','2K. Asset Allocation',
