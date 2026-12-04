@@ -1,5 +1,17 @@
 ## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
 
+<!-- pin-provenance: terminal_nw=4148785.65 lifetime_tax=858879.71 -->
+
+**Old pins.** terminal_nw=4,145,402.17, lifetime_tax=860,737.79
+
+**New pins.** terminal_nw=4,148,785.65, lifetime_tax=858,879.71
+
+**Reason.**
+
+Lot accounting fixes (stacked on the lot growth index). Highest-cost-first lot selection now ranks lots by basis per dollar of value instead of cost per share, which is not comparable across symbols; a withdrawal from an underwater lot now realizes its loss into the capital-loss pool; the ordinary-income loss credit now lowers the cash gap; harvest trading costs enter the account roll-forward and lots follow their money at a death transition (these two do not move the pin). Attribution on the frozen plan: restoring the cost-per-share order alone reproduces the old pin to the cent (4,145,402.17 / 860,737.79); loss realization alone is worth +108.41 net worth and -53.02 tax. Hand check: the 2026 Member_1_Trust sale sells IXUS (basis share 7692.89/7747.62 = 0.99294) before ITOT (0.9865), gain 54.72 against about 104.6 under the old order. Old -> new: terminal_nw 4,145,402.17 -> 4,148,785.65, lifetime_tax 860,737.79 -> 858,879.71.
+
+## 2026-12-04 — Golden-master pin regenerated via `tools/regen_golden_master.py regen`
+
 <!-- pin-provenance: terminal_nw=4145402.17 lifetime_tax=860737.79 -->
 
 **Old pins.** terminal_nw=4,189,206.24, lifetime_tax=830,452.61
