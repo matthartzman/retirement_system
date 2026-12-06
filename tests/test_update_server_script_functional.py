@@ -36,7 +36,7 @@ def test_the_script_runs_the_repos_upgrade_in_the_same_window_and_then_checks():
 
 def test_the_script_uses_the_same_install_locations_as_the_upgrade_script():
     s, u = _text(SCRIPT), _text(UPGRADE)
-    for literal in ('C:\\RetirementPlanner\\app', 'C:\\RetirementPlanner\\state'):
+    for literal in ('C:\\Projects\\Retirement Planning\\Server\\app', 'C:\\Projects\\Retirement Planning\\Server\\state'):
         assert literal in s and literal in u
     assert "-Elevated" in u  # the switch this script passes exists on the upgrade script
 
