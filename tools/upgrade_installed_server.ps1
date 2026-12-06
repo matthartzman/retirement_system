@@ -11,7 +11,7 @@ if (-not $admin) {
     return
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$app = "C:\RetirementPlanner\app"; $state = "C:\RetirementPlanner\state"; $data = "C:\RetirementPlanner\data"
+$app = "C:\Projects\Retirement Planning\Server\app"; $state = "C:\Projects\Retirement Planning\Server\state"; $data = "C:\Projects\Retirement Planning\Server\data"
 $bk = "C:\ProgramData\RetirementPlannerGateway\backups"
 $PY = "$app\runtime\Scripts\python.exe"
 $changed = $false  # true once the install folder has been touched: from then on, a stop means rollback, not restart

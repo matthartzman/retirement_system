@@ -1,6 +1,6 @@
 # Copies a clean `git archive` export of a git ref (default: main) over the installed app folder.
 # Run from an ELEVATED PowerShell, with the owner's approval:
-#   powershell -ExecutionPolicy Bypass -File "<checkout>\tools\export_main_to_install.ps1" [-Ref main] [-InstallDir C:\RetirementPlanner\app] [-DryRun] [-Force]
+#   powershell -ExecutionPolicy Bypass -File "<checkout>\tools\export_main_to_install.ps1" [-Ref main] [-InstallDir C:\Projects\Retirement Planning\Server\app] [-DryRun] [-Force]
 # What it does: exports the ref (tracked files only, no .git, no local data) to a temp folder, then robocopy /E
 # onto InstallDir, never deleting anything and leaving runtime, data, input and the folder's ACLs alone.
 # What it does not do: update the runtime (pip install -r requirements.txt -r requirements-gateway.txt), run the
@@ -9,7 +9,7 @@
 # Refuses while the gateway service runs, unless -Force.
 param(
     [string]$Ref = "main",
-    [string]$InstallDir = "C:\RetirementPlanner\app",
+    [string]$InstallDir = "C:\Projects\Retirement Planning\Server\app",
     [string]$ServiceName = "RetirementGateway",
     [switch]$DryRun,
     [switch]$Force

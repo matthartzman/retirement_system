@@ -3,7 +3,7 @@
 # condition 6. Run from an ELEVATED PowerShell, with the owner's approval; nothing needs a repository checkout:
 #   powershell -ExecutionPolicy Bypass -File "<this checkout>\tools\run_isolation_on_installed_build.ps1"
 #   (the installed copy has this script only after it is re-exported from a main that contains it)
-#   options: -InstallDir C:\RetirementPlanner\app  -Filter "attacks"  -KeepVenv
+#   options: -InstallDir C:\Projects\Retirement Planning\Server\app  -Filter "attacks"  -KeepVenv
 # Output: C:\Windows\Temp\rpw_isolation_installed.txt (pytest) and ...\rpw_isolation_setup.txt (venv setup),
 # the pytest log's tail is printed at the end.
 #
@@ -15,9 +15,9 @@
 # cache is written into the installed folder (checked at the end).
 #
 # Machine-changing: creates and removes throwaway rpwtest_ accounts, their profiles and C:\rpwtest_* folders.
-# It never touches C:\RetirementPlanner\data or \state (the tests refuse those paths).
+# It never touches C:\Projects\Retirement Planning\Server\data or \state (the tests refuse those paths).
 param(
-    [string]$InstallDir = "C:\RetirementPlanner\app",
+    [string]$InstallDir = "C:\Projects\Retirement Planning\Server\app",
     [string]$Filter = "",
     [switch]$KeepVenv
 )
