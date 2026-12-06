@@ -435,6 +435,26 @@ def test_rename_only_rerun_is_a_no_op_when_the_folder_already_has_the_new_name(m
     assert 'already named' in capsys.readouterr().out
 
 
+def test_rename_is_a_no_op_for_a_checkout_named_retirement_planner(monkeypatch, tmp_path, capsys):
+    """The dev checkout is 'Retirement Planner', not 'Version N': the bump still runs,
+    but the folder is left alone and the rename helper (which re-points scheduled
+    tasks) is never launched."""
+    root = tmp_path / 'Retirement Planner'
+    root.mkdir()
+    monkeypatch.setattr(bv, 'ROOT', root)
+    monkeypatch.setattr(bv, 'bump', lambda v: '10')
+    monkeypatch.setattr(bv, 'preflight_folder_rename', lambda r, n: pytest.fail('preflight must not run'))
+
+    def _must_not_be_reached(r, n):
+        raise AssertionError('folder must not be renamed')
+
+    monkeypatch.setattr(bv, 'rename_folder_out_of_process', _must_not_be_reached)
+    assert bv.main(['11', '--rename-folder', '--apply']) == 0
+    assert root.exists() and not (tmp_path / 'Version 11').exists()
+    out = capsys.readouterr().out
+    assert "'Retirement Planner'" in out and 'not re-pointed' in out
+
+
 def test_folder_work_without_a_version_change_fails_with_a_clear_message(monkeypatch, capsys):
     monkeypatch.setattr(bv, 'bump', lambda v: None)  # already at target version
     with pytest.raises(SystemExit):

@@ -8,8 +8,8 @@
 param([switch]$Elevated)
 $ErrorActionPreference = "Continue"       # native commands: judge by exit code, not by stderr text
 $repo  = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$app   = "C:\RetirementPlanner\app"
-$state = "C:\RetirementPlanner\state"
+$app   = "C:\Projects\Retirement Planning\Server\app"
+$state = "C:\Projects\Retirement Planning\Server\state"
 $key   = "C:\ProgramData\RetirementPlannerGateway\keys\backup.key"
 $PY    = "$app\runtime\Scripts\python.exe"
 

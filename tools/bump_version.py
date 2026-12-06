@@ -826,6 +826,10 @@ RENAME_RETRY_SECONDS = 2
 
 REPOINT_SCRIPT = Path('tools') / 'launchers' / 'repoint_scheduled_tasks.ps1'
 
+# Only a folder named like this is renamed by --rename-folder. Any other checkout
+# name (e.g. 'Retirement Planner') is left alone.
+WORKSPACE_FOLDER_PATTERN = re.compile(r'Version \d+')
+
 
 def scheduled_jobs_dry_run(root: Path, new_path: Path) -> str:
     """What the rename helper will re-point afterwards: repoint_scheduled_tasks.ps1's dry run."""
@@ -934,6 +938,12 @@ def main(argv: list[str]) -> int:
         new_path = ROOT.parent / new_name
         if ROOT.name == new_name:
             print(f'\nThe workspace folder is already named {new_name!r}. Nothing to rename.')
+            return 0
+        if not WORKSPACE_FOLDER_PATTERN.fullmatch(ROOT.name):
+            # Checkout has another name (e.g. 'Retirement Planner'): leave it alone and
+            # do not launch the helper, so scheduled tasks are not re-pointed.
+            print(f'\nThe workspace folder is {ROOT.name!r}, not "Version <number>". '
+                  'Nothing to rename; scheduled tasks were not re-pointed.')
             return 0
         print(f'\nPreflight for renaming {ROOT} -> {new_path}')
         blockers = preflight_folder_rename(ROOT, new_path)

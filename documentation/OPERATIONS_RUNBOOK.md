@@ -301,44 +301,44 @@ All commands run in an **elevated PowerShell** on the server, from the install f
 
 | What | Path | Who may read it |
 |---|---|---|
-| Code (read-only for everyone but admins) | `C:\RetirementPlanner\app` | admins write; workers read and execute |
-| Runtime Python (a venv inside the code folder) | `C:\RetirementPlanner\app\runtime` | same |
-| Gateway state: `gateway.db`, logs | `C:\RetirementPlanner\state` | gateway (SYSTEM) and admins only |
-| User workspaces | `C:\RetirementPlanner\data\users\<id>` | that user's worker account, SYSTEM, admins |
+| Code (read-only for everyone but admins) | `C:\Projects\Retirement Planning\Server\app` | admins write; workers read and execute |
+| Runtime Python (a venv inside the code folder) | `C:\Projects\Retirement Planning\Server\app\runtime` | same |
+| Gateway state: `gateway.db`, logs | `C:\Projects\Retirement Planning\Server\state` | gateway (SYSTEM) and admins only |
+| User workspaces | `C:\Projects\Retirement Planning\Server\data\users\<id>` | that user's worker account, SYSTEM, admins |
 | Encrypted backups | `C:\ProgramData\RetirementPlannerGateway\backups` | SYSTEM and admins only |
 | Backup key | `C:\ProgramData\RetirementPlannerGateway\keys\backup.key` | SYSTEM and admins only |
 
 Rules the tools enforce: the backup folder is never inside OneDrive or another synced folder, a user profile, the
-data folder or the install folder; the key is never inside the backup folder; `C:\RetirementPlanning\Version 15`
+data folder or the install folder; the key is never inside the backup folder; `C:\Projects\Retirement Planning\Retirement Planner`
 (the owner's working copy, real data) is never changed by any command here.
 
 ### 1. Install order
 
 1. **Runtime and code.** Install Python 3.12 or later *for all users* (so its files are readable by worker accounts,
    not under anyone's profile); this server's runtime uses Python 3.13 from `C:\Program Files\Python313`. Copy the
-   release into `C:\RetirementPlanner\app` (a copy without `.git`: the ACL tool refuses to change permissions inside a
+   release into `C:\Projects\Retirement Planning\Server\app` (a copy without `.git`: the ACL tool refuses to change permissions inside a
    git working copy), then build the runtime from that install's **full path**. Do not use `py -3.x`: the launcher can
    pick a Python installed for your account only (under `C:\Users\...\AppData`). Worker accounts cannot run that one,
    and every worker would then fail to start.
    ```powershell
-   & "C:\Program Files\Python313\python.exe" -m venv C:\RetirementPlanner\app\runtime
-   Get-Content C:\RetirementPlanner\app\runtime\pyvenv.cfg   # "home" must not be under C:\Users
-   $PY = "C:\RetirementPlanner\app\runtime\Scripts\python.exe"
-   & $PY -m pip install -r C:\RetirementPlanner\app\requirements.txt -r C:\RetirementPlanner\app\requirements-gateway.txt
-   Set-Location C:\RetirementPlanner\app
+   & "C:\Program Files\Python313\python.exe" -m venv C:\Projects\Retirement Planning\Server\app\runtime
+   Get-Content C:\Projects\Retirement Planning\Server\app\runtime\pyvenv.cfg   # "home" must not be under C:\Users
+   $PY = "C:\Projects\Retirement Planning\Server\app\runtime\Scripts\python.exe"
+   & $PY -m pip install -r C:\Projects\Retirement Planning\Server\app\requirements.txt -r C:\Projects\Retirement Planning\Server\app\requirements-gateway.txt
+   Set-Location C:\Projects\Retirement Planning\Server\app
    ```
 2. **Folders.**
    ```powershell
-   New-Item -ItemType Directory -Force C:\RetirementPlanner\state, C:\RetirementPlanner\data | Out-Null
+   New-Item -ItemType Directory -Force C:\Projects\Retirement Planning\Server\state, C:\Projects\Retirement Planning\Server\data | Out-Null
    ```
 3. **Permissions (`acl setup`, then `acl check --forbid`).** The service runs as LocalSystem, so the gateway SID is
    SYSTEM (`S-1-5-18`); say so explicitly (the default would be your own account).
    ```powershell
-   & $PY -m src.gateway.acl setup --data-root C:\RetirementPlanner\data --gateway-db C:\RetirementPlanner\state\gateway.db `
-       --install-dir C:\RetirementPlanner\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18
-   & $PY -m src.gateway.acl check --data-root C:\RetirementPlanner\data --gateway-db C:\RetirementPlanner\state\gateway.db `
-       --install-dir C:\RetirementPlanner\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18 `
-       --forbid "C:\RetirementPlanning\Version 15"
+   & $PY -m src.gateway.acl setup --data-root C:\Projects\Retirement Planning\Server\data --gateway-db C:\Projects\Retirement Planning\Server\state\gateway.db `
+       --install-dir C:\Projects\Retirement Planning\Server\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18
+   & $PY -m src.gateway.acl check --data-root C:\Projects\Retirement Planning\Server\data --gateway-db C:\Projects\Retirement Planning\Server\state\gateway.db `
+       --install-dir C:\Projects\Retirement Planning\Server\app --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --gateway-sid S-1-5-18 `
+       --forbid "C:\Projects\Retirement Planning\Retirement Planner"
    ```
    `acl setup` refuses, before it changes anything, when a user's folder already has files unless every worker is stopped (SEC-03: the reset follows whatever a running worker could plant meanwhile). On a first install there is nothing to reset; on a re-run, stop the service first (`python -m src.gateway.service stop`) and add `--workers-stopped`; `tools/upgrade_installed_server.ps1` does both.
    `--forbid` only *checks*; if it fails for the owner's working copy, fix that by hand (this runbook never changes it).
@@ -350,7 +350,7 @@ data folder or the install folder; the key is never inside the backup folder; `C
 4. **Backup key** (once; never overwritten; creates and locks the `keys` folder when it does not exist):
    ```powershell
    & $PY -m src.gateway.ops backup-key create --key-file C:\ProgramData\RetirementPlannerGateway\keys\backup.key `
-       --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --data-root C:\RetirementPlanner\data
+       --backup-dir C:\ProgramData\RetirementPlannerGateway\backups --data-root C:\Projects\Retirement Planning\Server\data
    ```
    **Copy the key file offline now** (a USB stick in a safe and a password-manager attachment). It exists nowhere else.
    Without it every backup is unreadable; with it the backup folder alone is useless to a thief. Test the copy by
@@ -360,17 +360,17 @@ data folder or the install folder; the key is never inside the backup folder; `C
    with Windows DPAPI (machine scope: the service, which runs as SYSTEM, and any administrator on this machine can open
    it; the file is useless if copied elsewhere). Then check who can read it:
    ```powershell
-   & $PY -m src.gateway.ops key seal  --config C:\RetirementPlanner\state\gateway.json
-   & $PY -m src.gateway.ops key check --config C:\RetirementPlanner\state\gateway.json
+   & $PY -m src.gateway.ops key seal  --config C:\Projects\Retirement Planning\Server\state\gateway.json
+   & $PY -m src.gateway.ops key check --config C:\Projects\Retirement Planning\Server\state\gateway.json
    ```
    `key check` prints the number of keys, whether the file is sealed, and any account other than SYSTEM, Administrators,
    the gateway account and the file's owner that can read it (exit status 1). The service runs the same check at start
    and **refuses to start** when another account can read the key, unless `--allow-weak-key-acl` is given (it is then
    logged loudly). Rotation:
    ```powershell
-   & $PY -m src.gateway.ops key rotate --config C:\RetirementPlanner\state\gateway.json
+   & $PY -m src.gateway.ops key rotate --config C:\Projects\Retirement Planning\Server\state\gateway.json
    & $PY -m src.gateway.service restart
-   & $PY -m src.gateway.ops key export --config C:\RetirementPlanner\state\gateway.json --out E:\offline\backup-key-ring.json
+   & $PY -m src.gateway.ops key export --config C:\Projects\Retirement Planning\Server\state\gateway.json --out E:\offline\backup-key-ring.json
    ```
    A rotation adds a new current key and **keeps every earlier key** in the same file, so archives written before it
    still verify and restore (each archive names its key by id). New backups use the new key only after the service
@@ -378,31 +378,31 @@ data folder or the install folder; the key is never inside the backup folder; `C
    overwrite and to write inside the data, backup or install folders). A sealed file is bound to this machine, so the
    offline copy is what restores backups on a rebuilt machine; put it back with a plain copy to the key path and run
    `key seal` again. Off Windows (development) the key stays a plain file.
-5. **Service config** `C:\RetirementPlanner\state\gateway.json` (forward slashes are fine). The destination and key
+5. **Service config** `C:\Projects\Retirement Planning\Server\state\gateway.json` (forward slashes are fine). The destination and key
    settings live **only here**; there is no web setting for them, so only a Windows administrator can change them:
    ```json
-   {"log_file": "C:/RetirementPlanner/state/logs/gateway.log",
-    "argv": ["--db", "C:/RetirementPlanner/state/gateway.db",
+   {"log_file": "C:/Projects/Retirement Planning/Server/state/logs/gateway.log",
+    "argv": ["--db", "C:/Projects/Retirement Planning/Server/state/gateway.db",
              "--funnel-port", "5065",
              "--public-origin", "https://examplepc.<tailnet>.ts.net:8443",
-             "--data-root", "C:/RetirementPlanner/data",
+             "--data-root", "C:/Projects/Retirement Planning/Server/data",
              "--launcher", "per-account",
-             "--install-dir", "C:/RetirementPlanner/app",
-             "--python", "C:/RetirementPlanner/app/runtime/Scripts/python.exe",
+             "--install-dir", "C:/Projects/Retirement Planning/Server/app",
+             "--python", "C:/Projects/Retirement Planning/Server/app/runtime/Scripts/python.exe",
              "--backup-dir", "C:/ProgramData/RetirementPlannerGateway/backups",
              "--backup-key-file", "C:/ProgramData/RetirementPlannerGateway/keys/backup.key",
              "--backup-hours", "24", "--backup-keep", "14"]}
    ```
-   Lock the file to admins: `icacls C:\RetirementPlanner\state /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"`.
+   Lock the file to admins: `icacls C:\Projects\Retirement Planning\Server\state /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"`.
    The gateway refuses to start (exit 2, in the log) when the destination is a synced, profile, data or install folder,
    when `--backup-dir` has no `--backup-key-file`, or when the key is missing, unreadable or inside the backup folder.
 6. **First admin** (a hidden password prompt; refused once any admin exists):
    ```powershell
-   & $PY -m src.gateway.cli create-admin --db C:\RetirementPlanner\state\gateway.db --username owner
+   & $PY -m src.gateway.cli create-admin --db C:\Projects\Retirement Planning\Server\state\gateway.db --username owner
    ```
 7. **Service** (the `$PY` that runs `install` is the Python the service uses):
    ```powershell
-   & $PY -m src.gateway.service install --config C:\RetirementPlanner\state\gateway.json
+   & $PY -m src.gateway.service install --config C:\Projects\Retirement Planning\Server\state\gateway.json
    & $PY -m src.gateway.service start
    & $PY -m src.gateway.service status
    ```
@@ -411,9 +411,9 @@ data folder or the install folder; the key is never inside the backup folder; `C
 8. **Funnel** (only with the owner's approval: it publishes the gateway to the internet). The reporter keeps 443; the
    planner uses 8443. Dry run first, then apply, which checks before and after:
    ```powershell
-   & $PY -m src.gateway.ops funnel check --config C:\RetirementPlanner\state\gateway.json
-   & $PY -m src.gateway.ops funnel apply --config C:\RetirementPlanner\state\gateway.json --external-port 8443          # prints the command
-   & $PY -m src.gateway.ops funnel apply --config C:\RetirementPlanner\state\gateway.json --external-port 8443 --yes
+   & $PY -m src.gateway.ops funnel check --config C:\Projects\Retirement Planning\Server\state\gateway.json
+   & $PY -m src.gateway.ops funnel apply --config C:\Projects\Retirement Planning\Server\state\gateway.json --external-port 8443          # prints the command
+   & $PY -m src.gateway.ops funnel apply --config C:\Projects\Retirement Planning\Server\state\gateway.json --external-port 8443 --yes
    ```
    It runs `tailscale funnel --bg --https=8443 http://127.0.0.1:5065`. It refuses 443, ports 5057/5058, and any
    configuration where Funnel or Serve already points at a worker port, the reporter's local port 5057, the gateway's
@@ -423,9 +423,9 @@ data folder or the install folder; the key is never inside the backup folder; `C
 9. **No-sleep policy** (only with the owner's approval; the first command only reads):
    ```powershell
    & $PY -m src.gateway.ops power show
-   & $PY -m src.gateway.ops power apply --state-file C:\RetirementPlanner\state\power_before.json          # dry run
-   & $PY -m src.gateway.ops power apply --state-file C:\RetirementPlanner\state\power_before.json --yes
-   & $PY -m src.gateway.ops power revert --state-file C:\RetirementPlanner\state\power_before.json --yes
+   & $PY -m src.gateway.ops power apply --state-file C:\Projects\Retirement Planning\Server\state\power_before.json          # dry run
+   & $PY -m src.gateway.ops power apply --state-file C:\Projects\Retirement Planning\Server\state\power_before.json --yes
+   & $PY -m src.gateway.ops power revert --state-file C:\Projects\Retirement Planning\Server\state\power_before.json --yes
    ```
    Sets the active plan's AC standby and hibernate timeouts to never (the screen may still turn off) and remembers
    the originals for `revert`. Measured on the owner's PC on 2026-11-16: already "never" on AC, so nothing to apply there.
@@ -443,7 +443,7 @@ data folder or the install folder; the key is never inside the backup folder; `C
   Audit log gets one `login failure surge` event per window. That is detection only: sign-in is throttled per address
   and per username, never for everyone (security review P7-O4).
   From the server without signing in: `ops health --config ...` prints disk and newest-backup age only.
-* **Logs**: `C:\RetirementPlanner\state\logs\gateway.log` (rotating); each user's `local_state\logs\app.log`
+* **Logs**: `C:\Projects\Retirement Planning\Server\state\logs\gateway.log` (rotating); each user's `local_state\logs\app.log`
   (1 MB x 3) and `worker_console.log` (one run, plus `.1`). The gateway trims an idle user's console log above 5 MB and
   removes old rotated copies hourly. Logs mask account numbers; do not paste them into chat without reading them.
 * **Audit**: the Admin console's **Audit log** page (admins), or `GET /api/auth/admin/audit`.
@@ -464,7 +464,7 @@ All steps except break-glass are in the **Admin console** at `https://<node>.ts.
 two-factor; the old `/gateway/users` address redirects there). The console lists people from `gateway.db`, adds and edits
 them in a dialog, and shows the audit log under **Audit log**. Settings, process start/stop and shutdown are not in it
 and never will be: they stay with the gateway CLI and configuration. Every action is in the audit log with the admin's
-name. Before upgrading the server code, copy `C:\RetirementPlanner\state\gateway.db` aside (the console adds no
+name. Before upgrading the server code, copy `C:\Projects\Retirement Planning\Server\state\gateway.db` aside (the console adds no
 schema change in this phase, but the copy is the rollback for later ones). The console page needs the
 `admin_app\frontend\users.js` and `admin.css` files from the same code drop as `src\gateway`; if either is missing the page
 loads blank and the gateway log says `admin console file missing`.
@@ -478,7 +478,7 @@ loads blank and the gateway log says `admin console file missing`.
 | **Lost phone** | Admin, reset two-factor | The console shows a new one-time enrollment code; they re-enrol at next sign-in with it. |
 | **Locked out** | Admin console, Edit, Unlock (shown while they are locked) | Lockout is 5 failures for 15 minutes otherwise. |
 | **Second admin** | Admin console, Edit, Role: Administrator, Save | Any admin can promote or demote; the last active admin cannot be demoted, disabled or deleted. Keep **two** admins so a lost phone is a reset, not an incident. |
-| **Break-glass** (every admin locked out) | On the server: `& $PY -m src.gateway.cli break-glass --db C:\RetirementPlanner\state\gateway.db --username owner` | Hidden prompt for a new password; two-factor cleared (re-enrol at next sign-in, using the one-time enrollment code the command prints; `create-admin` prints one too, and it is valid 20 minutes, so run the command when you are ready to sign in), account unlocked and enabled, sessions ended, audited as `cli:<windows user>`. Only a Windows administrator on the server can do it. |
+| **Break-glass** (every admin locked out) | On the server: `& $PY -m src.gateway.cli break-glass --db C:\Projects\Retirement Planning\Server\state\gateway.db --username owner` | Hidden prompt for a new password; two-factor cleared (re-enrol at next sign-in, using the one-time enrollment code the command prints; `create-admin` prints one too, and it is valid 20 minutes, so run the command when you are ready to sign in), account unlocked and enabled, sessions ended, audited as `cli:<windows user>`. Only a Windows administrator on the server can do it. |
 | **Worker account passwords** | Automatic: rotated every `--account-rotate-days` (default 90) with `NetUserChangePassword`; never shown or logged | Nothing to do. There is no manual command. |
 | **Shared price-provider key** | Set the machine environment variable, then restart the service | Passed to workers with `--pass-env`; never put on a command line. |
 | **Backup key** | See section 4 | |
@@ -494,22 +494,22 @@ write), verified by reading it back before it is accepted. `--backup-keep` (14) 
 per-archive key from the key file; nothing is written unencrypted. A user deletion also writes a `.user<id>.rpbak`.
 
 ```powershell
-& $PY -m src.gateway.ops backup run --config C:\RetirementPlanner\state\gateway.json     # a set right now (also fine while the service runs)
-& $PY -m src.gateway.ops backup list --config C:\RetirementPlanner\state\gateway.json
-& $PY -m src.gateway.ops backup verify --config C:\RetirementPlanner\state\gateway.json --archive <file>
+& $PY -m src.gateway.ops backup run --config C:\Projects\Retirement Planning\Server\state\gateway.json     # a set right now (also fine while the service runs)
+& $PY -m src.gateway.ops backup list --config C:\Projects\Retirement Planning\Server\state\gateway.json
+& $PY -m src.gateway.ops backup verify --config C:\Projects\Retirement Planning\Server\state\gateway.json --archive <file>
 ```
 
 **Restore one user** (stop the service first: a running worker blocks the restore, by design; no other user is touched):
 ```powershell
 & $PY -m src.gateway.service stop
-& $PY -m src.gateway.ops restore --config C:\RetirementPlanner\state\gateway.json --archive <file> --user <id>
+& $PY -m src.gateway.ops restore --config C:\Projects\Retirement Planning\Server\state\gateway.json --archive <file> --user <id>
 & $PY -m src.gateway.acl check ...      # as in step 3 of the install
 & $PY -m src.gateway.service start
 ```
 The user's previous files are kept as `*.before-restore-<stamp>`; delete them when satisfied. A format 2 archive is one point in time for all of the user's plans, so plans made after the backup are moved aside too (they stay as `*.rpx.before-restore-<stamp>` and still count toward the user's disk quota until deleted); older format 1 archives restore `plan.rpx` and `app.db` only. A format 3 archive also restores the Financial Insight files and moves aside live ones it does not hold; a format 2 archive leaves the live Financial Insight files as they are. A wrong key or a
 damaged or truncated archive is refused with exit 1 and **nothing is changed**.
 
-**Restore `gateway.db`**: `restore --archive <file> --gateway-db-out C:\RetirementPlanner\state\gateway.restored.db`
+**Restore `gateway.db`**: `restore --archive <file> --gateway-db-out C:\Projects\Retirement Planning\Server\state\gateway.restored.db`
 (never writes over the live file), then with the service stopped rename the old file aside and the new one into place.
 
 **Shared views and backups (Phase 9):** share rows (who shares what with whom, expiry, state) travel inside `gateway.db`.
@@ -555,13 +555,13 @@ before the export starts the service again; a later stop leaves the service stop
 
 1. Tell users; stop the service: `& $PY -m src.gateway.service stop`.
 2. Full backup with the *old* code: `ops backup run ...` and keep its file name.
-3. Copy the new release over `C:\RetirementPlanner\app` (elevated: `powershell -ExecutionPolicy Bypass -File "<checkout>\tools\export_main_to_install.ps1"`, which
+3. Copy the new release over `C:\Projects\Retirement Planning\Server\app` (elevated: `powershell -ExecutionPolicy Bypass -File "<checkout>\tools\export_main_to_install.ps1"`, which
    exports `main` with `git archive` and copies without deleting; `-DryRun` first), update the runtime (`pip install -r requirements.txt -r requirements-gateway.txt`), run
    `acl setup`/`check` as in step 3.
 4. Migrate everyone with the *new* code (it snapshots each user first, migrates in a fresh process per user, never
    stops at the first failure, and migrates `gateway.db` when it opens it):
    ```powershell
-   & $PY -m src.gateway.ops migrate-all --config C:\RetirementPlanner\state\gateway.json --report C:\RetirementPlanner\state\migrate_report.json
+   & $PY -m src.gateway.ops migrate-all --config C:\Projects\Retirement Planning\Server\state\gateway.json --report C:\Projects\Retirement Planning\Server\state\migrate_report.json
    ```
    The report lists each user as `OK`, `FAILED` (with the reason) or `SKIPPED` (a worker was running, or no folder), the
    snapshot used, and ends `RESULT: ...`. Exit 0 means every user migrated; 1 means look at the report. A user whose
@@ -584,7 +584,7 @@ After installing or upgrading, and before opening the server to users, run from 
 say-so; it creates and removes throwaway `rpwtest_` accounts and a `C:\rpwtest_*` folder, never `data` or `state`):
 
 ```
-powershell -ExecutionPolicy Bypass -File C:\RetirementPlanner\app\tools\run_isolation_on_installed_build.ps1
+powershell -ExecutionPolicy Bypass -File C:\Projects\Retirement Planning\Server\app\tools\run_isolation_on_installed_build.ps1
 ```
 
 Add `-Filter attacks` (any pytest `-k` expression) to run part of it, `-KeepVenv` to keep the throwaway test venv.
@@ -597,7 +597,7 @@ folders and profiles lists and "clean". Afterwards `net user` should show no `rp
 These steps are the release checklist's owner items in `documentation/archive/multi-user/multi-user-shared-view-security-review.md` (section 9).
 `--shared-views` stays off throughout.
 
-**Do not install the Phase 9 build onto `C:\RetirementPlanner\app` before it is merged and you are upgrading.** The next
+**Do not install the Phase 9 build onto `C:\Projects\Retirement Planning\Server\app` before it is merged and you are upgrading.** The next
 service start on that code moves the live `gateway.db` to schema 4. It also starts the 72-hour two-factor deadline for
 every account that has not enrolled (section 3). Part A therefore runs against a separate test copy and touches
 neither `data`, `state` nor the running service.
@@ -606,7 +606,7 @@ neither `data`, `state` nor the running service.
 
 1. Fetch the branch:
    ```powershell
-   $repo = "C:\RetirementPlanning\Version 15"
+   $repo = "C:\Projects\Retirement Planning\Retirement Planner"
    git -C $repo fetch origin claude/shared-view-build
    ```
 2. Export it into its own folder. `-Force` only gets past the "service is running" guard, and the target is not the live
@@ -622,7 +622,7 @@ neither `data`, `state` nor the running service.
    worker accounts. Every worker then fails to start, and the isolation run reports "Your planner could not be
    started". Read the base from the live runtime instead of guessing:
    ```powershell
-   $base = (Select-String C:\RetirementPlanner\app\runtime\pyvenv.cfg -Pattern '^executable = (.+)$').Matches[0].Groups[1].Value.Trim()
+   $base = (Select-String C:\Projects\Retirement Planning\Server\app\runtime\pyvenv.cfg -Pattern '^executable = (.+)$').Matches[0].Groups[1].Value.Trim()
    & $base -m venv C:\rp-phase9-test\app\runtime
    $PY = "C:\rp-phase9-test\app\runtime\Scripts\python.exe"
    & $PY -m pip install -r C:\rp-phase9-test\app\requirements.txt -r C:\rp-phase9-test\app\requirements-gateway.txt
@@ -658,7 +658,7 @@ neither `data`, `state` nor the running service.
    reads the live file, so it is safe while the service runs.
    ```powershell
    cd C:\rp-phase9-test\app
-   & $PY -c "import sqlite3; s=sqlite3.connect(r'file:C:\RetirementPlanner\state\gateway.db?mode=ro', uri=True); d=sqlite3.connect(r'C:\rp-phase9-test\gateway-rehearsal.db'); s.backup(d); d.close(); s.close()"
+   & $PY -c "import sqlite3; s=sqlite3.connect(r'file:C:\Projects\Retirement Planning\Server\state\gateway.db?mode=ro', uri=True); d=sqlite3.connect(r'C:\rp-phase9-test\gateway-rehearsal.db'); s.backup(d); d.close(); s.close()"
    & $PY -c "import time; from src.gateway.store import GatewayStore; s=GatewayStore(r'C:\rp-phase9-test\gateway-rehearsal.db'); u=s.list_users(time.time()); print('schema', s.schema_version()); print('kinds', sorted({x['kind'] for x in u})); print('accounts', len(u)); print('not yet enrolled (get the 72-hour clock):', [x['username'] for x in u if x['totp'] != 'enrolled'])"
    ```
    Expect `schema 4`, `kinds ['member']` and today's account count. The last line names who will have 72 hours to
@@ -668,9 +668,9 @@ neither `data`, `state` nor the running service.
 
 **Part B: at the upgrade, after the merge, flag still off:**
 
-8. Upgrade as in section 5, steps 1 to 5. Before step 1, copy `C:\RetirementPlanner\state\gateway.db` aside: an older
+8. Upgrade as in section 5, steps 1 to 5. Before step 1, copy `C:\Projects\Retirement Planning\Server\state\gateway.db` aside: an older
    gateway refuses schema 4, so that copy is the rollback.
-9. In step 3, `acl setup` now creates and locks `C:\RetirementPlanner\data\shares`. `acl check` (section 1, step 3)
+9. In step 3, `acl setup` now creates and locks `C:\Projects\Retirement Planning\Server\data\shares`. `acl check` (section 1, step 3)
    must say `OK`; any finding that names `data/shares` is a failure.
 10. Sign in through the Funnel address to confirm sign-in works after the migration.
 11. Run step 4 again against the real install, without `-InstallDir`.
@@ -753,7 +753,7 @@ Run in an elevated PowerShell on the server host unless stated. `$Root` is the g
 
 ### 10. Owner verification results (2026-11-23, run interactively on the server host)
 
-Environment observed: a Windows host running the gateway as the `RetirementGateway` service (`LocalSystem`, installed copy `C:\RetirementPlanner\app`), three worker accounts `rpw_1` to `rpw_3`, the standalone Financial Insights (5057/5058) and the Admin app (5056) running as the owner account from the working copy, Tailscale Funnel serving 443 to 5058 and 8443 to 5065.
+Environment observed: a Windows host running the gateway as the `RetirementGateway` service (`LocalSystem`, installed copy `C:\Projects\Retirement Planning\Server\app`), three worker accounts `rpw_1` to `rpw_3`, the standalone Financial Insights (5057/5058) and the Admin app (5056) running as the owner account from the working copy, Tailscale Funnel serving 443 to 5058 and 8443 to 5065.
 
 | Section | Result | Final rating |
 |---|---|---|
