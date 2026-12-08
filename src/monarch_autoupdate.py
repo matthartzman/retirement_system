@@ -111,12 +111,17 @@ def extractor_raw_dir(base_dir: str | Path) -> Path:
     return Path(base_dir) / "Monarch Extractor" / "raw"
 
 
+def _transaction_exports(base_dir: str | Path) -> list[Path]:
+    """The transaction scrape's raw files. The balances export writes balances-*.csv into the
+    same folder and succeeds independently, so it must not count here."""
+    return list(extractor_raw_dir(base_dir).glob("monarch-*.csv"))
+
+
 def get_extractor_freshness(base_dir: str | Path, *, now: datetime | None = None) -> dict[str, Any]:
     """Report when the extractor's scrape step last actually produced
     anything, independent of whether the downstream auto-import job found
     new rows to consume. See EXTRACTOR_STALE_HOURS for why this exists."""
-    raw_dir = extractor_raw_dir(base_dir)
-    files = list(raw_dir.glob("*.csv")) if raw_dir.exists() else []
+    files = _transaction_exports(base_dir)
     now = now or now_utc()
     failure = get_extractor_failure(base_dir)
     if not files:
@@ -161,7 +166,7 @@ def get_extractor_failure(base_dir: str | Path) -> dict[str, Any] | None:
     if not debug:
         return None
     newest = debug[-1]
-    raws = list((root / "raw").glob("*.csv")) if (root / "raw").exists() else []
+    raws = _transaction_exports(base_dir)
     if raws and max(f.stat().st_mtime for f in raws) >= newest.stat().st_mtime:
         return None  # a later scrape succeeded
     try:

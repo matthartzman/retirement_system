@@ -149,3 +149,21 @@ def test_extractor_failure_cleared_by_a_later_successful_scrape(tmp_path):
 
 def test_extractor_failure_none_without_debug_files(tmp_path):
     assert mau.get_extractor_failure(tmp_path) is None
+
+
+def test_extractor_freshness_ignores_balance_exports(tmp_path):
+    """2026-12 outage: the transaction scrape failed for six days while the daily
+    balances export kept writing into the same raw/ folder."""
+    now = datetime(2026, 12, 8, 23, 0, 0, tzinfo=timezone.utc)
+    _touch_raw_file(tmp_path, "monarch-20261202-033021-attempt1.csv", now - timedelta(days=6))
+    _touch_raw_file(tmp_path, "balances-20261208-033147-attempt1.csv", now - timedelta(hours=14))
+    freshness = mau.get_extractor_freshness(tmp_path, now=now)
+    assert freshness["stale"] is True
+    assert freshness["age_hours"] == pytest.approx(144.0)
+
+
+def test_extractor_failure_not_cleared_by_a_later_balance_export(tmp_path):
+    now = datetime(2026, 11, 4, 12, 0, 0, tzinfo=timezone.utc)
+    _debug_page(tmp_path, "Monarch | Sign in", now - timedelta(days=2))
+    _touch_raw_file(tmp_path, "balances-20261104-023000-attempt1.csv", now - timedelta(hours=1))
+    assert mau.get_extractor_failure(tmp_path)["reason"] == "signed_out"
