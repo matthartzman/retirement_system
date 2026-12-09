@@ -95,7 +95,7 @@ def test_remote_opener_asks_when_the_server_folder_is_locked(tmp_path):
     """The server's state folder is closed to ordinary accounts, where Test-Path throws; the
     script died there and its window vanished before anyone could read why."""
     stubs = ("function Test-Path { param($Path) if ($Path -like '*gateway.json') { throw 'Access is denied' }; "
-             "Microsoft.PowerShell.Management\Test-Path $Path }; "
+             r"Microsoft.PowerShell.Management\Test-Path $Path }; "
              "function Read-Host { 'https://typed.example:8443' }")
     done = _run_open_remote(tmp_path, stubs)
     assert "Opening https://typed.example:8443/gateway/admin" in done.stdout, done.stderr
