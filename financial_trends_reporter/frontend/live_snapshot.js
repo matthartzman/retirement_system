@@ -69,6 +69,7 @@ export function statusText(data) {
 
 // The Start date follows the page's Time scope (the close before its first day); liveViewHtml sets it.
 let startDay = "12/31";
+let endHeading = "Current";   // an earlier period (the date arrows) heads that column with its end day
 
 // "9/25", or "9/25/25" when the start is in an earlier year than ``asOf`` and isn't the year-end close.
 export function startDayText(baselineDate, asOf) {
@@ -87,7 +88,7 @@ export function isYearToDate(baselineDate, asOf) {
 }
 
 const columns = () => [
-  [`Start (${startDay})`, "col-start"], ["Bought/sold since", "col-new"], ["Current", "col-cur"], ["Share", "col-share"],
+  [`Start (${startDay})`, "col-start"], ["Bought/sold since", "col-new"], [endHeading, "col-cur"], ["Share", "col-share"],
   ["Day $", "col-day"], ["Day %", "col-daypct"], ["Market gain", "col-gain"], ["Return %", "col-ret"],
   ["Share of gain", "col-sog"], ["Annualized", "col-ann"],
 ];
@@ -388,6 +389,7 @@ export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
   if (data.error) return `<p class="live-error">Snapshot is unavailable: ${esc(data.error)}</p>`;
   accountLabels = data.account_labels || {};
   startDay = startDayText(data.baseline_date, data.as_of);
+  endHeading = "Current";
   const L = data.liquid, t = data.totals;
   const order = normalizeOrder(groupOrder);
   const tree = buildTree(L.positions || [], order, { days: data.days ?? 0, labelOf: acctLabel, sort: groupSort });
@@ -409,6 +411,22 @@ export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
   return head + nextDrawHtml(data.next_draw) + liquid + `<div class="card live-card">${isPct() ? `<div class="unit-line">${unitChip("% of net worth")}</div>` : ""}${totalsHtml(t, data.checking, data.debt, data.tax, nl, L)}${nonLiquid}${tax}${debt}</div>`;
 }
 
+// The liquid table for a period that has ended. Net worth, tax and balances are only ever today's, so it stands alone.
+export function pastViewHtml(data, groupOrder, groupSort) {
+  if (!data) return `<p class="empty">Loading that period…</p>`;
+  if (data.error) return `<p class="live-error">That period is unavailable: ${esc(data.error)}</p>`;
+  accountLabels = data.account_labels || {};
+  startDay = startDayText(data.baseline_date, data.end_date);
+  const end = startDayText(data.end_date, data.end_date);
+  endHeading = `End (${end})`;
+  const L = data.liquid;
+  const order = normalizeOrder(groupOrder);
+  const tree = buildTree(L.positions || [], order, { days: data.days ?? 0, labelOf: acctLabel, sort: groupSort });
+  const missing = data.baseline_missing?.length ? ` No closing price for ${esc(data.baseline_missing.join(", "))}.` : "";
+  return `<div class="card live-card${isPct() ? " pm" : ""}"><div class="live-card-head"><h2>Liquid investments, ${startDay} to ${end}${unitChip("% of net worth")}</h2>${groupByHtml(order)}${sortByHtml(groupSort)}</div>${groupedTable(tree, DIMENSIONS[order[0]], L)}`
+    + `<p class="note">Rebuilt from today's lots and the sales ledger, at the closes of ${startDay} and ${end}; Day columns are the change on ${end}. Lots moved between accounts, or removed without a recorded sale, don't show as they were then. Cash has no gain of its own, so cash dividends and interest are not in the return. ${startCashNote(L, startDay)}${missing}</p></div>`;
+}
+
 // ---- browser wiring ----
 export function initLiveView(doc = document, win = window) {
   const body = doc.body;
@@ -418,6 +436,7 @@ export function initLiveView(doc = document, win = window) {
   const buttons = [...doc.querySelectorAll("[data-view]")];
   let view = "trends", data = null, lastLoad = 0, busy = false, reloadAfter = false;
   const expanded = new Set(), openSections = new Map();
+  let past = null, pastKey = "";   // the earlier period being shown (the date arrows); "" shows today
   let nextDrawOpen = false;   // closed again each time the Snapshot is opened; a price refresh keeps it as it is
   let groupOrder = [...DEFAULT_ORDER], groupSort = normalizeSort(null), dragging = null;
 
@@ -444,7 +463,7 @@ export function initLiveView(doc = document, win = window) {
     headlineSlot.hidden = !parts.headline;
     indicesSlot.innerHTML = parts.indices;
     statusSlot.textContent = parts.status;
-    out.innerHTML = liveViewHtml(data, groupOrder, groupSort, { head: false });
+    out.innerHTML = pastKey ? pastViewHtml(past, groupOrder, groupSort) : liveViewHtml(data, groupOrder, groupSort, { head: false });
     const key = sectionKeys();
     out.querySelectorAll("details.live-section").forEach((d) => { const k = key(d); if (openSections.has(k)) d.open = openSections.get(k); });
     const draw = out.querySelector?.("details.next-draw");
@@ -603,6 +622,25 @@ export function initLiveView(doc = document, win = window) {
     }
   }
 
+  async function showPeriod() {
+    const from = body?.dataset?.pastFrom || "", to = body?.dataset?.pastTo || "";
+    const key = to ? `${from}|${to}` : "";
+    if (key === pastKey) return;
+    pastKey = key; past = null; expanded.clear();
+    render();
+    if (!key) return;
+    let result;
+    try {
+      const resp = await win.fetch("/api/live-snapshot?" + new URLSearchParams({ from, to }));
+      const json = await resp.json();
+      result = !resp.ok || json.success === false ? { error: json.error || `HTTP ${resp.status}` } : json;
+    } catch (err) { result = { error: err && err.message ? err.message : String(err) }; }
+    if (key !== pastKey) return;   // an arrow moved on while this was loading
+    past = result;
+    render();
+  }
+  doc.addEventListener("trends-period-change", showPeriod);
+
   function setView(next) {
     if (next === "live" && view !== "live") { nextDrawOpen = false; const draw = out.querySelector?.("details.next-draw"); if (draw) draw.open = false; }
     view = next;
@@ -620,7 +658,7 @@ export function initLiveView(doc = document, win = window) {
     groupOrder = normalizeOrder(next);
     try { win.localStorage.setItem(GROUPS_KEY, JSON.stringify(groupOrder.filter((d) => d !== "lot"))); } catch (err) { /* storage blocked: the choice just won't persist */ }
     expanded.clear();
-    if (data) render();
+    if (data || past) render();
     const target = focusSel && out.querySelector(focusSel);
     if (target && !target.disabled) target.focus();
   }
@@ -631,7 +669,7 @@ export function initLiveView(doc = document, win = window) {
     if (!field && !dir) return;
     groupSort = normalizeSort({ field: field ? field.value : groupSort.field, dir: dir ? dir.value : groupSort.dir });
     try { win.localStorage.setItem(SORT_KEY, JSON.stringify(groupSort)); } catch (err) { /* storage blocked: the choice just won't persist */ }
-    if (data) render();
+    if (data || past) render();
     const again = out.querySelector(field ? "#liveSortField" : "#liveSortDir");
     if (again) again.focus();
   });
@@ -680,7 +718,7 @@ export function initLiveView(doc = document, win = window) {
   });
 
   // The $ | % toggle repaints the figures now; the next poll would otherwise leave the old form up.
-  onMoneyViewChange(() => { if (data) render(); });
+  onMoneyViewChange(() => { if (data || past) render(); });
   buttons.forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   doc.getElementById("liveRefresh").addEventListener("click", () => load(true));
   out.addEventListener("click", (e) => {

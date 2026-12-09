@@ -368,6 +368,10 @@ def create_app(retirement_system_dir: Path, log_path: Path | None = None, access
         force = str(request.args.get("refresh") or "") in {"1", "true"}
         try:
             inputs = live_snapshot.load_inputs(retirement_system_dir, _log_path(), _balances_db())
+            # ?to=YYYY-MM-DD (the date arrows): a period that has ended, rebuilt at that day's closes.
+            if request.args.get("to"):
+                return _json(live_snapshot.build_past(inputs=inputs, start_from=request.args.get("from"),
+                                                      end_to=request.args.get("to")))
             body = live_snapshot.build(inputs=inputs, data_dir=_log_path().parent, force=force,
                                        start_from=request.args.get("from"))
             if not body.get("error"):

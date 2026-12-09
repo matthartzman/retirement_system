@@ -191,7 +191,9 @@
   body:not(.live-mode) .snap-tabs { visibility: hidden; }
   .date-nav { display: inline-flex; align-items: center; gap: 6px; }
   .toolbar button.date-arrow { padding: 2px 9px; font-size: 15px; line-height: 1.2; }
-  .toolbar button.date-arrow[hidden], body.live-mode .toolbar button.date-arrow { display: none; }
+  .toolbar button.date-arrow[hidden] { display: none; }
+  /* The Realized tab has its own period controls. */
+  body.live-mode:has(#realizedBody:not([hidden])) .toolbar button.date-arrow { display: none; }
   .toolbar button.date-arrow:disabled { opacity: .35; cursor: default; }
   #liveBody, #realizedBody { display: grid; gap: 16px; }
   #realizedBody[hidden], #liveBody[hidden] { display: none; }
@@ -441,7 +443,7 @@ let history = [];
 // Time scope: one choice drives every chart. Saved per browser; every storage access is guarded.
 const SCOPE_KEY = "trendsScope_v1";
 let scope = "month", customFrom = "", customTo = "";
-let periodsBack = 0;   // the date arrows: whole scope periods before the latest data (Trends only; not saved)
+let periodsBack = 0;   // the date arrows: whole scope periods before the latest data (not saved)
 let scopeTimer = null;
 function loadScope() {
   let raw = null;
@@ -471,6 +473,16 @@ function showScopeDates() {
   prev.hidden = next.hidden = scope === "all" || scope === "custom";
   prev.disabled = !rows.length || String(rows[0].as_of_date).slice(0, 10) >= range.from;
   next.disabled = periodsBack === 0;
+  publishPeriod(periodsBack ? range : null);
+}
+// An earlier period for the Snapshot (./live_snapshot.js reads body[data-past-from/to]); cleared at the current one.
+function publishPeriod(range) {
+  const ds = document.body?.dataset;
+  if (!ds) return;
+  const from = range ? range.from : "", to = range ? range.to : "";
+  if ((ds.pastFrom || "") === from && (ds.pastTo || "") === to) return;
+  ds.pastFrom = from; ds.pastTo = to;
+  if (typeof document.dispatchEvent === "function") document.dispatchEvent(new CustomEvent("trends-period-change"));
 }
 function stepPeriod(step) {
   periodsBack = Math.max(0, periodsBack + step);
@@ -487,7 +499,7 @@ function syncScopeControls() {
 // Current Snapshot (./live_snapshot.js) reads the scope's first day from body[data-scope-from] and
 // reloads on "trends-scope-change", so the two views share one Time scope.
 function publishScope() {
-  // The Snapshot always ends today, so it never sees the arrows' offset.
+  // The live figures always end today, so they never see the arrows' offset (publishPeriod carries that).
   const { from, label } = scopeRange(scope, anchorDate(), { from: customFrom, to: customTo });
   const ds = document.body?.dataset;
   if (!ds || (ds.scopeFrom === (from || "") && ds.scopeLabel === label)) return;
@@ -935,10 +947,10 @@ loadScope();
 syncScopeControls();
 document.getElementById("scopePrev")?.addEventListener("click", () => stepPeriod(1));
 document.getElementById("scopeNext")?.addEventListener("click", () => stepPeriod(-1));
-// Leaving Trends returns to the current period.
+// Switching views returns to the current period.
 document.addEventListener("click", (e) => {
   const view = e.target.closest && e.target.closest("[data-view]");
-  if (view && view.dataset.view !== "trends" && periodsBack) stepPeriod(-periodsBack);
+  if (view && periodsBack) stepPeriod(-periodsBack);
 });
 // ---- Update on open: run the job when the log is stale, behind an "Updating Data" overlay ----
 const UPDATE_POPUP_ID = "trends-update";

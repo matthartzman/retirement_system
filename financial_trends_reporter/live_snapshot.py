@@ -1420,6 +1420,137 @@ def clear_inputs_cache() -> None:
         _inputs_cache.clear()
 
 
+# ---- a period that ended before today (the Snapshot's date arrows) ----
+
+def _past_lots(lots, sales, end_day: date) -> list[dict]:
+    """The non-cash lots held at the close of ``end_day``: today's lots bought by then, plus the ledger's sales made
+    after it of lots owned by then."""
+    held = []
+    for lot in lots:
+        if not _is_cash_symbol(str(lot.get("symbol") or lot.get("ticker") or "").strip().upper()) \
+                and str(lot.get("purchase_date") or "").strip() <= end_day.isoformat():
+            held.append(lot)
+    for sale in sales:
+        symbol = str(sale.get("symbol") or "").strip().upper()
+        shares, bought = _num(sale.get("shares")), str(sale.get("purchase_date") or "").strip()
+        sold = str(sale.get("sale_date") or "").strip()
+        if not shares or _is_cash_symbol(symbol) or not sold > end_day.isoformat() or bought > end_day.isoformat():
+            continue
+        cost = _num(sale.get("basis")) or _num(sale.get("proceeds"))
+        held.append({"account": sale.get("account"), "symbol": symbol, "shares": shares,
+                     "purchase_date": bought, "purchase_price": cost / shares})
+    return held
+
+
+def _cash_by_rollback(lots, sales, day: date) -> dict[str, float]:
+    """{account: cash at ``day``} worked back from today's cash lots: less sale proceeds received since, plus what
+    lots bought since cost."""
+    cash: dict[str, float] = {}
+    since = day.isoformat()
+    for lot in lots:
+        account = str(lot.get("account") or "").strip()
+        symbol = str(lot.get("symbol") or lot.get("ticker") or "").strip().upper()
+        if _is_cash_symbol(symbol):
+            cash[account] = cash.get(account, 0.0) + _num(lot.get("shares"))
+        elif str(lot.get("purchase_date") or "").strip() > since \
+                and not str(lot.get("lot_type") or "").strip().lower().startswith("reinvest"):
+            cash[account] = cash.get(account, 0.0) + _num(lot.get("shares")) * _num(lot.get("purchase_price"))
+    for sale in sales:
+        account = str(sale.get("account") or "").strip()
+        if str(sale.get("sale_date") or "").strip() > since:
+            cash[account] = cash.get(account, 0.0) - _num(sale.get("proceeds"))
+            if str(sale.get("purchase_date") or "").strip() > since:
+                cash[account] += _num(sale.get("basis"))
+    return {a: max(0.0, v) for a, v in cash.items()}
+
+
+def _imported_total(history_for_account, day: date) -> float | None:
+    """The mapped imported accounts' total on ``day``; None when any of them has no balance that early."""
+    total = 0.0
+    for series in (history_for_account or {}).values():
+        before = [b for d, b in series if d <= day.isoformat()]
+        if not before:
+            return None
+        total += before[-1]
+    return total if history_for_account else None
+
+
+def compute_past(*, lots, sales, security_master, balance_history, start_prices, end_prices, prev_prices,
+                 start_day: date, end_day: date) -> dict[str, Any]:
+    """The liquid table for ``start_day``'s close to ``end_day``'s close, rebuilt from today's lots and the sales
+    ledger. Same formulas as ``compute``. Cash is the imported balance less the holdings on each day, else rolled
+    back from today's cash; it never has a gain of its own. A lot moved between accounts, or removed with no
+    recorded sale, cannot be seen. Pure."""
+    quotes = {s: {"price": px, "previous_close": prev_prices.get(s)} for s, px in end_prices.items()}
+    baseline = {"baseline_date": start_day.isoformat(), "prices": {s: {"price": px} for s, px in start_prices.items()}}
+    positions, stale = _positions(_past_lots(lots, sales, end_day), quotes, baseline, security_master, start_day, end_day)
+    sold, sold_count = sold_lot_rows(sales, baseline, security_master, start_day, end_day)
+
+    accounts = {str(x.get("account") or "").strip() for x in [*lots, *sales]}
+    rolled_start, rolled_end = _cash_by_rollback(lots, sales, start_day), _cash_by_rollback(lots, sales, end_day)
+    cash_rows, estimated = [], []
+    for account in sorted(a for a in accounts if a and account_tax_type(a) != "cash"):
+        history = (balance_history or {}).get(account)
+        then, now = _imported_total(history, start_day), _imported_total(history, end_day)
+        if then is None or now is None:
+            cash_start, cash_end = rolled_start.get(account, 0.0), rolled_end.get(account, 0.0)
+        else:
+            cash_start = max(0.0, then - sum(r["start"] for r in positions + sold if r["account"] == account))
+            cash_end = max(0.0, now - sum(r["current"] for r in positions if r["account"] == account))
+        if not cash_start and not cash_end:
+            continue
+        if then is not None and now is not None:
+            estimated.append(cash_start)
+        flow = cash_end - cash_start
+        cash_rows.append({"account": account, "symbol": "CASH", "tax": account_tax_type(account), "asset_class": "Cash",
+                          "subclass": None, "current": cash_end, "start": cash_start, "new_money": flow,
+                          "weighted": flow / 2, "basis": 0.0, "day": None, "unclassified": False, "title": "",
+                          "purchase_date": None, "shares": cash_end, "purchase_price": 1.0, "reinvested": False,
+                          "start_estimate": cash_start if then is not None and now is not None else 0.0})
+    members = positions + sold + cash_rows
+    days = (end_day - start_day).days
+    total = _summarize("Total", members, 0.0, 0.0, days)
+    liquid = {
+        **{k: total[k] for k in ("start", "new_money", "current", "market_gain", "return_pct", "annualized_pct", "day", "day_pct")},
+        "checking_net_flows": None, "stale_symbols": stale,
+        "unclassified_symbols": sorted({p["symbol"] for p in positions if p["unclassified"]}),
+        "positions": _position_rows(members),
+        "start_cash_estimate": {"total": round(sum(estimated), 2), "accounts": len(estimated)} if estimated else None,
+        "sold": {"count": sold_count}, "unconfirmed_sales": {"count": 0},
+    }
+    return {"baseline_date": start_day.isoformat(), "end_date": end_day.isoformat(), "days": days, "liquid": liquid}
+
+
+def build_past(*, inputs: dict[str, Any], start_from: Any, end_to: Any, now: datetime | None = None,
+               close_lookup: Callable | None = None) -> dict[str, Any]:
+    """The /api/live-snapshot body for ``?to=`` a day before today. Net worth, tax and balances are today's only,
+    so the body carries the liquid table alone."""
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(EASTERN).date()
+    if inputs.get("error"):
+        return {"error": inputs["error"]}
+    try:
+        asked = date.fromisoformat(str(end_to or "").strip()[:10])
+    except ValueError:
+        return {"error": "to must be a date in YYYY-MM-DD form"}
+    end_day = last_trading_day_on_or_before(asked)
+    if asked >= today or end_day.year < 2000:
+        return {"error": "to must be a day before today"}
+    start_day = start_day_for(start_from, end_day)
+    close_lookup = close_lookup or closes_on
+    lots, sales = inputs.get("lots") or [], inputs.get("sales") or []
+    symbols = sorted({str(x.get("symbol") or x.get("ticker") or "").strip().upper() for x in [*lots, *sales]} - {""})
+    priced = [s for s in symbols if not _is_cash_symbol(s)]
+    start_prices = close_lookup(priced, start_day)
+    body = compute_past(lots=lots, sales=sales, security_master=inputs["security_master"],
+                        balance_history=inputs.get("balance_history"), start_prices=start_prices,
+                        end_prices=close_lookup(priced, end_day), prev_prices=close_lookup(priced, previous_trading_day(end_day)),
+                        start_day=start_day, end_day=end_day)
+    labels = account_labels((x.get("account") for x in [*lots, *sales]), inputs.get("people") or {})
+    return {**body, "historical": True, "account_labels": labels,
+            "baseline_missing": [s for s in priced if s not in start_prices]}
+
+
 def build(*, inputs: dict[str, Any], data_dir: str | Path, quote_cache=None, now: datetime | None = None,
           force: bool = False, previous_close_lookup: Callable | None = None,
           close_lookup: Callable | None = None, start_from: Any = None) -> dict[str, Any]:

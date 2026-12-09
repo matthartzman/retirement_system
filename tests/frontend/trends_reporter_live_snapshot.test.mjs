@@ -723,3 +723,21 @@ describe("date arrows", () => {
     assert.equal(shiftAnchor("custom", "2026-12-09", 1), "2026-12-09");
   });
 });
+
+// --- an earlier period (the date arrows) --------------------------------------
+import { pastViewHtml } from "../../financial_trends_reporter/frontend/live_snapshot.js";
+
+describe("an earlier period", () => {
+  const liquid = { start: 100, new_money: 0, current: 120, market_gain: 20, return_pct: 0.2, annualized_pct: null, day: 10, day_pct: 0.09,
+    positions: [], stale_symbols: [], start_cash_estimate: null };
+  test("heads the table with the window's dates and shows only the liquid card", () => {
+    const out = pastViewHtml({ historical: true, baseline_date: "2026-11-24", end_date: "2026-12-02", days: 8, liquid, baseline_missing: [] });
+    assert.match(out, /Liquid investments, 11\/24 to 12\/2/);
+    assert.match(out, /End \(12\/2\)/);
+    assert.doesNotMatch(out, /live-section|next-draw/);
+  });
+  test("says when it is loading or unavailable", () => {
+    assert.match(pastViewHtml(null), /Loading that period/);
+    assert.match(pastViewHtml({ error: "offline" }), /unavailable: offline/);
+  });
+});
