@@ -170,6 +170,18 @@ export function scopeRange(scope, anchorDate, custom) {
   return { from, to: anchor, label: `${title} · ${rangeText(from, anchor)}`, granularity: SCOPE_NOMINAL_GRANULARITY[sc] };
 }
 
+// The anchor date ``periodsBack`` whole scope periods before ``anchorDate`` (the date arrows). YTD steps by
+// calendar year, ending Dec 31; All Time and Custom have no period to step.
+export function shiftAnchor(scope, anchorDate, periodsBack) {
+  const sc = normalizeScope(scope);
+  const n = Math.max(0, Math.floor(Number(periodsBack) || 0));
+  if (!n || !parseYmd(anchorDate)) return anchorDate;
+  if (sc === "week") return addDaysStr(anchorDate, -7 * n);
+  const months = { month: 1, "3m": 3, "6m": 6, "1y": 12 }[sc];
+  if (months) return addMonthsStr(anchorDate, -months * n);
+  return sc === "ytd" ? ymdStr(parseYmd(anchorDate)[0] - n, 12, 31) : anchorDate;
+}
+
 // Rows inside the scope. "all" returns every row (the page truncates to ALL_TIME_START itself, so
 // it can say so). `custom` ({from, to}) defaults to the page's two date inputs.
 export function filterByTimeframe(rows, tf, custom) {

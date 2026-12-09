@@ -70,17 +70,16 @@ describe("view toggle", () => {
     assert.match(html, /#moneyToggle\[aria-pressed="false"\] \.seg-dollars, #moneyToggle\[aria-pressed="true"\] \.seg-percent \{ background: var\(--accent\)/);
     assert.doesNotMatch(html, /#moneyToggle\[aria-pressed="true"\] \{ background/);
   });
-  test("Snapshot header: net worth beside the title; tabs, market status and Refresh now in the toolbar", () => {
+  test("two-tier header on every view: market and actions on top; tabs, Holdings | Realized and net worth below", () => {
     const titleRow = html.slice(html.indexOf('<div class="title-row">'), html.indexOf('id="scopeBar"'));
-    assert.match(titleRow, /id="liveHeadline"/);                                   // after-tax net worth: top right
+    assert.match(titleRow, /id="liveIndices"[\s\S]*id="liveStatus"[\s\S]*id="liveRefresh"[\s\S]*id="headHelp"[\s\S]*id="exitBtn"/);
     const bar = html.slice(html.indexOf('id="scopeBar"'), html.indexOf('<div id="workerNote"'));
-    assert.match(bar, /class="snap-tabs"[\s\S]*data-live-tab="holdings"[\s\S]*data-live-tab="realized"/);   // the middle
-    assert.ok(bar.indexOf('id="liveStatus"') < bar.indexOf('id="liveRefresh"'));   // Refresh now right after the market status
-    assert.ok(bar.indexOf('id="liveRefresh"') < bar.indexOf('id="exitBtn"'));
+    assert.match(bar, /id="scopePrev"[\s\S]*id="scopeLabel"[\s\S]*id="scopeNext"/);
+    assert.match(bar, /class="view-toggle snap-tabs"[\s\S]*data-live-tab="holdings"[\s\S]*data-live-tab="realized"[\s\S]*id="liveHeadline"/);
     const section = html.slice(html.indexOf('<section id="liveView"'), html.indexOf('<section id="projView"'));
-    assert.doesNotMatch(section, /live-actions|liveRefresh|data-live-tab/);        // no separate row under the toolbar
-    assert.match(html, /body:not\(\.live-mode\) \.live-headline \{ display: none; \}/);
-    assert.match(html, /body\.live-mode \.live-toolbar \{ display: contents; \}/);
+    assert.doesNotMatch(section, /live-actions|liveRefresh|data-live-tab/);
+    assert.match(html, /body:not\(\.live-mode\) \.snap-tabs \{ visibility: hidden; \}/);   // keeps its space
+    assert.doesNotMatch(html, /body:not\(\.live-mode\) \.live-headline/);                   // net worth shows on every view
   });
   test("the Trends page publishes its scope for Current Snapshot", () => {
     assert.match(html, /ds\.scopeFrom = from \|\| ""/);
@@ -707,5 +706,20 @@ describe("estimated cash Start (a Time scope other than year to date)", () => {
   test("no estimate, no marker and no footnote sentence", () => {
     const out = liveViewHtml(DATA, "class,lot".split(","), null);
     assert.doesNotMatch(out, /est\.|Estimated:/);
+  });
+});
+
+// --- the date arrows ---------------------------------------------------------
+import { shiftAnchor } from "../../financial_trends_reporter/frontend/charts.js";
+
+describe("date arrows", () => {
+  test("step back by whole scope periods; YTD steps by calendar year; All Time and Custom stay put", () => {
+    assert.equal(shiftAnchor("week", "2026-12-09", 0), "2026-12-09");
+    assert.equal(shiftAnchor("week", "2026-12-09", 2), "2026-11-25");
+    assert.equal(shiftAnchor("month", "2026-12-09", 1), "2026-11-09");
+    assert.equal(shiftAnchor("6m", "2026-12-09", 1), "2026-06-09");
+    assert.equal(shiftAnchor("ytd", "2026-12-09", 1), "2025-12-31");
+    assert.equal(shiftAnchor("all", "2026-12-09", 1), "2026-12-09");
+    assert.equal(shiftAnchor("custom", "2026-12-09", 1), "2026-12-09");
   });
 });

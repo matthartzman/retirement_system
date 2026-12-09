@@ -156,7 +156,7 @@ describe("trends reporter time scope pulldown", () => {
   test("first visit defaults to Month and shows the period label", async () => {
     const { els } = await loadPage();
     assert.equal(els.scopeSelect.value, "month");
-    assert.match(els.scopeLabel.textContent, /^1 Month · /);
+    assert.match(els.scopeLabel.textContent, /\d{4}$/);
   });
 
   test("changing the select re-renders (label + chart) and saves the choice", async () => {
@@ -164,7 +164,7 @@ describe("trends reporter time scope pulldown", () => {
     els.chartNetWorth.innerHTML = "stale";
     els.scopeSelect.value = "6m";
     handlers["scopeSelect:change"]({ target: els.scopeSelect });
-    assert.match(els.scopeLabel.textContent, /^6 Months · /);
+    assert.match(els.scopeLabel.textContent, / – /);
     assert.notEqual(els.chartNetWorth.innerHTML, "stale", "chart was not re-rendered");
     assert.deepEqual(JSON.parse(store.trendsScope_v1), { scope: "6m", from: "", to: "" });
   });
@@ -177,7 +177,7 @@ describe("trends reporter time scope pulldown", () => {
     els.customFrom.value = "2026-02-01";
     handlers["customFrom:change"]({ target: els.customFrom });
     assert.deepEqual(JSON.parse(store.trendsScope_v1), { scope: "custom", from: "2026-02-01", to: "" });
-    assert.match(els.scopeLabel.textContent, /^Custom/);
+    assert.match(els.scopeLabel.textContent, /^from /);
     els.scopeSelect.value = "ytd";
     handlers["scopeSelect:change"]({ target: els.scopeSelect });
     assert.equal(els.customFrom.style.display, "none");
@@ -198,6 +198,6 @@ describe("trends reporter time scope pulldown", () => {
     assert.equal(els.scopeSelect.value, "month");
     els.scopeSelect.value = "3m";
     handlers["scopeSelect:change"]({ target: els.scopeSelect });
-    assert.match(els.scopeLabel.textContent, /^3 Months/);
+    assert.match(els.scopeLabel.textContent, / – /);
   });
 });

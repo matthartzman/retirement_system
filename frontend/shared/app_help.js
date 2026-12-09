@@ -206,7 +206,7 @@ export function mountHelpPanel(doc, host, entries, glossary, currentKey) {
 }
 
 if (typeof document !== "undefined" && document.querySelector && document.querySelector(".title-row #moneyToggle")) {
-  mountHelpPanel(document, document.querySelector(".title-row"), INSIGHTS_HELP, INSIGHTS_GLOSSARY, () => insightsHelpKey(document));
+  mountHelpPanel(document, document.getElementById("headHelp") || document.querySelector(".title-row"), INSIGHTS_HELP, INSIGHTS_GLOSSARY, () => insightsHelpKey(document));
 } else if (typeof document !== "undefined" && document.querySelector && document.body
            && GATEWAY_HELP[document.body.dataset.page] && document.querySelector("header.top")) {
   mountHelpPanel(document, document.querySelector("header.top"), GATEWAY_HELP, GATEWAY_GLOSSARY, () => document.body.dataset.page);

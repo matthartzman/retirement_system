@@ -363,11 +363,10 @@ export function liveHeadParts(data) {
   const L = data.liquid, t = data.totals;
   const indices = (data.indices || []).map((i) =>
     `<span class="index-chip">${esc(i.label)} ${i.day_pct === null || i.day_pct === undefined ? `<span class="na">${DASH}</span>` : changeHtml(i.day_pct, true)}</span>`).join("");
-  const sub = isPct()
-    ? `Liquid today ${changeHtml(L.day_pct, true)} · ${period} ${changeHtml(L.return_pct, true)}`
-    : `Liquid today ${changeHtml(L.day)} (${changeHtml(L.day_pct, true)}) · ${period} ${changeHtml(L.market_gain)} (${changeHtml(L.return_pct, true)})`;
-  const headline = `<div class="live-label">After-tax net worth${unitChip("% of net worth")}</div><div class="live-big">${fmtUsd(t.after_tax_net_worth)}</div>`
-    + `<div class="live-sub">${sub}</div>`;
+  const change = (amount, pct) => (isPct() ? changeHtml(pct, true) : `${changeHtml(amount)} (${changeHtml(pct, true)})`);
+  const stat = (label, html) => `<div class="live-stat"><div class="live-label">${label}</div>${html}</div>`;
+  const headline = `<div><div class="live-label">After-tax net worth${unitChip("% of net worth")}</div><div class="live-big">${fmtUsd(t.after_tax_net_worth)}</div></div>`
+    + stat("Liquid today", change(L.day, L.day_pct)) + stat(esc(period), change(L.market_gain, L.return_pct));
   return { headline, indices, status: statusText(data) };
 }
 
@@ -376,11 +375,11 @@ export function nextDrawHtml(nd) {
   if (!nd || !nd.draws || !(nd.draws.length || nd.uncovered) || moneyView().shown !== "dollars") return "";
   const [a, b] = nd.draws;
   const link = nd.planner_path ? `<a href="${esc(nd.planner_path)}">Open the Draw Forecast page</a>` : `<span class="muted">The Draw Forecast page in the Planner shows the full schedule.</span>`;
-  return `<div class="card next-draw" title="${esc(nd.note)}"><h2>Next planned draw</h2><p class="next-draw-line">${esc(a ? a.line : "No draw is planned.")}</p>`
+  return `<details class="card next-draw" title="${esc(nd.note)}"><summary><h2>Next planned draw</h2></summary><p class="next-draw-line">${esc(a ? a.line : "No draw is planned.")}</p>`
     + (b ? `<p class="next-draw-line muted">Then: ${esc(b.line)}</p>` : "")
     + (nd.uncovered ? `<p class="note">${esc(nd.uncovered)}</p>` : "")
     + (nd.stale_note ? `<p class="note">${esc(nd.stale_note)}</p>` : "")
-    + `<p class="note">${esc(nd.note)} ${link}</p></div>`;
+    + `<p class="note">${esc(nd.note)} ${link}</p></details>`;
 }
 
 // ``opts.head === false`` leaves the header pieces out: the page shows them in its top rows (liveHeadParts).
@@ -419,6 +418,7 @@ export function initLiveView(doc = document, win = window) {
   const buttons = [...doc.querySelectorAll("[data-view]")];
   let view = "trends", data = null, lastLoad = 0, busy = false, reloadAfter = false;
   const expanded = new Set(), openSections = new Map();
+  let nextDrawOpen = false;   // closed again each time the Snapshot is opened; a price refresh keeps it as it is
   let groupOrder = [...DEFAULT_ORDER], groupSort = normalizeSort(null), dragging = null;
 
   try { view = parseSavedView(win.localStorage.getItem(VIEW_KEY)); } catch (err) { view = "trends"; }
@@ -447,6 +447,8 @@ export function initLiveView(doc = document, win = window) {
     out.innerHTML = liveViewHtml(data, groupOrder, groupSort, { head: false });
     const key = sectionKeys();
     out.querySelectorAll("details.live-section").forEach((d) => { const k = key(d); if (openSections.has(k)) d.open = openSections.get(k); });
+    const draw = out.querySelector?.("details.next-draw");
+    if (draw) draw.open = nextDrawOpen;
     applyExpanded();
   }
 
@@ -602,12 +604,14 @@ export function initLiveView(doc = document, win = window) {
   }
 
   function setView(next) {
+    if (next === "live" && view !== "live") { nextDrawOpen = false; const draw = out.querySelector?.("details.next-draw"); if (draw) draw.open = false; }
     view = next;
     body.classList.toggle("live-mode", view === "live");
     section.hidden = view !== "live";
     buttons.forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view ? "true" : "false"));
     try { win.localStorage.setItem(VIEW_KEY, view); } catch (err) { /* storage blocked: the choice just won't persist */ }
-    if (view === "live" && Date.now() - lastLoad >= POLL_MS) { if (!data) render(); load(); }
+    // The header's market and net worth figures show on every view, so they load on every view.
+    if (Date.now() - lastLoad >= POLL_MS) { if (!data) render(); load(); }
   }
 
   // A new grouping: remembered per browser; the old expanded rows no longer exist, so they are dropped.
@@ -672,7 +676,7 @@ export function initLiveView(doc = document, win = window) {
   // A new Time scope moves the start date: reload now if shown, else on the next switch to Live.
   doc.addEventListener("trends-scope-change", () => {
     lastLoad = 0;
-    if (view === "live") { if (busy) reloadAfter = true; else load(); }
+    if (busy) reloadAfter = true; else load();
   });
 
   // The $ | % toggle repaints the figures now; the next poll would otherwise leave the old form up.
@@ -681,6 +685,10 @@ export function initLiveView(doc = document, win = window) {
   doc.getElementById("liveRefresh").addEventListener("click", () => load(true));
   out.addEventListener("click", (e) => {
     const summary = e.target.closest("summary");
+    if (summary && summary.parentElement && summary.parentElement.matches("details.next-draw")) {
+      nextDrawOpen = !summary.parentElement.open;
+      return;
+    }
     if (summary && summary.parentElement && summary.parentElement.matches("details.live-section")) {
       const d = summary.parentElement, key = sectionKeys();
       let k;
@@ -696,7 +704,7 @@ export function initLiveView(doc = document, win = window) {
   });
   const tick = () => {
     const due = Date.now() - lastLoad >= POLL_MS - 5000;
-    if (due && shouldPoll({ shown: view === "live", visible: doc.visibilityState === "visible", market: data?.market?.state })) load();
+    if (due && shouldPoll({ shown: true, visible: doc.visibilityState === "visible", market: data?.market?.state })) load();
   };
   win.setInterval(tick, POLL_MS);
   doc.addEventListener("visibilitychange", tick);
