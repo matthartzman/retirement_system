@@ -11,6 +11,7 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 try:
     from playwright.async_api import TimeoutError as PlaywrightTimeoutError
@@ -27,6 +28,7 @@ except ImportError:  # Test seam: data-handling logic needs no browser package.
 
 MONARCH_URL = "https://app.monarchmoney.com"
 TRANSACTIONS_URL = f"{MONARCH_URL}/transactions"
+DATE_TRIGGER_SELECTOR = '[data-scope="date-picker"][data-part="trigger"]'
 
 BASE_DIR = Path(__file__).resolve().parent
 PROFILE_DIR = BASE_DIR / "monarch-browser"
@@ -1077,11 +1079,9 @@ async def goto_transactions(page, headed):
 
         await wait_for_manual_login(page)
 
-    date_button = page.get_by_role(
-        "button",
-        name="Date",
-        exact=True,
-    )
+    # The button is labelled with the selected range ("All time"), so find it
+    # by its date-picker attributes, not by name.
+    date_button = page.locator(DATE_TRIGGER_SELECTOR)
 
     try:
         await date_button.wait_for(
@@ -1112,7 +1112,10 @@ async def apply_period_filter(page, date_button, period_label):
 
     await date_button.click(timeout=PAGE_TIMEOUT_MS)
 
-    period_option = page.get_by_text(
+    period_option = page.get_by_role(
+        "radiogroup",
+        name="Quick ranges",
+    ).get_by_text(
         period_label,
         exact=True,
     )
@@ -1125,7 +1128,38 @@ async def apply_period_filter(page, date_button, period_label):
     print(f"Selecting {period_label}...")
     await period_option.click(timeout=PAGE_TIMEOUT_MS)
 
-    await page.wait_for_timeout(1_500)
+    # Monarch puts an applied range in the URL. Without it the download would
+    # hold all history, so stop instead.
+    try:
+        await page.wait_for_url(
+            lambda url: "startDate=" in url,
+            timeout=PAGE_TIMEOUT_MS,
+        )
+    except PlaywrightTimeoutError as exc:
+        raise RuntimeError(
+            f"The '{period_label}' date range was not applied."
+        ) from exc
+
+    # The list refilters a few seconds after the URL changes; an export taken
+    # before that holds all history (check_export_range catches it).
+    await page.wait_for_timeout(6_000)
+
+
+def check_export_range(csv_path, page_url):
+    """Reject (and delete) an export holding rows older than the selected range."""
+    start = parse_qs(urlsplit(page_url).query).get("startDate", [""])[0]
+
+    if not start:
+        return
+
+    with open(csv_path, encoding="utf-8-sig", newline="") as handle:
+        dates = [row.get("Date") or "" for row in csv.DictReader(handle)]
+
+    if any(date and date < start for date in dates):
+        csv_path.unlink()
+        raise RuntimeError(
+            f"Export has rows from before {start}; the date range was not applied yet."
+        )
 
 
 async def download_csv_with_retries(page):
@@ -1180,6 +1214,8 @@ async def download_csv_with_retries(page):
 
             if output_path.stat().st_size == 0:
                 raise RuntimeError("Downloaded CSV is empty.")
+
+            check_export_range(output_path, page.url)
 
             print(f"Downloaded: {output_path}")
             return output_path

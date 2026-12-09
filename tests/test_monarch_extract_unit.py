@@ -6,6 +6,7 @@ script. Fixture values are synthetic.
 """
 from __future__ import annotations
 
+import asyncio
 import copy
 import csv
 import importlib.util
@@ -294,3 +295,136 @@ def test_read_csv_normalizes_and_keeps_idless(me, tmp_path):
     rows = me.read_csv(path)
     assert [r["id"] for r in rows] == ["a", ""]
     assert rows[1]["row_key"] == "missing-monarch-id-row-3"
+
+
+class _Control:
+    def __init__(self, present=True, on_click=None, children=None):
+        self.present, self.on_click, self.children = present, on_click, children or {}
+
+    async def wait_for(self, **_):
+        if not self.present:
+            raise TimeoutError("control not on the page")
+
+    async def click(self, **_):
+        await self.wait_for()
+        if self.on_click:
+            self.on_click()
+
+    def get_by_text(self, text, **_):
+        return self.children.get(text, _Control(present=False))
+
+
+class _TransactionsPage:
+    """Monarch's Transactions page as of 2026-12: the date control is a date-picker
+    trigger labelled with the current range, and picking a preset puts it in the URL."""
+
+    def __init__(self, preset_applies=True):
+        self.url = ""
+        self.preset_applies = preset_applies
+
+    async def goto(self, url, **_):
+        self.url = url
+
+    def locator(self, selector):
+        return _Control(present=selector == '[data-scope="date-picker"][data-part="trigger"]')
+
+    def get_by_role(self, role, name=None, **_):
+        if (role, name) != ("radiogroup", "Quick ranges"):
+            return _Control(present=False)
+        return _Control(children={"This year": _Control(on_click=self._pick)})
+
+    def get_by_text(self, text, **_):
+        return _Control(present=False)
+
+    def _pick(self):
+        if self.preset_applies:
+            self.url += "?endDate=2026-12-31&startDate=2026-01-01"
+
+    async def wait_for_url(self, predicate, **_):
+        if not predicate(self.url):
+            raise TimeoutError("URL never changed")
+
+    async def wait_for_timeout(self, _):
+        pass
+
+
+def _select_period(me, page):
+    async def go():
+        date_button = await me.goto_transactions(page, headed=False)
+        await me.apply_period_filter(page, date_button, "This year")
+
+    asyncio.run(go())
+
+
+def test_period_is_selected_through_the_date_picker(me, monkeypatch):
+    monkeypatch.setattr(me, "PlaywrightTimeoutError", TimeoutError)
+    page = _TransactionsPage()
+    _select_period(me, page)
+    assert "startDate=2026-01-01" in page.url
+
+
+def test_period_that_does_not_apply_stops_the_export(me, monkeypatch):
+    """Downloading without the range would export all history as "This year"."""
+    monkeypatch.setattr(me, "PlaywrightTimeoutError", TimeoutError)
+    with pytest.raises(RuntimeError, match="date range"):
+        _select_period(me, _TransactionsPage(preset_applies=False))
+
+
+class _DownloadPage:
+    """A Transactions page whose first export ignores the selected range (Monarch applies
+    the filter a few seconds after the URL changes) and whose later ones honour it."""
+
+    url = "https://app.monarch.com/transactions?endDate=2026-12-31&startDate=2026-01-01"
+
+    def __init__(self, exports):
+        self.exports = list(exports)
+
+    def get_by_role(self, *_, **__):
+        return _Control()
+
+    def expect_download(self, **_):
+        text = self.exports.pop(0)
+
+        class _Download:
+            async def failure(self):
+                return None
+
+            async def save_as(self, path):
+                Path(path).write_text(text, encoding="utf-8")
+
+        class _Info:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *_):
+                return False
+
+            @property
+            def value(self):
+                async def get():
+                    return _Download()
+
+                return get()
+
+        return _Info()
+
+    async def wait_for_timeout(self, _):
+        pass
+
+
+_WHOLE_HISTORY = "Id,Date\nold,2023-02-28\nnew,2026-12-08\n"
+_THIS_YEAR = "Id,Date\nnew,2026-12-08\n"
+
+
+def test_export_ignoring_the_date_range_is_discarded_and_retried(me):
+    me.RAW_DIR.mkdir(parents=True, exist_ok=True)
+    path = asyncio.run(me.download_csv_with_retries(_DownloadPage([_WHOLE_HISTORY, _THIS_YEAR])))
+    assert path.read_text(encoding="utf-8") == _THIS_YEAR
+    assert list(me.RAW_DIR.iterdir()) == [path]
+
+
+def test_export_that_never_honours_the_range_fails_and_leaves_no_file(me):
+    me.RAW_DIR.mkdir(parents=True, exist_ok=True)
+    with pytest.raises(RuntimeError, match="before 2026-01-01"):
+        asyncio.run(me.download_csv_with_retries(_DownloadPage([_WHOLE_HISTORY] * me.DOWNLOAD_RETRIES)))
+    assert list(me.RAW_DIR.iterdir()) == []
