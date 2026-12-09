@@ -302,7 +302,9 @@
 
 /* ── Collapsible nav groups (4.4) ───────────────────────────────────── */
 .nav-group{border:none;border-radius:0;margin:0 0 2px;background:transparent;box-shadow:none}
-.nav-group-summary{list-style:none;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:900;padding:6px 2px 4px;background:transparent;border-radius:0;border:none;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 6px}
+/* Always reserve the scrollbar's width, so opening a group never narrows the headings. */
+aside.side{scrollbar-gutter:stable;padding-right:6px}
+.nav-group-summary{list-style:none;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;padding:6px 2px 4px;background:transparent;border-radius:0;border:none;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 6px}
 .nav-group-summary::-webkit-details-marker{display:none}
 .nav-group-summary::before{content:'▸';font-size:11px;margin-right:4px;transition:transform .15s}
 .nav-group[open]>.nav-group-summary::before{transform:rotate(90deg)}
