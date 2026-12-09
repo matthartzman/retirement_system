@@ -9,7 +9,8 @@
     1. -Origin
     2. the RETIREMENT_REMOTE_ORIGIN environment variable
     3. local_state\remote_origin.txt (first line; written the first time you type one below)
-    4. the --public-origin in C:\RetirementPlanner\state\gateway.json, when this PC is the server
+    4. the --public-origin in ..\Server\state\gateway.json (beside this checkout), when this PC is the server and
+       the account may read it
     5. a prompt (the answer is saved to local_state\remote_origin.txt)
   Only an https:// origin is accepted. Nothing is sent anywhere by this script except the browser opening the page.
 
@@ -25,11 +26,12 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $SavedFile = Join-Path $RepoRoot "local_state\remote_origin.txt"
-$GatewayConfig = "C:\RetirementPlanner\state\gateway.json"
+$GatewayConfig = Join-Path (Split-Path $RepoRoot) "Server\state\gateway.json"
 
 function Read-OriginFromGatewayConfig {
-    if (-not (Test-Path $GatewayConfig)) { return "" }
+    # The server's state folder is closed to ordinary accounts, where even Test-Path throws.
     try {
+        if (-not (Test-Path $GatewayConfig)) { return "" }
         $argv = (Get-Content $GatewayConfig -Raw | ConvertFrom-Json).argv
         $i = [array]::IndexOf($argv, "--public-origin")
         if ($i -ge 0 -and $i + 1 -lt $argv.Count) { return [string]$argv[$i + 1] }

@@ -1,5 +1,7 @@
 """Every launcher lives in the root ``launchers/`` folder, and one master script recreates every shortcut."""
+import os
 import runpy
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -62,3 +64,38 @@ def test_installer_makes_every_shortcut(tmp_path, monkeypatch):
     assert "start_trends_server.ps1" in restart and "-Restart" in restart
     assert "open_remote.ps1" in next(s for s in scripts if "Remote Admin.lnk" in s)
     assert "-Role admin" in next(s for s in scripts if "Remote Admin.lnk" in s)
+
+
+def _run_open_remote(tmp_path, stubs):
+    """Run a copy of the script laid out as <parent>/Retirement Planner beside <parent>/Server,
+    with the browser (and anything in ``stubs``) replaced by PowerShell functions."""
+    launchers = tmp_path / "Retirement Planner" / "launchers"
+    launchers.mkdir(parents=True)
+    script = Path(shutil.copy(LAUNCHERS / "open_remote.ps1", launchers))
+    env = {k: v for k, v in os.environ.items() if k != "RETIREMENT_REMOTE_ORIGIN"}
+    command = f"function Start-Process {{ }}; {stubs}; & '{script}' -Role admin"
+    return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command],
+                          capture_output=True, text=True, timeout=60, env=env)
+
+
+_needs_powershell = pytest.mark.skipif(not shutil.which("powershell"), reason="Windows PowerShell only")
+
+
+@_needs_powershell
+def test_remote_opener_reads_the_server_installed_beside_the_checkout(tmp_path):
+    state = tmp_path / "Server" / "state"
+    state.mkdir(parents=True)
+    (state / "gateway.json").write_text('{"argv": ["--public-origin", "https://server.example:8443"]}', encoding="utf-8")
+    done = _run_open_remote(tmp_path, "$null = 0")
+    assert "Opening https://server.example:8443/gateway/admin" in done.stdout, done.stderr
+
+
+@_needs_powershell
+def test_remote_opener_asks_when_the_server_folder_is_locked(tmp_path):
+    """The server's state folder is closed to ordinary accounts, where Test-Path throws; the
+    script died there and its window vanished before anyone could read why."""
+    stubs = ("function Test-Path { param($Path) if ($Path -like '*gateway.json') { throw 'Access is denied' }; "
+             "Microsoft.PowerShell.Management\Test-Path $Path }; "
+             "function Read-Host { 'https://typed.example:8443' }")
+    done = _run_open_remote(tmp_path, stubs)
+    assert "Opening https://typed.example:8443/gateway/admin" in done.stdout, done.stderr
