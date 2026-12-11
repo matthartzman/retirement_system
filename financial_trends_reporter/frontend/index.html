@@ -992,6 +992,8 @@ async function postRunNow() {
 }
 // force: ignore the 15-minute freshness skip (Try again, and after a passthrough decision).
 async function updateData(force) {
+  await whoamiReady;
+  if (whoami.listener === "remote") return; // view-only: only the PC may run an update (the server refuses it)
   if (updateBusy) return;
   updateBusy = true;
   try {
