@@ -3,3 +3,6 @@
 # Install on the server with: python -m pip install -r requirements.txt -r requirements-gateway.txt
 # Floor 50.0.2: pip-audit reports advisories against 45.x that are fixed only in 50.0.0 and later.
 cryptography>=50.0.2,<51
+# Passkey (fingerprint) sign-in on the Financial Insight remote listener (financial_trends_reporter/passkeys.py).
+# Imported lazily: without it the app runs and only password sign-in is offered.
+webauthn>=3.0.1,<4

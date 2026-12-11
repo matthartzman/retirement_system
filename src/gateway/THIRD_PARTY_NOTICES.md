@@ -43,3 +43,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Use: AES-256-GCM and HKDF-SHA256 for the encrypted backup archives (`src/gateway/backup_crypto.py`).
 - Source: https://github.com/pyca/cryptography (PyPI `cryptography`, `>=42,<46` in `requirements-gateway.txt`, server only).
 - Licence: Apache-2.0 OR BSD-3-Clause (dual); wheels bundle OpenSSL (Apache-2.0).
+
+## webauthn 3.0.1 (py_webauthn)
+
+- Use: verifies passkey (fingerprint) registration and sign-in for the Financial Insight remote listener,
+  in `financial_trends_reporter/passkeys.py`. Runs on this machine; nothing is sent to another service.
+- Source: https://github.com/duo-labs/py_webauthn (PyPI package `webauthn`, pinned in `requirements-dev.lock`).
+- Brings `cbor2`, `pyasn1`, `pyasn1-modules` and `pyOpenSSL`. Licence: BSD-3-Clause; the text ships in the wheel.
