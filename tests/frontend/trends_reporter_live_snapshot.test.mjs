@@ -242,57 +242,77 @@ const REC_FLAGGED = {
   unmapped_monarch: [{ name: "Old 401k", value: 12000 }], unmapped_holdings: [{ account: "Joint_Brokerage", value: 90000 }],
 };
 
-describe("reconciliation by account", () => {
+describe("collapsible Snapshot sections", () => {
+  const ND = { draws: [{ line: "Jan 15: $12,000 from Member_1_IRA" }, { line: "Feb 15: $12,000 from Trust" }], note: "Plan estimate.", planner_path: "/planner" };
+  test("Next planned draw is a closed collapsible section like the others", () => {
+    const out = liveViewHtml({ ...DATA, next_draw: ND });
+    assert.match(out, /<div class="card next-draw"><details class="live-section" data-section="next-draw"><summary>Next planned draw<\/summary>/);
+    assert.doesNotMatch(out, /data-section="next-draw" open/);
+    assert.ok(!out.includes("<h2>Next planned draw"));
+    assert.match(out, /Jan 15: \$12,000 from Member_1_IRA/);          // the lines are in the section
+  });
+  test("Note sits between the Total liquid row and Reconciliation, collapsed", () => {
+    const out = liveViewHtml({ ...DATA, reconciliation: DATA.reconciliation });
+    const total = out.indexOf("Total liquid"), note = out.indexOf('data-section="note"'), recon = out.indexOf('data-section="reconciliation"');
+    assert.ok(total > 0 && total < note && note < recon, [total, note, recon].join());
+    assert.match(out, /<details class="live-section" data-section="note"><summary>Note<\/summary><p class="note">Start = /);
+    assert.doesNotMatch(out, /data-section="note" open/);
+    assert.ok(!/<\/table><\/div><p class="note">Start = /.test(out));      // no loose paragraph after the table
+  });
+  test("the page styles a section that needs review with the warn tokens, and has no new colour literals for it", () => {
+    const rule = html.match(/details\.live-section\.needs-review > summary \{[^}]*\}/)[0];
+    assert.match(rule, /background: var\(--warn-soft\)/);
+    assert.match(rule, /color: var\(--warn\)/);
+    assert.match(rule, /border: 1px solid var\(--warn-line\)/);
+    assert.doesNotMatch(rule, /#[0-9a-fA-F]{3,6}/);
+  });
+  test("the Snapshot's market strip is one line of the toolbar, after the first line's controls", () => {
+    assert.match(html, /\.live-cluster \{[^}]*flex: 1 0 100%; order: 9;/);
+  });
+});
+
+describe("reconciliation section", () => {
   test("warning names the Investment Holdings page", () => {
     const out = liveViewHtml({ ...DATA, reconciliation: { ...REC, delta_pct: 0.0102, flag: true } });
     assert.match(out, /Check the Investment Holdings page in the Retirement Planner for trades or transfers not yet entered\./);
     assert.ok(!out.includes("client_holdings"));
   });
-  test("lists rows, starts closed even when flagged, and shows hints", () => {
-    const out = liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED });
-    assert.match(out, /<details class="live-section recon-accounts"><summary>Reconciliation by account <b>⚠ 1 to check<\/b>/);
-    assert.doesNotMatch(out, /recon-accounts" open/);
-    assert.match(out, /Member_1_IRA/);
-    assert.match(out, /⚠/);
-    assert.match(out, /The gap is close to 200 sh IXUS bought 2025-06-01 \(\$13,250\)\./);
-    assert.match(out.replaceAll("&#39;", "'"), /2 lot\(s\) bought after the imported balance date \(\$5,000\)\. The imported balance can't include them yet\./);
-    assert.match(out, /Old prices for IXUS\./);
-    assert.match(out, /Holdings are higher: a sale or transfer out may not be entered yet\./);
-    assert.match(out, /Old 401k/);
-    assert.match(out, /Joint_Brokerage/);
-    assert.match(out, /Not linked to a holdings account, so not compared\. Link them in the Retirement Planner\./);
-    assert.match(out, /Holdings total/);
-  });
-  test("summary counts the accounts to check", () => {
-    const out = liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED });
-    assert.match(out, /<summary>Reconciliation by account <b>⚠ 1 to check<\/b><\/summary>/);
-    assert.ok(!liveViewHtml({ ...DATA, reconciliation: REC }).includes("to check"));
-  });
-  test("rows show the holdings account label only, with no imported account name in parentheses", () => {
-    const out = liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED });
-    assert.doesNotMatch(out, /\(Matt IRA\)/);
-  });
-  test("account names are escaped", () => {
-    const evil = "<img src=x onerror=alert(1)>";
-    const rec = { ...REC_FLAGGED, accounts: [{ ...REC_FLAGGED.accounts[0], holdings_account: evil, monarch_accounts: [evil] }],
-                  unmapped_monarch: [{ name: evil, value: 1 }], unmapped_holdings: [{ account: evil, value: 1 }] };
-    const out = liveViewHtml({ ...DATA, reconciliation: rec });
-    assert.ok(!out.includes(evil));
-    assert.ok(out.includes("&lt;img src=x onerror=alert(1)&gt;"));
-  });
-  test("flag title drops the percent when there is no imported balance to divide by", () => {
-    const acct = { ...REC_FLAGGED.accounts[0], delta_pct: null, monarch_value: 0 };
-    const out = liveViewHtml({ ...DATA, reconciliation: { ...REC_FLAGGED, accounts: [acct] } });
-    assert.match(out, /title="Differs from the imported balance by more than \$100"/);
-    assert.match(liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED }), /title="Differs from the imported balance by more than 1% and \$100"/);
-  });
-  test("stays closed when nothing flags", () => {
+  test("the holdings-vs-imported comparison sits inside the collapsed Reconciliation section", () => {
     const out = liveViewHtml({ ...DATA, reconciliation: REC });
-    assert.match(out, /<details class="live-section recon-accounts">/);
+    const sec = out.match(/<details class="live-section" data-section="reconciliation">[\s\S]*?<\/details>/)[0];
+    assert.match(sec, /<summary>Reconciliation<\/summary>/);
+    assert.match(sec, /Holdings file \$2,844,220 vs\. imported balances/);
+    assert.doesNotMatch(sec, /^<details[^>]* open/);
+    assert.ok(!out.replace(sec, "").includes("Holdings file"));          // not left outside the section
+  });
+  test("the by-account comparison is gone", () => {
+    const out = liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED });
+    assert.doesNotMatch(out, /Reconciliation by account|recon-accounts|recon-table|Holdings total|Not linked to a holdings account/);
+  });
+  test("header turns yellow and says what to check: the overall gap and the accounts", () => {
+    const out = liveViewHtml({ ...DATA, reconciliation: REC_FLAGGED });
+    assert.match(out, /<details class="live-section needs-review" data-section="reconciliation"><summary>Reconciliation <b class="review-flag">⚠ Overall: 1\.02% apart · 1 to check<\/b><\/summary>/);
+    assert.match(out, /To check: Member_1_IRA\./);
+    assert.doesNotMatch(out, /data-section="reconciliation" open/);          // starts closed even when flagged
+  });
+  test("accounts flagged alone still turn the header yellow, without an Overall part", () => {
+    const out = liveViewHtml({ ...DATA, reconciliation: { ...REC_FLAGGED, flag: false } });
+    assert.match(out, /needs-review[^>]*><summary>Reconciliation <b class="review-flag">⚠ 1 to check<\/b>/);
+  });
+  test("nothing to check: plain header", () => {
+    const out = liveViewHtml({ ...DATA, reconciliation: REC });
+    assert.ok(!out.includes("needs-review"));
     assert.ok(!out.includes("⚠"));
   });
-  test("no section when the response has no account breakdown", () => {
-    assert.ok(!liveViewHtml(DATA).includes("recon-accounts"));
+  test("account names are escaped and listed in name order", () => {
+    const evil = "<img src=x onerror=alert(1)>";
+    const rec = { ...REC_FLAGGED, accounts: [{ ...REC_FLAGGED.accounts[0], holdings_account: evil }, { ...REC_FLAGGED.accounts[0], holdings_account: "Alpha" }] };
+    const out = liveViewHtml({ ...DATA, reconciliation: rec });
+    assert.ok(!out.includes(evil));
+    assert.match(out, /To check: &lt;img src=x onerror=alert\(1\)&gt;, Alpha\./);
+  });
+  test("no section when the response has no reconciliation", () => {
+    assert.ok(!liveViewHtml({ ...DATA, reconciliation: null }).includes("Reconciliation"));
   });
   test("Monarch older than the previous session shows a note", () => {
     assert.match(liveViewHtml({ ...DATA, reconciliation: { ...REC, monarch_stale: true } }).replaceAll("&#39;", "'"), /moves since then aren't backed out/);
@@ -417,35 +437,15 @@ describe("friendly account labels", () => {
     assert.match(out, /data-path="\/US%20Total%20Equity\/ITOT\/Member_1_IRA" data-label="Matt IRA">▸ Matt IRA<\/button>/);
     assert.ok(!/>▸ Member_1_IRA</.test(out));
   });
-  test("reconciliation accounts sort A to Z by the name shown", () => {
-    const a = (id, extra = {}) => ({ ...REC.accounts[0], holdings_account: id, ...extra });
-    const rec = { ...REC, accounts: [a("c_id", { flag: true, delta: 99999 }), a("a_id"), a("b_id")] };
-    const out = liveViewHtml({ ...DATA, account_labels: { c_id: "Apple", a_id: "cherry", b_id: "Banana" }, reconciliation: rec });
-    const order = [...out.matchAll(/<tr class="[^"]*"><th scope="row">(?:<span class="flag"[^>]*>.*?<\/span> )?(Apple|Banana|cherry)/g)].map((m) => m[1]);
-    assert.deepEqual(order, ["Apple", "Banana", "cherry"]);
-  });
-  test("reconciliation rows and unmapped holdings show the label", () => {
-    const rec = { ...REC_FLAGGED, unmapped_holdings: [{ account: "Member_1_IRA", value: 1 }] };
-    const out = liveViewHtml({ ...DATA, account_labels: labels, reconciliation: rec });
-    const recon = out.match(/<details class="live-section recon-accounts">[\s\S]*?<\/details>/)[0];   // paths elsewhere keep the id
+  test("the accounts to check show the label", () => {
+    const out = liveViewHtml({ ...DATA, account_labels: labels, reconciliation: REC_FLAGGED });
+    const recon = out.match(/<details class="live-section needs-review" data-section="reconciliation">[\s\S]*?<\/details>/)[0];   // paths elsewhere keep the id
     assert.ok(!recon.includes("Member_1_IRA"));
-    assert.match(recon, /Matt IRA/);
+    assert.match(recon, /To check: Matt IRA\./);
   });
   test("an account without a label falls back to its id, and labels don't carry over between renders", () => {
     liveViewHtml({ ...DATA_WITH_LOTS, account_labels: labels });
     assert.match(liveViewHtml(DATA_WITH_LOTS), />▸ Member_1_IRA<\/button>/);
-  });
-});
-
-describe("imported balance sync date", () => {
-  const acct = REC_FLAGGED.accounts[0];
-  test("a balance more than a session old says when it last synced", () => {
-    const rec = { ...REC_FLAGGED, accounts: [{ ...acct, balance_as_of: "2026-10-22", balance_stale: true }] };
-    assert.match(liveViewHtml({ ...DATA, reconciliation: rec }), /last synced 2026-10-22/);
-  });
-  test("a fresh balance shows no date", () => {
-    const rec = { ...REC_FLAGGED, accounts: [{ ...acct, balance_as_of: "2026-10-26", balance_stale: false }] };
-    assert.ok(!liveViewHtml({ ...DATA, reconciliation: rec }).includes("last synced"));
   });
 });
 
@@ -478,7 +478,7 @@ describe("percent-only current snapshot", () => {
   test("both keeps the Reconciliation section in either toggle position", () => {
     for (const shown of ["dollars", "percent"]) {
       setMoneyView({ allowed: "both", shown, scale: 1e6 });
-      assert.match(liveViewHtml(WITH_RECON), /Reconciliation by account/);
+      assert.match(liveViewHtml(WITH_RECON), /<summary>Reconciliation/);
     }
     setMoneyView({ allowed: "both", shown: "dollars", scale: 1 });
   });

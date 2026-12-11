@@ -215,48 +215,28 @@ export function hintText(hint) {
   }
 }
 
-function accountRowHtml(a) {
-  const hasPct = a.delta_pct !== null && a.delta_pct !== undefined;
-  const flag = a.flag ? `<span class="flag" title="${hasPct ? "Differs from the imported balance by more than 1% and $100" : "Differs from the imported balance by more than $100"}">⚠ <span class="flag-text">Check</span></span> `
-    : a.volatile ? `<span class="muted" title="The gap is explained by today's market move">Volatile</span> ` : "";
-  // Only a balance more than a session old says when it synced; holdings are valued at that day's close.
-  const synced = a.balance_stale && a.balance_as_of ? ` <span class="muted synced">· last synced ${esc(a.balance_as_of)}</span>` : "";
-  const row = `<tr class="${a.flag ? "flagged" : ""}"><th scope="row">${flag}${esc(acctLabel(a.holdings_account))}${synced}</th>`
-    + `<td class="num">${fmtUsd(a.holdings_value)}</td><td class="num">${fmtUsd(a.monarch_value)}</td>`
-    + `<td class="num">${changeHtml(a.delta)}</td><td class="num">${a.delta_pct === null || a.delta_pct === undefined ? DASH : changeHtml(a.delta_pct, true)}</td></tr>`;
-  const hints = (a.hints || []).map(hintText).filter(Boolean);
-  const hintRow = hints.length
-    ? `<tr class="hint-row"><td colspan="5"><ul class="hints">${hints.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></td></tr>` : "";
-  return row + hintRow;
+// A section the owner opens on demand. ``review`` turns its header yellow and puts what needs checking there, so a
+// closed section still says so. ``key`` names it, so its open/closed state survives a refresh.
+function sectionHtml(key, summary, inner, review = false) {
+  return `<details class="live-section${review ? " needs-review" : ""}" data-section="${key}"><summary>${summary}</summary>${inner}</details>`;
 }
 
-function accountsSectionHtml(rec) {
-  const accounts = rec.accounts;
-  if (!Array.isArray(accounts)) return "";
-  const unmappedMonarch = rec.unmapped_monarch || [], unmappedHoldings = rec.unmapped_holdings || [];
-  const head = `<tr><th scope="col">Account</th><th scope="col" class="num">Holdings</th><th scope="col" class="num">Imported</th>`
-    + `<th scope="col" class="num">Difference</th><th scope="col" class="num">%</th></tr>`;
-  const foot = `<tfoot><tr class="total-row"><th scope="row">Holdings total</th><td class="num">${fmtUsd(rec.footing)}</td><td></td><td></td><td></td></tr></tfoot>`;
-  const table = `<div class="table-wrap"><table class="live-table recon-table"><thead>${head}</thead><tbody>${[...accounts].sort((x, y) => acctLabel(x.holdings_account).localeCompare(acctLabel(y.holdings_account), undefined, { sensitivity: "base" })).map(accountRowHtml).join("")}</tbody>${foot}</table></div>`;
-  const stale = rec.monarch_stale
-    ? `<p class="note warn-text">Imported balances are from ${esc(rec.monarch_as_of || "an earlier day")}; moves since then aren't backed out.</p>` : "";
-  const unmapped = unmappedMonarch.length || unmappedHoldings.length
-    ? `<p class="note">Not linked to a holdings account, so not compared. Link them in the Retirement Planner.</p>`
-      + (unmappedMonarch.length ? `<p class="note"><b>Imported accounts:</b> ${unmappedMonarch.map((u) => `${esc(u.name)} ${fmtUsd(u.value)}`).join("; ")}</p>` : "")
-      + (unmappedHoldings.length ? `<p class="note"><b>Holdings accounts:</b> ${unmappedHoldings.map((u) => `${esc(acctLabel(u.account))} ${fmtUsd(u.value)}`).join("; ")}</p>` : "")
-    : "";
-  const count = accounts.filter((a) => a.flag).length;
-  const summary = `Reconciliation by account${count ? ` <b>⚠ ${count} to check</b>` : ""}`;
-  return `<details class="live-section recon-accounts"><summary>${summary}</summary>${stale}${table}${unmapped}</details>`;
-}
-
+// Holdings file against the imported balances. The header carries the review flags: the overall gap, and how many
+// accounts differ by more than the tolerance (the per-account table is not shown).
 function reconciliationHtml(rec) {
   if (!rec) return "";
   const pct = rec.delta_pct === null || rec.delta_pct === undefined ? DASH : fmtPct(Math.abs(rec.delta_pct));
+  const flagged = (rec.accounts || []).filter((a) => a.flag);
+  const flags = [rec.flag ? `Overall: ${pct} apart` : "", flagged.length ? `${flagged.length} to check` : ""].filter(Boolean);
   const warn = rec.flag ? " Check the Investment Holdings page in the Retirement Planner for trades or transfers not yet entered."
     : rec.volatile ? " Highly volatile markets!" : "";
-  return `<div class="recon${rec.flag ? " warn" : ""}" role="${rec.flag ? "alert" : "status"}">Holdings file ${fmtUsd(rec.holdings_value)} vs. imported balances ${fmtUsd(rec.monarch_value)} (${esc(rec.monarch_as_of || "")}): ${pct} apart.${warn}</div>`
-    + accountsSectionHtml(rec);
+  const summary = `Reconciliation${flags.length ? ` <b class="review-flag">⚠ ${esc(flags.join(" · "))}</b>` : ""}`;
+  const stale = rec.monarch_stale
+    ? `<p class="note warn-text">Imported balances are from ${esc(rec.monarch_as_of || "an earlier day")}; moves since then aren't backed out.</p>` : "";
+  const names = flagged.length
+    ? `<p class="note warn-text">To check: ${flagged.map((a) => acctLabel(a.holdings_account)).sort((x, y) => x.localeCompare(y, undefined, { sensitivity: "base" })).map(esc).join(", ")}.</p>` : "";
+  const line = `<div class="recon${rec.flag ? " warn" : ""}" role="status">Holdings file ${fmtUsd(rec.holdings_value)} vs. imported balances ${fmtUsd(rec.monarch_value)} (${esc(rec.monarch_as_of || "")}): ${pct} apart.${warn}</div>`;
+  return sectionHtml("reconciliation", summary, line + names + stale, flags.length > 0);
 }
 
 const TREATMENT = { pre_tax: "Taxed in full", after_tax: "Taxed above premium", note_interest: "Interest taxed", none: "Not taxed",
@@ -376,11 +356,12 @@ export function nextDrawHtml(nd) {
   if (!nd || !nd.draws || !(nd.draws.length || nd.uncovered) || moneyView().shown !== "dollars") return "";
   const [a, b] = nd.draws;
   const link = nd.planner_path ? `<a href="${esc(nd.planner_path)}">Open the Draw Forecast page</a>` : `<span class="muted">The Draw Forecast page in the Planner shows the full schedule.</span>`;
-  return `<div class="card next-draw" title="${esc(nd.note)}"><h2>Next planned draw</h2><p class="next-draw-line">${esc(a ? a.line : "No draw is planned.")}</p>`
+  const inner = `<p class="next-draw-line">${esc(a ? a.line : "No draw is planned.")}</p>`
     + (b ? `<p class="next-draw-line muted">Then: ${esc(b.line)}</p>` : "")
     + (nd.uncovered ? `<p class="note">${esc(nd.uncovered)}</p>` : "")
     + (nd.stale_note ? `<p class="note">${esc(nd.stale_note)}</p>` : "")
-    + `<p class="note">${esc(nd.note)} ${link}</p></div>`;
+    + `<p class="note">${esc(nd.note)} ${link}</p>`;
+  return `<div class="card next-draw">${sectionHtml("next-draw", "Next planned draw", inner)}</div>`;
 }
 
 // ``opts.head === false`` leaves the header pieces out: the page shows them in its top rows (liveHeadParts).
@@ -398,8 +379,9 @@ export function liveViewHtml(data, groupOrder, groupSort, opts = {}) {
       + `<div class="live-right"><div class="indices">${parts.indices}</div><div class="live-status" role="status">${esc(parts.status)}</div></div></div>`;
   const flows = L.checking_net_flows === null || L.checking_net_flows === undefined ? ""
     : ` Net transfers from checking since ${startDay}: ${fmtUsd(L.checking_net_flows)} (for information).`;
-  const liquid = `<div class="card live-card${isPct() ? " pm" : ""}"><div class="live-card-head"><h2>Liquid investments${unitChip("% of net worth")}</h2>${groupByHtml(order)}${sortByHtml(groupSort)}</div>${groupedTable(tree, DIMENSIONS[order[0]], L)}${moneyView().allowed === "percent" ? "" : reconciliationHtml(data.reconciliation)}`
-    + `<p class="note">Start = ${startDay} closing value of lots held then (the Time scope sets the date). Bought/sold since = lots bought after ${startDay} at purchase price, less the proceeds of sales after it; reinvested dividends count as gain. Return % weights new money by how long it was invested (Modified Dietz). ${startCashNote(L, startDay)}${soldNote(L, startDay)}${flows}</p></div>`;
+  const liquid = `<div class="card live-card${isPct() ? " pm" : ""}"><div class="live-card-head"><h2>Liquid investments${unitChip("% of net worth")}</h2>${groupByHtml(order)}${sortByHtml(groupSort)}</div>${groupedTable(tree, DIMENSIONS[order[0]], L)}`
+    + sectionHtml("note", "Note", `<p class="note">Start = ${startDay} closing value of lots held then (the Time scope sets the date). Bought/sold since = lots bought after ${startDay} at purchase price, less the proceeds of sales after it; reinvested dividends count as gain. Return % weights new money by how long it was invested (Modified Dietz). ${startCashNote(L, startDay)}${soldNote(L, startDay)}${flows}</p>`)
+    + (moneyView().allowed === "percent" ? "" : reconciliationHtml(data.reconciliation)) + `</div>`;
   const nl = data.non_liquid;
   const nonLiquid = `<details class="live-section"><summary>Non-liquid assets <b>${fmtUsd(nl.total)}</b>${unitChip("% of net worth")} <span class="muted">imported balances, ${esc(nl.as_of || "")}</span></summary>`
     + simpleTable(nl.rows, [(r) => esc(r.name) + (r.source === "plan" ? ` <span class="muted" title="Present value from the plan's latest build (Recent Projections), not the imported balance">plan value</span>` : ""), (r) => esc(r.kind), (r) => fmtUsd(r.value), ...(isPct() ? [] : [(r) => fmtPct(r.share, 0)]), (r) => esc(TREATMENT[r.tax_treatment] || "")]) + `</details>`;
@@ -426,11 +408,11 @@ export function initLiveView(doc = document, win = window) {
   try { groupSort = parseSavedSort(win.localStorage.getItem(SORT_KEY)); } catch (err) { groupSort = normalizeSort(null); }
 
   // Only a section the user opened or closed themselves is remembered (recorded on the summary click),
-  // so the server's default (every section closed) applies until then. Keyed by name for the reconciliation section and by position among the others, so a
+  // so the server's default (every section closed) applies until then. Keyed by name where a section has one (data-section) and by position among the others, so a
   // section that appears or disappears between refreshes doesn't shift the rest.
   function sectionKeys() {
     let n = 0;
-    return (d) => (d.classList.contains("recon-accounts") ? "recon-accounts" : n++);
+    return (d) => (d.dataset.section || n++);
   }
 
   // The header pieces live in the page's top rows (net worth beside the title; indices, market status and Refresh now

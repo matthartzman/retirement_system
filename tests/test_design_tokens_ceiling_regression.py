@@ -29,7 +29,7 @@ SMALL_TEXT = re.compile(r"font-size:\s*(?:[0-9]|10(?:\.\d+)?)px")
 PLANNER_CSS_HEX_CEILING = 46
 PLANNER_JS_HEX_CEILING = 8
 PLANNER_JS_INLINE_STYLE_CEILING = 102
-OTHER_APPS_HEX_CEILING = 99
+OTHER_APPS_HEX_CEILING = 95
 
 
 def _hexes(paths) -> int:
