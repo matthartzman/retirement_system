@@ -24,7 +24,7 @@ from src.identity import totp as totp_lib
 from src.identity.store import IdentityStore
 from src.secrets_store import SecretStoreUnavailable
 
-from . import percent_view
+from . import passkeys, percent_view
 from .listeners import current_listener, has_proxy_headers, is_loopback_host
 from .sessions import SessionTable
 
@@ -45,6 +45,8 @@ TAB_FREE_ROUTES: frozenset[str] = frozenset({
     "/api/signin", "/api/signout", "/api/change-password", "/api/totp/begin", "/api/totp/confirm",
     "/api/totp/recovery-codes",
     "/api/accounts", "/api/app-accounts", "/api/account",  # the "accounts" view: account settings, no amounts
+    "/api/passkey", "/api/passkey/available", "/api/passkey/signin/options", "/api/passkey/signin",
+    "/api/passkey/register/options", "/api/passkey/register", "/api/passkey/remove",
 })
 VIEW_REFUSED = "this view is not available to you"
 READ_ONLY_REFUSED = "this view is read-only for guests"
@@ -58,6 +60,8 @@ OWNER_ONLY_POST: frozenset[str] = frozenset({
 GUEST_WRITABLE_POST: frozenset[str] = frozenset({  # session management and no-op/log-only calls; none touch the owner's data
     "/api/signin", "/api/signout", "/api/change-password", "/api/totp/begin", "/api/totp/confirm",
     "/api/totp/recovery-codes", "/api/ping", "/api/view", "/api/exit",
+    "/api/passkey/signin/options", "/api/passkey/signin", "/api/passkey/register/options", "/api/passkey/register",
+    "/api/passkey/remove",
 })
 # POST path -> (event, details from the JSON body). Amounts are never logged. Only the owner's local listener reaches
 # these (OWNER_ONLY_POST below: guests are refused the writes before they are logged).
@@ -73,7 +77,19 @@ OWNER_NAME = "owner (PC)"
 CHANGE_PASSWORD_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "change_password.html"
 SIGNIN_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "signin.html"
 LOCAL_ONLY_PREFIXES: tuple[str, ...] = ()  # paths the remote listener answers 404 for; none now that people live in the Admin app
-PUBLIC_REMOTE = {("GET", "/signin"), ("POST", "/api/signin")}
+_FRONTEND = Path(__file__).resolve().parent / "frontend"
+PASSKEYS_HTML_PATH = _FRONTEND / "passkeys.html"
+# The home screen icon: fixed files, no path from the request. Readable signed out (nothing personal in them).
+INSTALL_FILES: dict[str, tuple[str, str]] = {
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    "/icons/icon-192.png": ("icons/icon-192.png", "image/png"),
+    "/icons/icon-512.png": ("icons/icon-512.png", "image/png"),
+    "/icons/maskable-512.png": ("icons/maskable-512.png", "image/png"),
+}
+PUBLIC_REMOTE = {*(("GET", path) for path in INSTALL_FILES), ("GET", "/signin"), ("POST", "/api/signin"), ("GET", "/api/passkey/available"),
+                 ("POST", "/api/passkey/signin/options"), ("POST", "/api/passkey/signin")}
+PASSKEY_REFUSED = "Fingerprint sign-in did not work. Use your password."
+PASSKEY_UNAVAILABLE = "Fingerprint sign-in is not available on this server."
 MUST_CHANGE_ALLOWED = {"/api/change-password", "/api/signout", "/api/whoami"}
 ENROL_ALLOWED = {"/api/totp/begin", "/api/totp/confirm", "/api/change-password", "/api/signout", "/api/whoami"}
 TOTP_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "totp.html"
@@ -81,7 +97,9 @@ TOTP_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "totp.html"
 WITHHELD_FOR_PERCENT = {"/api/spending/transactions"}
 PASS_THROUGH_FOR_PERCENT = {"/api/whoami", "/api/ping", "/api/view", "/api/signin", "/api/signout", "/api/change-password",
                             "/api/run-status", "/api/run-cancel", "/api/passthrough-decision", "/api/account-prefs",
-                            "/api/totp/begin", "/api/totp/confirm", "/api/totp/recovery-codes"}
+                            "/api/totp/begin", "/api/totp/confirm", "/api/totp/recovery-codes",
+                            "/api/passkey", "/api/passkey/available", "/api/passkey/signin/options", "/api/passkey/signin",
+                            "/api/passkey/register/options", "/api/passkey/register", "/api/passkey/remove"}
 PERCENT_MARK = percent_view.PERCENT_MARK
 
 
@@ -96,6 +114,7 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
                     percent_basis: Callable[[], float | None] = lambda: None, local_gate=None) -> None:
     if local_gate is not None:
         local_gate.register(app, is_local=lambda: current_listener() == "local")
+    challenges = passkeys.Challenges(clock)
     def _log(event: str, details: str = "", person: str | None = None) -> None:
         env = request.environ
         source = forwarded_client_ip(request.headers) if current_listener() == "remote" else ""
@@ -225,7 +244,9 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
     def _percent_view(resp):
         user = request.environ.get("user")
         path = request.path
-        if current_listener() == "remote" and user and resp.status_code >= 500 and resp.mimetype.endswith("json"):
+        # A signed-out caller gets no exception text either; its deliberate 503 messages stay readable.
+        if (current_listener() == "remote" and resp.mimetype.endswith("json")
+                and (resp.status_code >= 500 if user else resp.status_code == 500)):
             return _opaque_error(resp)
         if (current_listener() != "remote" or not user or user["money_view"] != "percent"
                 or not path.startswith("/api/") or path in PASS_THROUGH_FOR_PERCENT or path in WITHHELD_FOR_PERCENT
@@ -280,15 +301,20 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if store.get_grant(result.user_id, "insights") is None:  # same refusal as a wrong password
             _log("sign-in failed", attempted, person="(not signed in)")
             return _json({"success": False, "error": "Incorrect username or password."}, 401)
-        store.touch_last_signin(result.user_id, now)
-        token = sessions.create(result.user_id, store.session_epoch(result.user_id) or 0)
-        store.register_session(token, result.user_id, "insights", current_listener(),
-                               forwarded_client_ip(request.headers), now=now)
         who = store.get_user(result.user_id)["display_name"]
         if totp_lib.looks_like_recovery(code):
             _log("recovery code used", person=who)
-        _log("signed in", person=who)
-        resp = _json({"success": True, "must_change": result.must_change, "needs_totp": result.needs_enrolment})
+        return _start_session(result.user_id, result.must_change, result.needs_enrolment, "signed in", now,
+                              store.session_epoch(result.user_id))
+
+    def _start_session(user_id: int, must_change: bool, needs_totp: bool, event: str, now: float,
+                       epoch: int | None) -> Response:
+        store.touch_last_signin(user_id, now)
+        token = sessions.create(user_id, epoch or 0)
+        store.register_session(token, user_id, "insights", current_listener(),
+                               forwarded_client_ip(request.headers), now=now)
+        _log(event, person=store.get_user(user_id)["display_name"])
+        resp = _json({"success": True, "must_change": must_change, "needs_totp": needs_totp})
         resp.set_cookie(COOKIE, token, secure=True, httponly=True, samesite="Strict", path="/")
         return resp
 
@@ -394,6 +420,155 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
             return _json({"success": False, "error": "That code is not right."}, 400)
         _log("recovery codes replaced")
         return _json({"success": True, "recovery_codes": codes}, headers={"Cache-Control": "no-store"})
+
+    # ---- passkeys (fingerprint sign-in) ----
+    def _install_file(path: str, name: str, content_type: str) -> None:
+        @app.route(path, methods=["GET"])
+        def serve():
+            return Response((_FRONTEND / name).read_bytes(), content_type=content_type)
+
+    for path, (name, content_type) in INSTALL_FILES.items():
+        _install_file(path, name, content_type)
+
+    @app.route("/passkeys", methods=["GET"])
+    def passkeys_page():
+        return Response(PASSKEYS_HTML_PATH.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8")
+
+    def _rp_id() -> str:
+        return passkeys.normalise_rp_id(str(request.headers.get("Host", "") or ""))
+
+    def _unavailable() -> Response:
+        return _json({"success": False, "error": PASSKEY_UNAVAILABLE}, 503)
+
+    def _challenge(purpose: str, owner: int | None, source: str) -> bytes | None:
+        try:
+            return challenges.issue(purpose, owner, source)
+        except passkeys.TooManyRequests:
+            return None
+
+    def _too_many() -> Response:
+        return _json({"success": False, "error": "Too many attempts. Try again shortly."}, 429, {"Retry-After": "60"})
+
+    @app.route("/api/passkey/available", methods=["GET"])
+    def passkey_available():
+        return _json({"available": passkeys.available()})
+
+    @app.route("/api/passkey/signin/options", methods=["POST"])
+    def passkey_signin_options():
+        if not passkeys.available():
+            return _unavailable()
+        challenge = _challenge("signin", None, forwarded_client_ip(request.headers))
+        if challenge is None:
+            return _too_many()
+        options = passkeys.signin_options(_rp_id(), challenge)
+        return _json({"success": True, "options": json.loads(options)}, headers={"Cache-Control": "no-store"})
+
+    @app.route("/api/passkey/signin", methods=["POST"])
+    def passkey_signin():
+        if not passkeys.available():
+            return _unavailable()
+        now = clock()
+        body = request.get_json(silent=True)
+        credential = body.get("credential") if isinstance(body, dict) else None
+
+        def refuse(reason: str) -> Response:
+            # Every refusal is the same answer: a caller learns nothing about which check failed. The log says why.
+            _log("passkey sign-in failed", reason, person="(not signed in)")
+            return _json({"success": False, "error": PASSKEY_REFUSED}, 401)
+
+        if current_listener() != "remote":
+            return refuse("not the remote listener")
+        try:
+            challenge = passkeys.challenge_of(credential)
+            if not challenges.take(challenge, "signin", None):
+                return refuse("stale or unknown challenge")
+            found = store.find_passkey(passkeys.credential_id_of(credential))
+            if found is None:
+                return refuse("unknown passkey")
+            if found["rp_id"] != _rp_id():
+                return refuse("different site name")
+            count = passkeys.verify_signin(credential, challenge, found["rp_id"], bytes(found["public_key"]),
+                                           found["sign_count"])
+        except passkeys.PasskeyError as exc:
+            return refuse(str(exc))
+        # Read the epoch first: a removal or disable from here on ends the new session on its first request.
+        epoch = store.session_epoch(found["user_id"])
+        user = store.get_user(found["user_id"])
+        if user is None or store.find_passkey(bytes(found["credential_id"])) is None:
+            return refuse("unknown passkey")
+        if user["must_change"]:
+            return refuse("password change owed")
+        if not store.can_sign_in(user["id"], now) or store.get_grant(user["id"], "insights") is None:
+            return refuse("account not allowed")
+        store.use_passkey(found["id"], count, forwarded_client_ip(request.headers), now=now)
+        needs_totp = bool(user["totp_required"]) and not store.totp_enrolled(user["id"])
+        return _start_session(user["id"], False, needs_totp, "signed in (passkey)", now, epoch)
+
+    @app.route("/api/passkey", methods=["GET"])
+    def passkey_list():
+        user = request.environ.get("user")
+        return _json({"success": True, "available": passkeys.available(),
+                      "passkeys": store.list_passkeys(user["id"]) if user else []})
+
+    @app.route("/api/passkey/register/options", methods=["POST"])
+    def passkey_register_options():
+        user, err = _totp_user()
+        if err:
+            return err
+        if not passkeys.available():
+            return _unavailable()
+        body = request.get_json(silent=True) or {}
+        if not store.check_current_password(user["id"], str(body.get("current") or "")):
+            return _json({"success": False, "error": "Your current password is not right."}, 400)
+        challenge = _challenge("register", user["id"], f"user:{user['id']}")
+        if challenge is None:
+            return _too_many()
+        options = passkeys.registration_options(_rp_id(), user["id"], user["username"], user["display_name"],
+                                                challenge, store.passkey_ids(user["id"]))
+        return _json({"success": True, "options": json.loads(options)}, headers={"Cache-Control": "no-store"})
+
+    @app.route("/api/passkey/register", methods=["POST"])
+    def passkey_register():
+        user, err = _totp_user()
+        if err:
+            return err
+        if not passkeys.available():
+            return _unavailable()
+        body = request.get_json(silent=True) or {}
+        credential = body.get("credential")
+        try:
+            challenge = passkeys.challenge_of(credential)
+            if not challenges.take(challenge, "register", user["id"]):
+                raise passkeys.PasskeyError("stale challenge")
+            credential_id, public_key, count = passkeys.verify_registration(credential, challenge, _rp_id())
+        except passkeys.PasskeyError:
+            return _json({"success": False, "error": "Set-up did not work. Try again."}, 400)
+        try:
+            store.add_passkey(user["id"], credential_id, public_key, count, _rp_id(), str(body.get("name") or ""),
+                              now=clock())
+        except ValueError as exc:
+            return _json({"success": False, "error": str(exc)}, 409)
+        _log("passkey added")
+        return _json({"success": True})
+
+    @app.route("/api/passkey/remove", methods=["POST"])
+    def passkey_remove():
+        user, err = _totp_user()
+        if err:
+            return err
+        try:
+            passkey_id = int((request.get_json(silent=True) or {}).get("id"))
+        except (TypeError, ValueError):
+            passkey_id = 0
+        if not store.remove_passkey(user["id"], passkey_id):
+            return _json({"success": False, "error": "Not found"}, 404)
+        # Every other session of this person ends (the phone may be the one signed in elsewhere); this one carries on.
+        token = request.environ.get("token")
+        sessions.set_epoch(token, store.end_sessions(user["id"]))
+        store.register_session(token, user["id"], "insights", current_listener(),
+                               forwarded_client_ip(request.headers), now=clock())
+        _log("passkey removed")
+        return _json({"success": True})
 
     @app.route("/api/view", methods=["POST"])
     def view():

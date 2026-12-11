@@ -3,7 +3,7 @@
 Generalised from the Financial Insights ``AccessStore``. One SQLite file (``local_state/identity.db``)
 holds every sign-in for every app. Passwords are scrypt-hashed and never stored or logged readably.
 Schema version starts at 3 so it continues from ``access.db``'s ``user_version = 2``; version 4 adds
-``users.totp_required`` (two-factor sign-in, see ``totp.py``).
+``users.totp_required`` (two-factor sign-in, see ``totp.py``); version 5 adds the ``passkeys`` table.
 """
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ from src.access_core import LOCK_SECONDS, MAX_FAILED_BEFORE_LOCK, MIN_PASSWORD_L
 
 DB_FILENAME = "identity.db"
 LEGACY_ACCESS_DB = "access.db"
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
+MAX_PASSKEY_LABEL = 40
 PENDING_ENROLMENT_SECONDS = 10 * 60
 MAX_ENROLMENT_ATTEMPTS = 5
 THROTTLE_WINDOW_SECONDS = 10 * 60
@@ -80,6 +81,18 @@ CREATE TABLE IF NOT EXISTS activity (
     details TEXT NOT NULL DEFAULT '',
     source TEXT NOT NULL DEFAULT '',
     app TEXT NOT NULL DEFAULT 'insights'
+);
+CREATE TABLE IF NOT EXISTS passkeys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    credential_id BLOB NOT NULL UNIQUE,
+    public_key BLOB NOT NULL,
+    sign_count INTEGER NOT NULL DEFAULT 0,
+    rp_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    created_at REAL NOT NULL,
+    last_used_at REAL,
+    last_source TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS live_sessions (
     key TEXT PRIMARY KEY,
@@ -301,6 +314,7 @@ class IdentityStore:
         self._guard_last_admin(user_id, self._now(now))
         self._run("DELETE FROM app_grants WHERE user_id=?", (user_id,))
         self._run("DELETE FROM totp WHERE user_id=?", (user_id,))
+        self.remove_passkeys(user_id)
         self._run("DELETE FROM users WHERE id=?", (user_id,))
 
     def set_password(self, user_id: int, new_password: str, must_change: bool, now: float | None = None,
@@ -314,6 +328,44 @@ class IdentityStore:
             (access_core.hash_password(new_password, salt, self._n), salt, self._n, int(must_change), self._now(now),
              1 if end_sessions else 0, user_id),
         )
+        if must_change:  # an admin reset: the account may be compromised, so its phones are cut off too
+            self.remove_passkeys(user_id)
+
+    # ---- passkeys (fingerprint sign-in); only public keys are held ----
+    def add_passkey(self, user_id: int, credential_id: bytes, public_key: bytes, sign_count: int, rp_id: str,
+                    label: str, now: float | None = None) -> int:
+        label = (label or "").strip()[:MAX_PASSKEY_LABEL] or "Phone"
+        try:
+            cur = self._run(
+                "INSERT INTO passkeys(user_id, credential_id, public_key, sign_count, rp_id, label, created_at)"
+                " VALUES (?,?,?,?,?,?,?)",
+                (user_id, credential_id, public_key, int(sign_count), rp_id, label, self._now(now)))
+        except sqlite3.IntegrityError:
+            raise ValueError("this phone is already set up") from None
+        return int(cur.lastrowid)
+
+    def find_passkey(self, credential_id: bytes) -> dict | None:
+        rows = self._run("SELECT * FROM passkeys WHERE credential_id=?", (credential_id,)).fetchall()
+        return dict(rows[0]) if rows else None
+
+    def list_passkeys(self, user_id: int) -> list[dict]:
+        rows = self._run("SELECT id, label, created_at, last_used_at, last_source FROM passkeys WHERE user_id=?"
+                         " ORDER BY id", (user_id,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def passkey_ids(self, user_id: int) -> list[bytes]:
+        rows = self._run("SELECT credential_id FROM passkeys WHERE user_id=? ORDER BY id", (user_id,)).fetchall()
+        return [bytes(r["credential_id"]) for r in rows]
+
+    def use_passkey(self, passkey_id: int, sign_count: int, source: str, now: float | None = None) -> None:
+        self._run("UPDATE passkeys SET sign_count=?, last_source=?, last_used_at=? WHERE id=?",
+                  (int(sign_count), source[:100], self._now(now), passkey_id))
+
+    def remove_passkey(self, user_id: int, passkey_id: int) -> bool:
+        return bool(self._run("DELETE FROM passkeys WHERE id=? AND user_id=?", (passkey_id, user_id)).rowcount)
+
+    def remove_passkeys(self, user_id: int) -> int:
+        return self._run("DELETE FROM passkeys WHERE user_id=?", (user_id,)).rowcount
 
     def end_sessions(self, user_id: int) -> int:
         """Bump the epoch so every app ends this person's sessions on its next request."""
@@ -325,6 +377,7 @@ class IdentityStore:
         """Remove a person's second factor (they enroll again) and end their sessions. True if one was enrolled."""
         self._pending.pop(user_id, None)
         had = bool(self._run("DELETE FROM totp WHERE user_id=?", (user_id,)).rowcount)
+        self.remove_passkeys(user_id)
         self.end_sessions(user_id)
         return had
 

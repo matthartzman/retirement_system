@@ -68,6 +68,13 @@ Ratings reflect the owner decisions (dedicated host, view-only guests). Items ma
 
 ---
 
+**Passkey sign-in (Financial Insights listener 5058, added 2026-12).** WebAuthn through `py_webauthn`
+(`financial_trends_reporter/passkeys.py`): user verification required; challenges random, single use, 120 s, rate limited per
+source and size-capped; origin exactly `https://<rp_id>`; one generic refusal; same session, cookie and lifetimes as a password
+sign-in. A passkey replaces password and TOTP, is set up only from a fully signed-in session with the current password, and is
+removed by an admin password or two-factor reset. A password lockout does not block it (it cannot be guessed). Accepted limits:
+Android allows the screen-lock PIN, and synced passkeys make the Google account part of the trust boundary.
+
 ### 5. Test coverage
 
 Security-relevant suites exist for access gating, TOTP, CSRF/Origin, Funnel guard, percent leakage, worker allowlist, share snapshot/store/publish, gateway auth/throttle/ACL/backup crypto/pre-auth limits, multi-user isolation, credential exclusion from backups and chart escaping.
