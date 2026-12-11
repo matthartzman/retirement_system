@@ -77,7 +77,16 @@ OWNER_NAME = "owner (PC)"
 CHANGE_PASSWORD_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "change_password.html"
 SIGNIN_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "signin.html"
 LOCAL_ONLY_PREFIXES: tuple[str, ...] = ()  # paths the remote listener answers 404 for; none now that people live in the Admin app
-PUBLIC_REMOTE = {("GET", "/signin"), ("POST", "/api/signin"), ("GET", "/api/passkey/available"),
+_FRONTEND = Path(__file__).resolve().parent / "frontend"
+PASSKEYS_HTML_PATH = _FRONTEND / "passkeys.html"
+# The home screen icon: fixed files, no path from the request. Readable signed out (nothing personal in them).
+INSTALL_FILES: dict[str, tuple[str, str]] = {
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    "/icons/icon-192.png": ("icons/icon-192.png", "image/png"),
+    "/icons/icon-512.png": ("icons/icon-512.png", "image/png"),
+    "/icons/maskable-512.png": ("icons/maskable-512.png", "image/png"),
+}
+PUBLIC_REMOTE = {*(("GET", path) for path in INSTALL_FILES), ("GET", "/signin"), ("POST", "/api/signin"), ("GET", "/api/passkey/available"),
                  ("POST", "/api/passkey/signin/options"), ("POST", "/api/passkey/signin")}
 PASSKEY_REFUSED = "Fingerprint sign-in did not work. Use your password."
 PASSKEY_UNAVAILABLE = "Fingerprint sign-in is not available on this server."
@@ -409,6 +418,18 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         return _json({"success": True, "recovery_codes": codes}, headers={"Cache-Control": "no-store"})
 
     # ---- passkeys (fingerprint sign-in) ----
+    def _install_file(path: str, name: str, content_type: str) -> None:
+        @app.route(path, methods=["GET"])
+        def serve():
+            return Response((_FRONTEND / name).read_bytes(), content_type=content_type)
+
+    for path, (name, content_type) in INSTALL_FILES.items():
+        _install_file(path, name, content_type)
+
+    @app.route("/passkeys", methods=["GET"])
+    def passkeys_page():
+        return Response(PASSKEYS_HTML_PATH.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8")
+
     def _rp_id() -> str:
         return passkeys.normalise_rp_id(str(request.headers.get("Host", "") or ""))
 

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Financial Insight</title>
 <link rel="stylesheet" href="/tokens.css">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
   :root { color-scheme: light dark; }
   body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 24px; background: var(--bg); color: var(--ink); }
@@ -395,6 +396,7 @@
     <div class="live-cluster"><div class="indices" id="liveIndices"></div><div class="live-cluster-line"><span id="liveStatus" class="live-status" role="status"></span><button type="button" id="liveRefresh">Refresh now</button><span id="liveError" class="live-error" role="alert"></span></div></div>
   </div>
   <button id="exitBtn" title="Leave this page">Exit</button>
+  <a id="passkeyLink" href="/passkeys" hidden>Fingerprint sign-in</a>
   <span id="workerBar" class="worker-bar" hidden><span id="workerPlan"></span> <span id="workerAsOf"></span> <a href="/" id="workerPlanner">Planner</a> <a href="/gateway/sharing" id="workerShare" hidden>Share…</a> <button type="button" id="workerSignOut">Sign out</button></span>
 </div>
 <div id="workerNote" class="price-note" role="status" hidden></div>
@@ -1060,7 +1062,7 @@ async function signOut() {
 const isWorker = () => whoami.listener === "worker";
 const whoamiReady = (async () => {
   try { whoami = await (await fetch("/api/whoami")).json(); } catch (err) { return; }
-  if (whoami.listener === "remote") document.getElementById("exitBtn").textContent = "Sign out";
+  if (whoami.listener === "remote") { document.getElementById("exitBtn").textContent = "Sign out"; document.getElementById("passkeyLink").hidden = false; }
   if (isWorker()) {
     client.setWorker(true);
     document.getElementById("exitBtn").hidden = true;

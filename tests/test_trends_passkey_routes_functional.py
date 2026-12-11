@@ -1,6 +1,8 @@
 """Passkey set-up, sign-in and removal on the Financial Insight remote listener."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from financial_trends_reporter import passkeys
@@ -194,3 +196,38 @@ def test_missing_library(rig, monkeypatch):
 def test_local_listener_cannot_set_up(rig):
     resp = rig.call(rig.local, "POST", "/api/passkey/register/options", {"current": PW})
     assert resp.status_code == 400
+
+
+def test_manifest_and_icons_are_public(rig):
+    resp = rig.call(rig.remote, "GET", "/manifest.webmanifest")
+    assert resp.status_code == 200 and resp.headers["Content-Type"].startswith("application/manifest+json")
+    manifest = json.loads(resp.get_data(as_text=True))
+    assert (manifest["name"], manifest["short_name"], manifest["start_url"], manifest["display"]) == (
+        "Financial Insight", "Insight", "/", "standalone")
+    assert [i["src"] for i in manifest["icons"]] == ["/icons/icon-192.png", "/icons/icon-512.png",
+                                                     "/icons/maskable-512.png"]
+    assert manifest["icons"][-1]["purpose"] == "maskable"
+    for icon, size in zip(manifest["icons"], (192, 512, 512)):
+        got = rig.call(rig.remote, "GET", icon["src"])
+        assert got.status_code == 200 and got.headers["Content-Type"] == "image/png"
+        data = got.get_data()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(data[16:20], "big") == size
+
+
+def test_icon_traversal_is_not_served(rig):
+    for path in ("/icons/../signin.html", "/icons/other.png", "/icons/%2e%2e/access_routes.py"):
+        assert rig.call(rig.remote, "GET", path).status_code != 200, path
+
+
+def test_passkeys_page_needs_sign_in(rig):
+    resp = rig.call(rig.remote, "GET", "/passkeys")
+    assert resp.status_code == 302 and resp.headers["Location"] == "/signin"
+    rig.add()
+    _, token = rig.signin()
+    page = rig.call(rig.remote, "GET", "/passkeys", cookie=token)
+    assert page.status_code == 200 and "Set up fingerprint sign-in" in page.get_data(as_text=True)
+
+
+def test_signin_page_offers_the_fingerprint_and_the_icon(rig):
+    page = rig.call(rig.remote, "GET", "/signin").get_data(as_text=True)
+    assert "Sign in with fingerprint" in page and 'rel="manifest"' in page

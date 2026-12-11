@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Insight — Fingerprint sign-in</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/tokens.css">
+<style>
+  body { font-family: var(--font-sans); margin: 0; display: flex; min-height: 100vh; align-items: center; justify-content: center; background: var(--bg); color: var(--ink); }
+  main { background: var(--surface); padding: var(--space-6); border-radius: var(--radius-md); box-shadow: var(--shadow-1); width: min(360px, 90vw); }
+  h1 { font-size: var(--text-h2); margin: 0 0 var(--space-3); }
+  p, li, #msg { font-size: var(--text-body); }
+  a { color: var(--accent); }
+  label { display: block; font-size: var(--text-body); margin-top: var(--space-3); }
+  input { width: 100%; box-sizing: border-box; padding: var(--space-2); margin-top: var(--space-1); font-size: var(--text-body-lg); }
+  button { padding: var(--space-3); font-size: var(--text-body-lg); }
+  form button { margin-top: var(--space-4); width: 100%; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; gap: var(--space-3); align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: var(--space-2) 0; }
+  [hidden] { display: none !important; }
+  #msg { margin-top: var(--space-3); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fingerprint sign-in</h1>
+  <p>Your phone keeps your fingerprint. This server only gets a signature from the phone. Your screen lock PIN also works.</p>
+  <form id="f">
+    <label>Current password <input id="pw" type="password" autocomplete="current-password" required></label>
+    <label>Name for this phone <input id="name" maxlength="40" value="Phone"></label>
+    <button type="submit">Set up fingerprint sign-in</button>
+  </form>
+  <p id="unsupported" hidden>Fingerprint sign-in is not available in this browser or on this server.</p>
+  <div id="msg" role="status"></div>
+  <ul id="list"></ul>
+  <p><a href="/">Back to the app</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const FLAG = "fi_passkey";
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 401) location.href = "/signin";
+  return r.json();
+}
+const day = (t) => t ? new Date(t * 1000).toLocaleDateString() : "never";
+async function show() {
+  const j = await api("/api/passkey");
+  if (!j.success) { $("msg").textContent = j.error || "Could not load."; return false; }
+  $("list").textContent = "";
+  for (const p of j.passkeys) {
+    const li = document.createElement("li"), text = document.createElement("span"), remove = document.createElement("button");
+    text.textContent = `${p.label} — added ${day(p.created_at)}, last used ${day(p.last_used_at)}`;
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", async () => {
+      if (!confirm(`Remove ${p.label}? It can no longer sign in with a fingerprint.`)) return;
+      const out = await api("/api/passkey/remove", { id: p.id });
+      $("msg").textContent = out.success ? "Removed." : out.error || "Could not remove it.";
+      show();
+    });
+    li.append(text, remove);
+    $("list").append(li);
+  }
+  return j.available;
+}
+(async () => {
+  const available = await show();
+  if (!available || !window.PublicKeyCredential?.parseCreationOptionsFromJSON) { $("f").hidden = true; $("unsupported").hidden = false; }
+})();
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("msg").textContent = "";
+  try {
+    const start = await api("/api/passkey/register/options", { current: $("pw").value });
+    if (!start.success) { $("msg").textContent = start.error || "Could not start."; return; }
+    const credential = await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(start.options) });
+    const out = await api("/api/passkey/register", { name: $("name").value, credential: credential.toJSON() });
+    if (!out.success) { $("msg").textContent = out.error || "Set-up did not work."; return; }
+    localStorage.setItem(FLAG, "1");
+    $("pw").value = "";
+    $("msg").textContent = "Done. Next time, sign in with your fingerprint.";
+    show();
+  } catch (x) {
+    if (x.name === "InvalidStateError") $("msg").textContent = "This phone is already set up.";
+    else if (x.name !== "NotAllowedError" && x.name !== "AbortError") $("msg").textContent = "Set-up did not work. Try again.";
+  }
+});
+</script>
+</body>
+</html>
