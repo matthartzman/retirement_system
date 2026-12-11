@@ -98,12 +98,21 @@ def signin_options(rp_id: str, challenge: bytes) -> str:
         rp_id=rp_id, challenge=challenge, user_verification=structs.UserVerificationRequirement.REQUIRED))
 
 
+def _unb64(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def credential_id_of(credential: dict) -> bytes:
+    try:
+        return _unb64(credential["rawId"])
+    except Exception as exc:
+        raise PasskeyError("unreadable response") from exc
+
+
 def challenge_of(credential: dict) -> bytes:
     try:
-        raw = credential["response"]["clientDataJSON"]
-        data = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
-        text = data["challenge"]
-        return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+        data = json.loads(_unb64(credential["response"]["clientDataJSON"]))
+        return _unb64(data["challenge"])
     except Exception as exc:  # whatever a stranger sends is one refusal
         raise PasskeyError("unreadable response") from exc
 
