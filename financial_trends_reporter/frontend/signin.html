@@ -30,17 +30,24 @@
 const done = (j) => { location.href = j.must_change ? "/change-password" : j.needs_totp ? "/totp" : "/"; };
 const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 async function fingerprint() {
+  let knownId = null;
   const err = document.getElementById("err");
   err.textContent = "";
   try {
     const start = await (await post("/api/passkey/signin/options", {})).json();
     if (!start.success) { err.textContent = start.error || "Sign-in failed."; return; }
+    // This phone remembers which passkey is its own, so Android goes straight to the fingerprint with no chooser.
+    const saved = localStorage.getItem("fi_passkey");
+    knownId = saved && saved !== "1" ? saved : null;
+    if (knownId) start.options.allowCredentials = [{ type: "public-key", id: knownId }];
     const credential = await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(start.options) });
     const r = await post("/api/passkey/signin", { credential: credential.toJSON() });
     const j = await r.json();
-    if (r.ok && j.success) { localStorage.setItem("fi_passkey", "1"); done(j); return; }
+    if (r.ok && j.success) { localStorage.setItem("fi_passkey", credential.id); done(j); return; }
+    if (knownId) localStorage.setItem("fi_passkey", "1"); // not accepted: the next tap shows the chooser again
     err.textContent = j.error || "Sign-in failed.";
   } catch (x) {
+    if (knownId) localStorage.setItem("fi_passkey", "1"); // cancelled or not on this phone: the next tap shows the chooser
     // Cancelling the fingerprint prompt is not an error: the password form is right there.
     if (x.name !== "NotAllowedError" && x.name !== "AbortError") err.textContent = "Fingerprint sign-in did not work. Use your password.";
   }
@@ -51,7 +58,7 @@ async function fingerprint() {
   const button = document.getElementById("fp");
   button.hidden = false;
   button.addEventListener("click", fingerprint);
-  if (localStorage.getItem("fi_passkey") === "1") fingerprint();
+  if (localStorage.getItem("fi_passkey")) fingerprint();  // "1" or this phone's passkey id
 })();
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();

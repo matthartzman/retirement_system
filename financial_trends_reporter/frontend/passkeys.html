@@ -78,7 +78,7 @@ $("f").addEventListener("submit", async (e) => {
     const credential = await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(start.options) });
     const out = await api("/api/passkey/register", { name: $("name").value, credential: credential.toJSON() });
     if (!out.success) { $("msg").textContent = out.error || "Set-up did not work."; return; }
-    localStorage.setItem(FLAG, "1");
+    localStorage.setItem(FLAG, credential.id); // the sign-in page uses it to skip the chooser
     $("pw").value = "";
     $("msg").textContent = "Done. Next time, sign in with your fingerprint.";
     show();
