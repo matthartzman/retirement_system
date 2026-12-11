@@ -343,9 +343,12 @@ export function liveHeadParts(data) {
   const L = data.liquid, t = data.totals;
   const indices = (data.indices || []).map((i) =>
     `<span class="index-chip">${esc(i.label)} ${i.day_pct === null || i.day_pct === undefined ? `<span class="na">${DASH}</span>` : changeHtml(i.day_pct, true)}</span>`).join("");
+  // Two parts and a separator: a short (landscape phone) screen stacks the parts and hides the separator.
+  const part = (text) => `<span class="live-sub-part">${text}</span>`;
+  const sep = `<span class="live-sep"> · </span>`;
   const sub = isPct()
-    ? `Liquid today ${changeHtml(L.day_pct, true)} · ${period} ${changeHtml(L.return_pct, true)}`
-    : `Liquid today ${changeHtml(L.day)} (${changeHtml(L.day_pct, true)}) · ${period} ${changeHtml(L.market_gain)} (${changeHtml(L.return_pct, true)})`;
+    ? part(`Liquid today ${changeHtml(L.day_pct, true)}`) + sep + part(`${period} ${changeHtml(L.return_pct, true)}`)
+    : part(`Liquid today ${changeHtml(L.day)} (${changeHtml(L.day_pct, true)})`) + sep + part(`${period} ${changeHtml(L.market_gain)} (${changeHtml(L.return_pct, true)})`);
   const headline = `<div class="live-label">After-tax net worth${unitChip("% of net worth")}</div><div class="live-big">${fmtUsd(t.after_tax_net_worth)}</div>`
     + `<div class="live-sub">${sub}</div>`;
   return { headline, indices, status: statusText(data) };

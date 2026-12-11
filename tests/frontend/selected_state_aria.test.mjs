@@ -114,7 +114,8 @@ describe("trends reporter time scope pulldown", () => {
   const html = fs.readFileSync(INDEX, "utf8");
 
   test("markup: one labelled select with every scope, Month is the default, no timeframe buttons", () => {
-    assert.match(html, /<label[^>]*>\s*Time scope\s*<select id="scopeSelect"/);
+    // The words sit in a span so a phone held sideways can hide them; the select keeps its own accessible name.
+    assert.match(html, /<label[^>]*>\s*<span class="scope-text">Time scope<\/span>\s*<select id="scopeSelect" aria-label="Time scope"/);
     const sel = html.match(/<select id="scopeSelect"[^>]*>([\s\S]*?)<\/select>/)[1];
     const values = [...sel.matchAll(/<option value="([^"]+)"( selected)?>/g)];
     assert.deepEqual(values.map((m) => m[1]), ["week", "month", "3m", "6m", "ytd", "1y", "all", "custom"]);
