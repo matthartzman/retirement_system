@@ -191,8 +191,12 @@
   .snap-tabs { display: inline-flex; gap: 2px; margin: 0 auto; }
   .toolbar .snap-tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; padding: 4px 12px; font-size: 14px; color: var(--muted); }
   .toolbar .snap-tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 600; }
-  .live-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-  .live-cluster-line { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  /* The market strip takes the toolbar's last line: index chips, then status, Refresh now and the stamp on one
+     line. The first line holds the view switch, time scope, Holdings | Realized and Exit, so nothing wraps in landscape. */
+  .live-cluster { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: 1 0 100%; order: 9; }
+  .live-cluster-line { display: flex; align-items: center; gap: 6px 10px; font-size: 12.5px; flex-wrap: wrap; min-width: 0; }
+  .live-cluster .indices { flex-wrap: nowrap; }
+  .live-cluster .live-status, .live-cluster .live-stamp { white-space: nowrap; }
   .live-cluster .live-status { margin-top: 0; }
   .toolbar .live-cluster button { padding: 3px 10px; font-size: 12.5px; }
   #liveBody, #realizedBody { display: grid; gap: 16px; }
@@ -215,8 +219,6 @@
   @media (prefers-color-scheme: dark) { .pos { color: #4ade80; } .neg { color: #ff8a80; } .chip.warn { color: var(--warn-line); border-color: var(--warn-line); } }
   .live-actions button.is-busy, .live-cluster button.is-busy { cursor: progress; opacity: .75; background-image: linear-gradient(90deg, transparent, rgba(120,120,120,.25), transparent); background-size: 200% 100%; animation: rdShimmer 1.2s linear infinite; }
   .live-stamp { font-size: 12px; }
-  .next-draw h2 { margin: 0 0 6px; }
-  .next-draw-line { margin: 2px 0; font-size: 14px; }
   @keyframes rdShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .refresh-dlg { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 320px; max-width: calc(100vw - 40px); background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 12px 14px; font-size: 13px; }
   .refresh-dlg[hidden] { display: none; }
@@ -280,11 +282,12 @@
   .recon { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .recon.warn, .warn-text { color: #9a6700; font-weight: 600; }
   @media (prefers-color-scheme: dark) { .recon { color: var(--muted); } .recon.warn, .warn-text { color: #e3b341; } }
-  .recon-table tr.flagged { background: #fff8e1; }
-  .flag, .flag .flag-text { color: #9a6700; font-weight: 600; }
-  ul.hints { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
-  .recon-table tr.hint-row td { border-top: 0; padding-top: 0; }
-  @media (prefers-color-scheme: dark) { .recon-table tr.flagged { background: #3b2a08; } .flag, .flag .flag-text { color: #e3b341; } ul.hints { color: var(--muted); } }
+  /* A section that needs review: the closed header itself turns yellow and says what to check. */
+  details.live-section.needs-review > summary { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-line); border-radius: 6px; padding: 6px 10px; }
+  details.live-section.needs-review[open] > summary { margin-bottom: 8px; }
+  details.live-section.needs-review > summary .review-flag { font-weight: 700; }
+  .next-draw details.live-section { border-top: 0; padding: 0; }
+  .next-draw-line { margin: 8px 0 2px; font-size: 14px; }
   .live-card .note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
   @media (prefers-color-scheme: dark) { .live-card .note { color: var(--muted); } }
   .totals-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
