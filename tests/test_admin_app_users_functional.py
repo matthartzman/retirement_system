@@ -244,3 +244,44 @@ def test_activity_lists_each_person_once_for_the_filter_pulldown(rig):
     assert people("?person=Ann") == ["Ann", "Bob"]  # the list does not shrink when one person is picked
     assert people("?app=planner") == ["Ann"]
     assert people("?limit=1") == ["Ann", "Bob"]  # independent of how many rows are shown
+
+
+def _passkey(rig, uid, cred=b"cred", label="Pixel"):
+    return rig.store.add_passkey(uid, cred, b"secret-public-key", 0, "pc.tail1234.ts.net", label, now=rig.now[0])
+
+
+def test_passkeys_are_listed_without_key_material(rig):
+    uid = rig.add("ann")
+    _passkey(rig, uid)
+    listed = rig.user(uid)["passkeys"]
+    assert [set(p) for p in listed] == [{"id", "label", "created_at", "last_used_at", "last_source"}]
+    assert "secret-public-key" not in json.dumps(rig.get("/api/users")[1])
+
+
+def test_remove_one_passkey_ends_sessions_and_audits(rig):
+    uid = rig.add("ann")
+    pid = _passkey(rig, uid)
+    _passkey(rig, uid, b"other", "Tablet")
+    epoch = rig.store.session_epoch(uid)
+    assert rig.post("/api/users/remove-passkey", {"id": uid, "passkey": pid})[0] == 200
+    assert [p["label"] for p in rig.user(uid)["passkeys"]] == ["Tablet"]
+    assert rig.store.session_epoch(uid) == epoch + 1
+    assert "user.remove-passkey" in rig.actions()
+
+
+def test_remove_all_passkeys(rig):
+    uid = rig.add("ann")
+    _passkey(rig, uid)
+    _passkey(rig, uid, b"other")
+    epoch = rig.store.session_epoch(uid)
+    assert rig.post("/api/users/remove-passkeys", {"id": uid})[0] == 200
+    assert rig.user(uid)["passkeys"] == [] and rig.store.session_epoch(uid) == epoch + 1
+    assert "user.remove-passkeys" in rig.actions()
+
+
+def test_cannot_remove_another_persons_passkey(rig):
+    ann, bob = rig.add("ann"), rig.add("bob")
+    pid = _passkey(rig, ann)
+    assert rig.post("/api/users/remove-passkey", {"id": bob, "passkey": pid})[0] == 404
+    assert rig.post("/api/users/remove-passkey", {"id": ann, "passkey": "x"})[0] == 404
+    assert len(rig.user(ann)["passkeys"]) == 1

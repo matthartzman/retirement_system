@@ -60,6 +60,16 @@
   const field = (label, input) => `<label class="field"><span>${label}</span>${input}</label>`;
   const sec = (title, body, open) => `<details class="sec"${open ? " open" : ""}><summary>${title}</summary><div class="secbody">${body}</div></details>`;
 
+  // Fingerprint sign-in. The gateway console shares this file and sends no passkeys, so it shows nothing there.
+  function passkeysHtml(u) {
+    if (!u.passkeys) return "";
+    if (!u.passkeys.length) return '<p class="note">No fingerprint sign-in set up.</p>';
+    const rows = u.passkeys.map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(day(p.created_at))}</td><td>${esc(p.last_used_at ? when(p.last_used_at) : "never")}</td><td>${esc(p.last_source)}</td>
+      <td><button type="button" class="danger" data-passkey="${p.id}" data-label="${esc(p.label)}">Remove</button></td></tr>`).join("");
+    return `<table><thead><tr><th>Fingerprint sign-in</th><th>Added</th><th>Last used</th><th>From</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="actions"><button type="button" class="danger" data-passkey="all">Remove all passkeys</button></div>`;
+  }
+
   function formHtml(u) {
     const ins = u ? u.grants.find((g) => g.app === "insights") : { money_view: "percent", views: null };
     const allowed = ins && ins.views ? ins.views : meta.views;
@@ -72,7 +82,7 @@
       ${u ? `<details class="acts"><summary>${host.maintenance || "Password, sessions and removal"}</summary>${host.note || ""}
         ${field("New temporary password", '<input id="fResetPw" type="password" autocomplete="new-password">')}
         <div class="actions"><button type="button" data-act="reset-password">Reset password</button>${feat("end_sessions") ? '<button type="button" data-act="end-sessions">End sessions</button>' : ""}<button type="button" data-act="reset-totp">Reset two-factor</button>${host.showCode ? '<button type="button" data-act="enrol-code">New enrollment code</button>' : ""}
-        ${host.sections ? "" : `<button type="button" data-act="${u.status === "disabled" ? "enable" : "disable"}">${u.status === "disabled" ? "Enable" : "Disable"}</button>`}${host.removal ? "" : '<button type="button" class="danger" data-act="delete">Delete</button>'}</div>${host.removal ? host.removal(u) : ""}</details>` : ""}</section>`;
+        ${host.sections ? "" : `<button type="button" data-act="${u.status === "disabled" ? "enable" : "disable"}">${u.status === "disabled" ? "Enable" : "Disable"}</button>`}${host.removal ? "" : '<button type="button" class="danger" data-act="delete">Delete</button>'}</div>${passkeysHtml(u)}${host.removal ? host.removal(u) : ""}</details>` : ""}</section>`;
     const planner = sec("Retirement Planner", tog("Can use the Retirement Planner", u ? u.grants.some((g) => g.app === "planner") : false, 'id="gPlanner"', "stored now; enforced when the multi-user server arrives"), true);
     const insights = sec("Financial Insights", `${field("Money shown as", `<select id="gMoney">${Object.entries(MONEY).map(([v, l]) => `<option value="${v}"${(ins ? ins.money_view : "percent") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}
       ${tog("Can sign in", u ? !!ins : true, 'id="gInsights"')} ${tog("Require two-factor sign-in", !u || u.totp_required, 'id="fTotp"', u && u.totp_enrolled ? "already set up" : "")}
@@ -139,6 +149,15 @@
     if (host.wire) host.wire(dlg, u); if (feat("activity")) api(`/activity?person=${encodeURIComponent(u.display_name)}&limit=50`).then((r) => {
       $("#userActivity", dlg).innerHTML = r.ok && r.events.length ? `<table>${activityRows(r.events)}</table>` : "No activity recorded.";
     });
+    dlg.querySelectorAll("[data-passkey]").forEach((b) => b.addEventListener("click", async () => {
+      const all = b.dataset.passkey === "all";
+      const what = all ? `all of ${u.display_name}'s passkeys` : `the passkey "${b.dataset.label}"`;
+      if (!confirm(`Remove ${what} and end their sessions? To block a lost phone, also reset the password.`)) return;
+      const out = await api(all ? "/users/remove-passkeys" : "/users/remove-passkey", { id: u.id, ...(!all && { passkey: Number(b.dataset.passkey) }) });
+      if (!out.ok) return err(out.error || "The change was refused.");
+      dlg.close();
+      showUsers();
+    }));
     dlg.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", async () => {
       const act = b.dataset.act;
       if (act === "delete" && !host.removal && !confirm(`Delete ${u.display_name}? This cannot be undone.`)) return;

@@ -95,7 +95,8 @@ def register_users(app, store: IdentityStore, clock: Callable[[], float] = time.
 
     @app.route("/api/users", methods=["GET"])
     def users():
-        return _json({"users": store.list_users(now=clock()), "apps": list(APPS), "money_views": list(MONEY_VIEWS),
+        people = [{**u, "passkeys": store.list_passkeys(u["id"])} for u in store.list_users(now=clock())]
+        return _json({"users": people, "apps": list(APPS), "money_views": list(MONEY_VIEWS),
                       "views": list(INSIGHTS_VIEWS)})
 
     @app.route("/api/users", methods=["POST"])
@@ -201,6 +202,30 @@ def register_users(app, store: IdentityStore, clock: Callable[[], float] = time.
         audit("user.reset-totp", user["username"], ("was enrolled" if had else "was not enrolled")
               + "; sessions ended; recovery codes removed")
         return _json({"success": True, "was_enrolled": had})
+
+    @app.route("/api/users/remove-passkey", methods=["POST"])
+    def remove_passkey():
+        data = body()
+        user = person(data)
+        try:
+            passkey_id = int(data.get("passkey"))
+        except (TypeError, ValueError):
+            passkey_id = 0
+        if user is None or not store.remove_passkey(user["id"], passkey_id):
+            return _fail("no such passkey", 404)
+        store.end_sessions(user["id"])
+        audit("user.remove-passkey", user["username"], "sessions ended")
+        return _json({"success": True})
+
+    @app.route("/api/users/remove-passkeys", methods=["POST"])
+    def remove_passkeys():
+        user = person(body())
+        if user is None:
+            return _fail("no such person", 404)
+        count = store.remove_passkeys(user["id"])
+        store.end_sessions(user["id"])
+        audit("user.remove-passkeys", user["username"], f"{count} removed; sessions ended")
+        return _json({"success": True})
 
     @app.route("/api/users/end-sessions", methods=["POST"])
     def end_sessions():
