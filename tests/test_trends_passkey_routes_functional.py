@@ -178,9 +178,11 @@ def test_idle_session_ends_and_one_touch_signs_in_again(rig):
 
 
 def test_options_are_rate_limited_per_source(rig):
+    src = {"X-Forwarded-For": "203.0.113.9"}
     for _ in range(10):
-        assert _post(rig, "/api/passkey/signin/options").status_code == 200
-    assert _post(rig, "/api/passkey/signin/options").status_code == 429
+        assert _post(rig, "/api/passkey/signin/options", headers=src).status_code == 200
+    assert _post(rig, "/api/passkey/signin/options", headers=src).status_code == 429
+    assert _post(rig, "/api/passkey/signin/options", headers={"X-Forwarded-For": "198.51.100.1"}).status_code == 200
 
 
 def test_missing_library(rig, monkeypatch):
@@ -231,3 +233,45 @@ def test_passkeys_page_needs_sign_in(rig):
 def test_signin_page_offers_the_fingerprint_and_the_icon(rig):
     page = rig.call(rig.remote, "GET", "/signin").get_data(as_text=True)
     assert "Sign in with fingerprint" in page and 'rel="manifest"' in page
+
+
+@pytest.mark.parametrize("path", ["/api/passkey/signin", "/api/passkey/signin/options"])
+@pytest.mark.parametrize("body", [[1], "x", 5])
+def test_a_stranger_never_sees_error_detail(rig, path, body):
+    resp = _post(rig, path, body)
+    assert resp.status_code in (200, 401)
+    assert "Error" not in resp.get_data(as_text=True)
+
+
+def test_a_failing_library_gives_a_stranger_no_detail(rig, monkeypatch):
+    def broken(*a, **k):
+        raise ImportError("No module named 'secret_internal'")
+
+    monkeypatch.setattr(passkeys, "signin_options", broken)
+    resp = _post(rig, "/api/passkey/signin/options")
+    assert resp.status_code == 500 and "secret_internal" not in resp.get_data(as_text=True)
+    assert "ImportError" not in resp.get_data(as_text=True)
+
+
+@pytest.mark.parametrize("cut,reason", [(_removed, "unknown passkey"), (_disabled, "account not allowed"),
+                                        (_revoked, "account not allowed"), (_must_change, "password change owed")])
+def test_the_activity_log_says_why(rig, cut, reason):
+    uid, _, phone = _set_up(rig)
+    cut(rig, uid)
+    _use(rig, phone)
+    assert [e["details"] for e in _events(rig, "passkey sign-in failed")] == [reason]
+
+
+def test_removal_during_a_sign_in_leaves_no_session(rig, monkeypatch):
+    uid, _, phone = _set_up(rig)
+    real = rig.store.use_passkey
+
+    def removed_by_the_admin_meanwhile(*a, **k):
+        real(*a, **k)
+        rig.store.remove_passkeys(uid)
+        rig.store.end_sessions(uid)
+
+    monkeypatch.setattr(rig.store, "use_passkey", removed_by_the_admin_meanwhile)
+    resp = _use(rig, phone)
+    if resp.status_code == 200:
+        assert rig.call(rig.remote, "GET", "/api/history", cookie=_token(resp)).status_code == 401

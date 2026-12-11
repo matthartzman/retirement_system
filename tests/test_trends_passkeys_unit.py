@@ -120,6 +120,21 @@ def test_rate_limit_per_source_and_size_cap():
     table.issue("signin", None, "a")
     table, now = _challenges()
     first = table.issue("signin", None, "src-0")
-    for i in range(1, 101):
+    for i in range(1, passkeys.MAX_PENDING + 1):
         table.issue("signin", None, f"src-{i}")
     assert table.take(first, "signin", None) is False
+
+
+def test_a_flood_does_not_push_out_a_live_challenge():
+    table, _ = _challenges()
+    mine = table.issue("signin", None, "owner")
+    for source in range(150):
+        for _ in range(10):
+            table.issue("signin", None, f"stranger-{source}")
+    assert table.take(mine, "signin", None) is True
+
+
+def test_callers_with_no_address_do_not_share_one_small_limit():
+    table, _ = _challenges()
+    for _ in range(100):
+        table.issue("signin", None, "")

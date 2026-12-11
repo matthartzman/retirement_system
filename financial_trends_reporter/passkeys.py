@@ -16,7 +16,8 @@ from dataclasses import dataclass
 CHALLENGE_SECONDS = 120.0
 RATE_WINDOW_SECONDS = 60.0
 RATE_PER_SOURCE = 10
-MAX_PENDING = 100
+RATE_NO_SOURCE = 300  # a proxy that sends no client address puts everyone in one bucket; do not let it starve the owner
+MAX_PENDING = 10_000  # about 1 MB; large enough that a flood cannot push out a challenge someone is answering
 RP_NAME = "Financial Insight"
 
 
@@ -59,9 +60,12 @@ class Challenges:
             self._issued = {s: kept for s, times in self._issued.items()
                             if (kept := [t for t in times if now - t < RATE_WINDOW_SECONDS])}
             times = self._issued.setdefault(source, [])
-            if len(times) >= RATE_PER_SOURCE:
+            if len(times) >= (RATE_PER_SOURCE if source else RATE_NO_SOURCE):
                 raise TooManyRequests()
             times.append(now)
+            # insertion order is expiry order, so the expired ones are at the front
+            while self._pending and next(iter(self._pending.values())).expires <= now:
+                del self._pending[next(iter(self._pending))]
             while len(self._pending) >= MAX_PENDING:
                 del self._pending[next(iter(self._pending))]
             challenge = secrets.token_bytes(32)

@@ -244,7 +244,9 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
     def _percent_view(resp):
         user = request.environ.get("user")
         path = request.path
-        if current_listener() == "remote" and user and resp.status_code >= 500 and resp.mimetype.endswith("json"):
+        # A signed-out caller gets no exception text either; its deliberate 503 messages stay readable.
+        if (current_listener() == "remote" and resp.mimetype.endswith("json")
+                and (resp.status_code >= 500 if user else resp.status_code == 500)):
             return _opaque_error(resp)
         if (current_listener() != "remote" or not user or user["money_view"] != "percent"
                 or not path.startswith("/api/") or path in PASS_THROUGH_FOR_PERCENT or path in WITHHELD_FOR_PERCENT
@@ -302,11 +304,13 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         who = store.get_user(result.user_id)["display_name"]
         if totp_lib.looks_like_recovery(code):
             _log("recovery code used", person=who)
-        return _start_session(result.user_id, result.must_change, result.needs_enrolment, "signed in", now)
+        return _start_session(result.user_id, result.must_change, result.needs_enrolment, "signed in", now,
+                              store.session_epoch(result.user_id))
 
-    def _start_session(user_id: int, must_change: bool, needs_totp: bool, event: str, now: float) -> Response:
+    def _start_session(user_id: int, must_change: bool, needs_totp: bool, event: str, now: float,
+                       epoch: int | None) -> Response:
         store.touch_last_signin(user_id, now)
-        token = sessions.create(user_id, store.session_epoch(user_id) or 0)
+        token = sessions.create(user_id, epoch or 0)
         store.register_session(token, user_id, "insights", current_listener(),
                                forwarded_client_ip(request.headers), now=now)
         _log(event, person=store.get_user(user_id)["display_name"])
@@ -464,26 +468,41 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if not passkeys.available():
             return _unavailable()
         now = clock()
-        credential = (request.get_json(silent=True) or {}).get("credential")
-        found = user = None
+        body = request.get_json(silent=True)
+        credential = body.get("credential") if isinstance(body, dict) else None
+
+        def refuse(reason: str) -> Response:
+            # Every refusal is the same answer: a caller learns nothing about which check failed. The log says why.
+            _log("passkey sign-in failed", reason, person="(not signed in)")
+            return _json({"success": False, "error": PASSKEY_REFUSED}, 401)
+
+        if current_listener() != "remote":
+            return refuse("not the remote listener")
         try:
             challenge = passkeys.challenge_of(credential)
-            if challenges.take(challenge, "signin", None):
-                found = store.find_passkey(passkeys.credential_id_of(credential))
-            if found and found["rp_id"] == _rp_id():
-                count = passkeys.verify_signin(credential, challenge, found["rp_id"], bytes(found["public_key"]),
-                                               found["sign_count"])
-                user = store.get_user(found["user_id"])
-        except passkeys.PasskeyError:
-            user = None
-        # Every refusal is the same answer: a caller learns nothing about which check failed.
-        if (user is None or current_listener() != "remote" or user["must_change"]
-                or not store.can_sign_in(user["id"], now) or store.get_grant(user["id"], "insights") is None):
-            _log("passkey sign-in failed", person="(not signed in)")
-            return _json({"success": False, "error": PASSKEY_REFUSED}, 401)
+            if not challenges.take(challenge, "signin", None):
+                return refuse("stale or unknown challenge")
+            found = store.find_passkey(passkeys.credential_id_of(credential))
+            if found is None:
+                return refuse("unknown passkey")
+            if found["rp_id"] != _rp_id():
+                return refuse("different site name")
+            count = passkeys.verify_signin(credential, challenge, found["rp_id"], bytes(found["public_key"]),
+                                           found["sign_count"])
+        except passkeys.PasskeyError as exc:
+            return refuse(str(exc))
+        # Read the epoch first: a removal or disable from here on ends the new session on its first request.
+        epoch = store.session_epoch(found["user_id"])
+        user = store.get_user(found["user_id"])
+        if user is None or store.find_passkey(bytes(found["credential_id"])) is None:
+            return refuse("unknown passkey")
+        if user["must_change"]:
+            return refuse("password change owed")
+        if not store.can_sign_in(user["id"], now) or store.get_grant(user["id"], "insights") is None:
+            return refuse("account not allowed")
         store.use_passkey(found["id"], count, forwarded_client_ip(request.headers), now=now)
         needs_totp = bool(user["totp_required"]) and not store.totp_enrolled(user["id"])
-        return _start_session(user["id"], False, needs_totp, "signed in (passkey)", now)
+        return _start_session(user["id"], False, needs_totp, "signed in (passkey)", now, epoch)
 
     @app.route("/api/passkey", methods=["GET"])
     def passkey_list():
