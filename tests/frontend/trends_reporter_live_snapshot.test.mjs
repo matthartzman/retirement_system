@@ -135,6 +135,11 @@ describe("liveViewHtml", () => {
     assert.deepEqual(liveHeadParts({ error: "x" }), { headline: "", indices: "", status: "" });
     assert.deepEqual(liveHeadParts(null), { headline: "", indices: "", status: "" });
   });
+  test("today and the period are separate parts, so a short screen can stack them without a stray dot", () => {
+    const sub = liveHeadParts(DATA).headline.match(/<div class="live-sub">([\s\S]*)<\/div>/)[1];
+    assert.match(sub, /^<span class="live-sub-part">Liquid today [\s\S]*<\/span><span class="live-sep"> · <\/span><span class="live-sub-part">Year to date [\s\S]*<\/span>$/);
+    assert.equal((sub.match(/live-sub-part/g) || []).length, 2);
+  });
   test("year to date headline for a 12/31 start; 'Since' and the date for any other", () => {
     assert.match(out, /Year to date/);
     const since = liveViewHtml({ ...DATA, baseline_date: "2026-09-25" });

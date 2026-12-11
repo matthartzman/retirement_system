@@ -299,6 +299,39 @@
   @media (prefers-color-scheme: dark) { details.live-section { border-top-color: var(--line); } }
   details.live-section summary { cursor: pointer; font-size: 14px; font-weight: 600; }
   details.live-section summary b { margin-left: 8px; font-variant-numeric: tabular-nums; }
+  /* A phone held sideways (short and landscape): the title row becomes one line with the title and $ | % at the left,
+     the after-tax net worth centred, and today / the period, Help and a menu at the right. Sign out and Fingerprint
+     sign-in move into that menu. Every rule is inside this one query, so a desktop window and a phone held upright
+     keep their layouts. The whole header scrolls away with the page, as it always has. */
+  .more { display: none; position: relative; }
+  .more-btn { font: 600 18px/20px var(--font-sans); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-md); padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  .more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 120; min-width: 190px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: 4px; }
+  .more-menu[hidden] { display: none; }
+  .more-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; font-size: 14px; padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+  .more-menu button:hover, .more-menu button:focus-visible { background: var(--accent-soft); }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .more:not([hidden]) { display: block; }
+    #exitBtn, #passkeyLink { display: none !important; }
+    .scope-text { display: none; }
+    .title-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; column-gap: 10px; align-items: center; margin-bottom: 8px; }
+    .title-row h1 { grid-column: 1; grid-row: 1 / span 2; margin: 0; font-size: 18px; white-space: nowrap; }
+    .title-row #moneyToggle { grid-column: 2; grid-row: 1 / span 2; }
+    .title-row .live-headline { display: contents; }
+    .title-row .live-headline .live-label { grid-column: 3; grid-row: 1; justify-self: center; text-align: center; white-space: nowrap; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    .title-row .live-headline .live-big { grid-column: 3; grid-row: 2; justify-self: center; text-align: center; font-size: 20px; line-height: 1.15; }
+    .title-row .live-headline .live-sub { grid-column: 4; grid-row: 1 / span 2; justify-self: end; text-align: right; font-size: 11.5px; line-height: 1.4; }
+    .live-sub-part { display: block; white-space: nowrap; }
+    .live-sep { display: none; }
+    .title-row .rp-help-btn { grid-column: 5; grid-row: 1 / span 2; }
+    .title-row .more { grid-column: 6; grid-row: 1 / span 2; }
+    .title-row { row-gap: 0; }
+    .title-row .live-headline .live-label { align-self: end; }
+    .title-row .live-headline .live-big { align-self: start; }
+    body.live-mode .live-cluster { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+    body.live-mode .live-cluster-line { flex-wrap: nowrap; white-space: nowrap; min-width: 0; }
+    body.live-mode .live-cluster .live-stamp { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) { .scope-label { display: none; } }
   @media (max-width: 700px) {
     body { padding: 16px; }
     .live-table .col-start, .live-table .col-new, .live-table .col-share, .live-table .col-day,
@@ -378,10 +411,11 @@
 </head>
 <body>
 <div class="title-row"><h1>Financial Insight</h1><button type="button" id="moneyToggle" aria-pressed="false" aria-label="Show amounts as a percent of net worth" title="Show amounts in dollars or as a percent of net worth" hidden><span class="seg seg-dollars" aria-hidden="true">$</span><span class="seg seg-percent" aria-hidden="true">%</span></button>
-  <div id="liveHeadline" class="live-headline" aria-label="After-tax net worth" hidden></div></div>
+  <div id="liveHeadline" class="live-headline" aria-label="After-tax net worth" hidden></div>
+  <div class="more" id="moreWrap" hidden><button type="button" id="moreBtn" class="more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More">&#8942;</button><div id="moreMenu" class="more-menu" role="menu" hidden></div></div></div>
 <div class="toolbar" id="scopeBar">
   <div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="live" aria-pressed="false">Snapshot</button><button type="button" data-view="trends" aria-pressed="true">Trends</button><button type="button" data-view="projections" aria-pressed="false">Projections</button></div>
-  <label class="scope-pick">Time scope <select id="scopeSelect">
+  <label class="scope-pick"><span class="scope-text">Time scope</span> <select id="scopeSelect" aria-label="Time scope">
     <option value="week">1 Week</option>
     <option value="month" selected>1 Month</option>
     <option value="3m">3 Months</option>
@@ -1109,6 +1143,35 @@ document.getElementById("exitBtn").addEventListener("click", async () => {
   document.body.innerHTML = '<h1>Financial Insight</h1><div class="sub">You can close this tab. The reporter keeps running.</div>';
   window.close();
 });
+
+// The "more" menu of a phone held sideways (CSS shows it only there): the buttons that the header hides, so Sign out
+// and Fingerprint sign-in stay one tap away. It lists whichever of them the page shows right now.
+const moreWrap = document.getElementById("moreWrap"), moreBtn = document.getElementById("moreBtn"), moreMenu = document.getElementById("moreMenu");
+function moreItems() {
+  const items = [], exit = document.getElementById("exitBtn"), key = document.getElementById("passkeyLink");
+  if (!exit.hidden) items.push([exit.textContent, () => exit.click()]);
+  if (!key.hidden) items.push([key.textContent, () => { location.href = key.getAttribute("href"); }]);
+  return items;
+}
+function closeMore() { moreMenu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); }
+moreBtn.addEventListener("click", () => {
+  if (!moreMenu.hidden) { closeMore(); return; }
+  moreMenu.textContent = "";
+  for (const [label, run] of moreItems()) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.textContent = label;
+    item.addEventListener("click", () => { closeMore(); run(); });
+    moreMenu.append(item);
+  }
+  moreMenu.hidden = false;
+  moreBtn.setAttribute("aria-expanded", "true");
+  moreMenu.querySelector("button")?.focus();
+});
+document.addEventListener("click", (e) => { if (!moreWrap.contains(e.target)) closeMore(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMore(); });
+whoamiReady.then(() => { moreWrap.hidden = moreItems().length === 0; });
 
 // Re-draw when a chart's card changes width (window resize, rotation, layout switch): one render
 // per animation frame, and only when a width actually changed (so a render can't re-trigger itself).
