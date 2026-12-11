@@ -255,9 +255,42 @@ A %-only person does **not** see merchant detail, individual transactions or the
 
 Changing a person's setting applies on their next tap; they do not need to sign in again.
 
-**Guests are view-only.** The remote listener refuses a guest every write: `/api/account`, `/api/account-prefs`, `/api/passthrough-decision`, `/api/run-now` and `/api/run-cancel` are owner-only (the PC listener on 5057), and the only POST routes a guest may use are sign-in, sign-out, change-password, the two-factor routes, `/api/ping`, `/api/view` and `/api/exit` (`OWNER_ONLY_POST` and `GUEST_WRITABLE_POST` in `access_routes.py`; `tests/test_trends_guest_view_only_contract.py` fails on a POST route in neither). A remote session also ends 12 hours after sign-in whatever it reports, and a remote 500 shows a guest only a generic message and an error id (the detail is in the server log).
+**Guests are view-only.** The remote listener refuses a guest every write: `/api/account`, `/api/account-prefs`, `/api/passthrough-decision`, `/api/run-now` and `/api/run-cancel` are owner-only (the PC listener on 5057), and the only POST routes a guest may use are sign-in, sign-out, change-password, the two-factor and passkey routes, `/api/ping`, `/api/view` and `/api/exit` (`OWNER_ONLY_POST` and `GUEST_WRITABLE_POST` in `access_routes.py`; `tests/test_trends_guest_view_only_contract.py` fails on a POST route in neither). A remote session also ends 12 hours after sign-in whatever it reports, and a remote 500 shows a guest only a generic message and an error id (the detail is in the server log).
 
 Adding any new `/api/` route fails `tests/test_trends_percent_view_leak_guard_regression.py` until the route is classified (scaled, passed through, withheld or owner-only), so a new route cannot leak dollars to a %-only person by accident.
+
+### Phone icon and fingerprint sign-in
+
+A person can sign in with their phone's fingerprint (a passkey) instead of the password and two-factor code. The
+fingerprint stays on the phone; the server holds only a public key. Design:
+`documentation/archive/superpowers/specs/2026-12-11-insights-passkey-signin-design.md`.
+
+**Once, on the PC** (into the Python the scheduled task runs, `pythonw` on PATH), then restart with
+`launchers\RESTART_INSIGHTS.bat`:
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-gateway.txt
+```
+
+Without that library the app runs as before and offers password sign-in only.
+
+**On the phone** (Android, Chrome):
+
+1. Open the link and sign in with password and code.
+2. Tap **Fingerprint sign-in**, enter the current password, name the phone, tap **Set up fingerprint sign-in** and touch the sensor.
+3. Chrome menu, **Add to Home screen**, **Install**.
+
+From then on the icon opens the sign-in page, which asks for the fingerprint by itself. Sessions still end after
+10 idle minutes or 12 hours.
+
+**Limits.** Android lets the screen-lock PIN or pattern stand in for the fingerprint, and passkeys sync through the
+Google account, so one entry can cover more than one device. The sign-in is as strong as the screen lock and that account.
+
+**Cutting a phone off** (Admin app, People, the person, "Password, sessions and removal"): **Remove** one passkey or
+**Remove all passkeys**; both end the person's sessions. Resetting the password or two-factor also removes all passkeys.
+Disable, expiry and removing the Financial Insights grant keep them but refuse them. A person can remove their own under
+**Fingerprint sign-in**. **Lost phone: remove its passkey and reset the password**, because removing a passkey does not
+stop a password sign-in from that phone. Renaming the PC or tailnet means setting passkeys up again.
 
 ### Day to day
 
@@ -284,6 +317,9 @@ Funnel's real `Host` header and whether it forwards the visitor's address (`X-Fo
 9. On the phone, open `<link>/api/history` while signed out: it must say sign-in required, not show data. Open `<link>/api/people`: it must say not found.
 10. On the PC, the Admin app Activity page shows the sign-ins, views and actions above.
 11. Reboot the PC, log on, and confirm the link works again without starting anything by hand.
+12. Set up fingerprint sign-in and install the icon (see "Phone icon and fingerprint sign-in"). Open it from the home screen: the fingerprint prompt appears and signs you in.
+13. Leave it 10 minutes: one touch of the sensor signs in again.
+14. On the PC, remove that passkey in the Admin app: the phone's fingerprint sign-in is refused.
 
 ## 3. Multi-user server operations
 

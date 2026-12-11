@@ -1,4 +1,4 @@
-Status: approved
+Status: implemented
 
 # Financial Insight: phone icon and passkey (fingerprint) sign-in
 

@@ -1,4 +1,4 @@
-Status: planned
+Status: implemented
 
 # Financial Insight passkey sign-in Implementation Plan
 
@@ -11,7 +11,7 @@ the shared identity store; a sign-in creates the same session a password does. A
 
 **Tech Stack:** Python, `webauthn` 3.x, SQLite, plain HTML/JS, pytest.
 
-**Spec:** `documentation/future/superpowers/specs/2026-12-11-insights-passkey-signin-design.md`
+**Spec:** `documentation/archive/superpowers/specs/2026-12-11-insights-passkey-signin-design.md`
 
 ## Global Constraints
 
