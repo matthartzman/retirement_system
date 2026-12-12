@@ -250,6 +250,8 @@ def _elevated_tests_allowed() -> bool:
         return False
 
 
+# tryfirst: xdist reads xdist_group in its own collection hook, so the marker added below must already exist.
+@pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config, items):
     # --dist loadgroup replaces --dist loadfile: every test stays pinned to its file's worker (the
     # same guarantee loadfile gave, so module-scoped fixtures stay shared) unless it is marked
