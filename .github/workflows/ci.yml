@@ -116,6 +116,8 @@ jobs:
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
+        # Full history: tests/test_documentation_docs_impact_regression.py needs a merge base with origin/main.
+        fetch-depth: 0
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
@@ -152,9 +154,9 @@ jobs:
     # The job then reported failure on every commit -- including docs-only ones
     # -- while executing zero tests, so a red CI here meant nothing at all.
     #
-    # -n auto --dist loadfile: matches the full-suite command CLAUDE.md
+    # -n auto --dist loadgroup: matches the full-suite command CLAUDE.md
     # already documents (measured 3.3x wall-clock speedup on 4 cores locally,
-    # 2026-09-15). --dist loadfile keeps each file's tests on a single
+    # 2026-09-15). --dist loadgroup (tests/conftest.py groups by file, except golden_scenario cases) keeps each file's tests on a single
     # worker so module-scoped fixtures stay shared and the documented
     # WinError 5 (antivirus scanning a just-written temp path) mitigation
     # below still applies per-file. Coverage instrumentation was removed
@@ -199,7 +201,7 @@ jobs:
         mkdir -p pytest-logs
         # tee (not a redirect + cat afterwards) so output reaches the job log
         # while pytest runs and survives a hang; PIPESTATUS keeps pytest's exit code.
-        pytest tests/ -m "not slow and not nightly" -n auto --dist loadfile --max-worker-restart=0 --timeout=300 --timeout-method=thread --durations=25 -rfE --tb=short -q 2>&1 | tee pytest-logs/pytest_output.txt
+        pytest tests/ -m "not slow and not nightly" -n auto --dist loadgroup --max-worker-restart=0 --timeout=300 --timeout-method=thread --durations=25 -rfE --tb=short -q 2>&1 | tee pytest-logs/pytest_output.txt
         PARALLEL_EXIT=${PIPESTATUS[0]}
         if [ "$PARALLEL_EXIT" -eq 0 ]; then
           exit 0

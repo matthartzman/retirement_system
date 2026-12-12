@@ -8,6 +8,7 @@ whose message carries ``Docs-Impact: <item> — <reason>`` naming that item. The
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import warnings
@@ -99,6 +100,9 @@ def test_registry_deltas_on_this_branch_are_documented():
     # Nothing to compare in a checkout without origin/main history (a shallow CI checkout): warn, do not
     # skip (the skip ratchet forbids new skips). tools/fast_gates.py fetches origin/main, so it always runs.
     base = _git("merge-base", "HEAD", "origin/main", check=False).strip()
+    if not base and os.environ.get("CI"):
+        # A shallow CI checkout would pass while checking nothing; the CI jobs use fetch-depth: 0.
+        pytest.fail("docs-impact check cannot run: no merge base with origin/main; check out with fetch-depth: 0")
     if not base:
         warnings.warn("docs-impact check not run: no merge base with origin/main", stacklevel=1)
         return
