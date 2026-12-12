@@ -251,6 +251,14 @@ def _elevated_tests_allowed() -> bool:
 
 
 def pytest_collection_modifyitems(config, items):
+    # --dist loadgroup replaces --dist loadfile: every test stays pinned to its file's worker (the
+    # same guarantee loadfile gave, so module-scoped fixtures stay shared) unless it is marked
+    # ``golden_scenario``, which lets xdist spread those independent cases across workers. Without
+    # xdist the marker is inert.
+    for item in items:
+        if (item.get_closest_marker("xdist_group") is None
+                and item.get_closest_marker("golden_scenario") is None):
+            item.add_marker(pytest.mark.xdist_group(name=item.nodeid.split("::", 1)[0]))
     for item in items:
         if item.get_closest_marker("elevated") is not None and not _elevated_tests_allowed():
             item.add_marker(pytest.mark.skip(reason="elevated: set RETIREMENT_ELEVATED_TESTS=1 in an elevated shell (changes this machine)"))

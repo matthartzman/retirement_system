@@ -171,53 +171,63 @@ class SyntheticLibraryIsolationTests(unittest.TestCase):
 
 
 @pytest.mark.golden_master
+def test_golden_master_fixture_and_registry_agree():
+    expected = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    assert sorted(expected) == sorted(SCENARIOS), (
+        "the pinned fixture and the scenario registry have drifted apart; "
+        "regenerate tests/fixtures/synthetic_golden_master_cases.json"
+    )
+
+
+# One test per scenario (was one loop over all 15, ~310s on a single xdist
+# worker). build() runs the Roth optimizer's per-candidate Monte Carlo, ~20s a
+# scenario, so each case now fits well inside CI's --timeout=300 and the cases
+# spread across workers: ``golden_scenario`` opts them out of the per-file
+# grouping in tests/conftest.py. The 2026-10-22 "node down" hangs came from the
+# old single test exceeding the timeout.
+#
+# PR tier keeps the control and the three cases that reach engine paths no other
+# case does (Single filer from year 1, the survivor transition, excess-spousal
+# Social Security). The other scenarios move one dimension off the baseline and
+# run nightly (marker ``nightly``; nightly.yml runs the unfiltered suite), where
+# a pin drift still fails the build the next morning.
+PR_TIER_SCENARIOS = frozenset({
+    "baseline_balanced_couple", "single_filer",
+    "early_survivor_compression", "split_claiming_spousal",
+})
+
+
+@pytest.mark.golden_master
+@pytest.mark.golden_scenario
+@pytest.mark.parametrize("name", [
+    pytest.param(n, marks=[] if n in PR_TIER_SCENARIOS else pytest.mark.nightly)
+    for n in SCENARIOS
+])
+def test_golden_master_library_covers_multiple_plan_stresses(name):
+    expected = json.loads(FIXTURE.read_text(encoding="utf-8"))[name]
+    with empty_workspace():
+        # Holdings prices are pinned to the committed snapshot
+        # (tests/golden_pricing.py) -- the same pin test_2 uses -- so the
+        # synthetic tax lots in the TLH scenario are valued exactly.
+        with frozen_holdings_prices():
+            actual = project_metrics(SCENARIOS[name].build())
+
+    for key, expected_value in expected.items():
+        if isinstance(expected_value, (int, float)) and not isinstance(expected_value, bool):
+            # MEASURED, not assumed. These configs are built in code and priced
+            # from a frozen snapshot, so there is no remaining source of
+            # run-to-run variance (spread exactly 0.00 on every metric across 4
+            # repeats in one process, 3 processes, CPython 3.12 and 3.14). The
+            # old plan-coupled library carried delta=50000.0 to absorb its
+            # coupling to input/; that slack would hide real regressions, so
+            # this asserts to the cent.
+            assert actual[key] == pytest.approx(expected_value, abs=0.005), f"{name}.{key}"
+        else:
+            assert actual[key] == expected_value, f"{name}.{key}"
+
+
+@pytest.mark.golden_master
 class SyntheticGoldenMasterTests(unittest.TestCase):
-    # ~230s on an idle Linux core (measured): build() runs the Roth optimizer's
-    # per-candidate Monte Carlo for every scenario. On a loaded Windows runner
-    # that exceeds CI's blanket --timeout=300, and pytest-timeout's thread
-    # method then kills the whole xdist worker (os._exit), which xdist reports
-    # as "node down: Not properly terminated" -- the 2026-10-22 CI hangs.
-    # (The other crasher, test_engine_module_gate_agrees_with_sheets_regression,
-    # is fixed by #269: it only needs build(optimize=False).)
-    @pytest.mark.timeout(1200)
-    def test_golden_master_library_covers_multiple_plan_stresses(self):
-        expected = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        self.assertEqual(
-            sorted(expected), sorted(SCENARIOS),
-            "the pinned fixture and the scenario registry have drifted apart; "
-            "regenerate tests/fixtures/synthetic_golden_master_cases.json",
-        )
-
-        with empty_workspace():
-            actual = {}
-            for name, scenario in SCENARIOS.items():
-                # Holdings prices are pinned to the committed snapshot
-                # (tests/golden_pricing.py) — the same pin test_2 uses — so the
-                # synthetic tax lots in the TLH scenario are valued exactly.
-                with frozen_holdings_prices():
-                    actual[name] = project_metrics(scenario.build())
-
-        for name, expected_metrics in expected.items():
-            with self.subTest(case=name):
-                for key, expected_value in expected_metrics.items():
-                    if isinstance(expected_value, (int, float)) and not isinstance(expected_value, bool):
-                        # MEASURED, not assumed. These configs are built in code
-                        # and priced from a frozen snapshot, so there is no
-                        # remaining source of run-to-run variance. Observed
-                        # spread was exactly 0.00 on every metric across: 4
-                        # repeats in one process, 3 separate processes, and
-                        # CPython 3.12 and 3.14 (the two interpreters installed
-                        # here; CI runs 3.11 and 3.14). The old plan-coupled
-                        # library carried delta=50000.0 to absorb its coupling
-                        # to input/ — that slack is not needed here and would
-                        # hide real regressions, so this asserts to the cent.
-                        self.assertAlmostEqual(
-                            actual[name][key], expected_value, places=2,
-                            msg=f"{name}.{key}",
-                        )
-                    else:
-                        self.assertEqual(actual[name][key], expected_value, f"{name}.{key}")
-
     def test_every_scenario_is_distinguishable_from_the_baseline(self):
         """A scenario whose override silently stopped applying is worthless.
 
