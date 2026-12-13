@@ -325,3 +325,32 @@ describe("M4 review fix: parked accounts", () => {
     assert.match(m.rcInboxHtml(data), /Nothing needs a decision/);
   });
 });
+
+describe("after accepting imported numbers", () => {
+  test("says the workbook needs rebuilding, offers to build, and refreshes the nav", async () => {
+    const root = { innerHTML: "" };
+    let navPaints = 0;
+    globalThis.document = { getElementById: () => root };
+    globalThis.panelMsgHtml = (_id, msg) => (msg ? `<div>${msg.text}</div>` : "");
+    globalThis.tabBarHtml = () => "";
+    globalThis.tabPanelHtml = (_id, _tab, html) => html;
+    globalThis.markBuildStale = () => {};
+    globalThis.planStateFresh = () => false;
+    globalThis.renderSteps = () => { navPaints += 1; };
+    globalThis.api = async (url) => {
+      if (url === "/api/reconcile/preview") return { success: true, changes: [{ id: "setup:Checking", new: "13894.27" }] };
+      if (url === "/api/reconcile/apply") return { success: true, applied: [{}], rejected: [] };
+      if (url === "/api/reconcile/log") return { success: true, log: [] };
+      return { success: true, ...DATA([ROW()]) };
+    };
+    await m.loadMonarchReconciliation();
+    assert.doesNotMatch(root.innerHTML, /needs to be rebuilt/);
+    await globalThis.__rpActionRegistry.rcPreview();
+    await globalThis.__rpActionRegistry.rcApply();
+    assert.match(root.innerHTML, /workbook needs to be rebuilt[\s\S]*data-on-click="runBuild\(false\)"/);
+    assert.equal(navPaints, 1);
+    globalThis.planStateFresh = () => true; // after a build
+    await m.loadMonarchReconciliation();
+    assert.doesNotMatch(root.innerHTML, /needs to be rebuilt/);
+  });
+});

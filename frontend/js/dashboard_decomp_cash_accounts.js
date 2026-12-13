@@ -17,7 +17,9 @@ export function caHtml(data, draft = caDraft, message = caMessage) {
   const accts = (data && data.accounts) || [];
   const imports = (data && data.import_accounts) || [];
   const msg = panelMsgHtml("ca", message);
-  const rows = accts.map((a) => `<tr><td>${esc(a.name)}</td><td class="rc-num">${caMoney(a.balance)}</td><td>${esc(a.as_of || "—")}</td>` +
+  const waiting = (w) => w ? `<div class="rc-sub rc-warn">Waiting for your approval: ${caMoney(w.balance)} as of ${esc(w.as_of)} · ` +
+    `<a href="#" data-on-click="setStep('monarch_reconciliation');return false">Review</a></div>` : "";
+  const rows = accts.map((a) => `<tr><td>${esc(a.name)}${waiting(a.waiting)}</td><td class="rc-num">${caMoney(a.balance)}</td><td>${esc(a.as_of || "—")}</td>` +
     `<td>${a.import_account ? `Account import: ${esc(a.import_account)}` : "Entered by hand"}</td>` +
     `<td><button class="btn" type="button" aria-label="Delete ${esc(a.name)}" data-on-click="caDelete('${esc(a.account)}')">Delete</button></td></tr>`).join("");
   const table = accts.length ? `<table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">Balance</th><th>Last updated</th><th>Balance comes from</th><th></th></tr></thead><tbody>${rows}</tbody></table>` :

@@ -37,6 +37,14 @@ test("escapes account names and offers imported accounts to link", () => {
   assert.doesNotMatch(m.caHtml({ accounts: [], import_accounts: [] }, EMPTY, null), /Account import<select/);
 });
 
+test("flags a balance waiting for approval, with a link to decide it", () => {
+  const held = { ...DATA, accounts: [{ ...DATA.accounts[0], waiting: { balance: 75123.26, as_of: "2026-12-12" } }] };
+  const h = m.caHtml(held, EMPTY, null);
+  assert.match(h, /Waiting for your approval: \$75,123\.26 as of 2026-12-12/);
+  assert.match(h, /data-on-click="setStep\('monarch_reconciliation'\);return false"/);
+  assert.doesNotMatch(m.caHtml(DATA, EMPTY, null), /Waiting for your approval/);
+});
+
 test("empty and error states", () => {
   assert.match(m.caHtml({ accounts: [], import_accounts: [] }, EMPTY, null), /No checking or savings accounts yet/);
   assert.match(m.caHtml(DATA, EMPTY, { text: "bad", error: true }), /<p class="field-error">bad/);

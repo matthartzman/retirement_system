@@ -26,6 +26,7 @@ let rcSelected = new Set();
 let rcPreviewData = null;
 let rcShowMatched = false;
 let rcMessage = null; // { text, error }
+let rcChanged = false; // numbers were written here; the workbook is behind until the next build
 let rcTab = "inbox";
 let rcDismissed = new Set(rcLoadDismissed());
 let rcSeq = 0;
@@ -243,7 +244,9 @@ export function rcBodyHtml(state) {
   const nSel = [...selected].filter((id) => data.rows.some((r) => r.id === id && r.updatable)).length;
   const controls = `<div class="rc-controls"><label>Compare as of <select id="rcAsOf" data-on-change="rcSetAsOf(this.value)">${dates}</select></label> ` +
     `<label>Count as matching within <select data-on-change="rcSetTolerance(this.value)">${[1, 10, 100].map((t) => `<option value="${t}"${t === tolerance ? " selected" : ""}>$${t}</option>`).join("")}</select></label></div>`;
-  const head = panelMsgHtml("rc", message, "section-note rc-warn", "section-note", "div") +
+  const rebuild = state.needsBuild ? `<div class="section-note rc-warn" data-kind="warn" role="status">The workbook needs to be rebuilt to include these changes. ` +
+    `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button></div>` : "";
+  const head = rebuild + panelMsgHtml("rc", message, "section-note rc-warn", "section-note", "div") +
     (note ? `<div class="section-note rc-warn" role="alert">${note}</div>` : "") + rcAutoBannerHtml(log) +
     window.tabBarHtml("rc", [["inbox", `Needs a decision (${need})`], ["all", "All mappings"]], tab, "rcSetTab", "Reconciliation sections", "rc-tabs", "btn", "good");
   const panel = (html) => head + window.tabPanelHtml("rc", tab, controls + rcPreviewHtml(preview) + html);
@@ -261,7 +264,8 @@ export function rcBodyHtml(state) {
 // ── page ─────────────────────────────────────────────────────────────────────────────────────
 function rcState() {
   return { data: rcData, loading: rcLoading, error: rcError, message: rcMessage, selected: rcSelected,
-    preview: rcPreviewData, showMatched: rcShowMatched, tolerance: rcTolerance, log: rcLog, tab: rcTab, dismissed: rcDismissed };
+    preview: rcPreviewData, showMatched: rcShowMatched, tolerance: rcTolerance, log: rcLog, tab: rcTab, dismissed: rcDismissed,
+    needsBuild: rcChanged && !(typeof planStateFresh === "function" && planStateFresh()) };
 }
 
 export function renderMonarchReconciliation() {
@@ -334,28 +338,36 @@ export async function rcPreview() {
   rcPaint();
 }
 
+// A write from this page: mark the reports out of date and repaint the left nav so its "Stale" tags show now.
+function rcPlanChanged() {
+  rcChanged = true;
+  if (typeof markBuildStale === "function") markBuildStale();
+  if (typeof renderSteps === "function") renderSteps();
+}
+
 export async function rcApply() {
   if (!rcPreviewData) return;
   const items = rcPreviewData.changes.map((c) => ({ id: c.id, expected_new: c.new }));
   try {
     const out = await api("/api/reconcile/apply", { method: "POST", body: JSON.stringify({ items, as_of: rcData.as_of }) });
     const n = (out.applied || []).length;
-    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import. Build again to see them in results.` : "Nothing was changed.", error: !n };
+    rcMessage = { text: n ? `Updated ${n} number${n === 1 ? "" : "s"} from the import.` : "Nothing was changed.", error: !n };
     if (out.rejected && out.rejected.length) rcMessage.text += " Skipped: " + out.rejected.map((r) => r.reason).join("; ");
-    if (n && typeof markBuildStale === "function") markBuildStale();
+    if (n) rcPlanChanged();
     rcSelected = new Set();
     rcPreviewData = null;
   } catch (e) {
     rcMessage = { text: "Could not apply: " + e.message, error: true };
   }
   await loadMonarchReconciliation();
+  document.getElementById("rcRoot")?.scrollIntoView?.({ block: "start" }); // the notice is at the top of the page
 }
 
 export async function rcUndo(id) {
   try {
     const out = await api("/api/reconcile/undo", { method: "POST", body: JSON.stringify({ change_id: Number(id) }) });
     rcMessage = { text: `Restored ${out.label} to ${out.restored === "" ? "blank" : out.restored}.`, error: false };
-    if (typeof markBuildStale === "function") markBuildStale();
+    rcPlanChanged();
   } catch (e) {
     rcMessage = { text: e.message, error: true };
   }
@@ -402,7 +414,7 @@ export async function rcUndoAuto() {
   try {
     const out = await api("/api/reconcile/undo-auto", { method: "POST", body: "{}" });
     rcMessage = { text: `Undid ${(out.undone || []).length} automatic update(s).` + ((out.skipped || []).length ? " Left alone (edited since): " + out.skipped.map((x) => x.label).join(", ") : ""), error: false };
-    if ((out.undone || []).length && typeof markBuildStale === "function") markBuildStale();
+    if ((out.undone || []).length) rcPlanChanged();
   } catch (e) {
     rcMessage = { text: e.message, error: true };
   }
