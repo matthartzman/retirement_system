@@ -62,7 +62,9 @@ def _run_build(tmp_path_factory, *, env_overrides: dict[str, str], label: str):
         env=env,
         text=True,
         capture_output=True,
-        timeout=180,
+        # A hang guard, not a speed budget: a full build can take several minutes on a
+        # loaded machine (issue #588).
+        timeout=600,
     )
     return out_dir, result
 
