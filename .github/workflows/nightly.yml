@@ -51,7 +51,7 @@ jobs:
     - name: Run full test suite (slow + nightly included, with coverage)
       shell: bash
       run: |
-        pytest tests/ -n auto --dist loadgroup --timeout=600 --timeout-method=thread --cov=src --cov-report=xml --tb=short -q > /tmp/pytest_nightly_output.txt 2>&1 || TEST_EXIT=$?
+        pytest tests/ -n auto --dist loadfile --timeout=600 --timeout-method=thread --cov=src --cov-report=xml --tb=short -q > /tmp/pytest_nightly_output.txt 2>&1 || TEST_EXIT=$?
         cat /tmp/pytest_nightly_output.txt
         exit ${TEST_EXIT:-0}
 

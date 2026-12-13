@@ -250,17 +250,29 @@ def _elevated_tests_allowed() -> bool:
         return False
 
 
-# tryfirst: xdist reads xdist_group in its own collection hook, so the marker added below must already exist.
-@pytest.hookimpl(tryfirst=True)
+# ``--dist loadfile`` pins each file to one worker so module-scoped fixtures stay shared. The
+# synthetic golden-master cases are independent and ~20s each, so they alone are scheduled one by
+# one. Done in the scheduler, not with --dist loadgroup/xdist_group: xdist 3.8.0 marks a group by
+# rewriting item._nodeid, which pytest 9.2 ignores, so grouping silently did nothing there.
+_SPREAD_ACROSS_WORKERS = "::test_golden_master_library_covers_multiple_plan_stresses["
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    if config.getvalue("dist") != "loadfile":
+        return None
+    from xdist.scheduler import LoadFileScheduling  # noqa: PLC0415
+
+    class _Scheduling(LoadFileScheduling):
+        def _split_scope(self, nodeid: str) -> str:
+            if _SPREAD_ACROSS_WORKERS in nodeid:
+                return nodeid
+            return super()._split_scope(nodeid)
+
+    return _Scheduling(config, log)
+
+
 def pytest_collection_modifyitems(config, items):
-    # --dist loadgroup replaces --dist loadfile: every test stays pinned to its file's worker (the
-    # same guarantee loadfile gave, so module-scoped fixtures stay shared) unless it is marked
-    # ``golden_scenario``, which lets xdist spread those independent cases across workers. Without
-    # xdist the marker is inert.
-    for item in items:
-        if (item.get_closest_marker("xdist_group") is None
-                and item.get_closest_marker("golden_scenario") is None):
-            item.add_marker(pytest.mark.xdist_group(name=item.nodeid.split("::", 1)[0]))
     for item in items:
         if item.get_closest_marker("elevated") is not None and not _elevated_tests_allowed():
             item.add_marker(pytest.mark.skip(reason="elevated: set RETIREMENT_ELEVATED_TESTS=1 in an elevated shell (changes this machine)"))

@@ -182,8 +182,8 @@ def test_golden_master_fixture_and_registry_agree():
 # One test per scenario (was one loop over all 15, ~310s on a single xdist
 # worker). build() runs the Roth optimizer's per-candidate Monte Carlo, ~20s a
 # scenario, so each case now fits well inside CI's --timeout=300 and the cases
-# spread across workers: ``golden_scenario`` opts them out of the per-file
-# grouping in tests/conftest.py. The 2026-10-22 "node down" hangs came from the
+# spread across workers: the scheduler in tests/conftest.py splits them out of
+# --dist loadfile's per-file unit (it matches this function's name). The 2026-10-22 "node down" hangs came from the
 # old single test exceeding the timeout.
 #
 # PR tier keeps the control and the three cases that reach engine paths no other
@@ -198,7 +198,6 @@ PR_TIER_SCENARIOS = frozenset({
 
 
 @pytest.mark.golden_master
-@pytest.mark.golden_scenario
 @pytest.mark.parametrize("name", [
     pytest.param(n, marks=[] if n in PR_TIER_SCENARIOS else pytest.mark.nightly)
     for n in SCENARIOS

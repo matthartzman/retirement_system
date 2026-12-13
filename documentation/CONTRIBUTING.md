@@ -272,18 +272,18 @@ Docs-only changes (everything under `documentation/` or a `.md` file) skip CI en
 | Goal | Command |
 |---|---|
 | Fast loop | `pytest -m "not slow"` |
-| Fast gate (what the PR job runs) | `pytest tests/ -m "not slow and not nightly" -n auto --dist loadgroup --max-worker-restart=0 --timeout=300 --timeout-method=thread -q` |
+| Fast gate (what the PR job runs) | `pytest tests/ -m "not slow and not nightly" -n auto --dist loadfile --max-worker-restart=0 --timeout=300 --timeout-method=thread -q` |
 | Full suite, parallel (local) | `pytest tests/ -n auto --tb=short -q` |
-| Full suite (what nightly runs) | `pytest tests/ -n auto --dist loadgroup --timeout=600 --timeout-method=thread -q` |
+| Full suite (what nightly runs) | `pytest tests/ -n auto --dist loadfile --timeout=600 --timeout-method=thread -q` |
 | Single test | `pytest tests/test_x.py::test_name -v` |
 | Serial re-run of failures | `pytest tests/ --lf -q` |
-| Profile | `pytest tests/ -m "not slow and not nightly" -n 4 --dist loadgroup --durations=40 -q` |
+| Profile | `pytest tests/ -m "not slow and not nightly" -n 4 --dist loadfile --durations=40 -q` |
 | Frontend unit tests | `npm test` (`node --test "tests/frontend/**/*.test.mjs"`) |
 | Browser end-to-end | `npx playwright test` |
 | Static regression checks | `python tools/run_regression.py` |
 | Cheap pre-push gates | `python tools/fast_gates.py` (about two minutes) |
 
-`--dist loadgroup` keeps each file on one worker (`tests/conftest.py` groups every test by file) so module-scoped fixtures stay shared; a test marked `golden_scenario` (the per-scenario synthetic golden-master cases) is exempt and may run on any worker. If a failure under `-n auto` is a `PermissionError` or `WinError 5` on a `retirement_system_test_workspace_*` temp path, it is a Windows file-lock flake (antivirus scanning a just-written file); rerun that file without `-n` before treating it as a break.
+`--dist loadfile` keeps each file on one worker so module-scoped fixtures stay shared; the per-scenario synthetic golden-master cases are exempt and may run on any worker (scheduler override in `tests/conftest.py`). If a failure under `-n auto` is a `PermissionError` or `WinError 5` on a `retirement_system_test_workspace_*` temp path, it is a Windows file-lock flake (antivirus scanning a just-written file); rerun that file without `-n` before treating it as a break.
 
 Run pytest with `-v` and `-rfE`, redirected to a log file, so progress and failures are readable while it runs (long runs go in the background).
 
