@@ -283,13 +283,13 @@ Docs-only changes (everything under `documentation/` or a `.md` file) skip CI en
 | Static regression checks | `python tools/run_regression.py` |
 | Cheap pre-push gates | `python tools/fast_gates.py` (about two minutes) |
 
-`--dist loadfile` keeps each file on one worker so module-scoped fixtures stay shared. If a failure under `-n auto` is a `PermissionError` or `WinError 5` on a `retirement_system_test_workspace_*` temp path, it is a Windows file-lock flake (antivirus scanning a just-written file); rerun that file without `-n` before treating it as a break.
+`--dist loadfile` keeps each file on one worker so module-scoped fixtures stay shared; the per-scenario synthetic golden-master cases are exempt and may run on any worker (scheduler override in `tests/conftest.py`). If a failure under `-n auto` is a `PermissionError` or `WinError 5` on a `retirement_system_test_workspace_*` temp path, it is a Windows file-lock flake (antivirus scanning a just-written file); rerun that file without `-n` before treating it as a break.
 
 Run pytest with `-v` and `-rfE`, redirected to a log file, so progress and failures are readable while it runs (long runs go in the background).
 
 #### Markers
 
-Defined in `pyproject.toml`. `slow` marks tests that spawn a workbook-build subprocess or request the `built_workbook_dir` / `built_workbook_path` fixtures (one build is about 90 seconds). `nightly` marks engine-internals-only equivalence checks and sweep-breadth checks that an ordinary UI or config change cannot trigger; PR CI excludes it. Also `unit`, `integration`, `golden_master`, `contract`, `e2e` and `requires_live_input` (skips itself when the gitignored `input/` files are absent). Mark a new test `nightly` only when it fits that description; a cheap vectorized-only assertion for the same behavior should stay unmarked.
+Defined in `pyproject.toml`. `slow` marks tests that spawn a workbook-build subprocess or request the `built_workbook_dir` / `built_workbook_path` fixtures (one build is about 90 seconds). `nightly` marks engine-internals-only equivalence checks and sweep-breadth checks that an ordinary UI or config change cannot trigger; PR CI excludes it. Also `unit`, `integration`, `golden_master`, `contract`, `e2e` and `requires_live_input` (skips itself when the gitignored `input/` files are absent). The synthetic golden-master cases follow this: four run in the PR tier (`PR_TIER_SCENARIOS` in `tests/test_synthetic_golden_master.py`) and the other eleven are `nightly`, so a pin drift in one of those surfaces the next morning, not on the PR. Mark a new test `nightly` only when it fits that description; a cheap vectorized-only assertion for the same behavior should stay unmarked.
 
 New tests that build a workbook must be `@pytest.mark.slow`. Prefer the shared `built_workbook_*` fixtures; when a different module configuration is needed, use a `module`-scoped fixture so the build is paid once per file.
 

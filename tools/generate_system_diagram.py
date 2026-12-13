@@ -343,7 +343,7 @@ def write_doc(
         lines.append(f"| {layer} | {', '.join(f'`{e}`' for e in ext) if ext else '_none (stdlib only)_'} |")
     lines.append("")
 
-    declared_names = {re.split(r"[><=!~\[]", line, 1)[0].strip().lower() for line in req_lines}
+    declared_names = {re.split(r"[><=!~\[]", line, maxsplit=1)[0].strip().lower() for line in req_lines}
     undeclared = sorted(name for name in all_external if name.lower() not in declared_names)
     if undeclared:
         lines.append(
