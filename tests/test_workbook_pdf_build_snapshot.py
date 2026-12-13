@@ -125,7 +125,8 @@ class Phase5WorkbookSnapshotTests(unittest.TestCase):
         env["RETIREMENT_MC_SIMS"] = "16"
         env["RETIREMENT_MC_SENSITIVITY_SIMS"] = "3"
         env["RETIREMENT_SKIP_REPORT_SIDECARS"] = "1"
-        result = subprocess.run([sys.executable, "tools/build_workbook.py"], cwd=tmp_root, text=True, capture_output=True, env=env, timeout=120)
+        # A hang guard, not a speed budget (issue #588).
+        result = subprocess.run([sys.executable, "tools/build_workbook.py"], cwd=tmp_root, text=True, capture_output=True, env=env, timeout=600)
         cls.build_stdout = result.stdout + result.stderr
         if result.returncode != 0:
             raise AssertionError(cls.build_stdout)
