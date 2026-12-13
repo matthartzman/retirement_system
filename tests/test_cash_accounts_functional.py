@@ -48,7 +48,7 @@ def test_add_lists_a_lot_free_account_linked_to_the_import(client):
     assert rows["has_import"] and len(rows["import_accounts"]) == 2
     (acct,) = rows["accounts"]
     assert acct == {"account": "Family_Checking", "name": "Family Checking", "balance": "13000.00", "as_of": "2026-10-01",
-                    "import_account": "Family Checking"}
+                    "import_account": "Family Checking", "waiting": None}
     with active_plan.workspace_store(client.base) as store:
         lots = [r for r in store.holdings.rows() if r["account"] == "Family_Checking"]
     assert [(l["symbol"], l["shares"]) for l in lots] == [("CASH", "13000.00")]
@@ -60,6 +60,16 @@ def test_import_updates_balance_and_last_updated_date(client):
     assert out["applied"], out
     (acct,) = client.get("/api/cash-accounts").get_json()["accounts"]
     assert float(acct["balance"]) == 13894.27 and acct["as_of"] == "2026-10-14"
+
+
+def test_a_big_change_held_from_auto_update_is_flagged_until_approved(client):
+    _add(client, name="Family Checking", balance=1000, as_of="2026-10-01", import_account_key="family checking")
+    assert reconcile.auto_apply(client.base / "input", today=TODAY)["held"]
+    (acct,) = client.get("/api/cash-accounts").get_json()["accounts"]
+    assert acct["balance"] == "1000.00" and acct["waiting"] == {"balance": 13894.27, "as_of": "2026-10-14"}
+    reconcile.apply(client.base / "input", [{"id": "setup:Family Checking"}], today=TODAY)
+    (acct,) = client.get("/api/cash-accounts").get_json()["accounts"]
+    assert acct["waiting"] is None
 
 
 def test_refuses_blank_bad_and_duplicate(client):

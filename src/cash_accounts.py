@@ -34,7 +34,10 @@ def _setup_row(setup: list[dict[str, str]], acct_id: str) -> dict[str, str] | No
 
 
 def list_accounts(input_dir: str | Path) -> dict[str, Any]:
-    """``{accounts: [{account, name, balance, as_of, import_account}], import_accounts: [...]}``."""
+    """``{accounts: [{account, name, balance, as_of, import_account, waiting}], import_accounts: [...]}``.
+
+    ``waiting`` is ``{balance, as_of}`` when Account Reconciliation needs a decision on this account (an imported
+    number that is not written automatically), else None."""
     with active_plan.workspace_store(Path(input_dir).parent) as store:
         lots = reconcile._cash_only_lots(store.holdings.rows())
         setup = store.dataset("ytd_account_setup").rows()
@@ -42,6 +45,7 @@ def list_accounts(input_dir: str | Path) -> dict[str, Any]:
         latest = repo.latest_date()
         monarch = repo.accounts_as_of(latest) if latest else []
         mapping = repo.mapping()
+    waiting = _waiting(input_dir) if latest else {}
     out = []
     for lot in sorted(lots.values(), key=lambda l: _key(l["account"])):
         row = _setup_row(setup, lot["account"])
@@ -50,9 +54,20 @@ def list_accounts(input_dir: str | Path) -> dict[str, Any]:
                if (mapping.get(m["account_key"]) or {}).get("ref", "").casefold() == _key(name)
                or (m["account_key"] not in mapping and _key(m["account"]) == _key(name))]
         out.append({"account": lot["account"], "name": name, "balance": str(lot.get("shares") or "").strip(),
-                    "as_of": str(lot.get("purchase_date") or "").strip(), "import_account": fed[0] if fed else None})
+                    "as_of": str(lot.get("purchase_date") or "").strip(), "import_account": fed[0] if fed else None,
+                    "waiting": waiting.get("setup:" + _key(name))})
     return {"accounts": out, "has_import": bool(monarch),
             "import_accounts": [{"account_key": m["account_key"], "account": m["account"]} for m in monarch]}
+
+
+def _waiting(input_dir: str | Path) -> dict[str, dict[str, Any]]:
+    """Rows the reconciliation inbox is asking about, by casefolded row id (the same test the page's inbox uses)."""
+    out = {}
+    for r in reconcile.build_rows(input_dir).get("rows", []):
+        if r["status"] == "differs" and r["updatable"] and (r.get("policy") != "auto" or r.get("auto_hold")):
+            out[_key(r["id"])] = {"balance": r["monarch_value"],
+                                  "as_of": max(a["balance_date"] for a in r["monarch_accounts"])}
+    return out
 
 
 def add_account(input_dir: str | Path, name: str, balance: Any, as_of: str | None = None,
