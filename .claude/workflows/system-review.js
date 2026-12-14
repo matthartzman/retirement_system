@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: 'Whole-system reviews and health checks driven by the system-review skill; not for a single diff',
   phases: [
     { title: 'Recon', detail: 'resolve repo/ref, collect GitHub context + inventory, 3 recon passes, system map + coverage' },
-    { title: 'Panel', detail: '5 experts, each followed by its own adversarial verifier' },
+    { title: 'Panel', detail: '6 experts (incl. security), each followed by its own adversarial verifier' },
     { title: 'Synthesis', detail: 'finding register + 14-section draft in scratch' },
     { title: 'Planner sign-off', detail: 'planner review, re-verify material changes, revise draft' },
     { title: 'Quality gate', detail: 'gate check, at most one repair pass, no-overwrite write' },
@@ -330,6 +330,10 @@ const PANEL = [
     tier: DEPTH === 'deep' ? 'expert_reasoning' : 'standard_reasoning',
     charter: 'Test coverage, boundaries, regression risk, testability, determinism, and static test-quality assessment (structure, assertions, fixtures, mocks, edge cases). Static only — never infer test outcomes.',
   },
+  {
+    key: 'security', prefix: 'SEC', tier: 'expert_reasoning',
+    charter: 'Security and privacy, per "Security and privacy" in references/review-criteria.md. Threat model first: name the trust boundaries (local owner, other Windows accounts, signed-in household members on the remote gateway, internet strangers, malicious import files, compromised data providers) and the entry points that cross them. Then inspect: authentication (passwords, passkeys/WebAuthn, recovery, lockout), sessions and tokens (cookie flags, lifetime, revocation, local token handoff between processes), authorization (route allow-lists, permission shims, per-member isolation of plans, shares and backups), network listeners and loopback ports, untrusted input on every import path (path traversal, zip/xlsx parsing, deserialization, size limits, crash on malformed input), injection on every export and rendered page (formula/CSV, HTML/script), secrets and credential storage, sensitive data in logs, errors, exports and backups, dependency exposure as visible from manifests, and whether SECURITY_MODEL and other security records match the code. For every finding state the attacker, preconditions and reachable path; calibrate severity to the actual deployment. Static only: no probes, scans or running services.',
+  },
 ]
 
 const expertPrompt = (p, map) => `${RULES}
@@ -354,7 +358,7 @@ const verifyPrompt = (p, findings) => `${RULES}
 
 You are an adversarial verifier for the ${p.key} expert's findings. Your job is to try to REFUTE each finding below, following "Adversarial verification" in ${REF}/references/findings-schema.md.
 
-For every finding: open each cited file yourself and check evidence sufficiency, severity calibration, existing mitigations, duplication (within this batch — set duplicate_of), solution fit, counterexamples, possibly greater impact, and unresolved assumptions. For financial-rule findings, confirm jurisdiction/rule year are stated or explicitly unknown. If you cannot substantiate a finding from files you opened, it is insufficient_evidence or refuted — when uncertain, choose the more skeptical disposition. You may adjust severity/confidence; explain why in rationale.
+For every finding: open each cited file yourself and check evidence sufficiency, severity calibration, existing mitigations, duplication (within this batch — set duplicate_of), solution fit, counterexamples, possibly greater impact, and unresolved assumptions. For financial-rule findings, confirm jurisdiction/rule year are stated or explicitly unknown. For security findings, trace the attack path end to end in code you opened (is the route or listener actually reachable by the stated attacker, does an earlier check already block it?) and calibrate severity to the actual deployment. If you cannot substantiate a finding from files you opened, it is insufficient_evidence or refuted — when uncertain, choose the more skeptical disposition. You may adjust severity/confidence; explain why in rationale.
 
 Return exactly one verdict per finding ID.
 
@@ -466,7 +470,7 @@ Known gaps so far: ${JSON.stringify(collectorGaps.concat(reconGaps))}
 Task:
 1. Assemble the review manifest in the shape shown in ${REF}/references/scope-and-evidence.md (explicit_exclusions: ["ci_and_github_actions"]) and write it to ${S('manifest.json')}.
 2. Merge the three recon passes into one normalized shared system map (entry points, modules, calculations, financial logic, data models, persistence, imports/exports, UI, workflows, tests, docs, configuration, dependencies, generated files, compatibility layers, known risks, relevant GitHub work items, access context, secret-scan results). No CI entries. Write it to ${S('system-map.json')}.
-3. Create the initial coverage matrix covering at least the areas in "Coverage matrix" of ${REF}/references/review-criteria.md, each assigned to exactly one expert from: ${PANEL.map(p => p.key).join(', ')}; status "not_inspected", empty evidence, residual_uncertainty "not yet reviewed". Must satisfy ${REF}/schemas/coverage.schema.json. No CI area. Write it to ${S('coverage.json')}.`,
+3. Create the initial coverage matrix covering at least the areas in "Coverage matrix" of ${REF}/references/review-criteria.md, each assigned to exactly one expert from: ${PANEL.map(p => p.key).join(', ')} (privacy/security, secrets, and remote-access/authentication areas go to security); status "not_inspected", empty evidence, residual_uncertainty "not yet reviewed". Must satisfy ${REF}/schemas/coverage.schema.json. No CI area. Write it to ${S('coverage.json')}.`,
   { label: 'system-map+coverage', phase: 'Recon', schema: MAP_SCHEMA, effort: EFFORT.recon })
 if (!map) throw new Error(`System map / coverage matrix could not be produced; partial artifacts are in ${SCRATCH}.`)
 
@@ -516,7 +520,7 @@ const expertContext = panelOut.filter(r => r.review).map(r => ({
 const synth = await agent(`${RULES}
 
 ${REPO_LINE}
-You are the orchestrator (not a sixth expert). Read ${REF}/references/report-template.md, ${REF}/references/findings-schema.md, ${REF}/references/review-criteria.md ("Implementation waves"), ${REF}/references/financial-domain-governance.md, and ${REF}/references/runtime-validation.md. Load ${map.manifest_path}, ${map.system_map_path}, ${map.coverage_path}.
+You are the orchestrator (not one of the panel experts). Read ${REF}/references/report-template.md, ${REF}/references/findings-schema.md, ${REF}/references/review-criteria.md ("Implementation waves"), ${REF}/references/financial-domain-governance.md, and ${REF}/references/runtime-validation.md. Load ${map.manifest_path}, ${map.system_map_path}, ${map.coverage_path}.
 
 Inputs from this run:
 - Verified finding register (JSON): ${JSON.stringify(register)}
