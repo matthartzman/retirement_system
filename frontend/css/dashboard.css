@@ -717,6 +717,7 @@ button.field-info-i{display:inline-flex;align-items:center;justify-content:cente
 /* Nav badge — YTD spending divergence alert */
 .nav-badge{font-size:var(--label-min);font-weight:900;padding:2px 5px;border-radius:999px;flex-shrink:0}
 .nav-badge--warn{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line)}
+details.nav-group[open]>summary .at-group{display:none}
 
 /* Spending workflow step banner — Phase 4 */
 .spending-workflow-banner{display:flex;align-items:center;gap:6px;padding:10px 20px;background:var(--surface-2);border-bottom:1px solid #bae6fd;flex-wrap:wrap;font-size:12px}

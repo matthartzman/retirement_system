@@ -28,19 +28,11 @@ let rcShowMatched = false;
 let rcMessage = null; // { text, error }
 let rcChanged = false; // numbers were written here; the workbook is behind until the next build
 let rcTab = "inbox";
-let rcDismissed = new Set(rcLoadDismissed());
 let rcSeq = 0;
 let rcLoadedAt = 0;
 const RC_STALE_MS = 5000; // coming back to the page re-reads: Accounts & Sources may have changed meanwhile
 
 const RC_POLICIES = [["ask", "Ask me"], ["auto", "Always update"], ["app", "App is source"], ["ignore", "Ignore"]];
-function rcLoadDismissed() {
-  try { return JSON.parse(localStorage.getItem("rcDismissed") || "[]"); } catch (e) { return []; }
-}
-function rcSaveDismissed() {
-  try { localStorage.setItem("rcDismissed", JSON.stringify([...rcDismissed])); } catch (e) { /* storage unavailable: dismissal lasts this visit */ }
-}
-
 // ── pure html helpers (exported for tests) ───────────────────────────────────────────────────
 export function rcMoney(v) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
@@ -114,15 +106,12 @@ export function rcPolicyHtml(row) {
   return `<select class="rc-policy" data-keys="${esc(keys)}" aria-label="What to do when ${esc(row.label)} differs" data-on-change="rcSetPolicy(this.dataset.keys, this.value)">${opts}</select>`;
 }
 
-const rcDismissKey = (r) => r.id + "@" + r.monarch_value;
-
 // What needs a decision: differences on rows set to ask (or held auto changes), minus ones dismissed for
 // this imported number, plus Imported accounts with no match and closed accounts that still hold money.
-export function rcInboxItems(data, dismissed) {
-  const gone = dismissed || new Set();
+export function rcInboxItems(data) {
   const open = (data.rows || []).filter((r) => r.status === "differs" && r.updatable && (r.policy !== "auto" || r.auto_hold));
-  const diffs = open.filter((r) => !gone.has(rcDismissKey(r)));
-  const unmatched = (data.unmatched || []).filter((u) => !gone.has("monarch:" + u.account_key + "@" + u.monarch_value));
+  const diffs = open.filter((r) => !r.dismissed); // "Ignore this time" is kept in the plan file
+  const unmatched = (data.unmatched || []).filter((u) => !u.dismissed);
   return { diffs, unmatched, hidden: open.length - diffs.length };
 }
 
@@ -136,11 +125,11 @@ export function rcInboxRowHtml(row) {
     `<td class="rc-actions">${btn("update", "Update app", "good")} ${btn("ignore", "Ignore this time")} ${btn("always", "Always update")} ${btn("app", "App is source")}</td></tr>`;
 }
 
-export function rcInboxHtml(data, dismissed) {
-  return `<div data-help-section="monarch_reconciliation.inbox">${rcInboxBody(data, dismissed)}</div>`;
+export function rcInboxHtml(data) {
+  return `<div data-help-section="monarch_reconciliation.inbox">${rcInboxBody(data)}</div>`;
 }
-function rcInboxBody(data, dismissed) {
-  const { diffs, unmatched, hidden } = rcInboxItems(data, dismissed);
+function rcInboxBody(data) {
+  const { diffs, unmatched, hidden } = rcInboxItems(data);
   if (!diffs.length && !unmatched.length) return '<div class="section-note" data-kind="state">Nothing needs a decision.</div>' + rcHiddenHtml(hidden);
   const table = diffs.length
     ? `<h3>Numbers that differ (${diffs.length}) ${window.RPHelp?.sectionButtonHtml("monarch_reconciliation.inbox") || ""}</h3><div class="rc-scroll"><table class="rc-table"><thead><tr><th>Account</th><th class="rc-num">App</th><th class="rc-num">Imported</th><th class="rc-num">Difference</th><th>Choose</th></tr></thead><tbody>${diffs.map(rcInboxRowHtml).join("")}</tbody></table></div>`
@@ -230,14 +219,14 @@ export function rcImportNote(data) {
 }
 
 export function rcBodyHtml(state) {
-  const { data, loading, error, message, selected, preview, showMatched, tolerance, log, tab, dismissed } = state;
+  const { data, loading, error, message, selected, preview, showMatched, tolerance, log, tab } = state;
   if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" data-on-click="loadMonarchReconciliation()">Retry</button></div>`;
   if (!data) return `<div class="section-note">${loading ? "Loading the comparison…" : "Nothing loaded yet."}</div>`;
   if (!data.has_balances) {
     return emptyStateHtml("No account balances have been imported into this plan yet. They arrive with the nightly account import; check again after it runs.", { label: "Check again", attrs: 'data-on-click="loadMonarchReconciliation()"' });
   }
   const s = rcSummary(data.rows, data.unmatched);
-  const inbox = rcInboxItems(data, dismissed);
+  const inbox = rcInboxItems(data);
   const need = inbox.diffs.length + inbox.unmatched.length;
   const dates = (data.dates || []).map((d) => `<option value="${esc(d)}"${d === data.as_of ? " selected" : ""}>${esc(d)}${d === data.latest ? " (latest)" : ""}</option>`).join("");
   const note = rcImportNote(data);
@@ -250,7 +239,7 @@ export function rcBodyHtml(state) {
     (note ? `<div class="section-note rc-warn" role="alert">${note}</div>` : "") + rcAutoBannerHtml(log) +
     window.tabBarHtml("rc", [["inbox", `Needs a decision (${need})`], ["all", "All mappings"]], tab, "rcSetTab", "Reconciliation sections", "rc-tabs", "btn", "good");
   const panel = (html) => head + window.tabPanelHtml("rc", tab, controls + rcPreviewHtml(preview) + html);
-  if (tab === "inbox") return panel(rcInboxHtml(data, dismissed));
+  if (tab === "inbox") return panel(rcInboxHtml(data));
   return panel(
     `<label><input type="checkbox" data-on-change="rcSetShowMatched(this.checked)"${showMatched ? " checked" : ""}> Show matching accounts (${s.match})</label>` +
     `<div class="rc-summary"><strong>${s.differs}</strong> differ · <strong>${s.match}</strong> match · <strong>${s.reportOnly}</strong> report only · ` +
@@ -264,7 +253,7 @@ export function rcBodyHtml(state) {
 // ── page ─────────────────────────────────────────────────────────────────────────────────────
 function rcState() {
   return { data: rcData, loading: rcLoading, error: rcError, message: rcMessage, selected: rcSelected,
-    preview: rcPreviewData, showMatched: rcShowMatched, tolerance: rcTolerance, log: rcLog, tab: rcTab, dismissed: rcDismissed,
+    preview: rcPreviewData, showMatched: rcShowMatched, tolerance: rcTolerance, log: rcLog, tab: rcTab,
     needsBuild: rcChanged && !(typeof planStateFresh === "function" && planStateFresh()) };
 }
 
@@ -392,7 +381,7 @@ export async function rcSetPolicy(keys, policy) {
 export async function rcDecide(action, id) {
   const row = rcData && rcData.rows.find((r) => r.id === id);
   if (!row) return;
-  if (action === "ignore") { rcDismissed.add(rcDismissKey(row)); rcSaveDismissed(); rcPaint(); return; }
+  if (action === "ignore") { await rcDismiss({ keys: [row.dismiss_key] }); return; }
   const keys = (row.monarch_accounts || []).map((a) => a.account_key).join("\u001f");
   if (action === "app") { await rcSetPolicy(keys, "app"); return; }
   if (action === "always") {
@@ -408,7 +397,16 @@ export async function rcDecide(action, id) {
   await rcPreview();
 }
 
-export function rcRestoreDismissed() { rcDismissed.clear(); rcSaveDismissed(); rcPaint(); }
+async function rcDismiss(body) {
+  try {
+    await api("/api/attention/dismiss", { method: "POST", body: JSON.stringify({ kind: "reconcile", ...body }) });
+  } catch (e) {
+    rcMessage = { text: "Could not save that choice: " + e.message, error: true };
+  }
+  await loadMonarchReconciliation();
+}
+
+export const rcRestoreDismissed = () => rcDismiss({ restore: true });
 
 export async function rcUndoAuto() {
   try {

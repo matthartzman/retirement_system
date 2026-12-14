@@ -1315,7 +1315,15 @@ the 04:00 import unless the change is a plan-start input or over both 10% and
 $5,000. Closed accounts with no balance are quiet; a closed account that still
 holds money is flagged. Every change is logged (by you or automatic) with Undo and
 Undo all automatic updates. Investment accounts and annuities/pensions are report
-only.
+only. "Ignore this time" and other set-aside choices are kept in the plan file
+(`plan_meta` key `attention.dismissed`), tied to the exact imported number.
+
+**Needs your action** (`src/attention.py`, `GET /api/attention`): one check, with a
+provider per area (account balances, sales waiting for lots, failed or stalled
+imports, tax and benefit values due for a yearly check). A failing provider is named
+and the others still answer. The left nav shows an amber "! N" tag on the step, or on
+its group when collapsed, and Plan Status lists every item with a way to act on it.
+The page checks again after every write.
 
 #### 4.8 Year-to-date actuals
 Upload or manually enter actual account transactions and balances for the

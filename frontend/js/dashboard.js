@@ -284,8 +284,6 @@ let taxonomyData = null,
   taxonomyFlat = {},
   taxonomyLoading = false,
   taxonomyError = "";
-let taxFreshnessData = null,
-  taxFreshnessLoading = false;
 let spendingModelData = null,
   spendingModelLoading = false,
   spendingModelError = "";
@@ -3703,8 +3701,6 @@ Object.defineProperty(window, "statusTimer", { get: () => statusTimer, set: (v) 
 Object.defineProperty(window, "taxBudget", { get: () => taxBudget, set: (v) => { taxBudget = v; }, configurable: true });
 Object.defineProperty(window, "taxBudgetChanged", { get: () => taxBudgetChanged, set: (v) => { taxBudgetChanged = v; }, configurable: true });
 Object.defineProperty(window, "taxBudgetLoaded", { get: () => taxBudgetLoaded, set: (v) => { taxBudgetLoaded = v; }, configurable: true });
-Object.defineProperty(window, "taxFreshnessData", { get: () => taxFreshnessData, set: (v) => { taxFreshnessData = v; }, configurable: true });
-Object.defineProperty(window, "taxFreshnessLoading", { get: () => taxFreshnessLoading, set: (v) => { taxFreshnessLoading = v; }, configurable: true });
 Object.defineProperty(window, "taxonomyData", { get: () => taxonomyData, set: (v) => { taxonomyData = v; }, configurable: true });
 Object.defineProperty(window, "taxonomyError", { get: () => taxonomyError, set: (v) => { taxonomyError = v; }, configurable: true });
 Object.defineProperty(window, "taxonomyFlat", { get: () => taxonomyFlat, set: (v) => { taxonomyFlat = v; }, configurable: true });

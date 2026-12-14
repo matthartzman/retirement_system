@@ -19,6 +19,7 @@ from . import ytd_routes as _ytd_routes
 from . import sales_routes as _sales_routes
 from . import cash_routes as _cash_routes
 from . import reconcile_routes as _reconcile_routes
+from . import attention_routes as _attention_routes
 from . import spending_routes as _spending_routes
 from . import plans_registry_routes as _plans_registry_routes
 from . import import_export_routes as _import_export_routes

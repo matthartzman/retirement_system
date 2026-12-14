@@ -42,6 +42,13 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/contracts` | read | GET: allowed |
 | `/api/glossary` | read | GET: allowed |
 
+## attention
+
+| Route | Write class | Remote decision |
+|---|---|---|
+| `/api/attention` | read | GET: allowed |
+| `/api/attention/dismiss` | plan_write | POST: allowed |
+
 ## build_results
 
 | Route | Write class | Remote decision |
@@ -355,4 +362,4 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/ytd/account-setup/roll-forward` | plan_write | POST: allowed |
 | `/api/ytd/transactions/bulk` | plan_write | PUT: allowed |
 
-245 routes in 20 modules.
+247 routes in 21 modules.

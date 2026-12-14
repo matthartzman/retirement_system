@@ -42,6 +42,7 @@
         err.status = res.status; // ARC-004: callers branch on the real HTTP status (build/start 404 fallback)
         throw err;
       }
+      if(String(opts.method || 'GET').toUpperCase() !== 'GET' && global.attention) global.attention.refresh();
       return data;
     }catch(e){
       if(e && e.name === 'AbortError') throw new Error('Request timed out after '+Math.round(timeoutMs/1000)+' seconds.');

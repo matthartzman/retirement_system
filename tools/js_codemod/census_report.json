@@ -301,8 +301,6 @@
     "taxBudget",
     "taxBudgetChanged",
     "taxBudgetLoaded",
-    "taxFreshnessData",
-    "taxFreshnessLoading",
     "taxonomyData",
     "taxonomyError",
     "taxonomyFlat",
@@ -1066,6 +1064,18 @@
     {
       "name": "searchText",
       "file": "frontend/js/dashboard_decomp_assets_other.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_attention.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_attention.js",
       "kind": "read",
       "scope": "inside-function"
     },
@@ -2828,36 +2838,6 @@
       "scope": "inside-function"
     },
     {
-      "name": "renderMain",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "call",
-      "scope": "inside-function"
-    },
-    {
-      "name": "rows",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "rows",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "rows",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "rows",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
       "name": "rulesChanged",
       "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
       "kind": "assign",
@@ -2933,60 +2913,6 @@
       "name": "taxBudget",
       "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
       "kind": "assign",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessData",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "assign",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessData",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "assign",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessData",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessData",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessData",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessLoading",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "assign",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessLoading",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "assign",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessLoading",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
-      "scope": "inside-function"
-    },
-    {
-      "name": "taxFreshnessLoading",
-      "file": "frontend/js/dashboard_decomp_checklist_closeout.js",
-      "kind": "read",
       "scope": "inside-function"
     },
     {
@@ -10418,8 +10344,6 @@
     "taxBudget",
     "taxBudgetChanged",
     "taxBudgetLoaded",
-    "taxFreshnessData",
-    "taxFreshnessLoading",
     "taxonomyData",
     "taxonomyError",
     "taxonomyFlat",

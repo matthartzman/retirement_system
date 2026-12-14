@@ -237,7 +237,7 @@ export function renderWelcome() {
     if (_autoLoadPref === null)
       _autoLoad = localStorage.getItem("rpAutoLoad") === "1";
   } catch (_e) {}
-  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build, and review the workbook results.</p>${demoModeActive ? `<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">You are viewing the demo plan (Alex &amp; Morgan). Your plan is unchanged. Click <b>Open Current Plan</b> to go back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>` : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" data-on-click="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" data-on-click="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" data-on-click="loadSavedPlan()">Load Saved Plan</button><button class="btn" data-on-click="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" data-on-click="startNewPlan()">Start New Plan</button><button class="btn destructive" data-on-click="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" data-on-click="uploadRemotePlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px" data-help-section="start.auto_load"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} data-on-change="setAutoLoad(this.checked)"> Auto-load plan on next start</label> ${window.RPHelp?.sectionButtonHtml("start.auto_load") || ""}</div></div>${nbaPanelHtml()}${taxFreshnessBannerHtml()}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then build again to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build</b> and <b>Download Workbook</b> save first, run preflight, then build again.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
+  return `<div class="pane-head"><div class="eyebrow">Welcome</div><h2>Retirement planning workspace</h2><p>Enter source facts first, then model strategy and stress tests, run preflight, build, and review the workbook results.</p>${demoModeActive ? `<div class="section-note" data-kind="warn" data-help-section="start.demo_plan" style="margin:6px 0">You are viewing the demo plan (Alex &amp; Morgan). Your plan is unchanged. Click <b>Open Current Plan</b> to go back. ${window.RPHelp?.sectionButtonHtml("start.demo_plan") || ""}</div>` : ""}<div class="pane-actions"><button class="btn primary" data-requires-app="1" data-on-click="openCurrentPlan()">Open Current Plan</button><button class="btn" data-requires-app="1" data-on-click="openDemoPlan()">Open Demo Plan</button></div><details class="more-plan-actions"><summary>More plan actions</summary><div class="pane-actions"><button class="btn" data-on-click="loadSavedPlan()">Load Saved Plan</button><button class="btn" data-on-click="savePlanAs()">Save Plan As</button><button class="btn destructive" data-requires-app="1" data-on-click="startNewPlan()">Start New Plan</button><button class="btn destructive" data-on-click="resetDemoToDefaults()">Reset Demo to Defaults</button><button class="btn destructive remote-only" data-on-click="uploadRemotePlan('restore')">Restore From File</button></div></details><div style="margin:8px 0 4px;font-size:13px" data-help-section="start.auto_load"><label style="cursor:pointer;user-select:none"><input type="checkbox" id="autoLoadCheck"${_autoLoad ? " checked" : ""} data-on-change="setAutoLoad(this.checked)"> Auto-load plan on next start</label> ${window.RPHelp?.sectionButtonHtml("start.auto_load") || ""}</div></div>${nbaPanelHtml()}${window.attention?.list() || ""}${planKpiMetricsHtml()}${firstRunChecklistHtml(false)}<div class="feature-grid"><div class="feature-card"><h3>Your plan</h3><ul><li><b>The saved plan</b> is the active source for all projections.</li><li><b>Plan files</b> can be exported for backup, sharing, or recovery.</li><li><b>Reports</b> are generated snapshots — edit the plan, then build again to update them.</li></ul></div><div class="feature-card"><h3>Save and build</h3><ul><li><b>Save Changes</b> stores ordinary fields, tables, category budgets, transaction edits, holdings, liabilities, and strategy-table edits.</li><li><b>Build</b> and <b>Download Workbook</b> save first, run preflight, then build again.</li><li>Use page-level reload buttons only when discarding unsaved page edits.</li></ul></div><div class="feature-card"><h3>Spending flow</h3><ul><li>Spending Model defines the Tracking Type, Group, and Category model, and holds the Housing, Wellness, and Travel detail.</li><li>Track &amp; Reconcile &gt; Actual Spending feeds spending analysis and actual-vs-model review.</li></ul></div><div class="feature-card"><h3>Final review</h3><ol><li>Open Analyze &gt; Build &amp; Results.</li><li>Check the readiness list for missing fields.</li><li>Resolve blockers, then build.</li><li>Review Impact and Results, then download the workbook.</li></ol></div></div>${closeoutChecklistHtml()}`;
 }
 
 export function renderSystemConfiguration() {
@@ -637,46 +637,6 @@ export async function loadSavedPlan() {
   } catch (e) {
     showFailure("Could not load the plan file.", "Check that it is a saved plan (.rpx), then try again.", e);
   }
-}
-
-export async function loadTaxFreshnessStatus() {
-  if (taxFreshnessLoading || taxFreshnessData) return;
-  taxFreshnessLoading = true;
-  try {
-    const out = await api("/api/admin/tax-law-dashboard");
-    taxFreshnessData = out;
-  } catch (e) {
-    taxFreshnessData = { success: false, rows: [] };
-  }
-  taxFreshnessLoading = false;
-  renderMain();
-}
-
-// "state_tax" -> "State tax"; status codes become a sentence (system review 2026-11-28, UX-04).
-const plainConstantName = (n) => String(n || "A reference value").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-function plainFreshness(r) {
-  const s = String(r.status || "").toUpperCase(), when = r.last_reviewed ? `Last checked ${r.last_reviewed}. ` : "";
-  return when + (s.includes("BY_STATE") ? "Check it against your state's current rules." : s.includes("STALE") ? `The value is out of date for ${r.year || "this year"}.` : "Check it against this year's official figure.");
-}
-export function taxFreshnessBannerHtml() {
-  if (!taxFreshnessData) {
-    if (!taxFreshnessLoading) setTimeout(loadTaxFreshnessStatus, 0);
-    return "";
-  }
-  const rows = (taxFreshnessData.rows || []).filter((r) => {
-    const status = String(r.status || "").toUpperCase();
-    if (status.includes("UNTIL_LAW_CHANGE")) return false;
-    return r.blocking || status.includes("STALE") || status.includes("REVIEW");
-  });
-  if (!rows.length) return "";
-  const items = rows
-    .slice(0, 6)
-    .map(
-      (r) =>
-        `<li><b>${esc(plainConstantName(r.constant))}</b> (${esc(r.category || "")}): ${esc(plainFreshness(r))}</li>`,
-    )
-    .join("");
-  return `<div class="section-note warning" data-kind="warn" title="These constants drive tax brackets, IRMAA, Social Security, state tax, and capital market return calculations. Confirm before relying on projections."><b>${rows.length} tax or benefit value${rows.length === 1 ? " needs" : "s need"} a yearly check.</b> Confirm each against this year's official source.<ul class="inapp-modal-list">${items}</ul><button class="btn tiny" type="button" data-page="system_configuration" data-on-click="openSystemConfigurationConsoleAt(this.dataset.page)">Open tax-law dashboard</button></div>`;
 }
 
 export function renderDetailedResults() {

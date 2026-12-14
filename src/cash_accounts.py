@@ -63,10 +63,8 @@ def list_accounts(input_dir: str | Path) -> dict[str, Any]:
 def _waiting(input_dir: str | Path) -> dict[str, dict[str, Any]]:
     """Rows the reconciliation inbox is asking about, by casefolded row id (the same test the page's inbox uses)."""
     out = {}
-    for r in reconcile.build_rows(input_dir).get("rows", []):
-        if r["status"] == "differs" and r["updatable"] and (r.get("policy") != "auto" or r.get("auto_hold")):
-            out[_key(r["id"])] = {"balance": r["monarch_value"],
-                                  "as_of": max(a["balance_date"] for a in r["monarch_accounts"])}
+    for r in reconcile.inbox(reconcile.build_rows(input_dir))[0]:
+        out[_key(r["id"])] = {"balance": r["monarch_value"], "as_of": max(a["balance_date"] for a in r["monarch_accounts"])}
     return out
 
 
