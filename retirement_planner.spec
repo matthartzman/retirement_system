@@ -124,6 +124,7 @@ hidden_imports = hiddenimports_collected + [
     "src.server.sales_routes",
     "src.server.cash_routes",
     "src.server.reconcile_routes",
+    "src.server.attention_routes",
     "src.server.spending_routes",
     "src.server.plans_registry_routes",
     "src.server.import_export_routes",

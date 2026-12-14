@@ -17,6 +17,7 @@ SPLIT_MODULES = (
     "route_helpers", "plan_routes", "workbook_routes", "runtime_routes", "holdings_routes", "pricing_routes",
     "plan_config_routes", "rental_routes", "strategy_asset_routes", "housing_routes", "ytd_routes", "sales_routes",
     "cash_routes", "reconcile_routes", "spending_routes", "plans_registry_routes",
+    "attention_routes",
 )
 
 

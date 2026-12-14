@@ -258,19 +258,20 @@ describe("M4: inbox, policy, closed accounts, automatic updates", () => {
     ROW({ id: "d", label: "App wins", policy: "app", status: "report_only", updatable: false }),
   ];
 
+  const ignoring = (id) => rows.map((r) => (r.id === id ? { ...r, dismissed: true, dismiss_key: "a@13894.27" } : r));
+
   test("the inbox lists ask rows and held auto rows, not clean auto, report-only or dismissed ones", () => {
     const { diffs } = m.rcInboxItems(DATA(rows));
     assert.deepEqual(diffs.map((r) => r.id), ["a", "b"]);
-    assert.deepEqual(m.rcInboxItems(DATA(rows), new Set(["a@13894.27"])).diffs.map((r) => r.id), ["b"]);
+    assert.deepEqual(m.rcInboxItems(DATA(ignoring("a"))).diffs.map((r) => r.id), ["b"]);
   });
 
   test("items hidden by Ignore this time are counted and a Show hidden button brings them back", () => {
-    const gone = new Set(["a@13894.27"]);
-    assert.equal(m.rcInboxItems(DATA(rows), gone).hidden, 1);
-    assert.match(m.rcInboxHtml(DATA(rows), gone), /1 hidden by[\s\S]*rcRestoreDismissed\(\)/);
+    const gone = DATA(ignoring("a"));
+    assert.equal(m.rcInboxItems(gone).hidden, 1);
+    assert.match(m.rcInboxHtml(gone), /1 hidden by[\s\S]*rcRestoreDismissed\(\)/);
     assert.ok(!m.rcInboxHtml(DATA(rows)).includes("rcRestoreDismissed"));
-    const only = [rows[0]];
-    assert.match(m.rcInboxHtml(DATA(only), gone), /Nothing needs a decision[\s\S]*Show hidden/);
+    assert.match(m.rcInboxHtml(DATA([ignoring("a")[0]])), /Nothing needs a decision[\s\S]*Show hidden/);
   });
 
   test("each inbox row offers the four choices and shows why an auto change is held", () => {
@@ -308,12 +309,28 @@ describe("M4: inbox, policy, closed accounts, automatic updates", () => {
   });
 
   test("the page defaults to the inbox tab and the All mappings tab shows policy and the CSV import", () => {
-    const state = (tab) => ({ data: DATA(rows), selected: new Set(), showMatched: false, tolerance: 1, log: [], tab, dismissed: new Set() });
+    const state = (tab) => ({ data: DATA(rows), selected: new Set(), showMatched: false, tolerance: 1, log: [], tab });
     assert.match(m.rcBodyHtml(state("inbox")), /Needs a decision \(2\)/);
     assert.doesNotMatch(m.rcBodyHtml(state("inbox")), /Import mapping CSV/);
     const all = m.rcBodyHtml(state("all"));
     assert.match(all, /<th>Policy<\/th>/);
     assert.match(all, /Import mapping CSV/);
+  });
+});
+
+describe("Ignore this time is saved in the plan", () => {
+  test("Ignore and Show hidden write to the server, not to this browser", async () => {
+    const sent = [];
+    globalThis.document = { getElementById: () => null };
+    globalThis.api = async (url, opts) => {
+      if (opts) sent.push([url, JSON.parse(opts.body)]);
+      return url === "/api/reconcile/log" ? { success: true, log: [] } : { success: true, ...DATA([ROW({ dismiss_key: "setup:Checking@13894.27" })]) };
+    };
+    await m.loadMonarchReconciliation();
+    await m.rcDecide("ignore", "setup:Checking");
+    await m.rcRestoreDismissed();
+    assert.deepEqual(sent, [["/api/attention/dismiss", { kind: "reconcile", keys: ["setup:Checking@13894.27"] }],
+      ["/api/attention/dismiss", { kind: "reconcile", restore: true }]]);
   });
 });
 

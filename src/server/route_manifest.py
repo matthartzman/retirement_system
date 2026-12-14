@@ -93,6 +93,9 @@ ROUTE_MODULES = {
         "/api/reconcile/seed", "/api/reconcile/preview", "/api/reconcile/apply", "/api/reconcile/undo",
         "/api/reconcile/log",
     ],
+    "attention": [
+        "/api/attention", "/api/attention/dismiss",
+    ],
     "spending": [
         "/api/spending/dashboard", "/api/spending/budget/seed", "/api/spending/budget/load-actuals",
         "/api/spending/taxonomy", "/api/spending/taxonomy/category", "/api/spending/taxonomy/category/<cat_id>",

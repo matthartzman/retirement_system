@@ -28,7 +28,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from . import active_plan, platform_runtime
+from . import active_plan, dismissals, platform_runtime
 from . import reconcile_sale_hints
 from . import ytd_tracking as ytd
 
@@ -291,6 +291,7 @@ def build_rows(input_dir: str | Path, as_of: str | None = None, *, tolerance: fl
         holdings = store.holdings.rows()
         candidates = store.sales.list_candidates(state="unmatched")
         sales = store.sales.list_sales()
+        set_aside = dismissals.keys(store, "reconcile")
 
     cash_lots = _cash_only_lots(holdings)
     setup = ytd.read_account_setup(input_dir)
@@ -474,6 +475,9 @@ def build_rows(input_dir: str | Path, as_of: str | None = None, *, tolerance: fl
     for r in rows:
         if r["id"] in sale_hints["by_row"]:
             r["sale_hint"] = sale_hints["by_row"][r["id"]]
+    for r in (*rows, *unmatched):  # "Ignore this time" holds for one imported number on one row
+        r["dismiss_key"] = dismissals.reconcile_key(r["id"], r.get("monarch_value"))
+        r["dismissed"] = r["dismiss_key"] in set_aside
     order = {g: i for i, g in enumerate(GROUP_ORDER)}
     rows.sort(key=lambda r: (order.get(r["group"], 99), r["label"].casefold()))
     return {
@@ -488,6 +492,14 @@ def build_rows(input_dir: str | Path, as_of: str | None = None, *, tolerance: fl
                        + [{"id": rid, "label": v[0], "role": ""} for rid, v in PLAN_TARGETS.items()]
                        + [{"id": tid, "label": d["label"], "role": ""} for tid, d in dyn.items()],
     }
+
+
+def inbox(data: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """What the page's "Needs a decision" tab lists: ``(differences, unmatched imported accounts)``. Differences on
+    rows set to ask (or a held automatic change), and unmatched accounts, minus the ones ignored for this number."""
+    diffs = [r for r in data.get("rows", []) if r["status"] == "differs" and r["updatable"]
+             and (r.get("policy") != "auto" or r.get("auto_hold")) and not r["dismissed"]]
+    return diffs, [u for u in data.get("unmatched", []) if not u["dismissed"]]
 
 
 # ------------------------------------------------------------------------------ mapping

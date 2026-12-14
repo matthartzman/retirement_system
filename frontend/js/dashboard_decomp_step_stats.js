@@ -299,6 +299,7 @@ export function renderSteps() {
     // routes by -- so the nav, the router and renderMain cannot disagree.
     const navDisabled = !planLoaded && !planIndependentSteps().includes(s.id);
     let badge = "";
+    const at = window.attention?.badge([s.id]) || "";
     const reportStale =
       [
         "review",
@@ -318,7 +319,8 @@ export function renderSteps() {
     else if (spendingWarn)
       badge = `<span class="nav-badge nav-badge--warn" title="Annualized spending is more than 3% over the annual budget (details at the top of Actual Spending)">! &gt;3%</span>`;
     else if (reportStale) badge = `<span class="badge warn">Stale</span>`;
-    else if (st.required.length) badge = `<span class="badge ok">OK</span>`;
+    else if (st.required.length && !at) badge = `<span class="badge ok">OK</span>`;
+    badge += at;
     // UX-010 (WI-509): the current step is announced, not shown by colour only.
     const current = s.id === activeStep ? ' aria-current="step"' : "";
     return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span class="step-title">${esc(s.title)}</span>${badge}</button>`; // one line per step; the description is in page help (W2-00)
@@ -353,7 +355,8 @@ export function renderSteps() {
       (n, s) => n + statsOf(s.id).missing.length,
       0,
     );
-    const badge = gMissing ? `<span class="badge bad">${gMissing}</span>` : "";
+    const badge = (gMissing ? `<span class="badge bad">${gMissing}</span>` : "") +
+      (window.attention?.badge(g.steps.map((s) => s.id), "at-group") || "");
     const todo = g.steps.filter((s) => statsOf(s.id).missing.length).length;
     const countWord = todo ? " to do" : g.steps.length === 1 ? " page" : " pages";  // the word hides in a narrow sidebar (CSS)
     const count = `<span class="nav-group-count">${todo || g.steps.length}<span class="ngc-word">${countWord}</span></span>`;
