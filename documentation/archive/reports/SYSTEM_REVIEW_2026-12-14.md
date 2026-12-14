@@ -47,7 +47,7 @@ Fixing those causes would prevent whole groups of future defects.
 
 **Top recommendations**
 
-Section 15 holds the implementation plan for these six.
+Section 15 holds an implementation plan covering these, all four risk categories above and the opportunities.
 
 1. Build one shared guard for balance imports, used by both stores. It should reject dates after tomorrow, hold back partial renames instead of deleting history, and come with a plan-side purge and a test that both importers behave the same (W1-01, W1-02).
 2. Fix the financial correctness defects. The survivor benefit formula, the estate exemption year, the Part B default and the Charitable Giving text need no outside sign-off to start. Re-pin the golden results once, in sequence, after planner sign-off (W1-03 to W1-07, W1-09). If the benefits review (W0-04) changes the survivor start-age assumption, a second re-pin is accepted for that change (W4-10). Show a notice that portability is always assumed until the estate attorney signs off (W1-05).
@@ -2424,29 +2424,33 @@ No requested change was rejected outright. The parts of PL-03 and PL-04 that wer
 
 ---
 
-## 15. Implementation plan for the six top recommendations
+## 15. Implementation plan for the most important risks and opportunities
 
-This plan covers only the six recommendations in section 1. It adds no new work items: it takes the items from section 9 that deliver those six, puts them in order and groups them into pull requests. Each item's full scope and exit criteria are in section 9, and its checks (V-…) are in section 10. Everything else in section 9 is left out.
+This plan covers the four risk categories and the opportunities in section 1. It adds no new work items. It takes every section 9 item that addresses a finding named there, plus W2-05, which W2-06 depends on, and puts them in order and into pull requests. Each item's full scope and exit criteria are in section 9, and its checks (V-…) are in section 10.
 
-**Scope by recommendation**
+**Scope**
 
-| Rec | Outcome | Items |
+| Category | Findings | Items |
 |---|---|---|
-| 1 | Balance imports are guarded in both stores | W1-01, W1-02 |
-| 2 | Financial figures are correct and portability is disclosed | W1-03 to W1-07, W1-09; W0-04; W4-10 only if W0-04 changes an assumption |
-| 3 | Remote-access documents and records are true | W1-10, W1-11, W0-01, W2-02 |
-| 4 | Loopback ports cannot be taken over | W2-01 |
-| 5 | The Monte Carlo label claims only what was measured | W1-08, W0-03, W4-07 |
-| 6 | Security pass fixes | W2-11 to W2-14, W2-16, W2-17, W1-13 |
+| 1. Imported balances can be corrupted | ARC-01 | W1-01, W1-02 |
+| 2. Wrong figures and guidance | FIN-01 to FIN-04, FIN-06, FIN-08, FIN-09 | W0-03, W0-04, W1-03 to W1-09, W2-05, W2-06, W4-07, W4-09, W4-10 |
+| 3. Remote use and its controls | DOC-01, ARC-02, ARC-03, UX-01, SEC-01 to -03, SEC-08 to -11, SEC-13 | W0-01, W1-10, W1-11, W1-13, W2-01 to W2-03, W2-11 to W2-14, W2-16 to W2-18 |
+| 4. Accessibility | UX-02, UX-04, UX-05, UX-06 | W2-04, W3-01 to W3-03 |
+| Opportunities: logic kept twice | ARC-01, DOC-11 | W1-01 (above), W4-06 |
+| Opportunities: shims that always allow | ARC-02 | W0-01, W2-02 (above) |
+| Opportunities: statuses nothing updates | DOC-04, DOC-05 | W1-12 |
+
+**Not in this plan:** W0-02, W0-05, W1-14, W2-07 to W2-10, W2-15, W3-04 to W3-09, W4-01 to W4-05, W4-08 and W4-11. Their findings are not named in section 1's risks or opportunities. They include one reproducible data-integrity fix worth taking anyway: non-finite numbers in the broker parsers (W1-14, small).
 
 **Order that matters**
 
 - **W1-04 comes first because of the date.** Workbooks built before 2027-01-01 carry the overstated estate exemption (FIN-08).
-- **Recommendation 5 starts before recommendation 2 finishes.** W1-09, the golden-result re-pin, depends on W1-08.
-- **Three chains must run in order:** W2-01 → W2-11; W2-12 → W2-13 → W2-14; W1-11 → W1-13.
-- **Owner answers gate later work:** W0-01 before W2-02, W0-03 before W4-07, W0-04 before W4-10. Nothing in stages 1 to 4 waits for them.
+- **One owner decision holds a long chain.** W0-01 → W2-02 → W2-03 → W2-04 → W3-03. The dead end for remote users (UX-01) is not fixed until it is made.
+- **W1-09 depends on W1-03, W1-04, W1-06 and W1-08.**
+- **Other chains:** W2-01 → W2-11; W2-12 → W2-13 → W2-14; W1-11 → W1-12 → W1-13 → W2-18; W3-01 → W3-02; W1-06 and W2-05 → W2-06.
+- **Professional review:** W0-04 gates W4-09 and W4-10. W0-03 gates W4-07. W4-07, W4-09 and W4-10 share golden results, so they run one at a time.
 - **Re-pins.** Section 9 sends every golden change through W1-09. If W1-04 alone moves a golden result, re-pin it in the same pull request with planner sign-off, so it can merge before 31 December and `main` stays passing. Keep W1-06, W1-03 and W1-09 on one branch.
-- **W1-13 and W1-12.** Section 9 orders W1-13 after W1-12 because both edit SECURITY_MODEL. W1-12 is outside this plan, so W1-13 follows W1-11 directly.
+- **W3-03.** Section 9 also orders it after W2-10 because they share front-end files. W2-10 is outside this plan, so W3-03 follows W2-04 directly.
 
 **Usage levels** are relative to a 5-hour Pro-plan session: light, moderate or heavy. They are estimates, not token counts. Check `/usage` after each pull request and compare it with these levels.
 
@@ -2476,12 +2480,15 @@ PRs B, C and D touch separate files and can run at the same time.
 | B | W1-02 | Purge rows already dated in the future, with a warning, reachable in remote mode | Sonnet, medium | light to moderate | the same repo module, one route, one notice | A seeded 2099 row is cleaned and the next mirror succeeds |
 | C | W1-10 | README remote-access, passkey, lost-phone and Monarch-host text | Sonnet, medium | light | `README.md` (238) and the runbook section | V-D1 |
 | C | W1-11 | Correct DESIGN, CONTRIBUTING and SECURITY_MODEL | Sonnet, medium | light to moderate | `DESIGN.md` (2,334; read by section) | Searches find none of the stale claims |
+| C | W1-12 | Archive shipped plans, record deferrals, add a check for stale statuses | Sonnet, medium | light to moderate | `future/`, BACKLOG, the index generator | V-D4 |
 | C | W1-13 | Record that Financial Insight lockout is per account, backups carry sealed tokens, and plan links write as the gateway | Sonnet, medium | light | `SECURITY_MODEL.md` (180) and three cited code ranges | No row credits a control the code lacks |
 | D | W1-08 | Stop the "within 8 points" label under about 95%, with a funded-but-at-risk test shape | Opus, high | moderate | test runs to find the shape | V-F1 |
 
-PR C is docs-only, so it does not wait for CI.
+PR C is docs-only apart from the W1-12 check. Split that check into its own pull request if the docs should merge without waiting for CI.
 
 ### Stage 3 — Remaining financial correctness
+
+PRs E and F are independent.
 
 | PR | Step | Change | Model, effort | Usage | What drives context | Done when |
 |---|---|---|---|---|---|---|
@@ -2490,11 +2497,9 @@ PR C is docs-only, so it does not wait for CI.
 | F | W1-03 | Survivor benefit: apply the RIB-LIM ceiling only when the deceased's benefit is below PIA | Opus, high | moderate | `income.py` (668), `social_security_factors.py` (107), hand-computed pins | V-F3 |
 | F | W1-09 | Re-pin golden results in order and record planner sign-off | Opus, high | **heavy** | repeated test-and-fix cycles | Every golden change is explained by one of the fixes |
 
-E is independent of F.
-
 ### Stage 4 — Remote and export hardening
 
-PRs G, H and I can run at the same time.
+PRs G, H and I can run at the same time. PR J follows PR C.
 
 | PR | Step | Change | Model, effort | Usage | What drives context | Done when |
 |---|---|---|---|---|---|---|
@@ -2505,15 +2510,34 @@ PRs G, H and I can run at the same time.
 | H | W2-14 | Limit password re-checks and require a second factor to add a passkey | Opus, high | moderate | the same two files | V-S3 |
 | I | W2-16 | Force imported text to stay text in workbook and CSV exports | Sonnet, high | moderate | `workbook_common.py` (1,252), `csv_exchange/` | V-S5; CSV round trips unchanged |
 | I | W2-17 | Escape the offline HTML dashboard | Sonnet, medium | light | `dashboard.py` (582) | V-S5 |
+| J | W2-18 | Strip connector tokens from gateway backups, or keep and document them (owner chooses) | Sonnet, high | light to moderate | `backup_store.py`, restore path | Backups match SECURITY_MODEL |
 
-### Stage 5 — Work that waits on an answer
+### Stage 5 — Needs-your-action list and accessibility
+
+PRs K and L wait for W0-01. PR M does not and can start at any time.
+
+| PR | Step | Change | Model, effort | Usage | What drives context | Done when |
+|---|---|---|---|---|---|---|
+| K | W2-02 | Remove the CSV-write switch or make it real, per W0-01 | Opus, high | **heavy** | about 45 handlers and the route manifest | Contract test and regenerated manifest |
+| L | W2-03 | Gate tax items on the server for operator sessions; message when the Admin app is unreachable | Sonnet, high | moderate | `attention.py`, one front-end module | V-U1 |
+| L | W2-04 | Show failed dismissals and keep focus in the list | Sonnet, medium | light to moderate | the same front-end module | V-U2 |
+| L | W2-05 | Parse attention timestamps as datetimes, with tests | Sonnet, medium | light to moderate | `attention.py` and its tests | Lines 102-108 are covered |
+| L | W2-06 | Flag a Part B value below the current row (after PR F) | Sonnet, medium | light | one attention provider | Remote members see the flag for their own plan |
+| M | W3-01 | Financial Insight account picker as a native dialog | Sonnet, high | moderate | Financial Insight `index.html` (large inline script; read by range) | V-U4 |
+| M | W3-02 | Financial Insight colours from tokens, with a limit test | Sonnet, medium | light | the same file | V-U5 |
+| N | W3-03 | Nav status words, screen-reader badge text and heading (after PR L) | Sonnet, high | moderate | label-fit checks at three widths | V-U6 |
+| O | W4-06 | One source for the Draw Forecast limitation text | Sonnet, medium | light | `draw_forecast.py` and its payload script | No second copy of the text; a flat-growth plan shows the right notice |
+
+PR O is independent of everything else.
+
+### Stage 6 — Work that waits on an answer
 
 | PR | Step | Waits for | Change | Model, effort | Usage | Done when |
 |---|---|---|---|---|---|---|
-| J | W2-02 | W0-01, W1-11 | Remove the CSV-write switch or make it real | Opus, high | **heavy** | Contract test and regenerated route manifest |
 | (none) | W0-03 | W1-08 | Choose the Monte Carlo fix | Opus, high | light | Decision recorded |
-| K | W4-07 | W0-03, W1-09 | Apply the chosen fix, rerun the study, re-pin | Opus, high | **heavy** | V-F1 |
-| L | W4-10 | W0-04, only if the answer changes the assumption | Survivor start age and benefit switch | Opus, high | moderate | V-F3, switch case |
+| P | W4-07 | W0-03, W1-09 | Apply the chosen fix, rerun the study, re-pin | Opus, high | **heavy** | V-F1 |
+| Q | W4-09 | W0-04, W1-05 | Portability arithmetic as signed off | Opus, high | moderate | V-F2 |
+| R | W4-10 | W0-04, only if the answer changes the assumption | Survivor start age and benefit switch | Opus, high | moderate | V-F3, switch case |
 
 ### Expensive steps and how to narrow them
 
