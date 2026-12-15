@@ -15,7 +15,6 @@ import subprocess
 import threading
 
 from .common_passwords import is_common_password
-from .http_runtime import peer_trust
 
 MIN_PASSWORD_LENGTH = 10
 MAX_FAILED_BEFORE_LOCK = 5
@@ -143,17 +142,33 @@ def has_proxy_headers(headers: dict) -> bool:
     return False
 
 
+# ---- who may vouch for a forwarded address (W2-12; the check itself lives in ``http_runtime.peer_trust``) ----
+#: Reported as the client address when a forwarded address came from a peer that may not vouch for it.
+UNTRUSTED_SOURCE = "untrusted-local"
+_peer = threading.local()
+
+
+def set_forward_verdict(trusted: bool | None) -> None:
+    """Record, for the current request thread, whether the TCP peer may vouch for ``X-Forwarded-For`` (None: no policy)."""
+    _peer.trusted = trusted
+
+
+def forwarded_trusted() -> bool:
+    """True when this thread's request may use ``X-Forwarded-For`` (also when no policy applies)."""
+    return getattr(_peer, "trusted", None) is not False
+
+
 def forwarded_client_ip(headers, fallback: str = "") -> str:
     """The client address Tailscale Funnel appended to ``X-Forwarded-For``: the right-most entry.
 
     Earlier entries are whatever the client sent, so they are never trusted (F-06). ``fallback`` is returned when the
     header is absent or empty. On a listener that checks its peer (W2-12) a header from any process other than
-    Tailscale is not believed: the result is ``peer_trust.UNTRUSTED_SOURCE``, so a local caller cannot choose the address
+    Tailscale is not believed: the result is ``UNTRUSTED_SOURCE``, so a local caller cannot choose the address
     that is recorded or locked, and audit rows show where the header came from.
     """
     parts = [p.strip() for p in str(headers.get("X-Forwarded-For", "") or "").split(",") if p.strip()]
-    if parts and not peer_trust.forwarded_trusted():
-        return peer_trust.UNTRUSTED_SOURCE
+    if parts and not forwarded_trusted():
+        return UNTRUSTED_SOURCE
     return parts[-1][:64] if parts else fallback
 
 

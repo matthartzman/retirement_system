@@ -621,7 +621,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/http_runtime/data_exposure_check.py` | `gateway` | — |
 | `src/http_runtime/host_guard.py` | — | — |
 | `src/http_runtime/local_token_gate.py` | `http_runtime.wsgi_facade` | — |
-| `src/http_runtime/peer_trust.py` | `gateway` | — |
+| `src/http_runtime/peer_trust.py` | `access_core`, `gateway` | — |
 | `src/http_runtime/security_headers.py` | — | — |
 | `src/http_runtime/server.py` | `http_runtime`, `http_runtime.host_guard`, `http_runtime.wsgi_facade`, `runtime_config` | — |
 | `src/http_runtime/wsgi_facade.py` | `http_runtime.server` | — |
@@ -631,7 +631,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | Module | Internal imports | External imports |
 |---|---|---|
 | `src/__init__.py` | `version` | — |
-| `src/access_core.py` | `common_passwords`, `http_runtime` | — |
+| `src/access_core.py` | `common_passwords` | — |
 | `src/account_numbers.py` | — | — |
 | `src/active_plan.py` | `csv_exchange`, `csv_exchange.flat_csv`, `roth_ui_build_guard`, `stores`, `stores.plan_store`, `workspace_context` | — |
 | `src/after_tax.py` | `core`, `lot_growth` | — |

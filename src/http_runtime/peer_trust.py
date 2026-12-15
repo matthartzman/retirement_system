@@ -15,27 +15,13 @@ from __future__ import annotations
 import logging
 import ntpath
 import os
-import threading
 from typing import Callable
+
+from src.access_core import UNTRUSTED_SOURCE, forwarded_trusted, set_forward_verdict as set_verdict  # noqa: F401 - re-exported
 
 LOG = logging.getLogger("retirement.peer_trust")
 
-#: Reported as the client address when a forwarded address came from a peer that may not vouch for it.
-UNTRUSTED_SOURCE = "untrusted-local"
 TAILSCALE_DAEMON = "tailscaled.exe"
-
-_state = threading.local()
-
-
-def set_verdict(trusted: bool | None) -> None:
-    """Record, for the current request thread, whether the TCP peer may vouch for ``X-Forwarded-For`` (None: no policy)."""
-    _state.trusted = trusted
-
-
-def forwarded_trusted() -> bool:
-    """True when this thread's request may use ``X-Forwarded-For`` (also when no policy applies)."""
-    return getattr(_state, "trusted", None) is not False
-
 
 def _program_files_dirs() -> list[str]:
     dirs = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
