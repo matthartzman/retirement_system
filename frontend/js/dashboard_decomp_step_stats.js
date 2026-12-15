@@ -116,7 +116,8 @@ export function updatePlanStateBanner() {
   let detail = "Start a new plan or open the saved local database.";
   let action = "";
   if (planLoaded) {
-    if (unsaved) {
+    if (runtime && runtime.allow_csv_write === false) { cls += " warn"; title = "Read-only mode"; detail = "Plan changes are turned off, so saving is refused. You can still view, build and export."; }
+    else if (unsaved) {
       cls += " warn";
       title = "Unsaved edits";
       detail = `${unsaved} change${unsaved === 1 ? " is" : "s are"} not saved yet. Save so the reports match your plan.`;
@@ -144,8 +145,7 @@ export function updatePlanStateBanner() {
       action = `<button class="btn" type="button" data-step-id="detailed_results">Open Results</button>`;
     }
   }
-  // Unsaved edits are never snoozed: hiding them could lose work.
-  const snooze = planLoaded && !unsaved
+  const snooze = planLoaded && !unsaved && !(runtime && runtime.allow_csv_write === false) // unsaved edits are never snoozed: hiding them could lose work
     ? `<button class="btn" type="button" data-on-click="snoozeNotice('planStateBanner')">Remind me tomorrow</button>` : "";
   el.className = cls;
   el.innerHTML = `<div><b>${esc(title)}</b><span>${esc(detail)}</span></div><div class="plan-state-actions"><span>${esc(planSource || "Local database")}</span>${action}${snooze}</div>`;
