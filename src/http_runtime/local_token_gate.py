@@ -37,6 +37,7 @@ from .wsgi_facade import Response, request
 TOKEN_HEADER = "X-Local-Token"
 OPEN_PATH = "/_local/open"
 NONCE_PATH = "/_local/nonce"
+CHALLENGE_PATH = "/_local/challenge"
 NONCE_TTL_SECONDS = 60.0
 SESSION_TTL_SECONDS = 7 * 24 * 3600.0
 MAX_NONCES = 16
@@ -141,6 +142,10 @@ class LocalTokenGate:
             table[value] = self._clock() + ttl
         return value
 
+    def prove(self, challenge: str) -> str:
+        """HMAC of a launcher's random challenge under the token: shows this process holds the token, without revealing it."""
+        return hmac.new(self.token.encode("utf-8"), f"local-gate-challenge:{challenge}".encode("utf-8"), "sha256").hexdigest()
+
     def mint_nonce(self) -> str:
         return self._put(self._nonces, NONCE_TTL_SECONDS, MAX_NONCES)
 
@@ -169,6 +174,8 @@ class LocalTokenGate:
         """A ``before_request`` hook: None lets the request through. Run it after the Host/Origin/proxy checks."""
         if request.method == "GET" and request.path == OPEN_PATH:
             return None  # the nonce is this request's credential; the route validates it
+        if request.method == "POST" and request.path == CHALLENGE_PATH:
+            return None  # answers only with an HMAC of the caller's challenge; the token is never sent
         return None if self.authenticated() else self.refusal()
 
     def register(self, app, is_local: Callable[[], bool] = lambda: True) -> None:
@@ -177,6 +184,15 @@ class LocalTokenGate:
             if not is_local() or not self._same(str(request.headers.get(TOKEN_HEADER, "") or ""), self.token):
                 return Response(json.dumps({"success": False, "error": "token required"}), status=401, content_type="application/json")
             return Response(json.dumps({"success": True, "nonce": self.mint_nonce(), "expires_in": NONCE_TTL_SECONDS}),
+                            content_type="application/json", headers={"Cache-Control": "no-store"})
+
+        @app.route(CHALLENGE_PATH, methods=["POST"])
+        def _local_challenge():
+            body = request.get_json(force=True, silent=True) if is_local() else None
+            challenge = str(body.get("challenge") or "") if isinstance(body, dict) else ""
+            if not challenge or len(challenge) > 256:
+                return Response(json.dumps({"success": False, "error": "challenge required"}), status=400, content_type="application/json")
+            return Response(json.dumps({"success": True, "proof": self.prove(challenge)}),
                             content_type="application/json", headers={"Cache-Control": "no-store"})
 
         @app.route(OPEN_PATH, methods=["GET"])
@@ -197,11 +213,28 @@ def read_token(root: Path | str, name: str) -> str | None:
         return None
 
 
+def _listener_holds_token(base_url: str, token: str, timeout: float) -> bool:
+    """Challenge the listener before the token goes to it: only the app that wrote the token file can answer."""
+    challenge = secrets.token_urlsafe(24)
+    req = urllib.request.Request(f"{base_url.rstrip('/')}{CHALLENGE_PATH}", method="POST",
+                                 data=json.dumps({"challenge": challenge}).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed loopback URL
+            proof = json.loads(resp.read().decode("utf-8")).get("proof")
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+        return False
+    expected = hmac.new(token.encode("utf-8"), f"local-gate-challenge:{challenge}".encode("utf-8"), "sha256").hexdigest()
+    return isinstance(proof, str) and hmac.compare_digest(proof.encode("utf-8", "replace"), expected.encode("utf-8"))
+
+
 def request_open_url(base_url: str, root: Path | str, name: str, timeout: float = 3.0) -> str | None:
     """The one-time browser URL for a running app, or None (no token file, app not answering, token refused)."""
     token = read_token(root, name)
     if token is None:
         return None
+    if not _listener_holds_token(base_url, token, timeout):
+        return None  # whatever answers the port does not hold the token file's secret: never send it the token
     req = urllib.request.Request(f"{base_url.rstrip('/')}{NONCE_PATH}", data=b"{}", method="POST",
                                  headers={TOKEN_HEADER: token, "Content-Type": "application/json"})
     try:

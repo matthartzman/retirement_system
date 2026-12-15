@@ -2,6 +2,8 @@ from __future__ import annotations
 
 """Stdlib local HTTP server adapter for the retirement dashboard."""
 
+import socket
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -71,7 +73,10 @@ class _Handler(BaseHTTPRequestHandler):
 
 class LocalHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    # On Windows SO_REUSEADDR lets a second process (another account's worker, say) bind or co-bind a port
+    # that is already serving, so the port is taken exclusively (SO_EXCLUSIVEADDRUSE in server_bind) and
+    # address reuse is off. On POSIX SO_REUSEADDR only skips TIME_WAIT, so a restart still rebinds at once.
+    allow_reuse_address = sys.platform != "win32"
     # The stdlib backlog is 5: a browser opening ~100 parallel connections (HTTP/2 through Funnel) then gets
     # connections refused on Windows. 256 is ample for a loopback listener.
     request_queue_size = 256
@@ -79,6 +84,12 @@ class LocalHTTPServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], app: Any) -> None:
         super().__init__(server_address, _Handler)
         self.retirement_app = app
+
+    def server_bind(self) -> None:
+        exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+        if exclusive is not None:
+            self.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
+        super().server_bind()
 
 
 def _configured_token() -> str:

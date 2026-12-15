@@ -581,13 +581,17 @@ def main(argv: list[str] | None = None) -> int:
     data_exposure_check.announce("Financial Insights", app.data_exposure_warnings)
     server = LocalHTTPServer((args.host, int(args.port)), ListenerApp(app, "local"))
     if not args.no_remote:
-        if _port_in_use("127.0.0.1", args.remote_port):
-            print(f"Remote port {args.remote_port} is busy; the remote listener was not started.", file=sys.stderr)
-        else:
-            assert_safe_to_bind("127.0.0.1", _configured_token())
+        # The Funnel target carries sign-in passwords: if something else holds the port, stop rather than run without it.
+        assert_safe_to_bind("127.0.0.1", _configured_token())
+        try:
             remote = LocalHTTPServer(("127.0.0.1", int(args.remote_port)), ListenerApp(app, "remote"))
-            threading.Thread(target=remote.serve_forever, daemon=True).start()
-            print(f"Remote listener (sign-in required) on 127.0.0.1:{args.remote_port}")
+        except OSError as exc:
+            print(f"Remote port {args.remote_port} is held by another process ({exc}); not starting. "
+                  "Stop what is using it, or start with --no-remote.", file=sys.stderr)
+            server.server_close()
+            return 1
+        threading.Thread(target=remote.serve_forever, daemon=True).start()
+        print(f"Remote listener (sign-in required) on 127.0.0.1:{args.remote_port}")
     url = f"http://{_local_host(args.host)}:{args.port}"
     print(f"Financial Insight app listening on {url}")
     if not args.no_open:
