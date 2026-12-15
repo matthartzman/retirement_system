@@ -85,7 +85,9 @@ def wellness_premium_for_age(c, age, year, dob_month=1):
     medicare_frac = medicare_month_fraction(dob_yr, dob_month, year)
     pre65_frac = 1.0 - medicare_frac
     bridge = float(c.get('bridge_premium', 0.0) or 0.0) * path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year) * pre65_frac
-    part_b = part_b_monthly_for_year(c, year, path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year)) * 12 * medicare_frac
+    _pf = path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year)
+    # Entered premium keeps the original multiplication order (golden pins are order-sensitive to the cent).
+    part_b = ((float(c.get('partb', 0.0) or 0.0) * 12 * _pf) if not c.get('partb_reference_dated') else part_b_monthly_for_year(c, year, _pf) * 12) * medicare_frac
     part_d = float(c.get('partd', 0.0) or 0.0) * 12 * path_factor(c, 'partd_index_by_year', c.get('partd_inf', c.get('med_inf', c['inf'])), year) * medicare_frac
     part_g = float(c.get('partg', 0.0) or 0.0) * 12 * path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year) * medicare_frac
     return bridge + part_b + part_d + part_g
