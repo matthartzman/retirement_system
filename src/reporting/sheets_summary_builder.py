@@ -32,6 +32,7 @@ from .workbook_common import (
     write_hdr,
 )
 from .. import allocation_policy as _ap
+from ..core import PORTABILITY_ASSUMED_NOTICE
 from . import summary_figures
 from ..governance import readiness_label as _readiness_label
 from ..result_contract import rental_summary as _rental_summary
@@ -458,7 +459,7 @@ def build_sheet_assumptions(ws, c, rows):
             ('Wellness cash flow', f"Bridge monthly {_money(_hc.get('bridge_premium_monthly_today') or (float(_hc.get('bridge_premium_today') or 0)/12))}; Medicare B/D/G monthly {_money(float(_hc.get('part_b_monthly_today') or 0)+float(_hc.get('part_d_monthly_today') or 0)+float(_hc.get('part_g_monthly_today') or 0))}; OOP {_money(_hc.get('oop_estimate_today'))}; ACA PTC {_onoff(_hc.get('aca_ptc_enabled'))}", 'text', 'Action: if terminal net worth fell, temporarily zero bridge/Medicare/OOP costs to quantify wellness impact, then restore realistic values.'),
             ('Taxable portfolio income', _taxable.get('portfolio_distributions_mode'), 'text', 'Annual dividends/interest can raise AGI, Social Security taxation, IRMAA, NIIT, and reduce Roth-conversion room. Action: review asset location and distribution yields.'),
             ('Roth / IRMAA guardrails', f"Policy {_roth.get('roth_policy')}; IRMAA mode {_roth.get('irmaa_guardrail_mode')}; target {_roth.get('irmaa_target_tier')}; headroom {_pct(_roth.get('irmaa_headroom_usage_pct'))}", 'text', 'Action: if conversions look unexpectedly low, check the IRMAA guardrail and ACA PTC-loss weight before overriding the Roth policy.'),
-            ('Estate and survivor treatment', f"Basis step-up {_onoff(_estate.get('basis_step_up_at_death'))}; CST {_onoff(_estate.get('credit_shelter_trust_enabled'))}; CST funded/excluded {_money(_estate.get('cst_funded_total'))}; portability {_onoff(_estate.get('federal_portability_enabled'))}", 'text', 'Action: compare one rebuild with CST or estate objective off if you need to isolate estate-policy impact.'),
+            ('Estate and survivor treatment', f"Basis step-up {_onoff(_estate.get('basis_step_up_at_death'))}; CST {_onoff(_estate.get('credit_shelter_trust_enabled'))}; CST funded/excluded {_money(_estate.get('cst_funded_total'))}; portability {_onoff(_estate.get('federal_portability_enabled'))}. {PORTABILITY_ASSUMED_NOTICE}", 'text', 'Action: compare one rebuild with CST or estate objective off if you need to isolate estate-policy impact.'),
             ('Monte Carlo risk mode', f"{_mc.get('engine_mode', 'not set')} with {_mc.get('simulation_count', 'not set')} main paths and {_mc.get('sensitivity_simulation_count', 'not set')} sensitivity paths", 'text', 'Action: raise path counts for final advisor review; raise max_build_seconds if exact scalar MC runs too long.'),
             ('Allocation and real-dollar reporting', f"Allocation mode {_alloc.get('selection_mode')}; real-dollar rows {_onoff(_rep.get('real_dollar_rows_available'))} using base year {_rep.get('real_dollar_base_year')}", 'text', 'Action: use real-dollar outputs for purchasing-power comparisons and nominal outputs only for like-for-like workbook runs.'),
         ]

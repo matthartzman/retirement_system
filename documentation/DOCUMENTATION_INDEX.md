@@ -55,5 +55,5 @@ explicitly. Folders:
 | `archive/multi-user/` | 21 |
 | `archive/readme/` | 6 |
 | `archive/reference/` | 79 |
-| `archive/reports/` | 46 |
+| `archive/reports/` | 47 |
 | `archive/superpowers/` | 119 |

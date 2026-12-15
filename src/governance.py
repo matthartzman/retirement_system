@@ -67,7 +67,13 @@ def model_risk_rating(mc_data: dict[str, Any] | None, deterministic: bool = Fals
         tol = mc_data.get('mc_parity_tolerance_pp')
         if status == 'BASE_PLAN_SHORTFALL':
             label = 'Approximate vectorized Monte Carlo (plan projects a shortfall)'
-        desc = ('Headline success rate measured 6 to 65 percentage points above the exact scalar engine when the '
+        elif status == 'AT_RISK_UNVERIFIED':
+            label = 'Approximate vectorized Monte Carlo (success rate below about 95%; may read optimistic)'
+        desc = ('The batched engine is tested against the exact engine only for plans that succeed in nearly every '
+                'scenario. This plan is funded on average but its success rate is below about 95%, a range that has '
+                'not been measured, so the headline may read higher than the exact engine; validate with exact scalar mode.'
+                if status == 'AT_RISK_UNVERIFIED' else
+                'Headline success rate measured 6 to 65 percentage points above the exact scalar engine when the '
                 'plan itself projects a shortfall (WI-036); treat it as an upper bound and validate with exact scalar mode.'
                 if status == 'BASE_PLAN_SHORTFALL' else
                 'Batched engine for speed. Headline success rate is tested to stay within '

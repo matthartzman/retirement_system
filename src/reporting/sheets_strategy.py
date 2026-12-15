@@ -34,7 +34,7 @@ from .workbook_common import (
 from ..person_labels import display_accounts_in_text as _display_accounts_in_text
 from ..person_labels import member_nick
 from .. import strategy_sweep
-from ..core import state_retirement_exclusion_count
+from ..core import PORTABILITY_ASSUMED_NOTICE, state_retirement_exclusion_count
 from ..projection_stages.income import pte_first_year as _pte_first_year
 from . import summary_figures
 from .sheets_strategy_pair_worker import evaluate_claim_age_pair
@@ -2077,6 +2077,9 @@ def build_sheet_estate_plan(ws, c, rows):
     fed_estate_tax = max(0, est2 - fed_exempt) * 0.40
     write_cell(ws, r, 1, 'Federal Exemption (MFJ, OBBBA)')
     write_cell(ws, r, 2, fed_exempt_gross, fmt=FMT_DOLLAR); r+=1
+    write_cell(ws, r, 1, 'Portability')
+    write_cell(ws, r, 2, PORTABILITY_ASSUMED_NOTICE)
+    ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=4); r+=1
     if lifetime_exemption_used > 0:
         write_cell(ws, r, 1, 'Less: Lifetime Exemption Used by Gifting')
         write_cell(ws, r, 2, -lifetime_exemption_used, fmt=FMT_DOLLAR); r+=1

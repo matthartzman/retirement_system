@@ -7,6 +7,7 @@ from typing import Any, Callable, NamedTuple
 from .. import core as _aa  # consolidated from account_access
 from ..equity_comp import equity_comp_year_events as _equity_comp_year_events
 from ..engine_kernels import EvIncome, annuity_cash_income
+from .social_security_factors import survivor_claimed_base_and_ceiling, survivor_monthly_amount
 
 
 class IncomeResult(NamedTuple):
@@ -531,22 +532,26 @@ def apply_income(
             # dollar figure this flag has always selected. Indexed from the
             # deceased's actual claim year, same as the pre-fix code did for
             # this branch.
-            return record_benefit_table.get(70, record_pia), record_claim_yr
+            return record_benefit_table.get(70, record_pia), record_claim_yr, None
         if death_yr >= record_claim_yr:
-            # Already claimed: RIB-LIM widow(er) limit -- the greater of the
-            # deceased's own claimed (possibly early-claim-reduced) monthly
-            # amount and 82.5% of their full PIA.
-            return max(record_monthly_claim, 0.825 * record_pia), record_claim_yr
+            # Already claimed (W1-03, R1214-FIN-03). The widow(er) benefit is the deceased's
+            # PIA, or their actual benefit if that includes delayed credits, reduced for the
+            # survivor's age. RIB-LIM (82.5% of PIA, or the deceased's own reduced benefit if
+            # larger) is a CEILING on that reduced amount, and applies only when the deceased
+            # claimed below PIA; a deceased who claimed at or after FRA keeps their full
+            # (delayed-credit) amount and no ceiling applies.
+            _base, _ceiling = survivor_claimed_base_and_ceiling(record_pia, record_monthly_claim)
+            return _base, record_claim_yr, _ceiling
         # Died before claiming: PIA plus DRCs earned to death (no reduction
         # for dying before FRA -- the full, un-reduced PIA applies; a claim
         # age past FRA credits delayed retirement credits up to age 70).
         age_at_death = death_yr - record_dob_yr
         drc_claim_age = max(67.0, min(70.0, float(age_at_death)))
         drc_factor = ss_claim_factor(drc_claim_age, record_dob_yr, record_fra_override) if age_at_death > 67 else 1.0
-        return record_pia * drc_factor, death_yr
+        return record_pia * drc_factor, death_yr, None
 
     if not h_alive and w_alive and year > c['h_death_yr']:
-        h_survivor_base, h_survivor_ref_yr = _survivor_base_and_reference_year(
+        h_survivor_base, h_survivor_ref_yr, h_survivor_ceiling = _survivor_base_and_reference_year(
             h_pia, h_monthly_claim, h_ss_yr, c['h_dob_yr'], h_fra_override, c['h_death_yr'], h_benefit_table)
         if w_age >= 60:
             # The reduction factor is fixed at the survivor's age in their
@@ -556,18 +561,20 @@ def apply_income(
             # collecting" convention.
             w_survivor_start_age = max(60.0, float(c['h_death_yr'] + 1 - c['w_dob_yr']))
             w_reduction = ss_survivor_reduction_factor(w_survivor_start_age, c['w_dob_yr'], w_fra_override)
-            h_ss_at_death = h_survivor_base * 12 * ss_ratio(year, h_survivor_ref_yr) * w_reduction
+            _h_mo = survivor_monthly_amount(h_survivor_base, h_survivor_ceiling, w_reduction)
+            h_ss_at_death = _h_mo * 12 * ss_ratio(year, h_survivor_ref_yr)
         else:
             h_ss_at_death = 0.0
         w_ss = max(w_ss, h_ss_at_death * c['ss_surv'])
         h_ss = 0
     if not w_alive and h_alive and year > c['w_death_yr']:
-        w_survivor_base, w_survivor_ref_yr = _survivor_base_and_reference_year(
+        w_survivor_base, w_survivor_ref_yr, w_survivor_ceiling = _survivor_base_and_reference_year(
             w_pia, w_monthly_claim, w_ss_yr, c['w_dob_yr'], w_fra_override, c['w_death_yr'], w_benefit_table)
         if h_age >= 60:
             h_survivor_start_age = max(60.0, float(c['w_death_yr'] + 1 - c['h_dob_yr']))
             h_reduction = ss_survivor_reduction_factor(h_survivor_start_age, c['h_dob_yr'], h_fra_override)
-            w_ss_at_death = w_survivor_base * 12 * ss_ratio(year, w_survivor_ref_yr) * h_reduction
+            _w_mo = survivor_monthly_amount(w_survivor_base, w_survivor_ceiling, h_reduction)
+            w_ss_at_death = _w_mo * 12 * ss_ratio(year, w_survivor_ref_yr)
         else:
             w_ss_at_death = 0.0
         h_ss = max(h_ss, w_ss_at_death * c['ss_surv'])

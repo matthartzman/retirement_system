@@ -1512,6 +1512,10 @@ def household_first_death_year(c):
     return min(years) if len(years) >= 2 else None
 
 
+# FIN-02: shown wherever the portability setting is shown, until the arithmetic reads it.
+PORTABILITY_ASSUMED_NOTICE = 'Portability is always assumed: turning it off does not change the federal estate tax'
+
+
 def estate_exemption_dsue_kwargs(c):
     """Keyword arguments that make indexed_federal_estate_exemption freeze the DSUE."""
     return {'first_death_year': household_first_death_year(c),

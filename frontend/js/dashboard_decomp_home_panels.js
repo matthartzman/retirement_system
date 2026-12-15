@@ -23,6 +23,12 @@ export function mcSuccessDisclosure(summary, rothPolicy) {
       title += " -- fast vectorized engine. Your deterministic plan already runs short in some years, and in that case this figure measured higher than the exact scalar engine's (by 6 to 65 percentage points in testing). Treat it as an upper bound and use the exact scalar engine mode to validate.";
       return { label, title };
     }
+    if (status === "AT_RISK_UNVERIFIED") {
+      // R1214 W1-08: the tolerance was only measured near 100% success.
+      label += " (may be optimistic: success rate below about 95%)";
+      title += " -- fast vectorized engine. Its agreement with the exact scalar engine was only measured for plans that succeed in nearly every scenario, so at this success rate the figure may read higher than the exact engine's. Use the exact scalar engine mode to validate.";
+      return { label, title };
+    }
     label += bounded ? ` (\u00b1${tol}pp)` : " (directional)";
     title += (bounded ? ` -- fast vectorized engine; measured within ${tol} percentage points of the exact scalar engine for the ${policy} Roth policy. ` : ` -- fast vectorized engine; accuracy not demonstrated for the ${policy} Roth policy, so treat as directional. `) + (summary.model_risk_label || "Switch to the exact scalar engine mode for advisor-ready validation.");
   }
