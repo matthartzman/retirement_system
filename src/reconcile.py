@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from . import active_plan, dismissals, platform_runtime
+from . import monarch_balances_import as mbi
 from . import reconcile_sale_hints
 from . import ytd_tracking as ytd
 
@@ -287,6 +288,7 @@ def build_rows(input_dir: str | Path, as_of: str | None = None, *, tolerance: fl
         dates = repo.dates()
         last_import = repo.last_import()
         last_ok = repo.last_import(ok_only=True)
+        future_dated = mbi.future_dated_summary(repo, today)
         liabilities = store.liabilities.rows()
         holdings = store.holdings.rows()
         candidates = store.sales.list_candidates(state="unmatched")
@@ -487,7 +489,7 @@ def build_rows(input_dir: str | Path, as_of: str | None = None, *, tolerance: fl
         "closed_accounts": sorted(closed_quiet, key=lambda u: u["label"].casefold()),
         "parked_accounts": sorted(parked, key=lambda u: u["label"].casefold()),
         "ignored_accounts": sorted(ignored, key=lambda u: u["label"].casefold()),
-        "import": last_import, "last_ok_import": last_ok,
+        "import": last_import, "last_ok_import": last_ok, "future_dated": future_dated,
         "app_targets": [{"id": f"setup:{n}", "label": n, "role": ro} for n, ro, _ in sorted(setup_rows.values(), key=lambda t: t[0].casefold())]
                        + [{"id": rid, "label": v[0], "role": ""} for rid, v in PLAN_TARGETS.items()]
                        + [{"id": tid, "label": d["label"], "role": ""} for tid, d in dyn.items()],
