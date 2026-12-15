@@ -124,7 +124,7 @@ def test_notices_readiness_dependencies_and_limits_are_written():
         assert item["message"] in body
     assert "Reserve Requirements" in body
     for key in payload["limitations"]:
-        assert draw_forecast.LIMITATION_TEXT[key] in body
+        assert payload["limitation_text"][key] in body
     assert payload["as_of"] in body
 
 
