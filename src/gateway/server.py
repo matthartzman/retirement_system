@@ -28,6 +28,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from src.access_core import is_loopback_host, tailscale_serves_port
+from src.http_runtime import peer_trust
 from src.http_runtime.server import LocalHTTPServer, _Handler
 
 from .backup_crypto import BackupCryptoError
@@ -508,6 +509,8 @@ def run_gateway(argv: list[str] | None, stop_event: threading.Event) -> int:
         srv = _GatewayHTTPServer(("127.0.0.1", int(port)), None, max_connections=args.max_connections,
                                  request_deadline=args.request_deadline)
         srv.retirement_app = GatewayListener(app, kind, srv.server_address[1])
+        if kind == "funnel":
+            srv.forwarder_check = peer_trust.default_check()  # only Tailscale's daemon may vouch for X-Forwarded-For (W2-12)
         servers[kind] = srv
     ready = {"host": "127.0.0.1", "funnel_port": servers["funnel"].server_address[1] if "funnel" in servers else None,
              "local_port": servers["local"].server_address[1] if "local" in servers else None,
