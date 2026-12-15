@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from src.http_runtime.wsgi_facade import Response, request
+from src.http_runtime.wsgi_facade import LocalRequest, Response, request
 
 from src.access_core import forwarded_client_ip
 from src.http_runtime import security_headers
@@ -119,6 +119,9 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         env = request.environ
         source = forwarded_client_ip(request.headers) if current_listener() == "remote" else ""
         store.log_event(person or env.get("person") or "(not signed in)", current_listener(), event, details, source, now=clock())
+
+    # The hardened 5058 server asks this before reading a body: a live session earns the larger guest body cap.
+    app.guest_session_check = lambda headers: sessions.get(LocalRequest("GET", "/", headers, b"").cookies.get(COOKIE)) is not None
 
     store.clear_app_sessions("insights")  # a restarted app holds no sessions; mirror rows from before are stale
 
