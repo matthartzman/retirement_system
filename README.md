@@ -1,14 +1,14 @@
 # Retirement Planner
 
-Last verified: 2026-12-04
+Last verified: 2026-12-15
 Audience: the household using the planner and its companion apps. The person who runs and maintains the install
 uses `documentation/OPERATIONS_RUNBOOK.md`; developers use `documentation/CONTRIBUTING.md`.
 
 A privacy-first retirement planning system for one household. You enter your plan, the app saves it to a plan file
 on a computer you control, and it builds an Excel and HTML report package you can review with an advisor. It runs
-as a desktop app on your own computer, and the owner can optionally run an always-on **multi-user server** so that
-family members can sign in from their own devices to view charts of the household's finances. There is no
-cloud service and no vendor account: your data stays on hardware you own.
+as a desktop app on your own computer. The owner can optionally turn on **remote access** so that family members can
+sign in from their own devices, in one of two ways (see "Remote access: two setups"). There is no cloud service and no
+vendor account: your data stays on hardware you own.
 
 - **Where to start:** open the app and begin on **Plan Status** (the first item
   in the left-hand menu, which shows the Welcome message), then work down the
@@ -43,55 +43,68 @@ lists every method and the expert decisions behind it.
 
 ## The three apps
 
-The system is three programs, plus an optional server that lets other people reach the Financial Insight app. On the
-owner's computer each program listens only to that computer. The only thing ever reachable from outside the home is
-the Financial Insight app, and only when the owner has turned on remote access (next section).
+The system is three programs. On the owner's computer each one listens only to that computer. What can be reached
+from outside the home depends on whether the owner has turned on remote access, and which kind (next section).
 
 | App | What it is for | How to open it |
 |---|---|---|
-| **Planner** | Your plan: accounts, income, spending, taxes, projections and the report package | The desktop shortcut, or `launchers/START_APP.bat`. A developer can also run `python main.py` |
-| **Financial Insight app** | Charts of net worth, balances and spending over time, and today's balance sheet | `python financial_trends_reporter/main.py` from this folder, or its desktop shortcut |
-| **Admin app** | People, sign-in, two-factor, what each person may open, the activity log and install-wide settings | The "Retirement Planner Admin" desktop shortcut, or `launchers/START_ADMIN_APP.bat` (`python -m admin_app`) |
+| **Planner** | Your plan: accounts, income, spending, taxes, projections and the report package | The desktop shortcut |
+| **Financial Insight app** | Charts of net worth, balances and spending over time, and today's balance sheet | Its desktop shortcut |
+| **Admin app** | People, sign-in, two-factor, what each person may open, the activity log and install-wide settings | The "Retirement Planner Admin" desktop shortcut |
 
-The planner's shortcut never starts the Admin app; open it on its own when you need it.
+The planner's shortcut never starts the Admin app; open it on its own when you need it. Command-line ways to start
+each app are in "For the person who runs the install" below.
 
-## Optional: the always-on multi-user server
+## Remote access: two setups
 
-For a household where more than one person wants to see the numbers, the owner can run the **gateway**, a small
-Windows service that sits in front of the Financial Insight app. It is off unless you set it up, and the planner
-itself never moves onto it.
+Remote access is off unless the owner sets it up. There are two kinds, and what is reachable from outside the home
+differs, so know which one you have.
 
-- **Reached over HTTPS through Tailscale Funnel**, with no ports opened on your router. Everyone, including the owner
-  on a phone, uses the same `https://<pc>.<tailnet>.ts.net/` link and signs in with their own user name, password and
-  (when required) authenticator code.
-- **Roles and views:** people are administrators, members or viewers. Each person also gets a money view: **%** only
-  (the default, so no dollar figure is ever sent to their device), **$** only, or **Both**. Guests are view-only.
-- **Isolation:** each person's work runs under its own Windows account with its own permissions, and the gateway
-  strips identity and credential headers before anything reaches a worker.
-- **Backups and operations:** encrypted backups, health reports, scheduled snapshots and upgrades are run with
-  `python -m src.gateway.ops` and `python -m src.gateway.service`; the Windows administrator follows
-  `documentation/OPERATIONS_RUNBOOK.md` sections 2 and 3. The trust boundaries, controls and open findings are in
-  `documentation/SECURITY_MODEL.md`.
-- Remote users can open the sign-in page from `launchers/OPEN_REMOTE_USER.bat` and administrators the Admin console
-  from `launchers/OPEN_REMOTE_ADMIN.bat`.
+**Setup 1: Financial Insight only.** The owner publishes the Financial Insight sign-in through Tailscale Funnel
+(an HTTPS link, no ports opened on your router). From outside the home, people can reach that sign-in and nothing
+else: not the planner and not the Admin app.
+
+**Setup 2: the multi-user server.** A small Windows service, the **gateway**, answers at one HTTPS link
+(`https://<pc>.<tailnet>.ts.net/`, also through Tailscale Funnel) and everyone, the owner on a phone included, signs in
+there with their own user name, password and, when required, authenticator code. What each person reaches depends on
+their role:
+
+- **Members get their own planner** over the internet, in their own workspace. If the owner copies the household plan
+  into a member's workspace, that member's planner holds a real copy of it. Treat a member as someone you trust with
+  the plan.
+- **Viewers** (guests) see only the Financial Insight charts, view-only. Each person also gets a money view: **%** only
+  (the default, so no dollar figure is sent to their device), **$** only, or **Both**.
+- **Administrators** can also open the gateway's Admin console from outside the home (`/gateway/admin` on the same
+  link; `launchers/OPEN_REMOTE_ADMIN.bat` opens it).
+- **Isolation:** each person's work runs under its own Windows account with its own permissions, and the gateway strips
+  identity and credential headers before anything reaches a worker.
+
+Remote users can open the sign-in page from `launchers/OPEN_REMOTE_USER.bat`. The trust boundaries, controls and open
+findings are in `documentation/SECURITY_MODEL.md` (section 6b covers copying a plan to a member).
 
 ## Signing in, two-factor and grants
 
 - **On this computer** the Planner and the Financial Insight app open without a password. The Financial Insight
   app's shortcut opens it with a one-time link, so other programs on the computer cannot use it by accident.
-- **The Admin app** has no password either. It only answers on this computer, through its own shortcut.
-- **From outside the home** (a phone on mobile data, for example) only the Financial Insight app can be reached, and
-  only when the owner has turned on remote access. There every person signs in with their own user name and password.
-  The planner and the Admin app are never exposed.
+- **The Admin app** has no password either. On the owner's computer it only answers on that computer, through its own
+  shortcut. (With the multi-user server, administrators can also reach the gateway's Admin console from outside the
+  home; see the previous section.)
+- **From outside the home** people sign in with their own user name and password, then a second factor if one is
+  required. Which apps they reach is described under "Remote access: two setups".
 - **Two-factor sign-in:** when the Admin app requires it for a person, they set it up at their next sign-in with an
-  authenticator app and are given recovery codes. Keep the recovery codes somewhere safe. If a phone is lost, an
-  administrator resets two-factor in the Admin app.
+  authenticator app and are given recovery codes. Keep the recovery codes somewhere safe.
+- **Fingerprint sign-in on a phone (passkey):** a person can set up fingerprint (or screen-lock) sign-in from their
+  phone under **Fingerprint sign-in** after signing in, and add the page to the phone's home screen. Sessions still end
+  after 10 idle minutes or 12 hours. The steps, and the limits (a passkey is only as strong as the phone's screen lock
+  and the account that syncs it), are in `documentation/OPERATIONS_RUNBOOK.md`.
+- **If a phone is lost:** an administrator removes that phone's fingerprint sign-in **and resets the person's password**
+  (in the Admin app, People, the person), then resets two-factor if it was set up. Removing the passkey alone does not
+  stop a saved password from signing in from that phone.
 - **Grants:** each person gets access app by app. A Financial Insights grant lets them sign in to the Financial
   Insight app; the Admin app also sets whether they see dollars, percentages or both. Taking a grant away, disabling
   a person or resetting their password ends their sessions on their next click.
-- **Accounts live only in the Admin app.** The first administrator is created once with
-  `python -m admin_app create-admin --username NAME`. The Admin app will not let you disable or remove the last
-  administrator.
+- **Accounts live only in the Admin app.** The Admin app will not let you disable or remove the last administrator.
+  The first administrator is created by the person who runs the install.
 
 ## Running the app
 
@@ -157,8 +170,7 @@ rental real estate; the **Rental Properties** page then appears in the left menu
 under **Accounts & Property**.
 
 **Financial Insight app**: a small companion dashboard that charts your
-net worth and spending over time, alongside the main planner. Run it with
-`python financial_trends_reporter/main.py` from this folder; it opens its own
+net worth and spending over time, alongside the main planner. Open it from its desktop shortcut; it opens its own
 browser tab showing a running history built from the same plan data. Its
 view switch has three views: **Trends** (the charts), **Snapshot** and **Projections**.
 Snapshot has two tabs. **Holdings** shows today's balance sheet: your holdings at
@@ -168,9 +180,7 @@ after debt and estimated taxes. **Realized** lists the gains and losses on your
 confirmed sales. **Projections** shows the latest plan build's Net Worth and Cash
 Flow tables. A **Help** button explains each view. To have
 it log a fresh snapshot automatically every weekday at 5pm instead of only
-when you open it, run
-`launchers/register_trends_report_task.ps1`
-once to register the scheduled task.
+when you open it, ask the person who runs the install to register the scheduled task.
 
 ## About this package
 
@@ -186,19 +196,33 @@ plan when the app runs, and reports are rebuilt on this computer.
   vendor.
 - **Market prices** (the only routine outside traffic) send the ticker symbols of your holdings, and your IP address,
   to the price services listed under "Running the app". **OFFLINE** pricing mode stops all of it.
-- **Monarch Money import**, if you turn it on, makes authenticated calls to `api.monarch.com` only.
-- **Remote access**, if you turn it on, exposes only the Financial Insight sign-in through Tailscale Funnel.
+- **Monarch Money import**, if you turn it on: the scheduled extractor signs in to the Monarch website
+  (`app.monarch.com` and `app.monarchmoney.com`) in an automated browser, so Monarch's own web page, and whatever it
+  loads, is contacted. The optional Monarch connector instead calls `api.monarch.com`. Both are authenticated with
+  your own Monarch sign-in.
+- **Remote access**, if you turn it on, exposes what "Remote access: two setups" describes: only the Financial Insight
+  sign-in in Setup 1, and members' planners and the administrators' Admin console as well in Setup 2.
 - The controls, trust boundaries and known open findings are published in `documentation/SECURITY_MODEL.md`.
 
-## Requirements
+## For the person who runs the install
 
-- **Using the app:** Windows 10 or 11 is the supported platform (the launchers, scheduled tasks, DPAPI protection and
+Everything in this section is for whoever sets up and maintains the computer, not for household members.
+
+- **Starting an app from a command line:** the planner `python main.py` (or `launchers/START_APP.bat`); the Financial
+  Insight app `python financial_trends_reporter/main.py`; the Admin app `python -m admin_app` (or
+  `launchers/START_ADMIN_APP.bat`).
+- **First administrator:** `python -m admin_app create-admin --username NAME`, once; the Admin app will not let you disable or remove the last administrator.
+- **Weekday Financial Insight snapshot:** run `launchers/register_trends_report_task.ps1` once to register the
+  scheduled task.
+- **Multi-user server:** backups, health reports, scheduled snapshots and upgrades are run with
+  `python -m src.gateway.ops` and `python -m src.gateway.service`; the Windows administrator follows
+  `documentation/OPERATIONS_RUNBOOK.md` sections 2 and 3.
+- **Requirements:** Windows 10 or 11 is the supported platform (the launchers, scheduled tasks, DPAPI protection and
   the multi-user server are Windows features). The desktop window uses PyWebView; a browser/server mode also exists
-  (`python main.py --mode server`).
-- **Running from source:** Python 3.11 or later, and `pip install -r requirements.txt`. The multi-user server adds
-  `requirements-gateway.txt` and Python 3.12 or later installed for all users.
-- **Standalone build:** `launchers/BUILD.bat` (or `python build.py`) produces a one-folder executable with
-  PyInstaller, so a household computer does not need Python at all.
+  (`python main.py --mode server`). Running from source needs Python 3.11 or later and
+  `pip install -r requirements.txt`; the multi-user server adds `requirements-gateway.txt` and Python 3.12 or later
+  installed for all users. `launchers/BUILD.bat` (or `python build.py`) produces a one-folder executable, so a
+  household computer does not need Python at all.
 
 ## For developers
 

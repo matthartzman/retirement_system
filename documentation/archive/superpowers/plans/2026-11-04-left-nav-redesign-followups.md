@@ -1,6 +1,6 @@
 # Left nav redesign: follow-up plan (resolves deviations 1-7 and 10)
 
-Status: planned
+Status: implemented (workstreams A to E merged 2026-11-04 in PR #391; the Business Succession inputs stay open in BACKLOG.md)
 Date: 2026-11-04
 Parent: `documentation/archive/superpowers/specs/2026-11-04-left-nav-redesign-design.md`, shipped in PR #390 (branch `nav-redesign`).
 

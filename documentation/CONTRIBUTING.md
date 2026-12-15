@@ -206,7 +206,7 @@ The maintained description is `documentation/DESIGN.md`; this file keeps only wh
 
 #### Multi-user server (remote mode)
 
-Code: `src/remote_worker.py`, `src/server/remote_allowlist.py`, `src/gateway/*`, `frontend/js/remote_mode.js`, `remote_files.js` (with the optional Monarch connector panel). Plan and phase docs: `documentation/archive/multi-user/multi-user-server-plan.md` and its siblings; the runbook is `OPERATIONS_RUNBOOK.md`; the verdict is in `multi-user-server-security-review.md` (NO-GO for real users until its conditions are met).
+Code: `src/remote_worker.py`, `src/server/remote_allowlist.py`, `src/gateway/*`, `frontend/js/remote_mode.js`, `remote_files.js` (with the optional Monarch connector panel). Plan and phase docs: `documentation/archive/multi-user/multi-user-server-plan.md` and its siblings; the runbook is `OPERATIONS_RUNBOOK.md`; the verdict is in `multi-user-server-security-review.md` (CONDITIONAL GO since 2026-11-17, all six conditions met on the owner's machine; open findings are in `SECURITY_MODEL.md`).
 - Run: `python -m src.gateway.cli create-admin ...`, then `python -m src.gateway --db <gw>\gateway.db --funnel-port 5065 --public-origin <url> --data-root <data>`; operations: `python -m src.gateway.ops backup|restore|migrate-all|funnel|power|health`.
 - A new worker route states its decision in its `route()` call (`remote=REMOTE_OK` or `remote=REFUSED_...` with a reason, `route_registry.py`); `remote_allowlist.py` reads it. A registered route without a declaration is refused, an unknown path is a 404 in remote mode. Stored paths go through `confine_path`.
 - The gateway owns `/login`, `/gateway/*`, `/api/auth/*`. CSRF is the gateway's: requests carrying the worker token skip the worker's Origin check.

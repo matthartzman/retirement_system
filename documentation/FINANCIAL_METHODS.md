@@ -950,7 +950,7 @@ proportional to balance across both members. No policy changes an amount, a tax 
 ## 9. Tax lot values (lot growth index)
 
 Status: describes the code as of 2026-12-03. Design:
-`documentation/future/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md`.
+`documentation/archive/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md`.
 
 - A lot in a taxable account is worth today's price times its account's index. The index compounds, year by
   year, the return the account's balance earned less its distribution yield (dividends and interest are taxed

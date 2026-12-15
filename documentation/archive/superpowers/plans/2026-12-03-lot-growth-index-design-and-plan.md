@@ -1,6 +1,6 @@
 # Lot Growth Index: Design and Implementation Plan
 
-Status: approved 2026-12-03 (owner decision to design and build); built in a pull request awaiting review
+Status: implemented (approved 2026-12-03; merged 2026-12-04 in PR #579, release note `2026-12-lot-growth-index.md`)
 
 Last verified: 2026-12-03
 
