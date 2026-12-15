@@ -1,4 +1,4 @@
-"""Lot growth index (design documentation/future/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md).
+"""Lot growth index (design documentation/archive/superpowers/plans/2026-12-03-lot-growth-index-design-and-plan.md).
 
 A tax lot's value in a projection year is today's price times its account's index: the compounded price return
 (account return less distribution yield) of the years before. Basis never moves with growth. Money that enters

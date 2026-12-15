@@ -160,12 +160,13 @@ the exe path, not `BASE_DIR`, in frozen mode. A frozen build ships the seed demo
 plan (`src/reference/demo_seed.rpx`) and the read-only reference database
 (`src/reference/reference.db`), not the `input/demo` CSV folder.
 
-#### 3.6 Multi-user server (remote mode, branch stack not yet merged)
+#### 3.6 Multi-user server (remote mode)
 
 A second way to run the app, for about 10 mutually untrusting users on one always-on Windows server, reached
 through Tailscale Funnel. Desktop and local server modes are unchanged. Design: `documentation/archive/multi-user/multi-user-server-plan.md`
-and the phase documents listed at the end of this section. Nothing here has run with real users: the security
-review's verdict is NO-GO until its six conditions are met.
+and the phase documents listed at the end of this section. The code is on `main`. The security review's verdict is
+CONDITIONAL GO (2026-11-17): its six conditions are met on the owner's machine, and its open medium and low findings
+are tracked in `documentation/SECURITY_MODEL.md`, which is authoritative for the current state.
 
 Shape: browser -> Funnel -> **gateway** (login, TOTP, CSRF, reverse proxy) -> one **worker** per user, each the
 ordinary app server in remote mode, bound to 127.0.0.1 and run under that user's own Windows account.
@@ -232,7 +233,7 @@ source with `--install-dir`; Funnel did not survive a reboot in the owner's meas
 measurements recommend a startup task that runs `ops funnel apply --yes`, which the code does not provide; TOTP
 secrets are plain text in `gateway.db`; review items P7-O1 to P7-O13 are open.
 
-Phase documents (`documentation/future/`): `multi-user-server-plan.md`, `-phase0-results.md`,
+Phase documents (`documentation/archive/multi-user/`): `multi-user-server-plan.md`, `-phase0-results.md`,
 `-shared-state-inventory.md`, `-gateway-design.md`, `-supervisor-design.md`, `-monarch-secrets-design.md`,
 `-frontend-design.md`, `-operations-design.md`, `-operations-runbook.md`, `-operations-measurements.md`,
 `-security-review.md` (each with the `multi-user-server` prefix).
@@ -1008,7 +1009,7 @@ SaaS/multi-tenant scaffolding retained as unreachable code rather than
 removed. This is a stated design choice ("the local machine boundary is the
 primary trust boundary"), not an oversight — but every layer below resolves
 to "always allow," and a spec reader should treat the permission machinery
-as **present but inert**, not as enforced access control:
+as **present but inert**, not as enforced access control. The exception is the CSV-write switch (section 3.3), which is real and enforced for every `PLAN_WRITE` route:
 
 - `src/runtime_config.py`: `VALID_APP_MODES = {LOCAL}`; `load_runtime_
   config()` hardcodes `app_mode = LOCAL` unconditionally regardless of
@@ -1022,8 +1023,8 @@ as **present but inert**, not as enforced access control:
   OPTIONS short-circuit. Bearer/API-token identity resolution still exists
   and populates `g.user_context` if a token is presented, but nothing
   requires one.
-- CORS (`_local_cors`) sets `Access-Control-Allow-Origin: *`
-  unconditionally, by design. The CSP and frame headers are set on every response
+- CORS: the planner sets no CORS headers. The blanket allow-any-origin header it once set was removed on 2026-09-07
+  (system review SEC-1): the frontend is served same-origin, so nothing legitimate needs it. The CSP and frame headers are set on every response
   (`src/http_runtime/security_headers.py`); scripts are same-origin only.
 - **Secrets storage** (`src/secrets_store.py`) keeps API keys in the OS
   credential store through `keyring` (Windows Credential Manager is the primary
@@ -1329,7 +1330,7 @@ only. "Ignore this time" and other set-aside choices are kept in the plan file
 
 **Needs your action** (`src/attention.py`, `GET /api/attention`): one check, with a
 provider per area (account balances, sales waiting for lots, failed or stalled
-imports, tax and benefit values due for a yearly check). A failing provider is named
+Monarch imports, tax and benefit values due for a yearly check). A failing provider is named
 and the others still answer. The left nav shows an amber "! N" tag on the step, or on
 its group when collapsed, and Plan Status lists every item with a way to act on it.
 The page checks again after every write.
