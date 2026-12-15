@@ -916,7 +916,8 @@ def parse_liquidity_and_trust(data, c):
     c.update(parse_roth_conversion_policy(data))
 
     # Estate
-    c.update(parse_estate_planning(data, household_size=c.get('household_size')))
+    c.update(parse_estate_planning(data, household_size=c.get('household_size'),
+                                   plan_start=c['plan_start'], brk_inf=c.get('brk_inf', 0.0)))
 
     # Forced Actions — supports normalized Roth Conversion N rows:
     # source_account / year / amount. Legacy date-subsection rows still parse.
