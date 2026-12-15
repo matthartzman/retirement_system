@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from src.http_runtime.wsgi_facade import Response, request
+from src.http_runtime.wsgi_facade import LocalRequest, Response, request
 
 from src.access_core import forwarded_client_ip
 from src.http_runtime import security_headers
@@ -151,6 +151,9 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if store.check_current_password(user["id"], str(body.get("current") or "")):
             return None
         return _wrong_check(user, "current password wrong", what, "Your current password is not right.")
+
+    # The hardened 5058 server asks this before reading a body: a live session earns the larger guest body cap.
+    app.guest_session_check = lambda headers: sessions.get(LocalRequest("GET", "/", headers, b"").cookies.get(COOKIE)) is not None
 
     store.clear_app_sessions("insights")  # a restarted app holds no sessions; mirror rows from before are stale
 

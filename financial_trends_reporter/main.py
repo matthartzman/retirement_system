@@ -31,6 +31,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.http_runtime.host_guard import assert_safe_to_bind  # noqa: E402
+from src.http_runtime.hardened_server import HardenedHTTPServer  # noqa: E402
 from src.http_runtime.server import LocalHTTPServer, _configured_token  # noqa: E402
 from src.http_runtime.wsgi_facade import Flask, Response, request  # noqa: E402
 from src.http_runtime import data_exposure_check, peer_trust  # noqa: E402
@@ -581,14 +582,18 @@ def main(argv: list[str] | None = None) -> int:
     data_exposure_check.announce("Financial Insights", app.data_exposure_warnings)
     server = LocalHTTPServer((args.host, int(args.port)), ListenerApp(app, "local"))
     if not args.no_remote:
-        if _port_in_use("127.0.0.1", args.remote_port):
-            print(f"Remote port {args.remote_port} is busy; the remote listener was not started.", file=sys.stderr)
-        else:
-            assert_safe_to_bind("127.0.0.1", _configured_token())
-            remote = LocalHTTPServer(("127.0.0.1", int(args.remote_port)), ListenerApp(app, "remote"))
-            remote.forwarder_check = peer_trust.default_check()  # only Tailscale's daemon may vouch for X-Forwarded-For (W2-12)
-            threading.Thread(target=remote.serve_forever, daemon=True).start()
-            print(f"Remote listener (sign-in required) on 127.0.0.1:{args.remote_port}")
+        # The Funnel target carries sign-in passwords: if something else holds the port, stop rather than run without it.
+        assert_safe_to_bind("127.0.0.1", _configured_token())
+        try:
+            remote = HardenedHTTPServer(("127.0.0.1", int(args.remote_port)), ListenerApp(app, "remote"))
+        except OSError as exc:
+            print(f"Remote port {args.remote_port} is held by another process ({exc}); not starting. "
+                  "Stop what is using it, or start with --no-remote.", file=sys.stderr)
+            server.server_close()
+            return 1
+        remote.forwarder_check = peer_trust.default_check()  # only Tailscale's daemon may vouch for X-Forwarded-For (W2-12)
+        threading.Thread(target=remote.serve_forever, daemon=True).start()
+        print(f"Remote listener (sign-in required) on 127.0.0.1:{args.remote_port}")
     url = f"http://{_local_host(args.host)}:{args.port}"
     print(f"Financial Insight app listening on {url}")
     if not args.no_open:
