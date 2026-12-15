@@ -29,7 +29,8 @@ SMALL_TEXT = re.compile(r"font-size:\s*(?:[0-9]|10(?:\.\d+)?)px")
 PLANNER_CSS_HEX_CEILING = 46
 PLANNER_JS_HEX_CEILING = 8
 PLANNER_JS_INLINE_STYLE_CEILING = 102
-OTHER_APPS_HEX_CEILING = 95
+# 2026-12-15 (W3-02): Financial Insight greys #777/#888 became var(--muted): 95 -> 86.
+OTHER_APPS_HEX_CEILING = 86
 
 
 def _hexes(paths) -> int:
@@ -103,3 +104,22 @@ def test_the_admin_app_and_gateway_serve_the_one_shared_file():
     assert admin_main.PAGES["/tokens.css"][0].resolve() == TOKENS.resolve()
     assert gateway_app.TOKENS_CSS.resolve() == TOKENS.resolve()
     assert gateway_app.STATIC["tokens.css"].startswith("text/css")
+
+
+def test_token_muted_meets_aa_on_both_surfaces():
+    t = TOKENS.read_text(encoding="utf-8")
+    light = t[t.index(":root {"):t.index("@media")]
+    dark = t[t.index("@media"):t.index(':root[data-theme="dark"]')]
+    for block in (light, dark):
+        get = lambda name: re.search(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", block).group(1)
+        assert _contrast(get("muted"), get("surface")) >= 4.5
+        assert _contrast(get("muted"), get("surface-2")) >= 4.5
+
+
+def _contrast(fg: str, bg: str) -> float:
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    a, b = sorted((lum(fg), lum(bg)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
