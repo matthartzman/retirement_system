@@ -79,8 +79,6 @@ KNOWN_DEFAULT_DISAGREEMENTS = {
     ("Model Constants", "Retirement", "member_1_rmd_start_age"): "blank means statutory age",
     ("Model Constants", "Retirement", "member_2_rmd_start_age"): "blank means statutory age",
     ("Economic Assumptions", "", "annuity_default_dividend_rate"): "5.75% vs 5.00%",
-    ("Wellness", "Medicare", "part_d_base_premium_monthly"): "40 vs 55",
-    ("Wellness", "Out-of-Pocket", "annual_oop_estimate_today"): "8000 vs 10000",
     ("Scenarios", "Sell Home", "home_sale_year"): "2035 vs 2045",
     ("Model Constants", "Capital Gains", "ltcg_0pct_top_mfj_base_year"): "blank means tax-law table",
     ("Model Constants", "Capital Gains", "ltcg_15pct_top_mfj_base_year"): "blank means tax-law table",

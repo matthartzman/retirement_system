@@ -6434,10 +6434,10 @@
     "label": "part_b_base_premium_monthly",
     "type": "dollars",
     "required": "FALSE",
-    "default": "$185",
+    "default": "",
     "min": "0",
     "max": "",
-    "description": "Monthly Medicare Part B base premium per Medicare-enrolled person, prior to IRMAA."
+    "description": "Monthly Medicare Part B base premium per Medicare-enrolled person, prior to IRMAA. Leave blank to use the dated CMS standard premium for each year."
    }
   ],
   [
