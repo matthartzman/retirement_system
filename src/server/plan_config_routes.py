@@ -22,7 +22,7 @@ from .app_core import (
     traceback,
 )
 from .route_helpers import _json_obj, _service_json
-from .route_registry import READ, REMOTE_OK, route, UNGATED
+from .route_registry import READ, REMOTE_OK, route, UNGATED, PLAN_WRITE
 from .. import remote_mode
 from ..schema_registry import load_schema as _load_schema_registry, validate_rows as _schema_validate_rows
 from ..server_services import config_service, plan_forms_service, plan_tier_service
@@ -90,7 +90,7 @@ def plan_tier():
     return _service_json(_plan_tier_feature_service().apply_tier_payload(body))
 
 
-@route("/api/plan/feature", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/feature", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_feature():
     """WP5.1: override one feature switch (``{key, on}``) through ``module_catalog.set_feature``."""
     denied = _require("write_config")
@@ -156,7 +156,7 @@ def qlac_recommendation():
     return jsonify(payload), status
 
 
-@route("/api/config/rows", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/config/rows", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def update_config_rows():
     denied = _require("write_config")
     if denied:
@@ -220,7 +220,7 @@ def plan_forms_get():
     return jsonify(plan_forms_service.get_forms_payload())
 
 
-@route("/api/plan/forms", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/forms", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_forms_post():
     denied = _require("write_config")
     if denied:
@@ -234,7 +234,7 @@ def plan_forms_post():
     return jsonify(payload), status
 
 
-@route("/api/plan/forms/<path:section_path>", methods=["PATCH"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/forms/<path:section_path>", methods=["PATCH"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_forms_patch(section_path):
     denied = _require("write_config")
     if denied:

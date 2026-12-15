@@ -4,7 +4,7 @@ Each route states its remote-mode decision and write class in its ``route`` call
 """
 from .app_core import _audit, _edit_active_plan, _read_active_plan, _require, _runtime_config, jsonify, request
 from .route_helpers import _json_obj, _service_json
-from .route_registry import READ, REMOTE_OK, route, UNGATED
+from .route_registry import READ, REMOTE_OK, route, PLAN_WRITE
 from ..active_plan import peek_plan_data
 from ..server_services import rental_service
 
@@ -69,26 +69,26 @@ def rental_home():
     return _service_json(_rental_feature_service().home_payload())
 
 
-@route("/api/rental/property", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/rental/property", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def rental_property_save():
     return _rental_write(lambda svc, body: svc.save_payload(body))
 
 
-@route("/api/rental/property/duplicate", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/rental/property/duplicate", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def rental_property_duplicate():
     return _rental_write(lambda svc, body: svc.duplicate_payload(body))
 
 
-@route("/api/rental/property/delete", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/rental/property/delete", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def rental_property_delete():
     return _rental_write(lambda svc, body: svc.delete_payload(body))
 
 
-@route("/api/rental/improvements", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/rental/improvements", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def rental_improvements_save():
     return _rental_write(lambda svc, body: svc.improvements_payload(body))
 
 
-@route("/api/rental/overrides", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/rental/overrides", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def rental_overrides_save():
     return _rental_write(lambda svc, body: svc.overrides_payload(body))

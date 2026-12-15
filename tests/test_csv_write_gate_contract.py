@@ -113,3 +113,58 @@ def test_decorator_form_for_a_single_route():
     def view2():
         return "ran"
     assert view2() == "ran"
+
+
+# R1214-ARC-02: the switch is a stored setting, and no write route escapes it by default.
+# A new write route is PLAN_WRITE, or is listed here with the reason it changes no plan data.
+NOT_PLAN_WRITES = {
+    # sign-in, process control, secrets, machine-wide settings and tasks
+    "/api/auth/login", "/api/auth/logout", "/api/shutdown", "/api/admin/server/shutdown", "/api/secrets",
+    "/api/prefs", "/api/settings/workbook-download", "/api/workbook-format", "/api/plan/backups/config",
+    "/api/plan/monarch-autoupdate/config", "/api/monarch/connector/start", "/api/monarch/connector/complete",
+    "/api/monarch/connector/disconnect",
+    # builds, market prices, run history
+    "/api/build", "/api/build/start", "/api/build/cancel/<job_id>", "/api/history", "/api/prices/refresh",
+    "/api/prices/freeze", "/api/prices/unfreeze", "/api/prices/test-symbol", "/api/prices/test-symbol/start",
+    # previews and calculations
+    "/api/plan", "/api/validate", "/api/allocation-preview", "/api/holdings/preview", "/api/import/preview",
+    "/api/daf/recommendation", "/api/qlac/recommendation", "/api/housing/state-estimate", "/api/housing/optimize",
+    "/api/housing/zip-screen", "/api/plan/snapshot/compare",
+    # copies out, and the way back from the demo plan
+    "/api/plan/save-as", "/api/plan/backups/run", "/api/plan/exit-snapshot", "/api/plan/exit-demo",
+    # only the "apply" form writes, and the handler checks the switch itself
+    "/api/plan/tier", "/api/plan/interview",
+}
+
+
+def test_every_write_route_the_switch_does_not_cover_is_listed():
+    from src.server import route_registry
+    ungated = {d.rule for d in route_registry.declarations().values()
+               if d.method in gate.WRITE_METHODS and d.writes == route_registry.UNGATED}
+    assert ungated == NOT_PLAN_WRITES
+
+
+def test_the_stored_setting_turns_the_switch_off(ws, monkeypatch):
+    from src.runtime_config import load_runtime_config
+    from src.system_config import set_system_settings
+    monkeypatch.delenv("RETIREMENT_SYSTEM_ALLOW_CSV_WRITE", raising=False)
+    assert load_runtime_config().allow_csv_write is True
+    set_system_settings({("System Configuration", "Runtime", "allow_csv_write"): "NO"})
+    assert load_runtime_config().allow_csv_write is False
+    client = app.test_client()
+    for method, path in (("post", "/api/plan/forms"), ("patch", "/api/plan/forms/client"),
+                         ("post", "/api/plan/snapshot/restore"), ("post", "/api/plan/upload"),
+                         ("post", "/api/holdings")):
+        r = getattr(client, method)(path, headers=HEADERS, json={})
+        assert r.status_code == 403 and r.get_json() == {"success": False, "error": gate.MESSAGE}, path
+    monkeypatch.setenv("RETIREMENT_SYSTEM_ALLOW_CSV_WRITE", "YES")
+    assert load_runtime_config().allow_csv_write is True
+
+
+def test_the_scheduled_monarch_job_writes_nothing_while_the_switch_is_off(ws, monkeypatch):
+    from src import monarch_autoimport_job as job
+    monkeypatch.setenv("RETIREMENT_SYSTEM_ALLOW_CSV_WRITE", "NO")
+    monkeypatch.setattr(job, "import_balances", lambda *a, **k: pytest.fail("wrote balances"))
+    monkeypatch.setattr(job, "_run_transactions", lambda *a, **k: pytest.fail("wrote transactions"))
+    out = job.run(ws.root, force=True)
+    assert out["skipped"] and out["skip_reason"] == "read_only"
