@@ -7482,6 +7482,30 @@
       "scope": "inside-function"
     },
     {
+      "name": "runtime",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "runtime",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "runtime",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "runtime",
+      "file": "frontend/js/dashboard_decomp_step_stats.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "taxBudgetChanged",
       "file": "frontend/js/dashboard_decomp_step_stats.js",
       "kind": "read",

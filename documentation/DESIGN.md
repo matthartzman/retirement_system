@@ -117,7 +117,7 @@ CSV-write switch (`csv_write_gate.py` refuses the write methods of `PLAN_WRITE` 
 `YES`), or the environment variable `RETIREMENT_SYSTEM_ALLOW_CSV_WRITE` (which wins), turns plan changes off. It is
 read on every request. While it is off, every `PLAN_WRITE` route answers 403 "CSV writes are disabled", including
 Plan Data form saves, snapshot restore, plan upload and Monarch imports, and the scheduled Monarch job writes and
-acknowledges nothing. Viewing, builds, price refreshes, exports and leaving the demo plan still work. A write route
+acknowledges nothing. Viewing, builds, price refreshes, exports and leaving the demo plan still work. The planner's notice panel shows a "Read-only mode" notice while the switch is off. A write route
 is `PLAN_WRITE` unless it is listed, with its reason, in `tests/test_csv_write_gate_contract.py`. A remote worker
 reads its own workspace's settings, not the Admin app's: to put every remote member in read-only mode, start the
 gateway with `--workers-read-only`. It sets the environment variable for every worker, wins over `--worker-env`, and a
