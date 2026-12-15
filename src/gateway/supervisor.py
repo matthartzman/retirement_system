@@ -32,6 +32,7 @@ TOKEN_ENV = "RETIREMENT_SYSTEM_SERVER_API_TOKEN"
 POOL_ENV = "RETIREMENT_SYSTEM_BUILD_POOL_MAX"
 PROVISIONS = ("demo", "blank")
 # Never handed to a worker, whatever extra_env says: they would redirect it outside its workspace.
+CSV_WRITE_ENV = "RETIREMENT_SYSTEM_ALLOW_CSV_WRITE"  # src/runtime_config.py; the environment wins over the stored setting
 FORBIDDEN_ENV = frozenset({"RETIREMENT_SYSTEM_BASE_DIR", "RETIREMENT_SYSTEM_WORKSPACE_ROOT", "PYTHONPATH", "PYTHONHOME",
                            "PYTHONSTARTUP", TOKEN_ENV, DEDICATED_ACCOUNT_ENV})
 
@@ -83,6 +84,7 @@ class SupervisorConfig:
     build_pool_max: int | None = 4
     max_plans_per_user: int | None = 10  # 0/None: unlimited (src/plan_limits.py)
     user_disk_quota_mb: int | None = 1024  # 0/None: unlimited
+    read_only: bool = False  # every worker refuses plan writes (the CSV-write switch, off); a user cannot undo it
     extra_env: dict[str, str] = field(default_factory=dict)
     monarch_mapping_csv: Path | None = None  # copied into each new workspace (MAPPING_SEED_RELPATH)
     max_crashes: int = 3
@@ -235,6 +237,9 @@ class Supervisor:
             env.pop(name, None)  # the gateway's setting wins over --worker-env
             if value:
                 env[name] = str(int(value))
+        env.pop(CSV_WRITE_ENV, None)  # the gateway's setting wins over --worker-env and over the workspace's own setting
+        if cfg.read_only:
+            env[CSV_WRITE_ENV] = "NO"
         argv = [cfg.python, "-E", "-s", "-B", "-X", "utf8", "-m", "src.remote_worker", "--workspace", str(workspace),
                 "--provision", cfg.provision, "--port-file", str(workspace / PORT_FILE), "--parent-pid", str(os.getpid()),
                 "--console-log", str(workspace / CONSOLE_LOG)]

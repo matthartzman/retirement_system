@@ -38,3 +38,27 @@ def test_gateway_cli_flags_exist():
 
     text = open(server.__file__, encoding="utf-8").read()
     assert "--max-plans-per-user" in text and "--user-disk-quota-mb" in text
+
+
+def test_read_only_gateway_puts_every_worker_in_read_only_mode(tmp_path):
+    from src.gateway.supervisor import CSV_WRITE_ENV
+    assert CSV_WRITE_ENV not in _spec(tmp_path).env
+    assert _spec(tmp_path, read_only=True).env[CSV_WRITE_ENV] == "NO"
+
+
+def test_a_worker_env_value_cannot_turn_read_only_mode_off(tmp_path):
+    from src.gateway.supervisor import CSV_WRITE_ENV
+    assert _spec(tmp_path, read_only=True, extra_env={CSV_WRITE_ENV: "YES"}).env[CSV_WRITE_ENV] == "NO"
+
+
+def test_the_worker_reads_the_gateway_setting_as_the_switch(tmp_path, monkeypatch):
+    from src.gateway.supervisor import CSV_WRITE_ENV
+    from src.runtime_config import load_runtime_config
+    monkeypatch.setenv(CSV_WRITE_ENV, _spec(tmp_path, read_only=True).env[CSV_WRITE_ENV])
+    assert load_runtime_config().allow_csv_write is False
+
+
+def test_read_only_flag_exists():
+    from src.gateway import server
+
+    assert "--workers-read-only" in open(server.__file__, encoding="utf-8").read()
