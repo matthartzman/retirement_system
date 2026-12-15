@@ -79,6 +79,18 @@ def ss_spousal_excess_factor(start_age, dob_year, fra_override=None):
     extra = max(0, early - 36) * (5.0 / 1200.0)
     return max(0.0, 1.0 - first36 - extra)
 
+def survivor_fra_for_birth_year(dob_year, fra_override=None):
+    """Full retirement age for a SURVIVOR benefit (SSA's survivor table).
+
+    Equals the retirement FRA of someone born two years earlier: 66 for 1945-1956
+    births, rising two months a cohort to 67 for 1962 and later. An explicit
+    override is honoured as given.
+    """
+    if fra_override and float(fra_override) > 0:
+        return float(fra_override)
+    return fra_for_birth_year(int(dob_year or 1960) - 2)
+
+
 def ss_survivor_reduction_factor(age_at_start, dob_year, fra_override=None):
     """Survivor-benefit early-claim reduction, FIN-001 (system review
     2026-09-25). Distinct from ss_claim_factor (a worker's own
@@ -94,7 +106,7 @@ def ss_survivor_reduction_factor(age_at_start, dob_year, fra_override=None):
     adopted here in the same spirit as fra_for_birth_year's own
     piecewise-linear FRA formula.
     """
-    fra = fra_for_birth_year(dob_year, fra_override)
+    fra = survivor_fra_for_birth_year(dob_year, fra_override)
     age_at_start = float(age_at_start or fra)
     if age_at_start >= fra:
         return 1.0
@@ -105,3 +117,22 @@ def ss_survivor_reduction_factor(age_at_start, dob_year, fra_override=None):
         return 1.0
     frac_early = (fra - age_at_start) / span
     return max(0.715, 1.0 - 0.285 * frac_early)
+
+
+def survivor_claimed_base_and_ceiling(pia, deceased_monthly_claim):
+    """(base, ceiling) monthly amounts for a survivor of a worker who had already claimed.
+
+    W1-03 (R1214-FIN-03). The base is the deceased's PIA, or their actual benefit when it is
+    larger (delayed credits). RIB-LIM -- the greater of the deceased's own claimed amount and
+    82.5% of PIA -- is a ceiling on the age-reduced benefit and applies only when the deceased
+    claimed below PIA (``ceiling`` is None otherwise).
+    """
+    if deceased_monthly_claim >= pia:
+        return deceased_monthly_claim, None
+    return pia, max(deceased_monthly_claim, 0.825 * pia)
+
+
+def survivor_monthly_amount(base, ceiling, reduction):
+    """Age-reduce the survivor base, then apply the RIB-LIM ceiling when there is one."""
+    amount = base * reduction
+    return amount if ceiling is None else min(amount, ceiling)

@@ -33,9 +33,9 @@ def test_spousal_excess_factor_never_exceeds_one():
 
 
 def test_survivor_reduction_linear_floor_and_cap():
-    assert ss_survivor_reduction_factor(60, 1960) == pytest.approx(0.715)
-    assert ss_survivor_reduction_factor(67, 1960) == 1.0
-    assert ss_survivor_reduction_factor(63.5, 1960) == pytest.approx(1.0 - 0.285 * 3.5 / 7.0)
+    assert ss_survivor_reduction_factor(60, 1962) == pytest.approx(0.715)
+    assert ss_survivor_reduction_factor(67, 1962) == 1.0
+    assert ss_survivor_reduction_factor(63.5, 1962) == pytest.approx(1.0 - 0.285 * 3.5 / 7.0)
 
 
 def test_first_claim_year_pays_in_arrears():
