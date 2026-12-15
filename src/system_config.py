@@ -48,6 +48,7 @@ SYSTEM_DEFAULTS: tuple[tuple[str, str, str, str, str, str], ...] = (
     (_SC, "Advisor Governance", "output_status_mode", "STANDARD_WITH_WARNINGS", "choice", "Reports show warnings and risk labels. They do not add the words illustration only unless you ask."),
     ("Market Pricing", "Holdings", "advisor_ready_max_fallback_value_pct", "10.00%", "pct", "Stop marking reports ready when old or missing prices cover more than this share of your holdings."),
     (_SC, "Runtime", "max_build_seconds", "1800", "seconds", "How long a workbook build may run before it stops. The default is 30 minutes. Raise it for the slow Monte Carlo mode or a slow computer."),
+    (_SC, "Runtime", "allow_csv_write", "YES", "yes/no", "NO makes the planner read-only: your plan data cannot be changed. You can still view it, build reports and download."),
     (_SC, "Downloads", "filename_root", "Retirement Workbook", "text", "The start of the name given to downloaded workbooks."),
     (_SC, "Downloads", "desktop_download_folder", "", "path", "Desktop app only: the folder for downloaded workbooks. Leave it blank to use your Downloads folder."),
 )

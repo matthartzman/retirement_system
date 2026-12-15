@@ -74,3 +74,11 @@ def test_rmd_audit_judges_each_member_against_own_start_age():
     # Alex turns 75 in 2035: audited from then
     assert ws.cell(by_year[2034], h_col).value == 'N/A'
     assert ws.cell(by_year[2035], h_col).value != 'N/A'
+
+
+def test_sparse_config_without_birth_year_does_not_raise():
+    # CI regression: sheet builders get minimal configs (no h_dob_yr) in sheet-level tests.
+    members, limit, era = ss._member_qcd_facts({'plan_start': 2026, 'brk_inf': 0.0})
+    assert members == [] and era is None
+    best, rec = ss._qcd_vehicle_row_text({'plan_start': 2026, 'brk_inf': 0.0})
+    assert 'birth year not set' in best and rec

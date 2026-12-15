@@ -316,6 +316,7 @@ def parse_members_and_economics(data, c, _w_dob_error):
         _apply_tax_assumptions,
         _b,
         _n,
+        _nd,
         _platform_runtime,
         _ss_claim_from_date_or_age,
         _v,
@@ -437,10 +438,20 @@ def parse_members_and_economics(data, c, _w_dob_error):
     # display/reporting convenience.
     c['bridge_premium'] = _n(_v(data,'Wellness','Pre-65 Bridge','annual_premium_base_year','0'), 0)
     c['bridge_premium_monthly'] = c['bridge_premium'] / 12 if c['bridge_premium'] else 0
-    c['partb']     = _n(_v(data,'Wellness','Medicare','part_b_base_premium_monthly','185'), 185)
-    c['partd']     = _n(_v(data,'Wellness','Medicare','part_d_base_premium_monthly','40'), 40)
-    c['partg']     = _n(_v(data,'Wellness','Medicare','part_g_base_premium_monthly','0'), 0)
-    c['oop']       = _n(_v(data,'Wellness','Out-of-Pocket','annual_oop_estimate_today','8000'), 8000)
+    # W1-06 (R1214-FIN-04): a blank Part B row takes the dated CMS reference row (see
+    # medicare_premiums.part_b_monthly_for_year); Part D, Part G and the out-of-pocket cap
+    # take the schema default like every other parsed number. An entered value, including 185, is kept.
+    _partb_raw = str(_v(data,'Wellness','Medicare','part_b_base_premium_monthly','')).strip()
+    c['partb_reference_dated'] = (_partb_raw == '')
+    if c['partb_reference_dated']:
+        from ..tax_law import default_tax_law_dataset
+        c['partb'] = float(default_tax_law_dataset().indexed_value(
+            'part_b_base_premium_monthly', int(c['plan_start']), 0.0))
+    else:
+        c['partb'] = _n(_partb_raw, 185)
+    c['partd']     = _nd(data,'Wellness','Medicare','part_d_base_premium_monthly')
+    c['partg']     = _nd(data,'Wellness','Medicare','part_g_base_premium_monthly')
+    c['oop']       = _nd(data,'Wellness','Out-of-Pocket','annual_oop_estimate_today')
     c['oop_utilization_pct'] = _n(_v(data,'Wellness','Out-of-Pocket','oop_utilization_pct','100%'), 1.0)
     c['aca_ptc_enabled'] = _b(_v(data,'Wellness','ACA Premium Tax Credit','enabled','TRUE'))
     c['aca_household_size'] = int(_n(_v(data,'Wellness','ACA Premium Tax Credit','household_size','2'), 2))
@@ -916,7 +927,8 @@ def parse_liquidity_and_trust(data, c):
     c.update(parse_roth_conversion_policy(data))
 
     # Estate
-    c.update(parse_estate_planning(data, household_size=c.get('household_size')))
+    c.update(parse_estate_planning(data, household_size=c.get('household_size'),
+                                   plan_start=c['plan_start'], brk_inf=c.get('brk_inf', 0.0)))
 
     # Forced Actions — supports normalized Roth Conversion N rows:
     # source_account / year / amount. Legacy date-subsection rows still parse.

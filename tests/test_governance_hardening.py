@@ -42,7 +42,9 @@ class GovernanceHardeningTests(unittest.TestCase):
         cfg['mc_engine_mode']='vectorized'
         approx=monte_carlo(dict(cfg), seed=812)
         self.assertIn('vectorized', approx.get('mc_engine',''))
-        self.assertEqual(approx.get('mc_approximation_status'), 'TOLERANCE_BOUNDED')
+        # R1214 W1-08: the tolerance label needs a headline of about 95% or better; below that it is AT_RISK_UNVERIFIED.
+        self.assertEqual(approx.get('mc_approximation_status'),
+                         'TOLERANCE_BOUNDED' if approx['success_rate'] >= 0.95 else 'AT_RISK_UNVERIFIED')
         self.assertGreaterEqual(approx['success_rate'],0.0)
         self.assertLessEqual(approx['success_rate'],1.0)
 

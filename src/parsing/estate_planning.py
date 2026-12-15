@@ -36,7 +36,7 @@ from __future__ import annotations
 from ..data_io import _b, _n, _v
 
 
-def parse_estate_planning(data, household_size=None):
+def parse_estate_planning(data, household_size=None, plan_start=None, brk_inf=0.0):
     """Parse the "Estate Planning" input section (plus one Household flag).
 
     Reads the already-loaded sectioned ``data`` dict (``{section:
@@ -46,10 +46,10 @@ def parse_estate_planning(data, household_size=None):
     """
     trust_type = _v(data, 'Estate Planning', 'Trust Structure', 'trust_type', 'revocable living trust')
     # WI-027 / FIN-009: a blank exemption is derived from the household -- the
-    # per-person basic exclusion (dated row), doubled only for a couple (which
-    # presumes a timely portability election). An explicit value is kept.
-    from ..tax_law import default_tax_law_dataset
-    _per_person = default_tax_law_dataset().latest_value('federal_estate_basic_exclusion').value
+    # per-person basic exclusion for the plan_start year, doubled only for a couple
+    # (which presumes a timely portability election). An explicit value is kept.
+    from ..tax_law import federal_estate_exclusion_per_person
+    _per_person = federal_estate_exclusion_per_person(plan_start, brk_inf)
     _default_exempt = _per_person * (1 if household_size == 1 else 2)
     fed_exempt = _n(_v(data, 'Estate Planning', 'Federal', 'exemption_mfj', str(int(_default_exempt))), _default_exempt)
     # Section 'State' (item 291 Class 4; was 'Illinois' -- migrate_sectioned_data,

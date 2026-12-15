@@ -76,10 +76,10 @@ writing `manifest.json` (per `scope-and-evidence.md`'s manifest shape), `system-
 The script throws if this stage returns nothing — every later stage depends on it.
 
 ### expert:<key> (Panel, one per panelist, piped into verify:<key>)
-Each of the five panelists (`architect`, `financial_planner`, `usability_accessibility`,
-`documentation`, `quality`) returns `{findings, coverage_updates, github_items_reviewed,
+Each of the six panelists (`architect`, `financial_planner`, `usability_accessibility`,
+`documentation`, `quality`, `security`) returns `{findings, coverage_updates, github_items_reviewed,
 limitations}` shaped to satisfy `schemas/findings.schema.json` per finding (IDs prefixed per
-expert: `ARC-`, `FIN-`, `UX-`, `DOC-`, `QA-`). The script — not the agent — strips any
+expert: `ARC-`, `FIN-`, `UX-`, `DOC-`, `QA-`, `SEC-`). The script — not the agent — strips any
 CI-flavored finding (matched on `category`/`title` only, per `notCiRelated` logic) before
 verification; dropped findings are logged, not silently discarded. A panelist that fails is
 recorded in `expertFailures` and treated as a coverage gap by the synthesis stage, never as

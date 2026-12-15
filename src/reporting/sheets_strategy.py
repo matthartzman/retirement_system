@@ -34,7 +34,7 @@ from .workbook_common import (
 from ..person_labels import display_accounts_in_text as _display_accounts_in_text
 from ..person_labels import member_nick
 from .. import strategy_sweep
-from ..core import state_retirement_exclusion_count
+from ..core import PORTABILITY_ASSUMED_NOTICE, state_retirement_exclusion_count
 from ..projection_stages.income import pte_first_year as _pte_first_year
 from . import summary_figures
 from .sheets_strategy_pair_worker import evaluate_claim_age_pair
@@ -118,7 +118,7 @@ def build_sheet_retirement_strategy(ws, c, rows):
              'Roth (tax-free). Defer IRA withdrawals. Execute Roth conversions only under the selected strategy and configured guardrails.'),
             ('Phase 2: Post-SS / Pre-RMD',
              'Social Security begins. Reduce taxable draws. Continue Roth conversions through the configured window.'),
-            (f'Phase 3: RMD Era ({_member_qcd_facts(c)[2]}+)',
+            (f'Phase 3: RMD Era ({_member_qcd_facts(c)[2] or "RMD start"}+)',
              'RMDs from IRAs drive income. Supplement with SS, annuities, Trust. '
              'Consider QCDs for charitable giving to reduce AGI — QCDs are modeled by the '
              'projection when configured (Cashflow / Charitable Giving), reducing AGI, IRMAA '
@@ -1284,7 +1284,10 @@ def _member_qcd_facts(c):
         specs.append(('w', 'Member 2'))
     for pre, dflt in specs:
         label = str(c.get(f'{pre}_nick') or c.get(f'{pre}_name') or dflt)
-        dob_yr = int(c[f'{pre}_dob_yr'])
+        try:
+            dob_yr = int(c[f'{pre}_dob_yr'])
+        except (KeyError, TypeError, ValueError):
+            continue   # a sparse config without a birth year: no per-member facts
         qcd_from = qcd_eligible_from_year(dob_yr, c.get(f'{pre}_dob_month'))
         rmd_age = int(c.get(f'{pre}_rmd_start_age') or c.get('rmd_start_age') or 75)
         members.append((label, qcd_from, dob_yr + rmd_age))
@@ -1292,7 +1295,7 @@ def _member_qcd_facts(c):
         limit = float(qcd_annual_limit(int(c.get('plan_start')), c['brk_inf']))
     except (TypeError, ValueError, KeyError):
         limit = None
-    return members, limit, min(m[2] for m in members)
+    return members, limit, (min(m[2] for m in members) if members else None)
 
 
 def _qcd_vehicle_row_text(c):
@@ -1300,7 +1303,7 @@ def _qcd_vehicle_row_text(c):
     members, limit, _ = _member_qcd_facts(c)
     parts = '; '.join(
         f'{lbl} from {qf}' if qf is not None else f'{lbl} (no QCD year available)'
-        for lbl, qf, _r in members)
+        for lbl, qf, _r in members) or 'birth year not set'
     lim = f'up to ${limit:,.0f}/person/yr' if limit else 'up to the annual IRS limit per person'
     firsts = [qf for _l, qf, _r in members if qf is not None]
     rec = f'★ PRIMARY — {min(firsts)}+' if firsts else '★ PRIMARY — once QCD-eligible'
@@ -1371,7 +1374,7 @@ def build_sheet_charitable_giving(ws, c, rows):
         ('Post-statutory-change years',
          'Itemizing becomes less common. Standard deduction likely wins. '
          'Shift giving to QCDs when eligible.'),
-        (f'{_rmd_era_start}+ (RMD Era)',
+        (f'{_rmd_era_start or "RMD start"}+ (RMD Era)',
          f'QCDs from age 70½, up to {_qcd_limit_txt} per person per year. Count toward RMD, excluded from AGI. '
          'Optimal — no SALT impact at all.'),
     ]
@@ -2118,6 +2121,9 @@ def build_sheet_estate_plan(ws, c, rows):
     fed_estate_tax = max(0, est2 - fed_exempt) * 0.40
     write_cell(ws, r, 1, 'Federal Exemption (MFJ, OBBBA)')
     write_cell(ws, r, 2, fed_exempt_gross, fmt=FMT_DOLLAR); r+=1
+    write_cell(ws, r, 1, 'Portability')
+    write_cell(ws, r, 2, PORTABILITY_ASSUMED_NOTICE)
+    ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=4); r+=1
     if lifetime_exemption_used > 0:
         write_cell(ws, r, 1, 'Less: Lifetime Exemption Used by Gifting')
         write_cell(ws, r, 2, -lifetime_exemption_used, fmt=FMT_DOLLAR); r+=1

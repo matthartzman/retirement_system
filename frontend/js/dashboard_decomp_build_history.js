@@ -739,7 +739,7 @@ export function modelHeardHtml(summary) {
         mhMoney(estate.cst_funded_total) +
         ".",
       "If terminal net worth or after-tax estate changed sharply, compare one build with the credit-shelter trust disabled or estate objective off, then restore the estate plan settings.",
-      `Basis step-up: ${mhOnOff(estate.basis_step_up_at_death)} (${mhText(estate.basis_step_up_property_regime)}); credit-shelter trust (CST): ${mhOnOff(estate.credit_shelter_trust_enabled)}; federal portability: ${mhOnOff(estate.federal_portability_enabled)}.`,
+      `Basis step-up: ${mhOnOff(estate.basis_step_up_at_death)} (${mhText(estate.basis_step_up_property_regime)}); credit-shelter trust (CST): ${mhOnOff(estate.credit_shelter_trust_enabled)}; federal portability: ${mhOnOff(estate.federal_portability_enabled)} (portability is always assumed: turning it off does not change the federal estate tax).`,
     ),
   );
   if (mc.engine_mode || mc.simulation_count) {

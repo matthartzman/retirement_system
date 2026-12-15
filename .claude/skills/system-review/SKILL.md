@@ -1,6 +1,6 @@
 ﻿---
 name: system-review
-description: Perform a read-only, evidence-backed, system-wide review of a retirement-planning application. Use for complete system reviews, health checks, consolidated improvement plans, expert-panel reviews, and full architectural, efficiency, consistency, usability, documentation, quality, and financial-planning assessments. Do not use for a single diff or isolated change; use /code-review instead.
+description: Perform a read-only, evidence-backed, system-wide review of a retirement-planning application. Use for complete system reviews, health checks, consolidated improvement plans, expert-panel reviews, and full architectural, efficiency, consistency, usability, documentation, quality, security, and financial-planning assessments. Do not use for a single diff or isolated change; use /code-review instead.
 ---
 
 # System Review
@@ -33,10 +33,12 @@ Use the user’s explicit scope verbatim. Otherwise use `the entire system`. Do 
 
 Default depth is `standard`. Use `deep` for deep, thorough, exhaustive, full, comprehensive, pre-release, or post-major-architecture-change review.
 
-| Depth | Architect / Planner | Usability / Docs / Quality | Recon | Verification | Synthesis |
+| Depth | Architect / Planner / Security | Usability / Docs / Quality | Recon | Verification | Synthesis |
 |---|---|---|---|---|---|
 | standard | expert_reasoning | standard_reasoning | recon | standard_reasoning | synthesis |
 | deep | expert_reasoning | expert_reasoning | recon | standard_reasoning | synthesis |
+
+The panel has six experts: architect, financial planner, usability/accessibility, documentation, quality, and security. The security expert owns the privacy/security coverage area and starts from a threat model (see review criteria).
 
 ## Output and invocation
 

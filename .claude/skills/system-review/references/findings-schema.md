@@ -43,7 +43,7 @@ earlier reviews with different meanings.
 - **Finding ID:** `R`, the review's month and day, the area, and a two-digit number:
   `R1128-ARC-03` is the third architecture finding of the review dated 28 November. Pattern
   `^R[0-9]{4}-[A-Z]+-[0-9]{2,}$`. Areas are short upper-case words such as `ARC`, `UX`, `DOC`,
-  `QA`, `FIN` and `CODE`.
+  `QA`, `FIN`, `SEC` and `CODE`.
 - **Work-item ID:** wave and item, `W4-06`, inside the report. Outside the report (commits, PR
   titles, backlog notes) write it with the review prefix, `R1128-W4-06`. Pattern
   `^(R[0-9]{4}-)?W[0-9]+-[0-9]{2,}$`.

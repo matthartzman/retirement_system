@@ -5,7 +5,7 @@ The generated Markdown report must contain:
 1. Executive summary — assessment, risks/opportunities, planner verdict, recommendations.
 2. Scope and methodology — scope, date, depth, roles, model tiers, phases, GitHub repository/ref/commit/PR context, relevant issues/PRs, runtime-validation status, and the explicit CI exclusion.
 3. Coverage matrix — area, status, evidence, expert, findings, residual uncertainty.
-4. System health assessment — architecture, usability/accessibility, documentation, quality/testing, financial correctness, data integrity, security/privacy, and performance. Do not include CI health.
+4. System health assessment — architecture, usability/accessibility, documentation, quality/testing, financial correctness, data integrity, security/privacy, and performance. The security/privacy part starts from the Security expert's threat model: trust boundaries, entry points, and which were inspected. Do not include CI health.
 5. Material findings — all required finding fields; no CI findings.
 6. Options and tradeoffs.
 7. Recommendation.

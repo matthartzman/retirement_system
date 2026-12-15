@@ -54,3 +54,12 @@ describe("Monte Carlo headline disclosure", () => {
     }
   });
 });
+
+describe("Monte Carlo headline disclosure for a funded plan at risk (R1214 W1-08)", () => {
+  test("a plan below about 95% success carries no tolerance claim", () => {
+    const d = sb.mcSuccessDisclosure({ mc_approximation_status: "AT_RISK_UNVERIFIED", mc_parity_tolerance_pp: 8 }, "fill_to_bracket");
+    assert.match(d.label, /may be optimistic/);
+    assert.doesNotMatch(d.label, /±/);
+    assert.doesNotMatch(d.title, /measured within/);
+  });
+});

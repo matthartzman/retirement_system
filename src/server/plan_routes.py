@@ -21,7 +21,7 @@ from .route_helpers import (
     _plan_file_feature_service,
     _plan_path_refusal,
 )
-from .route_registry import READ, REFUSED_DESKTOP, REFUSED_MONARCH, REFUSED_SERVER_PATH, REMOTE_OK, route, UNGATED
+from .route_registry import READ, REFUSED_DESKTOP, REFUSED_MONARCH, REFUSED_SERVER_PATH, REMOTE_OK, route, UNGATED, PLAN_WRITE
 from .. import local_backup_scheduler, monarch_autoupdate, plan_limits, plan_manage, plan_registry, remote_mode
 from ..active_plan import active_plan_path
 from ..http_runtime.wsgi_facade import Response as _Response
@@ -122,7 +122,7 @@ def monarch_autoupdate_config():
     return jsonify(payload)
 
 
-@route("/api/plan/monarch-autoupdate/run", methods=["POST"], remote=REFUSED_MONARCH, writes=UNGATED)
+@route("/api/plan/monarch-autoupdate/run", methods=["POST"], remote=REFUSED_MONARCH, writes=PLAN_WRITE)
 def monarch_autoupdate_run():
     denied = _require("write_config")
     if denied:
@@ -166,7 +166,7 @@ def plan_save_as():
         return jsonify({"success": False, "error": str(exc)})
 
 
-@route("/api/plan/load-file", methods=["POST"], remote=REFUSED_SERVER_PATH, writes=UNGATED)
+@route("/api/plan/load-file", methods=["POST"], remote=REFUSED_SERVER_PATH, writes=PLAN_WRITE)
 def plan_load_file():
     """Open a user-chosen .rpx plan file as the active plan (``mode: "restore"`` replaces the
     active plan file's contents with it instead, validated and backed up)."""
@@ -206,7 +206,7 @@ def plan_download():
                      headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
 
 
-@route("/api/plan/upload", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/upload", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_upload():
     """A plan file from the browser (browser-side Load Saved Plan; remote mode item 6).
 
@@ -266,7 +266,7 @@ def plan_demo_status():
         return jsonify({"success": False, "error": str(exc)})
 
 
-@route("/api/plan/open-demo", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/open-demo", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_open_demo():
     """Switch to the demo plan (demo.rpx, created from input/demo when missing)."""
     denied = _require("write_config")
@@ -292,7 +292,7 @@ def plan_exit_demo():
         return jsonify({"success": False, "error": str(exc)})
 
 
-@route("/api/plan/reset-demo", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/reset-demo", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_reset_demo():
     """Rebuild the demo plan file from the shipped input/demo seed."""
     denied = _require("write_config")
@@ -337,7 +337,7 @@ def plan_snapshot_compare():
     return jsonify(payload), status
 
 
-@route("/api/plan/snapshot/restore", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/snapshot/restore", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def plan_snapshot_restore():
     denied = _require("write_config")
     if denied:

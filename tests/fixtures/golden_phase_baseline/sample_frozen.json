@@ -10850,12 +10850,12 @@
   "lcv": 12243111.18,
   "lcv_all_in_including_taxes": 12942293.38,
   "lifetime_tax": 699182.2,
-  "mc_approximation_status": "TOLERANCE_BOUNDED",
+  "mc_approximation_status": "AT_RISK_UNVERIFIED",
   "mc_parity_tolerance_pp": 8.0,
   "mc_success": 0.62,
   "mc_success_within_tier_policy": 0.31,
-  "model_risk_label": "Tolerance-bounded vectorized Monte Carlo",
-  "model_risk_rating": "TOLERANCE_BOUNDED_VECTORIZED_MC",
+  "model_risk_label": "Approximate vectorized Monte Carlo (success rate below about 95%; may read optimistic)",
+  "model_risk_rating": "APPROXIMATE_VECTORIZED_MC",
   "npv_future_taxes": 498456.36,
   "post_tax_inheritance": 3425812.68,
   "qc_result": "QC: 38 / 38 PASS",
@@ -11425,7 +11425,7 @@
    ],
    [
     "Model Risk Rating",
-    "TOLERANCE_BOUNDED_VECTORIZED_MC",
+    "APPROXIMATE_VECTORIZED_MC",
     null,
     null,
     null,
@@ -14576,6 +14576,16 @@
     null
    ],
    [
+    "Portability",
+    "Portability is always assumed: turning it off does not change the federal estate tax",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
     "Projected Estate at Second Death",
     3425812.68,
     null,
@@ -15686,7 +15696,7 @@
    ],
    [
     "Estate and survivor treatment",
-    "Basis step-up On; CST On; CST funded/excluded $252,144; portability On",
+    "Basis step-up On; CST On; CST funded/excluded $252,144; portability On. Portability is always assumed: turning it off does not change the federal estate tax",
     "text",
     "Action: compare one rebuild with CST or estate objective off if you need to isolate estate-policy impact.",
     null,
