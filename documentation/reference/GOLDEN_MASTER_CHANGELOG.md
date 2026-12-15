@@ -4,7 +4,7 @@
 
 ## 2026-12-15 — Phase baselines re-recorded: Monte Carlo KPI label below 95% success (R1214 W1-08)
 
-**Reason.** The "tolerance bounded" Monte Carlo label is now granted only when the deterministic base plan is funded and the headline success rate is at least 95% (`MC_TOLERANCE_MIN_HEADLINE`). Below that, a funded plan is labelled `AT_RISK_UNVERIFIED` ("may read optimistic"). Only label text moves, in `demo` and `sample_frozen`: `headline_kpis.mc_approximation_status` `TOLERANCE_BOUNDED` to `AT_RISK_UNVERIFIED`, `headline_kpis.model_risk_label` and `model_risk_rating` (`TOLERANCE_BOUNDED_VECTORIZED_MC` to `APPROXIMATE_VECTORIZED_MC`), and the same wording on the Executive Summary sheet. No dollar figure, pin, row snapshot or synthetic case moves. Planner sign-off on the wording is part of W1-09 and is still to be recorded.
+**Reason.** The "tolerance bounded" Monte Carlo label is now granted only when the deterministic base plan is funded and the headline success rate is at least 95% (`MC_TOLERANCE_MIN_HEADLINE`). Below that, a funded plan is labelled `AT_RISK_UNVERIFIED` ("may read optimistic"). Only label text moves, in `demo` and `sample_frozen`: `headline_kpis.mc_approximation_status` `TOLERANCE_BOUNDED` to `AT_RISK_UNVERIFIED`, `headline_kpis.model_risk_label` and `model_risk_rating` (`TOLERANCE_BOUNDED_VECTORIZED_MC` to `APPROXIMATE_VECTORIZED_MC`), and the same wording on the Executive Summary sheet. No dollar figure, pin, row snapshot or synthetic case moves. Planner sign-off on the wording (W1-09): given on 2026-12-15 and reported by the repo owner in session; the planner's own written note is not in the repo.
 
 ## 2026-12-04 — Charitable lot ranking and capital-loss character: no golden moved (PR 581)
 
