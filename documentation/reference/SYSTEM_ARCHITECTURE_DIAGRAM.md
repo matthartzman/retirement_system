@@ -931,17 +931,17 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/projection_stages/gain_stacking.py` | `core`, `engine_kernels`, `projection_stages` | — |
 | `src/projection_stages/home_sale.py` | `engine_kernels`, `rental_tax` | — |
 | `src/projection_stages/housing_next_steps.py` | — | — |
-| `src/projection_stages/income.py` | `engine_kernels`, `equity_comp`, `ss_earnings_test`, `tax_law` | — |
+| `src/projection_stages/income.py` | `engine_kernels`, `equity_comp`, `projection_stages.social_security_factors`, `ss_earnings_test`, `tax_law` | — |
 | `src/projection_stages/index_paths.py` | `fallback_log` | — |
 | `src/projection_stages/life_insurance_proceeds.py` | — | — |
-| `src/projection_stages/medicare_premiums.py` | `projection_stages.index_paths` | — |
+| `src/projection_stages/medicare_premiums.py` | `projection_stages.index_paths`, `tax_law` | — |
 | `src/projection_stages/note_installment_gain.py` | — | — |
 | `src/projection_stages/other_asset_sale_tax.py` | `core` | — |
 | `src/projection_stages/portfolio_growth_and_net_worth.py` | `engine_kernels`, `projection_stages` | — |
 | `src/projection_stages/rental_property.py` | `module_catalog`, `projection_stages.home_sale`, `rental_tax`, `tax_law` | — |
 | `src/projection_stages/roth_conversion_and_agi_tax.py` | `core`, `engine_kernels`, `projection_stages.home_sale`, `projection_stages.spending_tiers`, `qbi`, `tax_law` | — |
 | `src/projection_stages/social_security_factors.py` | — | — |
-| `src/projection_stages/spending_and_rmd.py` | `engine_kernels`, `projection_stages.budget_rollups`, `spending_adjustments` | — |
+| `src/projection_stages/spending_and_rmd.py` | `engine_kernels`, `projection_stages.budget_rollups`, `projection_stages.medicare_premiums`, `spending_adjustments` | — |
 | `src/projection_stages/spending_tiers.py` | — | — |
 | `src/projection_stages/tax_paths.py` | `core`, `engine_kernels`, `tax_assumptions` | — |
 | `src/projection_stages/withdrawal_cascade_daf_makeup.py` | — | — |
