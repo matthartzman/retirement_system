@@ -969,7 +969,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/reporting/rental_report_data.py` | `projection_stages.rental_property`, `rental_tax` | — |
 | `src/reporting/sheets_allocation_helpers.py` | `person_labels`, `reporting.workbook_common` | `numpy`, `scipy` |
 | `src/reporting/sheets_current_vs_proposed.py` | `planning_engines`, `reporting.workbook_common` | — |
-| `src/reporting/sheets_draw_forecast.py` | `draw_forecast`, `reporting.workbook_common` | — |
+| `src/reporting/sheets_draw_forecast.py` | `reporting.workbook_common` | — |
 | `src/reporting/sheets_projection_cashflow.py` | `reporting.workbook_common` | — |
 | `src/reporting/sheets_projection_charts.py` | `reporting.workbook_common` | `openpyxl` |
 | `src/reporting/sheets_projection_facade.py` | `reporting.sheets_projection_cashflow`, `reporting.sheets_projection_charts`, `reporting.sheets_projection_net_worth`, `reporting.sheets_projection_tax` | — |

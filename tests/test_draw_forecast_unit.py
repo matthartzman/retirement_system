@@ -204,6 +204,15 @@ def test_limitations_listed():
     assert _build()["limitations"] == ["L1", "L2", "L3", "L4", "L5"]
 
 
+def test_limitation_text_is_carried_and_l1_follows_lot_growth():
+    from src.draw_forecast import LIMITATION_L1_FLAT, LIMITATION_TEXT
+    assert _build()["limitation_text"] == LIMITATION_TEXT
+    flat = _build(settings={**SETTINGS, "lot_growth": "flat"})["limitation_text"]
+    assert flat["L1"] == LIMITATION_L1_FLAT and "understated" in flat["L1"]
+    assert "appreciate alike" not in flat["L1"]
+    assert {k: v for k, v in flat.items() if k != "L1"} == {k: v for k, v in LIMITATION_TEXT.items() if k != "L1"}
+
+
 def test_inputs_are_not_mutated_and_output_is_deterministic():
     rows, ev, hold = _rows(), copy.deepcopy(EVENTS), copy.deepcopy(HOLDINGS)
     a = build_draw_forecast(rows, ev, hold, TARGETS, CASH, None, MEMBERS, FEATURES, SETTINGS, AS_OF)
