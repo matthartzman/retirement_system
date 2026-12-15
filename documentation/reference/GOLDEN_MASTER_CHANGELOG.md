@@ -1,3 +1,7 @@
+## 2026-12-15 — Workbook text only: RMD Era phase label and Roth Conversion status (W1-07)
+
+**Reason.** The phase baselines (`demo`, `sample_frozen`) pin workbook cell text. The 'Phase 3: RMD Era (2037+)' label on the Executive Summary now uses the household's own first RMD year (demo 2041, sample 2036) instead of a literal 2037, and the Roth Conversion status 'Post-RMD — no conv' now reads 'RMDs started — no conversion selected' because conversions remain allowed after RMDs begin. No engine row, KPI or numeric cell moved. Re-recorded with `tools/golden_compare.py record`; planner sign-off for the wording is part of the W1-07 review (PR E).
+
 ## 2026-12-15 — Phase baselines re-recorded: Monte Carlo KPI label below 95% success (R1214 W1-08)
 
 **Reason.** The "tolerance bounded" Monte Carlo label is now granted only when the deterministic base plan is funded and the headline success rate is at least 95% (`MC_TOLERANCE_MIN_HEADLINE`). Below that, a funded plan is labelled `AT_RISK_UNVERIFIED` ("may read optimistic"). Only label text moves, in `demo` and `sample_frozen`: `headline_kpis.mc_approximation_status` `TOLERANCE_BOUNDED` to `AT_RISK_UNVERIFIED`, `headline_kpis.model_risk_label` and `model_risk_rating` (`TOLERANCE_BOUNDED_VECTORIZED_MC` to `APPROXIMATE_VECTORIZED_MC`), and the same wording on the Executive Summary sheet. No dollar figure, pin, row snapshot or synthetic case moves. Planner sign-off on the wording is part of W1-09 and is still to be recorded.

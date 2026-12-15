@@ -13169,7 +13169,7 @@
     null
    ],
    [
-    "Phase 3: RMD Era (2037+)",
+    "Phase 3: RMD Era (2041+)",
     "RMDs from IRAs drive income. Supplement with SS, annuities, Trust. Consider QCDs for charitable giving to reduce AGI \u2014 QCDs are modeled by the projection when configured (Cashflow / Charitable Giving), reducing AGI, IRMAA tier, SS taxability and NIIT accordingly.",
     null,
     null,
@@ -15523,7 +15523,7 @@
     "\u2014",
     306882.04,
     396000,
-    "Post-RMD \u2014 no conv"
+    "RMDs started \u2014 no conversion selected"
    ],
    [
     null,

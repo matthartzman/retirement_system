@@ -118,7 +118,7 @@ def build_sheet_retirement_strategy(ws, c, rows):
              'Roth (tax-free). Defer IRA withdrawals. Execute Roth conversions only under the selected strategy and configured guardrails.'),
             ('Phase 2: Post-SS / Pre-RMD',
              'Social Security begins. Reduce taxable draws. Continue Roth conversions through the configured window.'),
-            ('Phase 3: RMD Era (2037+)',
+            (f'Phase 3: RMD Era ({_member_qcd_facts(c)[2] or "RMD start"}+)',
              'RMDs from IRAs drive income. Supplement with SS, annuities, Trust. '
              'Consider QCDs for charitable giving to reduce AGI — QCDs are modeled by the '
              'projection when configured (Cashflow / Charitable Giving), reducing AGI, IRMAA '
@@ -1152,8 +1152,8 @@ def build_sheet_roth_conversion(ws, c, rows):
             conv_type, status, row_bg = 'Voluntary', '⚠ Over target bracket', 'FCE4D6'
         elif tot > 0:
             conv_type, status, row_bg = 'Voluntary', '✓ OK' if post_agi <= irmaa_t * 1.05 else '⚠ Near IRMAA', 'E2EFDA'
-        elif yr > c['h_dob_yr'] + int(c.get('rmd_start_age',75)) - 1:
-            conv_type, status, row_bg = '—', 'Post-RMD — no conv', 'F2F2F2'
+        elif yr > c['h_dob_yr'] + int(c.get('h_rmd_start_age', c.get('rmd_start_age', 75))) - 1:
+            conv_type, status, row_bg = '—', 'RMDs started — no conversion selected', 'F2F2F2'
         elif room <= 0:
             conv_type, status, row_bg = '—', 'AGI > target bracket', 'FCE4D6'
         elif surplus <= 0:
@@ -1269,6 +1269,47 @@ def build_sheet_roth_conversion(ws, c, rows):
     qc('11. Roth Conversion', 'Canonical result contract, candidate scores, rejection reasons, and binding constraints rendered', True, f'Total: ${total_conv:,.0f}  Forced: ${total_forced:,.0f}  Voluntary: ${total_volun:,.0f}')
 
 
+def _member_qcd_facts(c):
+    """Per-member QCD facts from the engine's own functions (no literal years or limits).
+
+    Returns (members, limit, rmd_era_start) where members is a list of
+    (label, first QCD year from qcd_eligible_from_year, RMD start year from
+    that member's own h_/w_rmd_start_age), limit is qcd_annual_limit for the
+    plan start year and rmd_era_start is the earliest RMD year of the household.
+    """
+    from ..core import qcd_annual_limit, qcd_eligible_from_year
+    members = []
+    specs = [('h', 'Member 1')]
+    if c.get('w_name'):
+        specs.append(('w', 'Member 2'))
+    for pre, dflt in specs:
+        label = str(c.get(f'{pre}_nick') or c.get(f'{pre}_name') or dflt)
+        try:
+            dob_yr = int(c[f'{pre}_dob_yr'])
+        except (KeyError, TypeError, ValueError):
+            continue   # a sparse config without a birth year: no per-member facts
+        qcd_from = qcd_eligible_from_year(dob_yr, c.get(f'{pre}_dob_month'))
+        rmd_age = int(c.get(f'{pre}_rmd_start_age') or c.get('rmd_start_age') or 75)
+        members.append((label, qcd_from, dob_yr + rmd_age))
+    try:
+        limit = float(qcd_annual_limit(int(c.get('plan_start')), c['brk_inf']))
+    except (TypeError, ValueError, KeyError):
+        limit = None
+    return members, limit, (min(m[2] for m in members) if members else None)
+
+
+def _qcd_vehicle_row_text(c):
+    """(Best Used When, Recommended?) text for the QCD row of the Charitable Giving sheet."""
+    members, limit, _ = _member_qcd_facts(c)
+    parts = '; '.join(
+        f'{lbl} from {qf}' if qf is not None else f'{lbl} (no QCD year available)'
+        for lbl, qf, _r in members) or 'birth year not set'
+    lim = f'up to ${limit:,.0f}/person/yr' if limit else 'up to the annual IRS limit per person'
+    firsts = [qf for _l, qf, _r in members if qf is not None]
+    rec = f'★ PRIMARY — {min(firsts)}+' if firsts else '★ PRIMARY — once QCD-eligible'
+    return (f'From age 70½ (QCDs do not wait for the RMD start age): {parts}; {lim}', rec)
+
+
 def build_sheet_charitable_giving(ws, c, rows):
     """Charitable Giving"""
     ws.sheet_view.showGridLines = False
@@ -1282,18 +1323,19 @@ def build_sheet_charitable_giving(ws, c, rows):
         write_hdr(ws, r, i, h, DGRAY, WHITE)
     r += 1
 
+    _qcd_text = _qcd_vehicle_row_text(c)
     vehicles = [
         ('Cash / Check', 'Always available; simple',
-         'Deductible only if itemizing (SALT cap constrains)',
+         'Itemizers deduct gifts above 0.5% of AGI (SALT cap constrains); from 2026 non-itemizers also deduct a capped cash amount',
          'Dollar-for-dollar', 'Full gift', 'Secondary — use when already itemizing'),
         ('Donor Advised Fund (DAF)',
          'High-income years; bunch 3-5 years of gifts into one year',
          'Full deduction in contribution year; invest tax-free; distribute over time',
          'Reduced by tax savings', 'Full gift (potentially grown)', '★ PRIMARY — High-income years'),
         ('QCD (from IRA)',
-         f"After RMD start age ({c['h_dob_yr'] + int(c.get('rmd_start_age', 75))} for {str(c.get('h_nick') or c.get('h_name') or 'Member 1')}); up to $108K/person/yr",
+         _qcd_text[0],
          'Excluded from AGI entirely — bypasses SALT calculus; counts toward RMD',
-         'Reduced by avoided tax', 'Full gift direct to charity', '★ PRIMARY — 2037+'),
+         'Reduced by avoided tax', 'Full gift direct to charity', _qcd_text[1]),
     ]
     for v in vehicles:
         for i, val in enumerate(v, 1):
@@ -1318,6 +1360,8 @@ def build_sheet_charitable_giving(ws, c, rows):
 
     r += 2
     write_hdr(ws, r, 1, 'SALT-Cap Strategy by Phase (illustrative — not modeled)', BLUE, WHITE, span=6); r+=1
+    _qm, _ql, _rmd_era_start = _member_qcd_facts(c)
+    _qcd_limit_txt = f'${_ql:,.0f}' if _ql else 'the annual IRS limit'
     phases = [
         ('Highest-income year',
          'Bundle 3 years of charitable giving into a DAF contribution. SALT cap is $40,400; '
@@ -1330,8 +1374,8 @@ def build_sheet_charitable_giving(ws, c, rows):
         ('Post-statutory-change years',
          'Itemizing becomes less common. Standard deduction likely wins. '
          'Shift giving to QCDs when eligible.'),
-        ('2037+ (RMD Era)',
-         'QCDs up to $108K/person/yr. Counts toward RMD, excluded from AGI. '
+        (f'{_rmd_era_start or "RMD start"}+ (RMD Era)',
+         f'QCDs from age 70½, up to {_qcd_limit_txt} per person per year. Count toward RMD, excluded from AGI. '
          'Optimal — no SALT impact at all.'),
     ]
     for phase, detail in phases:

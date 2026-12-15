@@ -1398,7 +1398,12 @@ def build_sheet_rmd_audit(ws, c, rows):
     ws.freeze_panes = 'A3'
     section_title(ws, 1, 'RMD AUDIT — Required Minimum Distributions & IRA Withdrawal Attribution', 14)
 
-    rmd_start_age = c['rmd_start_age']
+    # Per-member start ages (a mixed 1959/1960 couple differs); the engine's
+    # compute_rmds uses the same h_/w_ values.
+    h_rmd_start_age = c.get('h_rmd_start_age', c['rmd_start_age'])
+    w_rmd_start_age = c.get('w_rmd_start_age', c['rmd_start_age'])
+    _rmd_age_txt = (str(h_rmd_start_age) if h_rmd_start_age == w_rmd_start_age
+                    else f'H {h_rmd_start_age} / W {w_rmd_start_age}')
 
     # Headers
     r = 2
@@ -1464,9 +1469,9 @@ def build_sheet_rmd_audit(ws, c, rows):
 
         # Status flags
         h_rmd_ok = True; w_rmd_ok = True
-        if h_alive and h_age >= rmd_start_age and rmd_h > 0:
+        if h_alive and h_age >= h_rmd_start_age and rmd_h > 0:
             h_rmd_ok = h_ira_tot >= rmd_h * 0.999
-        if w_alive and w_age >= rmd_start_age and rmd_w > 0:
+        if w_alive and w_age >= w_rmd_start_age and rmd_w > 0:
             w_rmd_ok = w_ira_tot >= rmd_w * 0.999
 
         # Notes
@@ -1499,11 +1504,11 @@ def build_sheet_rmd_audit(ws, c, rows):
             'ALIVE' if h_alive else f'DIED {c["h_death_yr"]}',
             'ALIVE' if w_alive else f'DIED {c["w_death_yr"]}',
             h_ira_bal, sum(row.get(a, 0) for a in _aa.accounts(c, owner_idx=0, acct_type='401k')),
-            rmd_h, ('✓' if h_rmd_ok else '✗ SHORT') if h_age >= rmd_start_age and h_alive else 'N/A',
+            rmd_h, ('✓' if h_rmd_ok else '✗ SHORT') if h_age >= h_rmd_start_age and h_alive else 'N/A',
             h_ira_elec, h_ira_conv, h_ira_tot,
             h_ira_rmd_pct if h_ira_cash > 0 else None,
             w_ira_bal, rmd_w,
-            ('✓' if w_rmd_ok else '✗ SHORT') if w_age >= rmd_start_age and w_alive else 'N/A',
+            ('✓' if w_rmd_ok else '✗ SHORT') if w_age >= w_rmd_start_age and w_alive else 'N/A',
             w_ira_elec, w_ira_conv, w_ira_tot,
             w_ira_rmd_pct if w_ira_cash > 0 else None,
             total_rmd, total_ira_cash, total_ira,
@@ -1552,7 +1557,7 @@ def build_sheet_rmd_audit(ws, c, rows):
         r += 1
 
     qc('20. RMD Audit', 'Matches CF; RMD vs elective flagged; death years correct', True,
-       f'RMD start age {rmd_start_age}; H dies {c["h_death_yr"]}; W dies {c["w_death_yr"]}')
+       f'RMD start age {_rmd_age_txt}; H dies {c["h_death_yr"]}; W dies {c["w_death_yr"]}')
 
 
 def build_sheet_divorce_qdro_stress(ws, c, rows):
