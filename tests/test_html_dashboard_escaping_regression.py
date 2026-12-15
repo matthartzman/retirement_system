@@ -22,7 +22,7 @@ def _workbook(path: Path) -> None:
 
 
 def _render(tmp_path, **plan):
-    xlsx, out = tmp_path / "w.xlsx", tmp_path / "d.html"
+    xlsx, out = tmp_path / "w.xlsx", tmp_path / "dash.out"
     _workbook(xlsx)
     c = {"positions": {}, "state": "IL", "plan_start": 2026, "plan_end": 2030, **plan}
     build_html_dashboard(xlsx, out, rows=[], c=c)

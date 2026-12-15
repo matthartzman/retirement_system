@@ -673,10 +673,10 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/core.py` | `lot_growth`, `person_labels`, `tax_law` | — |
 | `src/csv_exchange/__init__.py` | `csv_exchange`, `csv_exchange.core`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `csv_exchange.plan_set`, `csv_exchange.text_csv`, `plan_label_rules` | — |
 | `src/csv_exchange/core.py` | `csv_exchange`, `csv_exchange.flat_csv`, `csv_exchange.plan_csv`, `money`, `schema_registry`, `stores.datasets` | — |
-| `src/csv_exchange/flat_csv.py` | — | — |
-| `src/csv_exchange/plan_csv.py` | `plan_label_rules` | — |
+| `src/csv_exchange/flat_csv.py` | `csv_exchange.text_csv` | — |
+| `src/csv_exchange/plan_csv.py` | `csv_exchange`, `plan_label_rules` | — |
 | `src/csv_exchange/plan_set.py` | `csv_exchange`, `csv_exchange.plan_csv` | — |
-| `src/csv_exchange/rental_csv.py` | `csv_exchange.flat_csv`, `parsing.rental_properties`, `stores.rental_repo` | — |
+| `src/csv_exchange/rental_csv.py` | `csv_exchange`, `csv_exchange.flat_csv`, `parsing.rental_properties`, `stores.rental_repo` | — |
 | `src/csv_exchange/text_csv.py` | — | — |
 | `src/daf_optimizer.py` | — | — |
 | `src/data_io.py` | `core`, `csv_exchange`, `engine_defaults`, `market_data`, `money`, `parsing.advanced_modules`, `parsing.allocation_optimizer_inputs`, `parsing.client_sections`, `parsing.daf`, `parsing.estate_planning`, `parsing.hsa_policy`, `parsing.insurance`, `parsing.note_receivable`, `parsing.rental_properties`, `parsing.roth_conversion_policy`, `parsing.validation`, `parsing.withdrawal_order`, `parsing.withdrawal_policy`, `plan_config`, `plan_data_migration`, `plan_data_registry`, `plan_defaults`, `plan_label_rules`, `report_compute`, `roth_ui_build_guard`, `stores.ref_getters.cma`, `system_config`, `tax_law`, `workspace_context` | — |
