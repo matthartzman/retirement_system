@@ -83,7 +83,7 @@ export function progressTexts(mode, pct, missingCount, planIsLoaded) {
   if (!planIsLoaded) return { progress: "Open local plan", required: "" };
   if (mode === "maintain")
     return {
-      progress: missingCount ? `${missingCount} need${missingCount === 1 ? "s" : ""} attention` : "All caught up",
+      progress: missingCount ? `${missingCount} required missing` : "All caught up",
       required: "",
     };
   return { progress: `${pct}% complete`, required: `${missingCount} required missing` };

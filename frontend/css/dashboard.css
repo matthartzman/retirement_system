@@ -1394,6 +1394,7 @@ header :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{o
 #steps .stepbtn:hover:not(:disabled){background:var(--surface-2)}
 #steps .stepbtn.active{background:var(--surface-2);border-left-color:var(--accent);color:var(--accent)}
 #steps .stepbtn .num{display:none}
+#steps .stepbtn .step-tags{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}#steps .nav-group-name{white-space:nowrap}#steps .stepbtn .step-tags:has(> :nth-child(2)){grid-column:1/-1;flex-wrap:wrap} /* two or more tags drop under the name, so the name stays readable */ /* state word and tags share the one right-hand cell (W3-03) */
 #steps .stepbtn .step-title{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #steps .stepbtn.active .step-title{font-weight:800}
 #steps .nav-group-steps{gap:1px}

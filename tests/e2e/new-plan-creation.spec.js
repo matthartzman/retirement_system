@@ -37,7 +37,7 @@ test('Start New Plan calls the blank-plan endpoint and lands on the first step o
   // screen, so navigate to that step explicitly rather than assuming it's
   // the initial view.
   await page.evaluate(() => window.setStep('start'));
-  await expect(page.getByRole('heading', { name: 'Retirement planning workspace' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('heading', { name: 'Plan Status' })).toBeVisible({ timeout: 10_000 });
 
   // System review 2026-11-28 (W2-03): Start New Plan sits under "More plan actions", styled as a
   // destructive action, and asks for confirmation first.

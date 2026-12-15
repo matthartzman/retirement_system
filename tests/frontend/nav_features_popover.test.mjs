@@ -76,7 +76,7 @@ describe("flow switch", () => {
   });
   test("progress text and the Maintain chain", () => {
     assert.deepEqual(nf.progressTexts("setup", 40, 3, true), { progress: "40% complete", required: "3 required missing" });
-    assert.equal(nf.progressTexts("maintain", 90, 2, true).progress, "2 need attention");
+    assert.equal(nf.progressTexts("maintain", 90, 2, true).progress, "2 required missing");
     assert.equal(nf.progressTexts("maintain", 100, 0, true).progress, "All caught up");
     assert.equal(nf.maintainNext("actual_spending"), "monarch_reconciliation");
     assert.equal(nf.maintainNext("sales_ledger"), "reports_and_review");
