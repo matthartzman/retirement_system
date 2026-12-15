@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-12-04
+Last verified: 2026-12-15
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
@@ -89,7 +89,7 @@ Dates: 2026-11-11 CPA answers were relayed by the owner in chat; the CPA has not
 | A17 | 2027 reference rows (FIN-011) | Tables stop at 2026 | CPA; maintainer | BACKLOG row, engagement notes | TBA | Annual | High at 2027 start | Run 2027 on 2026 values with a notice | A16 | Waits on the IRS Rev. Proc. and CMS fact sheet; W2-10 warning is the stop-gap |
 | A18 | State income and estate tax rows (IL, FL, TX, TN, NC, AZ, CO, NV, CA, NY, IN, SD, WY) | Rates and exemptions in `state_tax.csv`; dashboard `REVIEW_REQUIRED_BY_STATE`, blocking TRUE | CPA | Owner verified NC, IN, CA, NY and the NY estate exclusion (WI-003); other states unreviewed | 2026-10-19/20 | Each legislative session | High for a moving household | Fewer states supported | B1, B6 | One banner covers all states; no per-row review date |
 | A19 | Tax-law scenario and bracket inflator | `current_law`; brackets inflate 2% a year | Financial planner or economist | Defaults, no approval recorded | TBA | Annual | Medium | Higher-rates scenario from a chosen year | C2 | Sunset of laws and chained CPI differ from 2% |
-| A20 | Medicare premiums and IRMAA | Part B $185, Part D $55 per person monthly defaults; no reference backing; IRMAA tiers 2-year lookback, tiers 1-5 | Maintainer against CMS | CMS 2026 fact sheet (IRMAA verified), premiums entered per household | IRMAA 2026-09-29 | Annual (September/October) | Medium | Reference-backed premiums | A16, A21 | Nothing flags stale premiums; runbook says update each autumn |
+| A20 | Medicare premiums and IRMAA | Part B defaults to the dated CMS row ($202.90 in 2026, $209.40 in 2027) when blank; Part D $55 and out-of-pocket $10,000 schema defaults; IRMAA tiers 2-year lookback, tiers 1-5 | Maintainer against CMS | CMS 2026 fact sheet (IRMAA verified), premiums entered per household | IRMAA 2026-09-29 | Annual (September/October) | Medium | Reference-backed premiums | A16, A21 | Nothing flags stale premiums; runbook says update each autumn |
 | A21 | Qualified dividend stacking | Taxed at ordinary rates (conservative) per N2 | CPA | Disclosed in N2 | 2026-10-20 | Once | Low to Medium | Use the 0/15/20% stack | N2 | Fix status unverified |
 | A22 | Rental property tax rules (14 constants, depreciation tables, 25% recapture cap, passive loss rules) | Constants verified against 2025 rules, not 2026 | Tax preparer | Household tax preparer, `RENTAL_TAX_RULES.md` | 2026-10-13 | Annual re-check, 2026 values due | High for rental owners | Fewer simplifications | A23, B8 | Re-check the 2026 values at the next tax update |
 | A23 | Rental simplifications | MFS assumes lived together (allowance $0); improvements, sale and conversion in month 7; one land share; no K-1 passive income unless entered | Owner and tax preparer | Owner decisions section 6 | 2026-10-13 | Once | Low to Medium | Month fields; land value at conversion | A22 | Section 5 questions 5 and 6 (land share, other passive income) have no recorded answer |
