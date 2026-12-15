@@ -1,3 +1,5 @@
+import re
+
 from .workbook_common import (
     FINAL_SHEET_RENAMES,
     PRICE_CACHE,
@@ -30,19 +32,25 @@ def _chart_dashboard_html(*, years, nw_labels, inc_labels, exp_labels, nw_ser, i
     """
     import json
 
+    def _js(value):
+        """JSON for an inline <script>: ``<``, ``>`` and ``&`` become \\u escapes (so a name can never close the script
+        tag or open a comment) and so do the two line separators that older engines read as line ends."""
+        return (json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+                .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
+
     data_script = "\n".join([
-        "const YEARS=" + json.dumps(years) + ";",
-        "const NW_D=" + json.dumps([nw_ser[l] for l in nw_labels]) + ";",
-        "const INC_D=" + json.dumps([inc_ser[l] for l in inc_labels]) + ";",
-        "const EXP_D=" + json.dumps([exp_ser[l] for l in exp_labels]) + ";",
-        "const NW_L=" + json.dumps(nw_labels) + ";",
-        "const INC_L=" + json.dumps(inc_labels) + ";",
-        "const EXP_L=" + json.dumps(exp_labels) + ";",
-        "const NW_C=" + json.dumps(nw_colors) + ";",
-        "const INC_C=" + json.dumps(inc_colors) + ";",
-        "const EXP_C=" + json.dumps(exp_colors) + ";",
-        "const HOLD=" + json.dumps(holdings) + ";",
-        "const CF_YMAX=" + json.dumps(cf_ymax) + ";",
+        "const YEARS=" + _js(years) + ";",
+        "const NW_D=" + _js([nw_ser[l] for l in nw_labels]) + ";",
+        "const INC_D=" + _js([inc_ser[l] for l in inc_labels]) + ";",
+        "const EXP_D=" + _js([exp_ser[l] for l in exp_labels]) + ";",
+        "const NW_L=" + _js(nw_labels) + ";",
+        "const INC_L=" + _js(inc_labels) + ";",
+        "const EXP_L=" + _js(exp_labels) + ";",
+        "const NW_C=" + _js(nw_colors) + ";",
+        "const INC_C=" + _js(inc_colors) + ";",
+        "const EXP_C=" + _js(exp_colors) + ";",
+        "const HOLD=" + _js(holdings) + ";",
+        "const CF_YMAX=" + _js(cf_ymax) + ";",
     ])
 
     html = """<!DOCTYPE html>
@@ -297,7 +305,8 @@ renderAllCharts(); renderHoldings();
         return total
 
     def _esc(s):
-        return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        return (str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                .replace('"', '&quot;').replace("'", '&#39;'))
 
     n1 = str(c.get('h_nick') or c.get('h_name') or 'Member 1')
     n2 = str(c.get('w_nick') or c.get('w_name') or '')
@@ -316,7 +325,7 @@ renderAllCharts(); renderHoldings();
     if h_claim and w_claim and int(h_claim) == int(w_claim):
         ss_claim = f'Age {int(h_claim)}'
     elif h_claim and w_claim:
-        ss_claim = f'{n1} {int(h_claim)} / {n2} {int(w_claim)}'
+        ss_claim = f'{_esc(n1)} {int(h_claim)} / {_esc(n2)} {int(w_claim)}'
     else:
         ss_claim = f'Age {int(h_claim or w_claim or 70)}'
 
@@ -338,12 +347,12 @@ renderAllCharts(); renderHoldings();
     }
 
     replacements = {
-        "__PLAN_START__": str(c["plan_start"]),
-        "__PLAN_END__": str(c["plan_end"]),
-        "__TODAY__": str(today),
-        "__PRICES__": str(prices_str),
+        "__PLAN_START__": _esc(c["plan_start"]),
+        "__PLAN_END__": _esc(c["plan_end"]),
+        "__TODAY__": _esc(today),
+        "__PRICES__": _esc(prices_str),
         "__COUPLE__": couple,
-        "__STATE__": str(c.get('state', '')),
+        "__STATE__": _esc(c.get('state', '')),
         "__NW_START__": _fmt_compact(nw_start) if years else 'n/a',
         "__NW_END__": _fmt_compact(nw_end) if years else 'n/a',
         "__LIFETIME_TAX__": f'~{_fmt_compact(lifetime_tax)}' if years else 'n/a',
@@ -352,9 +361,8 @@ renderAllCharts(); renderHoldings();
         "__NOTICES__": notices_html,
         "__DATA_SCRIPT__": data_script,
     }
-    for key, value in replacements.items():
-        html = html.replace(key, value)
-    return html
+    # One pass over the template: a value that happens to contain another placeholder is never substituted again.
+    return re.sub(r"__[A-Z0-9_]+__", lambda m: replacements.get(m.group(0), m.group(0)), html)
 
 
 def _find_workbook_charts_sheet(wb):
