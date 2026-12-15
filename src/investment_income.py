@@ -155,4 +155,4 @@ def to_csv(data: dict[str, Any]) -> str:
     rows = [["date", "account", "symbol", "type", "amount", "description"]]
     rows += [[r["date"], r["account"], r["symbol"], LABELS.get(r["type"], r["type"]), f"{r['amount']:.2f}", r["description"]]
              for r in data["rows"]]
-    return text_csv.rows_to_text(rows)
+    return text_csv.rows_to_text(rows, safe=True)

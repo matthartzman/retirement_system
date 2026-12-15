@@ -129,8 +129,21 @@ FMT_INT      = '#,##0'
 # for the underlying weighted-dollar objective value it is derived from).
 FMT_SCORE    = '0.0"/100"'
 
+class Formula(str):
+    """A string that is meant to be a spreadsheet formula. Everything else written through ``write_cell``,
+    ``write_hdr`` or ``section_title`` stays text, even when it starts with ``=`` (W2-16: imported names and
+    notes must never reach a workbook as a live formula). Build one with ``write_formula`` or ``Formula('=...')``."""
+
+
+def _keep_text(cell, value):
+    """openpyxl types any string starting with ``=`` as a formula; a plain string must stay a string."""
+    if isinstance(value, str) and value.startswith('=') and not isinstance(value, Formula):
+        cell.data_type = 's'
+    return cell
+
+
 def write_hdr(ws, row, col, text, bg=NAVY, fg=WHITE, bold=True, span=1, size=11):
-    c = ws.cell(row=row, column=col, value=text)
+    c = _keep_text(ws.cell(row=row, column=col, value=text), text)
     c.fill = fill(bg)
     c.font = Font(name='Arial', bold=bold, color=fg, size=size)
     c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
@@ -142,7 +155,7 @@ def write_hdr(ws, row, col, text, bg=NAVY, fg=WHITE, bold=True, span=1, size=11)
 
 def write_cell(ws, row, col, value, fmt=None, bold=False, bg=None, fg='000000',
                align='left', border=True):
-    c = ws.cell(row=row, column=col, value=value)
+    c = _keep_text(ws.cell(row=row, column=col, value=value), value)
     c.font = _cached_font(bold, fg)
     c.alignment = _cached_alignment(align)
     if border:
@@ -153,9 +166,13 @@ def write_cell(ws, row, col, value, fmt=None, bold=False, bg=None, fg='000000',
         c.number_format = fmt
     return c
 
+def write_formula(ws, row, col, formula, **kwargs):
+    """``write_cell`` for a formula the code itself built (never for imported text)."""
+    return write_cell(ws, row, col, Formula(formula), **kwargs)
+
 def section_title(ws, row, text, span=8, bg=None):
     ws.row_dimensions[row].height = 22
-    c = ws.cell(row=row, column=1, value=text)
+    c = _keep_text(ws.cell(row=row, column=1, value=text), text)
     c.fill = fill(bg or NAVY)
     c.font = Font(name='Arial', bold=True, color=WHITE, size=13)
     c.alignment = Alignment(horizontal='left', vertical='center')
@@ -1247,6 +1264,7 @@ __all__ = [
     "workspace_input_dir",
     "workspace_output_dir",
     "write_cell",
+    "write_formula",
     "write_hdr",
     "report_pricing_diagnostics",
 ]

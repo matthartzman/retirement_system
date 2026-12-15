@@ -19,6 +19,8 @@ import csv
 import io
 from typing import Any, Mapping, Sequence
 
+from . import text_csv
+
 from ..parsing.rental_properties import RentalPropertyInputError, parse_rental_properties
 from ..stores.rental_repo import (
     BOOL_COLUMNS, IMPROVEMENT_KEYS, OVERRIDE_KEYS, PROPERTY_COLUMNS)
@@ -181,7 +183,7 @@ def _csv_text(file: str, rows: Sequence[Mapping[str, str]]) -> str:
     cols = FILE_COLUMNS[file]
     w.writerow(cols)
     for r in rows:
-        w.writerow([r.get("property" if c == "name" else c, "") for c in cols])
+        w.writerow(text_csv.safe_row([r.get("property" if c == "name" else c, "") for c in cols]))
     return buf.getvalue()
 
 

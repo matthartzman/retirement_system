@@ -45,6 +45,7 @@ from .workbook_common import (
     workspace_input_dir,
     workspace_output_dir,
     write_cell,
+    write_formula,
     write_hdr,
     report_pricing_diagnostics,
 )
@@ -505,8 +506,8 @@ def build_sheet_planning_levers(ws, c, rows, mc_data):
         # intersection) around the range argument, which breaks the rank calculation.
         # Prefixing with _xlfn. keeps Excel's dynamic-array/implicit-intersection engine
         # from touching the formula at all.
-        write_cell(ws, i, 8, f'=_xlfn.RANK.EQ(F{i},$F${first}:$F${last},0)', fmt=FMT_INT)   # TNW Rank
-        write_cell(ws, i, 9, f'=_xlfn.RANK.EQ(G{i},$G${first}:$G${last},0)', fmt=FMT_INT)   # Success Rank
+        write_formula(ws, i, 8, f'=_xlfn.RANK.EQ(F{i},$F${first}:$F${last},0)', fmt=FMT_INT)   # TNW Rank
+        write_formula(ws, i, 9, f'=_xlfn.RANK.EQ(G{i},$G${first}:$G${last},0)', fmt=FMT_INT)   # Success Rank
         note = write_cell(ws, i, 10, guidance)
         note.alignment = Alignment(wrap_text=True, vertical='center')
         ws.row_dimensions[i].height = 34

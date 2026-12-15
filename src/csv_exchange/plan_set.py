@@ -17,7 +17,7 @@ import posixpath
 import zipfile
 from typing import Any, Mapping, Sequence
 
-from . import core, rental_csv
+from . import core, rental_csv, text_csv
 from .plan_csv import PLAN_CSV_FILES, part_file_for_section
 
 MANIFEST_NAME = "manifest.json"
@@ -43,7 +43,7 @@ def split_plan_rows(rows: Sequence[Mapping[str, str]]) -> dict[str, str]:
         w = csv.writer(buf, lineterminator="\n")
         w.writerow(_PLAN_HEADER)
         for r in by_file[name]:
-            w.writerow([r.get(c, "") for c in _PLAN_HEADER])
+            w.writerow(text_csv.safe_row([r.get(c, "") for c in _PLAN_HEADER]))
         out[name] = buf.getvalue()
     return out
 
