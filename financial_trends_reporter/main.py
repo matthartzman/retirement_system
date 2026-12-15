@@ -34,7 +34,7 @@ from src.http_runtime.host_guard import assert_safe_to_bind  # noqa: E402
 from src.http_runtime.hardened_server import HardenedHTTPServer  # noqa: E402
 from src.http_runtime.server import LocalHTTPServer, _configured_token  # noqa: E402
 from src.http_runtime.wsgi_facade import Flask, Response, request  # noqa: E402
-from src.http_runtime import data_exposure_check  # noqa: E402
+from src.http_runtime import data_exposure_check, peer_trust  # noqa: E402
 from src.http_runtime.local_token_gate import LocalTokenGate, open_running_app, token_file_path  # noqa: E402
 from src.stores import SchemaVersionError  # noqa: E402
 
@@ -591,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
                   "Stop what is using it, or start with --no-remote.", file=sys.stderr)
             server.server_close()
             return 1
+        remote.forwarder_check = peer_trust.default_check()  # only Tailscale's daemon may vouch for X-Forwarded-For (W2-12)
         threading.Thread(target=remote.serve_forever, daemon=True).start()
         print(f"Remote listener (sign-in required) on 127.0.0.1:{args.remote_port}")
     url = f"http://{_local_host(args.host)}:{args.port}"

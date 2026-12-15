@@ -58,6 +58,16 @@ def remote():
     srv.server_close()
 
 
+def _status_of(send, status: bytes, tries: int = 5) -> bool:
+    """True when ``send()`` shows ``status``. A server that refuses without reading the body can reset the connection
+    before the client reads the reply (a race, mostly on Windows), so the exchange is repeated a few times."""
+    for _ in range(tries):
+        if status in send()[:20]:
+            return True
+        time.sleep(0.1)
+    return False
+
+
 def _post(port, body: bytes, cookie: str = "") -> bytes:
     head = f"POST /ping HTTP/1.1\r\nHost: x\r\nContent-Length: {len(body)}\r\nConnection: close\r\n"
     if cookie:
@@ -68,7 +78,7 @@ def _post(port, body: bytes, cookie: str = "") -> bytes:
 def test_pre_auth_body_over_the_cap_is_refused_before_it_is_read(remote):
     app, srv = remote
     port = srv.server_address[1]
-    assert b" 413 " in _post(port, b"x" * (PRE_AUTH_BODY_LIMIT + 1))[:20]
+    assert _status_of(lambda: _post(port, b"x" * (PRE_AUTH_BODY_LIMIT + 1)), b" 413 ")
     assert app.seen == []
     assert b" 200 " in _post(port, b"x" * 100)[:20]
 
@@ -77,7 +87,7 @@ def test_a_signed_in_guest_gets_the_larger_but_still_small_cap(remote):
     app, srv = remote
     port = srv.server_address[1]
     assert b" 200 " in _post(port, b"x" * (PRE_AUTH_BODY_LIMIT + 10), cookie="trends_session=good-session")[:20]
-    assert b" 413 " in _post(port, b"x" * (GUEST_BODY_LIMIT + 1), cookie="trends_session=good-session")[:20]
+    assert _status_of(lambda: _post(port, b"x" * (GUEST_BODY_LIMIT + 1), cookie="trends_session=good-session"), b" 413 ")
 
 
 def test_a_request_that_dribbles_its_body_is_closed_at_the_deadline(remote):
@@ -110,8 +120,7 @@ def test_connections_over_the_semaphore_are_refused_and_the_owner_listener_stays
         for _ in range(2):  # two connections that send nothing hold both slots
             holders.append(socket.create_connection(("127.0.0.1", port), timeout=5))
         time.sleep(0.3)
-        refused = _raw(port, b"GET /ping HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
-        assert b" 503 " in refused[:20]
+        assert _status_of(lambda: _raw(port, b"GET /ping HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"), b" 503 ")
         answered = _raw(owner.server_address[1], b"GET /ping HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
         assert b" 200 " in answered[:20] or b" 403 " in answered[:20] or b" 401 " in answered[:20]
     finally:

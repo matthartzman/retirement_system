@@ -25,6 +25,7 @@ class Session:
     last_active: float
     created: float = 0.0
     epoch: int = 0  # the person's session_epoch at sign-in; the gate ends the session if it has moved
+    reauth_failures: int = 0  # wrong current-password or code checks made from inside this session (W2-14)
 
 
 class SessionTable:
@@ -68,6 +69,15 @@ class SessionTable:
             sess = self._sessions.get(token or "")
             if sess is not None:
                 sess.epoch = epoch
+
+    def note_reauth_failure(self, token: str | None) -> int:
+        """Count one wrong re-check inside a signed-in session; the new total (0 for an unknown session)."""
+        with self._lock:
+            sess = self._sessions.get(token or "")
+            if sess is None:
+                return 0
+            sess.reauth_failures += 1
+            return sess.reauth_failures
 
     def end(self, token: str | None) -> None:
         with self._lock:

@@ -3,7 +3,8 @@
 Generalised from the Financial Insights ``AccessStore``. One SQLite file (``local_state/identity.db``)
 holds every sign-in for every app. Passwords are scrypt-hashed and never stored or logged readably.
 Schema version starts at 3 so it continues from ``access.db``'s ``user_version = 2``; version 4 adds
-``users.totp_required`` (two-factor sign-in, see ``totp.py``); version 5 adds the ``passkeys`` table.
+``users.totp_required`` (two-factor sign-in, see ``totp.py``); version 5 adds the ``passkeys`` table; version 6 adds
+``login_sources`` (failure counts and locks per person and client address, W2-13).
 """
 from __future__ import annotations
 
@@ -23,13 +24,15 @@ from src.access_core import LOCK_SECONDS, MAX_FAILED_BEFORE_LOCK, MIN_PASSWORD_L
 
 DB_FILENAME = "identity.db"
 LEGACY_ACCESS_DB = "access.db"
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MAX_PASSKEY_LABEL = 40
 PENDING_ENROLMENT_SECONDS = 10 * 60
 MAX_ENROLMENT_ATTEMPTS = 5
 THROTTLE_WINDOW_SECONDS = 10 * 60
 THROTTLE_FREE_FAILURES = 20
 THROTTLE_MAX_DELAY_SECONDS = 60.0
+HASH_SLOTS = 3
+SURGE_FAILURES = 200  # failures from all sources within the window that count as a spray (audit only, never a refusal)
 MONEY_VIEWS = ("dollars", "percent", "both")
 APPS = ("insights", "planner")
 ROLES = ("admin", "user")
@@ -103,6 +106,15 @@ CREATE TABLE IF NOT EXISTS live_sessions (
     started_at REAL NOT NULL,
     last_seen REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS login_sources (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source TEXT NOT NULL,
+    failed_count INTEGER NOT NULL DEFAULT 0,
+    locked_until REAL NOT NULL DEFAULT 0,
+    last_fail_at REAL NOT NULL DEFAULT 0,
+    last_ok_at REAL NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, source)
+);
 CREATE TABLE IF NOT EXISTS admin_audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     at REAL NOT NULL,
@@ -141,7 +153,13 @@ class IdentityStore:
         self._totp_key_cache: bytes | None = None
         self._pending: dict[int, dict] = {}
         self._lock = threading.RLock()
-        self._throttle = access_core.FailureThrottle(THROTTLE_WINDOW_SECONDS, THROTTLE_FREE_FAILURES, THROTTLE_MAX_DELAY_SECONDS)
+        # W2-13: the delay after repeated failures is per client address, so one source cannot slow everyone else's
+        # sign-in. A separate all-sources count only raises the alarm (``surge``); it never refuses anyone.
+        self._throttle = access_core.KeyedThrottle(THROTTLE_WINDOW_SECONDS, THROTTLE_FREE_FAILURES, THROTTLE_MAX_DELAY_SECONDS)
+        self._surge = access_core.FailureThrottle(THROTTLE_WINDOW_SECONDS, SURGE_FAILURES, THROTTLE_MAX_DELAY_SECONDS)
+        self._surge_announced = 0.0
+        # A scrypt check costs ~64 MiB and ~100 ms: at most a few at once, however many sessions are guessing (W2-14).
+        self._hash_slots = threading.BoundedSemaphore(HASH_SLOTS)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._lock:
             conn = self._conn()
@@ -255,7 +273,7 @@ class IdentityStore:
                 "status": r["status"], "expires_at": r["expires_at"], "notes": r["notes"], "created_at": r["created_at"],
                 "expired": r["expires_at"] is not None and r["expires_at"] <= now,
                 "last_signin_at": r["last_signin_at"], "must_change": bool(r["must_change"]),
-                "locked": r["locked_until"] > now, "session_epoch": r["session_epoch"],
+                "locked": r["locked_until"] > now or self._any_source_locked(r["id"], now), "session_epoch": r["session_epoch"],
                 "totp_required": bool(r["totp_required"]), "totp_enrolled": self.totp_enrolled(r["id"]),
                 "money_view": next((g["money_view"] for g in grants if g["app"] == "insights"), None) or "percent",
                 "grants": grants,
@@ -328,6 +346,7 @@ class IdentityStore:
             (access_core.hash_password(new_password, salt, self._n), salt, self._n, int(must_change), self._now(now),
              1 if end_sessions else 0, user_id),
         )
+        self._run("UPDATE login_sources SET failed_count=0, locked_until=0 WHERE user_id=?", (user_id,))
         if must_change:  # an admin reset: the account may be compromised, so its phones are cut off too
             self.remove_passkeys(user_id)
 
@@ -427,7 +446,10 @@ class IdentityStore:
 
     def check_current_password(self, user_id: int, password: str) -> bool:
         user = self.get_user(user_id)
-        return bool(user) and access_core.password_matches(password, user["pw_salt"], user["scrypt_n"], user["pw_hash"])
+        if not user:
+            return False
+        with self._hash_slots:  # W2-14: bounded concurrent scrypt work for re-checks by signed-in sessions
+            return access_core.password_matches(password, user["pw_salt"], user["scrypt_n"], user["pw_hash"])
 
     def can_sign_in(self, user_id: int, now: float | None = None) -> bool:
         """Active and not expired (an app grant is checked separately with ``get_grant``)."""
@@ -529,7 +551,7 @@ class IdentityStore:
             step = totp_lib.match_step(pend["secret"], code, now)
             if step is None:
                 pend["attempts"] += 1
-                self._throttle.record(now)
+                self._note_failure(now, "")
                 if pend["attempts"] >= MAX_ENROLMENT_ATTEMPTS:
                     self._pending.pop(user_id, None)
                 return None
@@ -549,7 +571,7 @@ class IdentityStore:
         now = self._now(now)
         with self._lock:
             if not self.totp_enrolled(user_id) or not self._accept_second_factor(user_id, code, now, allow_recovery=False):
-                self._throttle.record(now)
+                self._note_failure(now, "")
                 return None
             key = self._key()
             codes = totp_lib.new_recovery_codes()
@@ -587,20 +609,102 @@ class IdentityStore:
                               (step, user_id, step)).rowcount)
 
     # ---- sign-in ----
-    def verify_login(self, username: str, password: str, now: float, code: str | None = None) -> LoginResult:
+    # Lockout design (W2-13, ported from the gateway's SEC-05). Failures are counted per (person, source address) in
+    # ``login_sources``: five lock that source for LOCK_SECONDS, so a stranger can lock only himself out. Every failure
+    # also feeds the account-wide ``users.failed_count``; at MAX_FAILED_ACCOUNT (a spray from many sources)
+    # ``users.locked_until`` locks the account against sources that have never completed a sign-in. A source with a
+    # completed sign-in in the last KNOWN_GOOD_SECONDS is exempt from the account-wide lock, never from its own
+    # five-failure lock. A caller with no source (CLI, tests) uses the "" source, which behaves like any other.
+    def _note_failure(self, now: float, source: str) -> None:
+        self._throttle.record(source or "", now)
+        self._surge.record(now)
+
+    def _known_good(self, conn: sqlite3.Connection, user_id: int, source: str, now: float) -> bool:
+        if not source:
+            return False
+        row = conn.execute("SELECT last_ok_at FROM login_sources WHERE user_id=? AND source=?", (user_id, source)).fetchone()
+        return bool(row and row["last_ok_at"] and row["last_ok_at"] > now - access_core.KNOWN_GOOD_SECONDS)
+
+    def _any_source_locked(self, user_id: int, now: float) -> bool:
+        return bool(self._run("SELECT 1 FROM login_sources WHERE user_id=? AND locked_until>?", (user_id, now)).fetchall())
+
+    def is_locked(self, user_id: int, now: float, source: str = "") -> bool:
+        """True when ``source`` may not sign in to this account right now."""
+        with self._lock:
+            conn = self._conn()
+            try:
+                src = conn.execute("SELECT locked_until FROM login_sources WHERE user_id=? AND source=?",
+                                   (user_id, source or "")).fetchone()
+                if src and src["locked_until"] > now:
+                    return True
+                user = conn.execute("SELECT locked_until FROM users WHERE id=?", (user_id,)).fetchone()
+                if user is None or user["locked_until"] <= now:
+                    return False
+                return not self._known_good(conn, user_id, source or "", now)
+            finally:
+                conn.close()
+
+    def record_failure(self, user_id: int, now: float, source: str = "") -> bool:
+        """Count one wrong password or code; True when ``source`` is now (or already) locked out of this account."""
+        source = source or ""
+        with self._lock:
+            conn = self._conn()
+            try:
+                row = conn.execute("SELECT failed_count, locked_until FROM users WHERE id=?", (user_id,)).fetchone()
+                if row is None:
+                    return False
+                src = conn.execute("SELECT failed_count, locked_until FROM login_sources WHERE user_id=? AND source=?",
+                                   (user_id, source)).fetchone()
+                if src is not None and src["locked_until"] > now:
+                    return True  # a failure that raced past the lock check must not erase the lock
+                s_failed, s_locked = access_core.failure_outcome(src["failed_count"] if src else 0, now)
+                conn.execute("INSERT INTO login_sources(user_id, source, failed_count, locked_until, last_fail_at)"
+                             " VALUES (?,?,?,?,?) ON CONFLICT(user_id, source) DO UPDATE SET"
+                             " failed_count=excluded.failed_count, locked_until=excluded.locked_until,"
+                             " last_fail_at=excluded.last_fail_at", (user_id, source, s_failed, s_locked, now))
+                conn.execute("DELETE FROM login_sources WHERE last_ok_at=0 AND locked_until<=? AND last_fail_at<?",
+                             (now, now - access_core.KNOWN_GOOD_SECONDS))
+                a_failed, a_locked = row["failed_count"], row["locked_until"]
+                if a_locked <= now:
+                    a_failed, a_locked = access_core.failure_outcome(a_failed, now, max_failed=access_core.MAX_FAILED_ACCOUNT)
+                    conn.execute("UPDATE users SET failed_count=?, locked_until=? WHERE id=?", (a_failed, a_locked, user_id))
+                account_locks_source = a_locked > now and not self._known_good(conn, user_id, source, now)
+                conn.commit()
+                return bool(s_locked) or account_locks_source
+            finally:
+                conn.close()
+
+    def _signed_in(self, user_id: int, now: float, source: str) -> None:
+        """A sign-in completed: clear the account-wide count and this source's count; remember the source as known-good."""
+        with self._lock:
+            conn = self._conn()
+            try:
+                conn.execute("UPDATE users SET failed_count=0 WHERE id=?", (user_id,))
+                if source:
+                    conn.execute("INSERT INTO login_sources(user_id, source, last_ok_at) VALUES (?,?,?)"
+                                 " ON CONFLICT(user_id, source) DO UPDATE SET failed_count=0, last_ok_at=excluded.last_ok_at",
+                                 (user_id, source, now))
+                conn.commit()
+            finally:
+                conn.close()
+
+    def verify_login(self, username: str, password: str, now: float, code: str | None = None,
+                     source: str = "") -> LoginResult:
         """Check username and password, then the second factor when one is enrolled.
 
         A disabled or expired account is refused exactly like a wrong password. With a second factor enrolled and no
         ``code`` the result is ``reason="totp"`` (nothing is counted). A wrong code counts toward the same lockout and
-        global throttle as a wrong password, and a right password alone never clears the failure count for such a
-        person, so guessing codes while re-sending the password cannot dodge the lockout.
+        throttle as a wrong password, and a right password alone never clears the failure count for such a person, so
+        guessing codes while re-sending the password cannot dodge the lockout. ``source`` is the client address the
+        failures are counted against (see the lockout design above).
         """
         username = (username or "").strip().lower()
+        source = source or ""
         with self._lock:
             rows = self._run("SELECT * FROM users WHERE username=?", (username,)).fetchall()
             if not rows:
                 access_core.burn_password_check(password, self._n)
-                self._throttle.record(now)
+                self._note_failure(now, source)
                 return LoginResult(False, None, False, "bad")
             row = rows[0]
             if row["status"] != "active" or (row["expires_at"] is not None and row["expires_at"] <= now):
@@ -609,7 +713,7 @@ class IdentityStore:
             # X-8: do the same password work whether or not the account is locked, so response time does not say
             # which usernames are locked (the lock check then decides; a locked account's right password still fails).
             matched = access_core.password_matches(password, row["pw_salt"], row["scrypt_n"], row["pw_hash"])
-            if row["locked_until"] > now:
+            if self.is_locked(row["id"], now, source):
                 access_core.burn_password_check(password, self._n)  # same work as any other refusal: timing says nothing (X-8)
                 return LoginResult(False, row["id"], False, "locked")
             if matched:
@@ -618,24 +722,42 @@ class IdentityStore:
                     if not (code or "").strip():
                         return LoginResult(False, row["id"], False, "totp")
                     if not self._accept_second_factor(row["id"], code, now):
-                        self._throttle.record(now)
-                        failed, locked_until = access_core.failure_outcome(row["failed_count"], now)
-                        self._run("UPDATE users SET failed_count=?, locked_until=? WHERE id=?",
-                                  (failed, locked_until, row["id"]))
-                        return LoginResult(False, row["id"], False, "locked" if locked_until else "bad_code")
-                self._run("UPDATE users SET failed_count=0 WHERE id=?", (row["id"],))
+                        self._note_failure(now, source)
+                        locked = self.record_failure(row["id"], now, source)
+                        return LoginResult(False, row["id"], False, "locked" if locked else "bad_code")
+                self._signed_in(row["id"], now, source)
                 return LoginResult(True, row["id"], bool(row["must_change"]), "ok",
                                    needs_enrolment=bool(row["totp_required"]) and not enrolled)
-            self._throttle.record(now)
-            failed, locked_until = access_core.failure_outcome(row["failed_count"], now)
-            self._run("UPDATE users SET failed_count=?, locked_until=? WHERE id=?", (failed, locked_until, row["id"]))
-            return LoginResult(False, row["id"], False, "locked" if locked_until else "bad")
+            self._note_failure(now, source)
+            locked = self.record_failure(row["id"], now, source)
+            return LoginResult(False, row["id"], False, "locked" if locked else "bad")
 
-    def global_delay(self, now: float) -> float:
-        return self._throttle.delay(now)
+    def note_reauth_failure(self, user_id: int, now: float, source: str = "") -> bool:
+        """A wrong current password or second-factor code from inside a session counts toward the same lock and delay
+        as a wrong sign-in (W2-14). True when ``source`` is now locked out of this account."""
+        self._note_failure(now, source or "")
+        return self.record_failure(user_id, now, source or "")
 
-    def last_failure_at(self) -> float:
-        return self._throttle.last_failure_at()
+    def verify_second_factor(self, user_id: int, code: str, now: float | None = None) -> bool:
+        """True for a fresh authenticator code (a recovery code is not accepted); the step is consumed, so the same code
+        cannot be used twice. Raises ``SecretStoreUnavailable`` when the key cannot be read."""
+        now = self._now(now)
+        with self._lock:
+            return self.totp_enrolled(user_id) and self._accept_second_factor(user_id, code, now, allow_recovery=False)
+
+    def global_delay(self, now: float, source: str = "") -> float:
+        """Seconds of delay owed to ``source`` after its own repeated failures (other sources are not slowed)."""
+        return self._throttle.delay(source or "", now)
+
+    def last_failure_at(self, source: str = "") -> float:
+        return self._throttle.last_failure_at(source or "")
+
+    def surge_started(self, now: float) -> bool:
+        """True once per window when failures from all sources together pass SURGE_FAILURES. Detection only: no one is refused."""
+        if self._surge.delay(now) <= 0 or now - self._surge_announced < THROTTLE_WINDOW_SECONDS:
+            return False
+        self._surge_announced = now
+        return True
 
     # ---- activity log (never holds passwords, tokens or cookies) ----
     def log_event(self, person: str, listener: str, event: str, details: str = "", source: str = "",

@@ -209,6 +209,54 @@ def tcp_listener_pids(port: int) -> set[int]:
     return out
 
 
+def tcp_connection_pid(client_port: int, server_port: int) -> int | None:
+    """PID of the process that owns the loopback client end of a connection to ``server_port`` from ``client_port``.
+
+    That is the process that opened the connection: for traffic Tailscale Funnel forwards, ``tailscaled.exe``.
+    None when no such connection is in the table.
+    """
+    iphlp = _dll("iphlpapi")
+    iphlp.GetExtendedTcpTable.argtypes = [ctypes.c_void_p, ctypes.POINTER(w.DWORD), w.BOOL, w.ULONG, ctypes.c_int,
+                                          w.ULONG]
+    iphlp.GetExtendedTcpTable.restype = w.DWORD
+    size = w.DWORD(0)
+    for _ in range(5):
+        buf = ctypes.create_string_buffer(max(int(size.value), 4))
+        rc = iphlp.GetExtendedTcpTable(buf, ctypes.byref(size), False, socket.AF_INET, 5, 0)  # TCP_TABLE_OWNER_PID_ALL
+        if rc == 0:
+            break
+        if rc != 122:  # ERROR_INSUFFICIENT_BUFFER
+            raise OSError(rc, f"GetExtendedTcpTable failed (Windows error {rc})", None, rc)
+    else:
+        raise OSError("GetExtendedTcpTable kept growing")
+    count = w.DWORD.from_buffer(buf).value
+    rows = (_TCPROW_OWNER_PID * count).from_buffer(buf, ctypes.sizeof(w.DWORD))
+    loopback = int.from_bytes(socket.inet_aton("127.0.0.1"), "little")
+    for row in rows:
+        if (row.dwLocalAddr == loopback and socket.ntohs(row.dwLocalPort & 0xFFFF) == int(client_port)
+                and socket.ntohs(row.dwRemotePort & 0xFFFF) == int(server_port)):
+            return int(row.dwOwningPid)
+    return None
+
+
+def process_image_path(pid: int) -> str:
+    """Full path of a process's executable (needs only limited query rights)."""
+    k = _kernel32()
+    k.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, ctypes.POINTER(w.DWORD)]
+    k.QueryFullProcessImageNameW.restype = w.BOOL
+    ph = k.OpenProcess(_PROCESS_QUERY_LIMITED, False, int(pid))
+    if not ph:
+        raise _fail("OpenProcess")
+    try:
+        buf = ctypes.create_unicode_buffer(32768)
+        n = w.DWORD(len(buf))
+        if not k.QueryFullProcessImageNameW(ph, 0, buf, ctypes.byref(n)):
+            raise _fail("QueryFullProcessImageNameW")
+        return buf.value
+    finally:
+        k.CloseHandle(ph)
+
+
 # ---- SIDs and tokens -----------------------------------------------------------------------------
 
 def _advapi():

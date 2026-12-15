@@ -7,6 +7,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
+from . import peer_trust
 from .host_guard import assert_safe_to_bind, body_too_large
 from .wsgi_facade import Response
 
@@ -81,9 +82,21 @@ class LocalHTTPServer(ThreadingHTTPServer):
     # connections refused on Windows. 256 is ample for a loopback listener.
     request_queue_size = 256
 
+    # A listener behind Tailscale Funnel sets this to ``peer_trust.default_check()``: ``(client_address, server_address) -> bool``,
+    # whether the connecting process may vouch for ``X-Forwarded-For`` (W2-12). None: every peer is believed, as before.
+    forwarder_check: Any = None
+
     def __init__(self, server_address: tuple[str, int], app: Any) -> None:
         super().__init__(server_address, _Handler)
         self.retirement_app = app
+
+    def process_request_thread(self, request, client_address) -> None:  # noqa: ANN001
+        check = self.forwarder_check
+        try:
+            peer_trust.set_verdict(None if check is None else bool(check(client_address, self.server_address)))
+            super().process_request_thread(request, client_address)
+        finally:
+            peer_trust.set_verdict(None)
 
     def server_bind(self) -> None:
         exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
