@@ -234,8 +234,8 @@ def _one_member_with_couple_exemption(c: Mapping[str, Any], rows: Sequence[Mappi
     """N6 (WI-027): a one-person household whose federal exemption is above the per-person
     basic exclusion. A blank exemption is now derived from the household, so only an
     explicit couple-sized value triggers it."""
-    from .tax_law import default_tax_law_dataset
-    per_person = default_tax_law_dataset().latest_value("federal_estate_basic_exclusion").value
+    from .tax_law import federal_estate_exclusion_per_person
+    per_person = federal_estate_exclusion_per_person(c.get("plan_start"), _f(c.get("brk_inf")))
     return _members(c) == 1 and _f(c.get("fed_exempt")) > per_person
 
 

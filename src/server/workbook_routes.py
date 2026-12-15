@@ -68,7 +68,7 @@ from ..server_services import build_job_service, build_service, holdings_service
 from ..local_store import list_kpi_snapshots, compare_kpi_snapshots
 from .. import plan_limits
 from ..active_plan import active_plan_path, clear_build_results, peek_plan_data, plan_db_env
-from .route_registry import READ, REFUSED_SSE, REFUSED_SYNC_BUILD, REMOTE_OK, UNGATED, route
+from .route_registry import READ, REFUSED_SSE, REFUSED_SYNC_BUILD, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 ROUTE_DOMAIN = "build_results"
 
@@ -606,7 +606,7 @@ def get_kpi_snapshot_compare():
     return jsonify(result)
 
 
-@route("/api/plan/blank", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/plan/blank", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def start_blank_plan():
     denied = _require("write_config")
     if denied:

@@ -145,7 +145,8 @@ def load_runtime_config(path: str | Path | None = None) -> RuntimeConfig:
         lan_auth_opt_out_ack=lan_auth_opt_out_ack,
         audit_log_enabled=audit_log_enabled,
         redact_secrets_in_logs=True,
-        allow_csv_write=True,
+        allow_csv_write=_env_bool(
+            "RETIREMENT_SYSTEM_ALLOW_CSV_WRITE", _clean_bool(system_setting(data, "Runtime", "allow_csv_write", "YES"), True)),
         allow_downloads=True,
         secure_packaging_profile="LOCAL_ONLY",
         max_build_seconds=max_build_seconds,

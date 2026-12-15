@@ -783,7 +783,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/lot_growth.py` | `core` | — |
 | `src/market_data.py` | `app_state`, `platform_runtime`, `secrets_store`, `security`, `version` | `requests` |
 | `src/module_catalog.py` | — | — |
-| `src/monarch_autoimport_job.py` | `monarch_balances_import` | — |
+| `src/monarch_autoimport_job.py` | `monarch_balances_import`, `runtime_config` | — |
 | `src/monarch_autoupdate.py` | `app_state` | — |
 | `src/monarch_balances_import.py` | — | — |
 | `src/monarch_connector.py` | — | — |
@@ -900,7 +900,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/system_config.py` | `app_state` | — |
 | `src/tax_assumptions.py` | `tax_law` | — |
 | `src/tax_kernel.py` | `core` | — |
-| `src/tax_law.py` | `stores.ref_getters.tax_law` | — |
+| `src/tax_law.py` | `platform_runtime`, `stores.ref_getters.tax_law` | — |
 | `src/taxes.py` | `tax_law` | — |
 | `src/tlh.py` | `lot_growth`, `stores.ref_getters.security_master` | — |
 | `src/transactions.py` | `broker_import`, `sales_confirm`, `sales_ledger`, `wash_adjustments` | — |
@@ -932,17 +932,17 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/projection_stages/gain_stacking.py` | `core`, `engine_kernels`, `projection_stages` | — |
 | `src/projection_stages/home_sale.py` | `engine_kernels`, `rental_tax` | — |
 | `src/projection_stages/housing_next_steps.py` | — | — |
-| `src/projection_stages/income.py` | `engine_kernels`, `equity_comp`, `ss_earnings_test`, `tax_law` | — |
+| `src/projection_stages/income.py` | `engine_kernels`, `equity_comp`, `projection_stages.social_security_factors`, `ss_earnings_test`, `tax_law` | — |
 | `src/projection_stages/index_paths.py` | `fallback_log` | — |
 | `src/projection_stages/life_insurance_proceeds.py` | — | — |
-| `src/projection_stages/medicare_premiums.py` | `projection_stages.index_paths` | — |
+| `src/projection_stages/medicare_premiums.py` | `projection_stages.index_paths`, `tax_law` | — |
 | `src/projection_stages/note_installment_gain.py` | — | — |
 | `src/projection_stages/other_asset_sale_tax.py` | `core` | — |
 | `src/projection_stages/portfolio_growth_and_net_worth.py` | `engine_kernels`, `projection_stages` | — |
 | `src/projection_stages/rental_property.py` | `module_catalog`, `projection_stages.home_sale`, `rental_tax`, `tax_law` | — |
 | `src/projection_stages/roth_conversion_and_agi_tax.py` | `core`, `engine_kernels`, `projection_stages.home_sale`, `projection_stages.spending_tiers`, `qbi`, `tax_law` | — |
 | `src/projection_stages/social_security_factors.py` | — | — |
-| `src/projection_stages/spending_and_rmd.py` | `engine_kernels`, `projection_stages.budget_rollups`, `spending_adjustments` | — |
+| `src/projection_stages/spending_and_rmd.py` | `engine_kernels`, `projection_stages.budget_rollups`, `projection_stages.medicare_premiums`, `spending_adjustments` | — |
 | `src/projection_stages/spending_tiers.py` | — | — |
 | `src/projection_stages/tax_paths.py` | `core`, `engine_kernels`, `tax_assumptions` | — |
 | `src/projection_stages/withdrawal_cascade_daf_makeup.py` | — | — |
@@ -979,7 +979,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/reporting/sheets_strategy.py` | `after_tax`, `core`, `housing_comparison`, `hsa_schedule`, `person_labels`, `planning_engines`, `projection_stages.income`, `reporting`, `reporting.sheets_strategy_pair_worker`, `reporting.workbook_common`, `withdrawal_strategy_comparison` | — |
 | `src/reporting/sheets_strategy_pair_worker.py` | `after_tax`, `planning_engines` | — |
 | `src/reporting/sheets_stress.py` | `after_tax`, `optimization`, `person_labels`, `planning_engines`, `reporting`, `reporting.workbook_common` | — |
-| `src/reporting/sheets_summary_builder.py` | `governance`, `planning_engines`, `reporting`, `reporting.sheets_allocation_helpers`, `reporting.workbook_common`, `result_contract` | — |
+| `src/reporting/sheets_summary_builder.py` | `core`, `governance`, `planning_engines`, `reporting`, `reporting.sheets_allocation_helpers`, `reporting.workbook_common`, `result_contract` | — |
 | `src/reporting/sheets_tax_capacity.py` | `reporting.workbook_common` | — |
 | `src/reporting/sheets_tax_reporter.py` | `balance_sheet_liabilities`, `reporting.workbook_common` | — |
 | `src/reporting/sheets_wealth.py` | `reporting.workbook_common` | — |

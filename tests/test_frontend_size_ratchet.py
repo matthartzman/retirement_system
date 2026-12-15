@@ -709,9 +709,9 @@ DASHBOARD_JS_MAX_LINES = 3_792
 # by deleting dead code (system-config batch editor, 12 unreferenced functions) and condensing duplicated comments.
 # 2026-11-30 Wave 5 item B: lowered 43,013 -> 40,560 to the measured total (the first-launch conversion notice,
 # dashboard_decomp_conversion.js, left with the legacy converter; the rest of the gap had built up unclaimed).
-# 2026-12-15 R1214 W1-02: raised 40,560 -> 40,579 to the measured total (the reconciliation page's purge-future-rows notice and
-# button; new behaviour, not duplication).
-TOTAL_JS_MAX_LINES = 40_579
+# 2026-12-15 R1214 W1-08: raised 40,560 -> 40,566 to the measured total (the at-risk Monte Carlo headline wording; new behaviour).
+# 2026-12-15 R1214 W1-02: raised 40,566 -> 40,585 (the reconciliation page's purge-future-rows notice and button; new behaviour).
+TOTAL_JS_MAX_LINES = 40_585
 
 
 

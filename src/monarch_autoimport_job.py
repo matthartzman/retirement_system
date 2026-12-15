@@ -22,11 +22,14 @@ from .monarch_balances_import import import_balances
 from . import onedrive_guard
 from . import plan_registry
 from . import ytd_tracking as ytd
+from .runtime_config import load_runtime_config
 
 _MARK_DELIVERED_TIMEOUT_SECONDS = 60
 _PLAN_KIND_LABELS = {"demo": "demo plan", "case": "saved case"}
 # What monarch_extract.py --mark-delivered prints when the run was already acknowledged.
 _ALREADY_DELIVERED = "No pending events found for run ID"
+READ_ONLY_SKIP = ("Monarch import skipped: plan changes are turned off (CSV writes are disabled). "
+                  "Pending Monarch events stay queued.")
 
 
 def _resolve_extractor_python(extractor_dir: Path) -> Path | None:
@@ -117,6 +120,8 @@ def run(base_dir: str | Path, *, force: bool = False) -> dict[str, Any]:
     policy = mau.load_policy(base_dir)["policy"]
     if not policy["enabled"] and not force:
         return {"success": True, "skipped": True, "skip_reason": "disabled"}
+    if not load_runtime_config().allow_csv_write:  # read-only mode: nothing written, so nothing acknowledged
+        return {"success": False, "skipped": True, "skip_reason": "read_only", "error": READ_ONLY_SKIP}
     refusal = _plan_kind_refusal(base_dir) if policy["transactions"] or policy["balances"] else None
     if refusal:  # nothing is written or acknowledged, so the extractor keeps the events pending
         if policy["transactions"]:

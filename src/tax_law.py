@@ -185,6 +185,14 @@ def default_tax_law_dataset() -> TaxLawDataset:
     return _DEFAULT_DATASET_CACHE[0]
 
 
+def federal_estate_exclusion_per_person(year: int | None, inf: float = 0.0) -> float:
+    """The per-person federal basic exclusion in dollars of ``year`` (the plan
+    start). Not ``latest_value``: next year's rows are added in late November,
+    and the engine indexes the result forward from ``plan_start`` again."""
+    from .platform_runtime import today
+    return default_tax_law_dataset().indexed_value("federal_estate_basic_exclusion", int(year or today().year), inf)
+
+
 def aca_enhanced_subsidies_through_year_default() -> int:
     """WI-307 / FIN-007: last enhanced-PTC year used when a plan leaves
     Wellness/ACA Premium Tax Credit/enhanced_subsidies_through_year blank.

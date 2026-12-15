@@ -21,7 +21,7 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/admin/diagnostics` | read | GET: refused (server configuration belongs to the operator, not to a remote user) |
 | `/api/workspace/diagnostics` | read | GET: refused (server configuration belongs to the operator, not to a remote user) |
 | `/api/admin/server/shutdown` | ungated | POST: refused (stops or restarts the server process) |
-| `/api/plan/engine-assumptions` | ungated | GET: refused (server configuration belongs to the operator, not to a remote user); POST: refused (server configuration belongs to the operator, not to a remote user) |
+| `/api/plan/engine-assumptions` | plan_write | GET: refused (server configuration belongs to the operator, not to a remote user); POST: refused (server configuration belongs to the operator, not to a remote user) |
 | `/api/admin/csv-backup` | read | GET: allowed |
 | `/api/workspace/csv-backup` | read | GET: allowed |
 
@@ -69,7 +69,7 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/history` | ungated | GET: allowed; POST: allowed |
 | `/api/kpi-snapshots` | read | GET: allowed |
 | `/api/kpi-snapshots/compare` | read | GET: allowed |
-| `/api/plan/blank` | ungated | POST: allowed |
+| `/api/plan/blank` | plan_write | POST: allowed |
 | `/files/<path:filename>` | read | GET: allowed |
 
 ## cash
@@ -104,11 +104,11 @@ only computes); a rule with no remote decision is listed as `not classified`.
 
 | Route | Write class | Remote decision |
 |---|---|---|
-| `/api/holdings` | ungated | GET: allowed; POST: allowed |
+| `/api/holdings` | plan_write | GET: allowed; POST: allowed |
 | `/api/holdings/classes` | read | GET: allowed |
 | `/api/holdings/preview` | ungated | POST: allowed |
-| `/api/liabilities` | ungated | GET: allowed; POST: allowed |
-| `/api/hsa-schedule` | ungated | GET: allowed; POST: allowed |
+| `/api/liabilities` | plan_write | GET: allowed; POST: allowed |
+| `/api/hsa-schedule` | plan_write | GET: allowed; POST: allowed |
 
 ## housing
 
@@ -126,7 +126,7 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | Route | Write class | Remote decision |
 |---|---|---|
 | `/api/import/preview` | ungated | POST: allowed |
-| `/api/import/commit` | ungated | POST: allowed |
+| `/api/import/commit` | plan_write | POST: allowed |
 | `/api/export/plan-set` | read | GET: allowed |
 | `/api/export/<dataset>` | read | GET: allowed |
 
@@ -134,11 +134,11 @@ only computes); a rule with no remote decision is listed as `not classified`.
 
 | Route | Write class | Remote decision |
 |---|---|---|
-| `/api/monarch/upload` | ungated | POST: allowed |
+| `/api/monarch/upload` | plan_write | POST: allowed |
 | `/api/monarch/connector` | read | GET: allowed |
 | `/api/monarch/connector/start` | ungated | POST: allowed |
 | `/api/monarch/connector/complete` | ungated | POST: allowed |
-| `/api/monarch/connector/sync` | ungated | POST: allowed |
+| `/api/monarch/connector/sync` | plan_write | POST: allowed |
 | `/api/monarch/connector/disconnect` | ungated | POST: allowed |
 
 ## plan_config
@@ -146,17 +146,17 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | Route | Write class | Remote decision |
 |---|---|---|
 | `/api/config/backends` | read | GET: allowed |
-| `/api/config/rows` | ungated | GET: allowed; POST: allowed |
+| `/api/config/rows` | plan_write | GET: allowed; POST: allowed |
 | `/api/plan/tier` | ungated | POST: allowed |
-| `/api/plan/feature` | ungated | POST: allowed |
+| `/api/plan/feature` | plan_write | POST: allowed |
 | `/api/plan/interview` | ungated | GET: allowed; POST: allowed |
 | `/api/allocation-preview` | ungated | POST: allowed |
 | `/api/daf/recommendation` | ungated | POST: allowed |
 | `/api/qlac/recommendation` | ungated | POST: allowed |
 | `/api/plan` | ungated | POST: allowed |
 | `/api/validate` | ungated | POST: allowed |
-| `/api/plan/forms` | ungated | GET: allowed; POST: allowed |
-| `/api/plan/forms/<path:section_path>` | ungated | PATCH: allowed |
+| `/api/plan/forms` | plan_write | GET: allowed; POST: allowed |
+| `/api/plan/forms/<path:section_path>` | plan_write | PATCH: allowed |
 
 ## plan_files
 
@@ -167,19 +167,19 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/plan/backups/run` | ungated | POST: allowed |
 | `/api/plan/monarch-autoupdate` | read | GET: refused (machine-wide Monarch scheduled task and extractor (replaced per user in Phase 4)) |
 | `/api/plan/monarch-autoupdate/config` | ungated | POST: refused (machine-wide Monarch scheduled task and extractor (replaced per user in Phase 4)) |
-| `/api/plan/monarch-autoupdate/run` | ungated | POST: refused (machine-wide Monarch scheduled task and extractor (replaced per user in Phase 4)) |
+| `/api/plan/monarch-autoupdate/run` | plan_write | POST: refused (machine-wide Monarch scheduled task and extractor (replaced per user in Phase 4)) |
 | `/api/plan/exit-snapshot` | ungated | POST: refused (desktop window exit hook) |
 | `/api/plan/save-as` | ungated | POST: refused (takes a server-side file path; use upload and download instead) |
-| `/api/plan/load-file` | ungated | POST: refused (takes a server-side file path; use upload and download instead) |
+| `/api/plan/load-file` | plan_write | POST: refused (takes a server-side file path; use upload and download instead) |
 | `/api/plan/download` | read | GET: allowed |
-| `/api/plan/upload` | ungated | POST: allowed |
+| `/api/plan/upload` | plan_write | POST: allowed |
 | `/api/plan/demo-status` | read | GET: allowed |
-| `/api/plan/open-demo` | ungated | POST: allowed |
+| `/api/plan/open-demo` | plan_write | POST: allowed |
 | `/api/plan/exit-demo` | ungated | POST: allowed |
-| `/api/plan/reset-demo` | ungated | POST: allowed |
+| `/api/plan/reset-demo` | plan_write | POST: allowed |
 | `/api/plan/revisions` | read | GET: allowed |
 | `/api/plan/snapshot/compare` | ungated | GET: allowed; POST: allowed |
-| `/api/plan/snapshot/restore` | ungated | POST: allowed |
+| `/api/plan/snapshot/restore` | plan_write | POST: allowed |
 
 ## plan_registry
 
@@ -226,12 +226,12 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | Route | Write class | Remote decision |
 |---|---|---|
 | `/api/rental/properties` | read | GET: allowed |
-| `/api/rental/property` | ungated | GET: allowed; POST: allowed |
+| `/api/rental/property` | plan_write | GET: allowed; POST: allowed |
 | `/api/rental/home` | read | GET: allowed |
-| `/api/rental/property/duplicate` | ungated | POST: allowed |
-| `/api/rental/property/delete` | ungated | POST: allowed |
-| `/api/rental/improvements` | ungated | POST: allowed |
-| `/api/rental/overrides` | ungated | POST: allowed |
+| `/api/rental/property/duplicate` | plan_write | POST: allowed |
+| `/api/rental/property/delete` | plan_write | POST: allowed |
+| `/api/rental/improvements` | plan_write | POST: allowed |
+| `/api/rental/overrides` | plan_write | POST: allowed |
 
 ## runtime
 
@@ -324,28 +324,28 @@ only computes); a rule with no remote decision is listed as `not classified`.
 
 | Route | Write class | Remote decision |
 |---|---|---|
-| `/api/large-discretionary-expenses` | ungated | GET: allowed; POST: allowed |
-| `/api/spending-adjustments` | ungated | GET: allowed; POST: allowed |
-| `/api/forced-roth-conversions` | ungated | GET: allowed; POST: allowed |
-| `/api/liquidity-buffers` | ungated | GET: allowed; POST: allowed |
-| `/api/home-sale-splits` | ungated | GET: allowed; POST: allowed |
-| `/api/tax-assumptions` | ungated | GET: allowed; POST: allowed |
-| `/api/residency-schedule` | ungated | GET: allowed; POST: allowed |
-| `/api/withdrawal-account-order` | ungated | GET: allowed; POST: allowed |
-| `/api/other-asset/add` | ungated | POST: allowed |
-| `/api/other-asset/delete` | ungated | POST: allowed |
-| `/api/note-receivable/add` | ungated | POST: allowed |
-| `/api/note-receivable/delete` | ungated | POST: allowed |
-| `/api/education-529/add` | ungated | POST: allowed |
+| `/api/large-discretionary-expenses` | plan_write | GET: allowed; POST: allowed |
+| `/api/spending-adjustments` | plan_write | GET: allowed; POST: allowed |
+| `/api/forced-roth-conversions` | plan_write | GET: allowed; POST: allowed |
+| `/api/liquidity-buffers` | plan_write | GET: allowed; POST: allowed |
+| `/api/home-sale-splits` | plan_write | GET: allowed; POST: allowed |
+| `/api/tax-assumptions` | plan_write | GET: allowed; POST: allowed |
+| `/api/residency-schedule` | plan_write | GET: allowed; POST: allowed |
+| `/api/withdrawal-account-order` | plan_write | GET: allowed; POST: allowed |
+| `/api/other-asset/add` | plan_write | POST: allowed |
+| `/api/other-asset/delete` | plan_write | POST: allowed |
+| `/api/note-receivable/add` | plan_write | POST: allowed |
+| `/api/note-receivable/delete` | plan_write | POST: allowed |
+| `/api/education-529/add` | plan_write | POST: allowed |
 | `/api/estate-state-options` | read | GET: allowed |
-| `/api/estate-state/add` | ungated | POST: allowed |
-| `/api/trust-account/add` | ungated | POST: allowed |
-| `/api/insurance-policy/add` | ungated | POST: allowed |
-| `/api/insurance-policy/delete` | ungated | POST: allowed |
-| `/api/life-illustration/seed` | ungated | POST: allowed |
-| `/api/capital-market/assumptions` | ungated | POST: allowed |
-| `/api/capital-market/correlations` | ungated | POST: allowed |
-| `/api/capital-market/real-loss-curves` | ungated | POST: allowed |
+| `/api/estate-state/add` | plan_write | POST: allowed |
+| `/api/trust-account/add` | plan_write | POST: allowed |
+| `/api/insurance-policy/add` | plan_write | POST: allowed |
+| `/api/insurance-policy/delete` | plan_write | POST: allowed |
+| `/api/life-illustration/seed` | plan_write | POST: allowed |
+| `/api/capital-market/assumptions` | plan_write | POST: allowed |
+| `/api/capital-market/correlations` | plan_write | POST: allowed |
+| `/api/capital-market/real-loss-curves` | plan_write | POST: allowed |
 | `/api/wellness/seed` | plan_write | POST: allowed |
 
 ## ytd

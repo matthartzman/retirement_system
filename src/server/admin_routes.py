@@ -29,7 +29,7 @@ try:
     from ..server_services import admin_service
 except Exception:
     from src.server_services import admin_service
-from .route_registry import READ, REFUSED_OPERATOR, REFUSED_PROCESS, REMOTE_OK, UNGATED, route
+from .route_registry import READ, REFUSED_OPERATOR, REFUSED_PROCESS, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 ROUTE_DOMAIN = "admin"
 
@@ -132,7 +132,7 @@ def plan_engine_assumptions():
     return jsonify(admin_service.engine_assumptions_payload())
 
 
-@route("/api/plan/engine-assumptions", methods=["POST"], remote=REFUSED_OPERATOR, writes=UNGATED)
+@route("/api/plan/engine-assumptions", methods=["POST"], remote=REFUSED_OPERATOR, writes=PLAN_WRITE)
 def save_plan_engine_assumptions():
     denied = _require("manage_clients")
     if denied:
