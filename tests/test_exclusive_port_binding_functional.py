@@ -107,6 +107,7 @@ def test_busy_remote_port_is_a_startup_error(monkeypatch, tmp_path, capsys):
             closed.append(True)
 
     monkeypatch.setattr(insights_main, "LocalHTTPServer", FakeServer)
+    monkeypatch.setattr(insights_main, "HardenedHTTPServer", FakeServer)
     monkeypatch.setattr(insights_main, "check_funnel_target", lambda port: None)
     monkeypatch.setattr(insights_main, "_port_in_use", lambda host, port: False)
     monkeypatch.setattr(insights_main, "sync_from_app", lambda *a, **k: None)

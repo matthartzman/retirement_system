@@ -14,6 +14,11 @@ from src.http_runtime.wsgi_facade import HeaderMap, LocalRequest, request
 
 Listener = Literal["local", "remote", "worker"]
 
+# Body limits for the internet-facing listener (W2-11), applied after a header-only check and before any body is read:
+# a few KiB before sign-in (a password, a code or a passkey assertion), a small cap once a guest holds a session.
+PRE_AUTH_BODY_LIMIT = 8 * 1024
+GUEST_BODY_LIMIT = 256 * 1024
+
 
 class ListenerApp:
     """Wraps the shared app so each request carries ``environ["listener"]``."""
@@ -25,6 +30,12 @@ class ListenerApp:
     def handle_http(self, method: str, target: str, headers: dict | None = None, body: bytes = b"", remote_addr: str = "127.0.0.1"):
         req = LocalRequest(method, target, HeaderMap(headers or {}), body, remote_addr=remote_addr, environ={"listener": self.listener})
         return self.app.dispatch_request(req)
+
+    def preflight(self, method: str, target: str, headers: dict | None = None, remote_addr: str = "127.0.0.1"):  # noqa: ARG002
+        """``(None, body_limit)`` for the hardened server: sized by whether the request carries a live guest session."""
+        check = getattr(self.app, "guest_session_check", None)
+        signed_in = bool(check and check(HeaderMap(headers or {})))
+        return None, (GUEST_BODY_LIMIT if signed_in else PRE_AUTH_BODY_LIMIT)
 
 
 def current_listener() -> str:
