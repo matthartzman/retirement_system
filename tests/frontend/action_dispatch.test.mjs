@@ -141,3 +141,18 @@ test("an unregistered name or a broken list is reported, not run, and the next a
   assert.equal(reported.length, 3);
   assert.match(reported[0], /no action registered for notRegistered/);
 });
+
+test("a rejected async action is reported with a message instead of an unhandled rejection (W2-04)", async () => {
+  const shown = [];
+  globalThis.showMessage = (...args) => shown.push(args);
+  registry.asyncBoom = () => Promise.reject(new Error("403"));
+  registry.asyncFine = () => Promise.resolve();
+  dispatchCallLists(ev("click", el("BUTTON", { "data-on-click": "asyncBoom()" })));
+  dispatchCallLists(ev("click", el("BUTTON", { "data-on-click": "asyncFine()" })));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(shown.length, 1);
+  assert.match(shown[0][0], /did not finish/);
+  delete globalThis.showMessage;
+  delete registry.asyncBoom;
+  delete registry.asyncFine;
+});

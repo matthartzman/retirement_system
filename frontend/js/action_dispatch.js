@@ -187,7 +187,9 @@ export function runCallList(el, event, text) {
     else {
       const fn = rpHas(s.name) ? rpActionRegistry[s.name] : null;
       if (typeof fn !== "function") throw new Error(`data-on: no action registered for ${s.name}`);
-      fn.apply(el, s.args.map((a) => rpArg(a, el, event)));
+      const out = fn.apply(el, s.args.map((a) => rpArg(a, el, event)));
+      // A rejected async action used to be an unhandled rejection with no message (W2-04); actions that report their own failure resolve.
+      if (out && typeof out.catch === "function") out.catch((e) => (typeof showMessage === "function" ? showMessage("That did not finish: " + (e?.message || e) + ". Try it again.", "error") : console.error(e)));
     }
   }
 }

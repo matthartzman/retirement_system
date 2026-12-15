@@ -49,7 +49,7 @@ describe("Plan Status list", () => {
     assert.match(html, /data-on-click="attentionDismiss\(2\)">Mark as checked/);
     assert.doesNotMatch(html, /attentionDismiss\(0\)/);
     assert.doesNotMatch(html, /attentionGo\(2\)/, "tax values are checked on this page");
-    assert.match(html, /openSystemConfigurationConsoleAt\('system_configuration'\)/);
+    assert.match(html, /openSystemConfigurationConsole\(\)/);
   });
 
   test("says when nothing is waiting, and names a check that could not run", () => {
@@ -67,6 +67,7 @@ describe("loading", () => {
     stored = { rcDismissed: JSON.stringify(["a@1", "b@2"]) };
     globalThis.localStorage = { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; }, removeItem: (k) => { delete stored[k]; } };
     globalThis.planLoaded = true;
+    globalThis.document = { querySelectorAll: () => [], getElementById: () => null };
     globalThis.activeStep = "holdings";
     globalThis.renderSteps = () => { painted += 1; };
     globalThis.api = async (url, opts) => {
@@ -91,6 +92,33 @@ describe("loading", () => {
     await m.attentionDismiss(2);
     assert.deepEqual(calls.map(([url]) => url), ["/api/attention/dismiss", "/api/attention"]);
     assert.deepEqual(calls[0][1], { kind: "tax", keys: ["k"] });
+  });
+
+  test("a failed dismissal says so, leaves the list alone and does not re-check", async () => {
+    const shown = [];
+    globalThis.showMessage = (...args) => shown.push(args);
+    await m.loadAttention();
+    calls = [];
+    globalThis.api = async (url) => { calls.push([url]); throw new Error("403"); };
+    await m.attentionDismiss(2);
+    assert.deepEqual(calls, [["/api/attention/dismiss"]]);
+    assert.equal(shown.length, 1);
+    assert.match(shown[0][0], /Could not save that: 403/);
+    assert.equal(shown[0][1], "error");
+  });
+
+  test("after a dismissal focus lands on the next item's button, else the last one, else the list", async () => {
+    const focused = [];
+    const li = (name) => ({ querySelector: () => ({ focus: () => focused.push(name) }) });
+    let lis = [li("a"), li("b"), li("c")];
+    const list = { focus: () => focused.push("list") };
+    globalThis.document = { querySelectorAll: () => lis, getElementById: () => list };
+    await m.loadAttention();
+    await m.attentionDismiss(2); // the third item went: the last one now is "b"
+    await m.attentionDismiss(0);
+    lis = [];
+    await m.attentionDismiss(0);
+    assert.deepEqual(focused, ["c", "a", "list"]);
   });
 
   test("Go there opens the sales queue itself, and any other item its page", async () => {

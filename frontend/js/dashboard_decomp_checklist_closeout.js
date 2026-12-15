@@ -339,23 +339,15 @@ export function exportCsvBackup() {
 }
 
 export function openSystemConfigurationConsole() {
+  if (window.RetirementRemote?.enabled) return showMessage("This feature is not available on the server.", "error"); // W2-03: never a target here
   if (window.__is_desktop_app__) {
-    // Call the pywebview bridge directly instead of relying on
-    // location.href interception: WebView2/EdgeChromium does not always
-    // allow pywebview_bridge.js to override Location.prototype.href (see
-    // the try/catch there), so that path can silently fall through to a
-    // real file:// navigation to a URL that doesn't exist on disk.
-    if (window.pywebview && window.pywebview.api) {
-      window.pywebview.api.navigate("/system-configuration");
-    } else {
-      window.addEventListener(
-        "pywebviewready",
-        function () {
-          window.pywebview.api.navigate("/system-configuration");
-        },
-        { once: true },
-      );
-    }
+    // Call the pywebview bridge directly: WebView2 does not always allow pywebview_bridge.js to override
+    // Location.prototype.href, so that path can fall through to a file:// URL. The bridge answers
+    // {success: false, error} when the Admin app is not running; say so here instead of opening a dead port.
+    const go = () => Promise.resolve(window.pywebview.api.navigate("/system-configuration"))
+      .then((out) => out && out.success === false && showMessage(out.error, "error"));
+    if (window.pywebview && window.pywebview.api) go();
+    else window.addEventListener("pywebviewready", go, { once: true });
     return;
   }
   location.href = "/system-configuration";

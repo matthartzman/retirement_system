@@ -1,5 +1,6 @@
 """The "needs your action" check and its dismissals (logic in ``src/attention.py``)."""
-from .app_core import _audit, _current_user, _require, jsonify, request, require_permission
+from .. import remote_mode
+from .app_core import _audit, _require, jsonify, request
 from .route_helpers import _json_obj, _ytd_input_root
 from .route_registry import PLAN_WRITE, READ, REMOTE_OK, route
 
@@ -7,12 +8,10 @@ ROUTE_DOMAIN = "attention"
 
 
 def _skipped() -> tuple[str, ...]:
-    """Tax values are for whoever may open the tax-law dashboard (the same rule as that route)."""
-    try:
-        require_permission(_current_user(), "manage_clients")
-        return ()
-    except PermissionError:
-        return ("tax",)
+    """Tax values are install-wide and reviewed in the Admin app, which only the operator can open. A remote session
+    never gets them: no item, so no dead-end button and no "Mark as checked" for values it cannot check (W2-03).
+    ``manage_clients`` cannot tell the two apart (every user holds it), so the worker's mode decides."""
+    return ("tax",) if remote_mode.enabled() else ()
 
 
 @route("/api/attention", methods=["GET"], remote=REMOTE_OK, writes=READ)
@@ -36,6 +35,8 @@ def attention_dismiss():
     keys, legacy = body.get("keys"), body.get("legacy")
     if kind not in KINDS:
         return jsonify({"success": False, "error": "unknown kind"}), 400
+    if kind in _skipped():  # the list never shows these to this session, so it cannot answer for them either
+        return jsonify({"success": False, "error": remote_mode.DISABLED_FEATURE, "remote_mode": True}), 403
     if body.get("restore"):
         _attention.restore(_ytd_input_root(), kind)
         _audit("attention_restored", {"kind": kind})

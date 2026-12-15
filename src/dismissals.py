@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any, Iterable
 
 META_KEY = "attention.dismissed"
-KINDS = ("reconcile", "tax", "import")
+KINDS = ("reconcile", "tax", "import", "assumption")
 
 
 def _all(store: Any) -> dict[str, dict[str, str]]:
