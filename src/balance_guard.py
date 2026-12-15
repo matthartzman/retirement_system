@@ -17,13 +17,12 @@ Row = tuple[str, str, str, float]  # (iso date, account_key, account, balance)
 Rename = tuple[str, str, int, int]
 
 
-def date_rejection(latest: str, today: date | None, *, fresh: bool) -> str | None:
+def date_rejection(latest: str, today: date, *, fresh: bool) -> str | None:
     """Why a batch whose newest row is dated ``latest`` must not be written, or None.
 
     A date after tomorrow is always refused: one such row becomes MAX(date), so every other account looks closed.
-    ``today`` None means the clock decides. A stale export (older than yesterday) is refused only for a ``fresh``
+    ``today`` is the caller's clock (the plan's pinned date, or the real date for Financial Insight). A stale export (older than yesterday) is refused only for a ``fresh``
     export, not for a mirror of rows a plan already accepted."""
-    today = today or date.today()
     newest = date.fromisoformat(latest)
     ceiling = today + timedelta(days=1)
     if newest > ceiling:

@@ -468,6 +468,6 @@ Object.assign(window, {
   rcRestoreDismissed, rcMoney, rcDiffHtml, rcSummary, rcRowHtml, rcGroupsHtml, rcPreviewHtml, rcUnmatchedHtml, rcLogHtml, rcImportNote, rcBodyHtml,
   renderMonarchReconciliation, loadMonarchReconciliation, rcToggle, rcSelectGroup, rcUndo, rcMap, rcUnmatch, rcIgnoredHtml,
   rcPolicyHtml, rcParkedHtml, rcInboxItems, rcInboxHtml, rcClosedHtml, rcAutoBannerHtml,
-  rcSetTab, rcDecide, rcUndoAuto, rcPurgeFuture, rcFutureNote, });
+  rcSetTab, rcDecide, rcUndoAuto, });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadMonarchReconciliation, rcApply, rcDecide, rcImportCsv, rcMap, rcPreview,
   rcPreviewCancel, rcRestoreDismissed, rcSelectGroup, rcSetAsOf, rcSetPolicy, rcSetShowMatched, rcSetTolerance, rcToggle, rcUndo, rcUndoAuto, rcUnmatch, rcPurgeFuture });

@@ -240,7 +240,7 @@ def _import_rows(conn: sqlite3.Connection, rows: list[tuple[str, str, str, float
     latest = max(r[0] for r in rows)
     # F-02: a future-dated row would win MAX(date) and deactivate every other account. Rejected like a stale file,
     # for a fresh export and for a mirror alike (a mirror has no `today`, so the clock decides).
-    reason = guard.date_rejection(latest, today, fresh=today is not None)
+    reason = guard.date_rejection(latest, today or date.today(), fresh=today is not None)
     if reason is None and today is not None:  # the guards of a fresh export; a mirror of rows the plan already accepted skips them
         prev = conn.execute("SELECT accounts FROM import_runs WHERE status='ok' ORDER BY id DESC LIMIT 1").fetchone()
         reason = guard.account_drop_rejection(prev["accounts"] if prev else None, len(keys))
