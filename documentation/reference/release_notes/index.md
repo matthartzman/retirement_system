@@ -24,6 +24,7 @@ Entries:
 
 - [`2026-10-engine-tax-correctness.md`](2026-10-engine-tax-correctness.md) -- October tax-correctness engine changes: senior bonus for itemizers, qualified-dividend stacking, brokerage and home/rental sale gains in income tests, symmetric survivor step-up, the rental and housing changes (H2 to H6), and the September engine changes.
 
+- [`2026-12-part-b-dated-default.md`](2026-12-part-b-dated-default.md) -- a blank Medicare Part B premium now takes the published CMS figure ($202.90 for 2026) instead of the old $185.
 - [`2026-12-lot-growth-index.md`](2026-12-lot-growth-index.md) -- tax lot values now grow with each account's price return, so later-year gains and taxes are higher.
 
 - [`2026-12-lot-accounting-fixes.md`](2026-12-lot-accounting-fixes.md) -- lot order by basis per dollar, losses on ordinary withdrawals, lots follow an account at a death, harvest costs in the reconciliation.

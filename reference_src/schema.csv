@@ -320,7 +320,7 @@ Estate Planning,Federal,portability_enabled,boolean,FALSE,TRUE,,,Federal portabi
 Estate Planning,Step-Up,property_regime,choice,FALSE,COMMON_LAW,,,Basis step-up property regime.
 System Configuration,Plan Chat,openai_api_key_secret_name,text,FALSE,plan_chat_openai_api_key,,,Encrypted secrets-store name for Plan Chat API key; plaintext keys are not read from CSV.
 Wellness,Pre-65 Bridge,annual_premium_base_year,dollars,FALSE,$0,0,,Annual Pre-65 Healthcare Premium per person before Medicare; used until Medicare starts and inflated with medical inflation.
-Wellness,Medicare,part_b_base_premium_monthly,dollars,FALSE,$185,0,,"Monthly Medicare Part B base premium per Medicare-enrolled person, prior to IRMAA."
+Wellness,Medicare,part_b_base_premium_monthly,dollars,FALSE,,0,,"Monthly Medicare Part B base premium per Medicare-enrolled person, prior to IRMAA. Leave blank to use the dated CMS standard premium for each year."
 Wellness,Medicare,part_d_base_premium_monthly,dollars,FALSE,$55,0,,"Monthly Medicare Part D premium per Medicare-enrolled person, prior to IRMAA."
 Wellness,Medicare,part_g_base_premium_monthly,dollars,FALSE,$0,0,,Monthly Medicare Supplement Plan G / Medigap-style premium per Medicare-enrolled person.
 Wellness,Out-of-Pocket,annual_oop_estimate_today,dollars,FALSE,$10000,0,,"Annual household medical OOP cap; this is a cap/reference, not a standalone expense."
