@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from .app_core import _audit, _require, _runtime_config, app, jsonify, request
 from .route_helpers import _ytd_input_root
-from .route_registry import READ, REMOTE_OK, UNGATED, route
+from .route_registry import READ, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 try:
     from .. import monarch_connector as _connector
@@ -35,7 +35,7 @@ except ImportError:  # direct file loading fallback
 ROUTE_DOMAIN = "monarch_upload"
 
 
-@route("/api/monarch/upload", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/monarch/upload", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def monarch_upload():
     denied = _require("write_config")
     if denied:
@@ -88,7 +88,7 @@ def monarch_connector_complete():
     return _connector_call(lambda: _connector.complete(str(pasted or "")), "monarch_connected")
 
 
-@route("/api/monarch/connector/sync", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/monarch/connector/sync", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def monarch_connector_sync():
     denied = _require("write_config")
     if denied:

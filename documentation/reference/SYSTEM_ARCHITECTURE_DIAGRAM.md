@@ -782,7 +782,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/lot_growth.py` | `core` | — |
 | `src/market_data.py` | `app_state`, `platform_runtime`, `secrets_store`, `security`, `version` | `requests` |
 | `src/module_catalog.py` | — | — |
-| `src/monarch_autoimport_job.py` | `monarch_balances_import` | — |
+| `src/monarch_autoimport_job.py` | `monarch_balances_import`, `runtime_config` | — |
 | `src/monarch_autoupdate.py` | `app_state` | — |
 | `src/monarch_balances_import.py` | — | — |
 | `src/monarch_connector.py` | — | — |

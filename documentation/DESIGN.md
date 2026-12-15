@@ -113,6 +113,15 @@ CSV-write switch (`csv_write_gate.py` refuses the write methods of `PLAN_WRITE` 
 `route_manifest.py` (`python tools/generate_route_manifest.py`, `--check` in the contract test) and
 `documentation/reference/API_ROUTES.md` (`python tools/generate_api_routes.py`).
 
+**Read-only mode (the CSV-write switch).** The Admin app setting "Runtime & files" → `allow_csv_write` (default
+`YES`), or the environment variable `RETIREMENT_SYSTEM_ALLOW_CSV_WRITE` (which wins), turns plan changes off. It is
+read on every request. While it is off, every `PLAN_WRITE` route answers 403 "CSV writes are disabled", including
+Plan Data form saves, snapshot restore, plan upload and Monarch imports, and the scheduled Monarch job writes and
+acknowledges nothing. Viewing, builds, price refreshes, exports and leaving the demo plan still work. A write route
+is `PLAN_WRITE` unless it is listed, with its reason, in `tests/test_csv_write_gate_contract.py`. A remote worker
+reads its own workspace's settings, not the Admin app's: to put remote members in read-only mode, pass the
+environment variable to the workers (`--worker-env`).
+
 `src/server_services/*.py` hold the business logic behind most routes,
 deliberately HTTP-framework-agnostic: they take plain dicts/paths/callables
 and return `(payload, status)` tuples. The route layer owns permission

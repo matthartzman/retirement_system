@@ -24,8 +24,10 @@ Write class, for the methods in the call that are POST, PUT, PATCH or DELETE (re
 
 * :data:`READ`: no write method, or a POST that only computes and returns a result (a preview or validation);
 * :data:`PLAN_WRITE`: changes plan data; refused with 403 while the CSV-write switch is off;
-* :data:`UNGATED`: a write method the switch does not cover (settings, build jobs, plan-file operations that guard
-  themselves, recommendations). A write route under one of ``csv_write_gate.GATED_PREFIXES`` cannot be ``UNGATED``.
+* :data:`UNGATED`: a write method the switch does not cover because it changes no plan data (settings, build jobs,
+  exports, computed recommendations), or because only its "apply" form writes and it checks the switch itself. Each
+  one is listed in ``tests/test_csv_write_gate_contract.py``. A write route under one of
+  ``csv_write_gate.GATED_PREFIXES`` cannot be ``UNGATED``.
 """
 from __future__ import annotations
 

@@ -22,7 +22,7 @@ except ImportError:  # direct file loading fallback
     from src import csv_exchange as _cx  # type: ignore
     from src.active_plan import _PLAN_LOCK, active_plan_store  # type: ignore
     from src.server.app_core import _require, _runtime_config, app, jsonify, make_response, request  # type: ignore
-from .route_registry import READ, REMOTE_OK, UNGATED, route
+from .route_registry import READ, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 ROUTE_DOMAIN = "import_export"
 
@@ -86,7 +86,7 @@ def import_preview_route():
     return _run(True)
 
 
-@route("/api/import/commit", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/import/commit", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def import_commit_route():
     denied = _require("write_config")
     if denied:

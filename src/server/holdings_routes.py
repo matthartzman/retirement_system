@@ -19,7 +19,7 @@ from .app_core import (
     send_file,
     WORKSPACE_ROOT,
 )
-from .route_registry import READ, REMOTE_OK, route, UNGATED
+from .route_registry import READ, REMOTE_OK, route, UNGATED, PLAN_WRITE
 from ..server_services import holdings_service
 
 ROUTE_DOMAIN = "holdings"
@@ -69,7 +69,7 @@ def _holding_display_name(symbol: str, master: dict) -> str:
     return str((master.get(symbol) or {}).get("notes") or "").strip()
 
 
-@route("/api/holdings", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/holdings", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def save_holdings():
     denied = _require("write_config")
     if denied:
@@ -119,7 +119,7 @@ def get_liabilities():
     return result.get("content") or holdings_service.EMPTY_LIABILITIES_CSV, 200, {"Content-Type": result.get("content_type") or "text/csv"}
 
 
-@route("/api/liabilities", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/liabilities", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def save_liabilities():
     denied = _require("write_config")
     if denied:
@@ -157,7 +157,7 @@ def get_hsa_schedule():
     return result.get("content") or holdings_service.EMPTY_HSA_SCHEDULE_CSV, 200, {"Content-Type": result.get("content_type") or "text/csv"}
 
 
-@route("/api/hsa-schedule", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
+@route("/api/hsa-schedule", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def save_hsa_schedule():
     denied = _require("write_config")
     if denied:
