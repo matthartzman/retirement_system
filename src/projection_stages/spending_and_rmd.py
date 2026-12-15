@@ -12,6 +12,7 @@ from ..engine_kernels import (
     rmd_divisor,
     social_security_taxable_amount,
 )
+from .medicare_premiums import part_b_monthly_for_year
 from .budget_rollups import category_budget_rollup, housing_budget_rollup
 from ..spending_adjustments import adjustment_factor
 
@@ -672,7 +673,7 @@ def apply_spending_and_rmd(
     aca_ptc_pre_conversion = aca_premium_tax_credit(c, year=year, magi=_aca_pre_magi, bridge_people=bridge_people)
     aca_ptc_yr = aca_ptc_pre_conversion
     bridge_premium_yr = max(0.0, bridge_premium_gross - aca_ptc_yr)
-    partb_yr = medicare_fraction_people * float(c.get('partb', 0.0) or 0.0) * 12 * path_factor('medical_index_by_year', c.get('med_inf', c['inf']), year)
+    partb_yr = medicare_fraction_people * part_b_monthly_for_year(c, year, path_factor('medical_index_by_year', c.get('med_inf', c['inf']), year)) * 12
     partd_yr = medicare_fraction_people * float(c.get('partd', 0.0) or 0.0) * 12 * path_factor('partd_index_by_year', c.get('partd_inf', c.get('med_inf', c['inf'])), year)
     partg_yr = medicare_fraction_people * float(c.get('partg', 0.0) or 0.0) * 12 * path_factor('medical_index_by_year', c.get('med_inf', c['inf']), year)
     alive_count = (1 if h_alive else 0) + (1 if w_alive else 0)

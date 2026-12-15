@@ -32,6 +32,41 @@ def medicare_month_fraction(dob_yr, dob_month, year):
     m = min(max(m, 1), 12)
     return (12 - (m - 1)) / 12.0
 
+def part_b_monthly_for_year(c, year, index_factor):
+    """Standard Part B premium per enrollee per month for ``year``.
+
+    A plan with an entered Part B premium keeps the entered amount indexed by
+    ``index_factor`` (the medical index since plan start). A blank row
+    (``c['partb_reference_dated']``) uses the dated CMS reference row: the
+    published amount for each year that has a row, and the latest row indexed
+    by the medical index after it (W1-06, R1214-FIN-04).
+    """
+    base = float(c.get('partb', 0.0) or 0.0)
+    if not c.get('partb_reference_dated'):
+        return base * index_factor
+    from ..tax_law import default_tax_law_dataset
+    ds = default_tax_law_dataset()
+    name = 'part_b_base_premium_monthly'
+    latest = ds.latest_value(name)
+    last_year = int(latest.effective_year)
+    if int(year) <= last_year:
+        return float(ds.indexed_value(name, int(year), 0.0))
+    # Beyond the last published row: grow the latest row by the same medical index the plan uses.
+    return float(latest.value) * index_factor / max(1e-9, _index_at(c, last_year, index_factor, year))
+
+
+def _index_at(c, row_year, index_factor_at_year, year):
+    """Medical index at ``row_year`` implied by the factor at ``year`` (geometric path)."""
+    rate = float(c.get('med_inf', c.get('inf', 0.0)) or 0.0)
+    path = c.get('medical_index_by_year')
+    if isinstance(path, dict) and row_year in path:
+        try:
+            return float(path[row_year])
+        except (TypeError, ValueError):
+            pass
+    return (1 + rate) ** (row_year - c['plan_start'])
+
+
 def wellness_premium_for_age(c, age, year, dob_month=1):
     """Return the annual per-person premium used for SEHI in this year.
 
@@ -50,7 +85,7 @@ def wellness_premium_for_age(c, age, year, dob_month=1):
     medicare_frac = medicare_month_fraction(dob_yr, dob_month, year)
     pre65_frac = 1.0 - medicare_frac
     bridge = float(c.get('bridge_premium', 0.0) or 0.0) * path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year) * pre65_frac
-    part_b = float(c.get('partb', 0.0) or 0.0) * 12 * path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year) * medicare_frac
+    part_b = part_b_monthly_for_year(c, year, path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year)) * 12 * medicare_frac
     part_d = float(c.get('partd', 0.0) or 0.0) * 12 * path_factor(c, 'partd_index_by_year', c.get('partd_inf', c.get('med_inf', c['inf'])), year) * medicare_frac
     part_g = float(c.get('partg', 0.0) or 0.0) * 12 * path_factor(c, 'medical_index_by_year', c.get('med_inf', c['inf']), year) * medicare_frac
     return bridge + part_b + part_d + part_g
