@@ -214,6 +214,7 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/reconcile/map` | plan_write | POST: allowed |
 | `/api/reconcile/policy` | plan_write | POST: allowed |
 | `/api/reconcile/undo-auto` | plan_write | POST: allowed |
+| `/api/reconcile/purge-future` | plan_write | POST: allowed |
 | `/api/reconcile/seed` | plan_write | POST: allowed |
 | `/api/reconcile/preview` | read | POST: allowed |
 | `/api/reconcile/apply` | plan_write | POST: allowed |
@@ -362,4 +363,4 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/ytd/account-setup/roll-forward` | plan_write | POST: allowed |
 | `/api/ytd/transactions/bulk` | plan_write | PUT: allowed |
 
-247 routes in 21 modules.
+248 routes in 21 modules.

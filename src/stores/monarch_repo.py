@@ -16,6 +16,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Iterable
 
+from .. import balance_guard as guard
 from .errors import NotFoundError, ValidationError
 
 SCHEMA_V13_DDL = """
@@ -95,12 +96,13 @@ class MonarchRepo:
             )
         return len(data)
 
-    def migrate_renames(self, rows: Iterable[tuple[str, str, str, float]]) -> list[tuple[str, str]]:
-        """Carry a renamed Monarch account's saved match over to its new name. The export has no account id,
-        so a rename arrives as a new key whose history repeats a stored key's (same dates, same balances)
-        while the old key is gone from the file. The old key's match moves to the new key (unless the new key
-        already has one) and its balance rows are dropped, since the new key now holds that history; left in
-        place they would double count. Returns ``[(old_key, new_key), ...]``."""
+    def migrate_renames(self, rows: Iterable[tuple[str, str, str, float]]) -> tuple[list[tuple[str, str]], list[tuple[str, str, int, int]]]:
+        """Carry a renamed Monarch account's saved match over to its new name. The export has no account id, so
+        a rename arrives as a new key whose history repeats a stored key's (``balance_guard.detect_renames``).
+        When the new key repeats every old row the old key's match moves to it (unless the new key already has
+        one) and the old rows are dropped, since the new key now holds that history; left in place they would
+        double count. A partial match is held: nothing moves and nothing is deleted. Returns
+        ``([(old_key, new_key), ...] applied, [(old, new, matched, total), ...] held)``."""
         incoming: dict[str, dict[str, float]] = {}
         for d, key, _name, bal in rows:
             incoming.setdefault(str(key), {})[str(d)] = float(bal)
@@ -110,22 +112,12 @@ class MonarchRepo:
                 if key not in incoming:
                     stored.setdefault(key, {})[d] = bal
             mapped = {r[0] for r in con.execute("SELECT account_key FROM monarch_account_map")}
-            candidates = {k: v for k, v in incoming.items() if k not in mapped}
-            moves: list[tuple[str, str]] = []
-            for old, old_hist in stored.items():
-                best, best_hits = None, 0
-                for new, new_hist in candidates.items():
-                    hits = [d for d, b in old_hist.items() if d in new_hist and abs(new_hist[d] - b) < 0.005]
-                    if any(abs(old_hist[d]) >= 0.005 for d in hits) and len(hits) > best_hits:
-                        best, best_hits = new, len(hits)
-                if best is None or best_hits < min(3, len(old_hist)) or best_hits < 0.8 * len(old_hist):
-                    continue
+            applied, held = guard.split_renames(guard.detect_renames(incoming, stored, mapped))
+            for old, best in applied:
                 if old in mapped:
                     con.execute("UPDATE monarch_account_map SET account_key = ? WHERE account_key = ?", (best, old))
                 con.execute("DELETE FROM monarch_balances WHERE account_key = ?", (old,))
-                candidates.pop(best)
-                moves.append((old, best))
-        return moves
+        return applied, held
 
     def count(self) -> int:
         with self._store._read() as con:
@@ -140,6 +132,20 @@ class MonarchRepo:
     def latest_date(self) -> str | None:
         with self._store._read() as con:
             return con.execute("SELECT MAX(date) FROM monarch_balances").fetchone()[0]
+
+    def future_rows(self, ceiling: str) -> list[tuple[str, str]]:
+        """``(date, account_key)`` of every stored row dated after ``ceiling`` (an ISO date)."""
+        with self._store._read() as con:
+            return [(r[0], r[1]) for r in con.execute(
+                "SELECT date, account_key FROM monarch_balances WHERE date > ? ORDER BY date, account_key", (ceiling,))]
+
+    def delete_future_rows(self, ceiling: str) -> int:
+        with self._store._write() as con:
+            return con.execute("DELETE FROM monarch_balances WHERE date > ?", (ceiling,)).rowcount
+
+    def account_count(self) -> int:
+        with self._store._read() as con:
+            return int(con.execute("SELECT COUNT(DISTINCT account_key) FROM monarch_balances").fetchone()[0])
 
     def dates(self, limit: int = 4000) -> list[str]:
         """Distinct stored dates, newest first (for the as-of picker)."""

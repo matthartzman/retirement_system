@@ -92,7 +92,7 @@ def test_routes_are_in_the_manifest():
     from src.server.route_manifest import ROUTE_MODULES
     assert set(ROUTE_MODULES["reconcile"]) == {"/api/reconcile", "/api/reconcile/map", "/api/reconcile/preview",
                                               "/api/reconcile/apply", "/api/reconcile/undo", "/api/reconcile/log",
-                                              "/api/reconcile/policy", "/api/reconcile/undo-auto", "/api/reconcile/seed"}
+                                              "/api/reconcile/policy", "/api/reconcile/undo-auto", "/api/reconcile/seed", "/api/reconcile/purge-future"}
 
 
 def test_policy_undo_auto_and_seed_routes(client):

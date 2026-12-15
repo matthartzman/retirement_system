@@ -90,8 +90,8 @@ ROUTE_MODULES = {
     ],
     "reconcile": [
         "/api/reconcile", "/api/reconcile/map", "/api/reconcile/policy", "/api/reconcile/undo-auto",
-        "/api/reconcile/seed", "/api/reconcile/preview", "/api/reconcile/apply", "/api/reconcile/undo",
-        "/api/reconcile/log",
+        "/api/reconcile/purge-future", "/api/reconcile/seed", "/api/reconcile/preview", "/api/reconcile/apply",
+        "/api/reconcile/undo", "/api/reconcile/log",
     ],
     "attention": [
         "/api/attention", "/api/attention/dismiss",

@@ -21,9 +21,11 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from src import balance_guard as guard
+
 DB_FILENAME = "monarch_balances.sqlite3"
 EXPECTED_HEADER = ["date", "account_key", "account", "balance"]
-MAX_ACCOUNT_DROP = 0.20  # reject a file with >20% fewer accounts than the last good import
+MAX_ACCOUNT_DROP = guard.MAX_ACCOUNT_DROP  # reject a file with >20% fewer accounts than the last good import
 SNAPSHOT_DIR = "snapshots"  # beside the database; F-03: a copy is taken before any import that can delete history
 SNAPSHOTS_KEPT = 5
 
@@ -165,9 +167,8 @@ def _read_rows(csv_path: Path) -> list[tuple[str, str, str, float]]:
 
 
 def _detect_renames(conn: sqlite3.Connection, rows: list[tuple[str, str, str, float]]) -> list[tuple[str, str, int, int]]:
-    """Old key -> new key for a Monarch rename. The export has no account id, so a rename arrives as a new
-    key repeating a stored key's history (same dates and balances) while the old key is gone from the file.
-    Mirrors ``MonarchRepo.migrate_renames`` in the app's plan store. Each move is ``(old, new, matched, total)``."""
+    """Old key -> new key for a Monarch rename (the rule is ``balance_guard.detect_renames``, shared with the
+    plan's importer). Each move is ``(old, new, matched, total)``."""
     incoming: dict[str, dict[str, float]] = {}
     for d, key, _name, bal in rows:
         incoming.setdefault(key, {})[d] = bal
@@ -177,19 +178,7 @@ def _detect_renames(conn: sqlite3.Connection, rows: list[tuple[str, str, str, fl
             stored.setdefault(r["account_key"], {})[r["date"]] = r["balance"]
     # A key that is already confirmed or matched has been dealt with; only unreviewed ones can be a rename target.
     taken = {r["account_key"] for r in conn.execute("SELECT account_key FROM accounts WHERE confirmed=1 OR app_account IS NOT NULL")}
-    candidates = {k: v for k, v in incoming.items() if k not in taken}
-    moves: list[tuple[str, str, int, int]] = []
-    for old, old_hist in stored.items():
-        best, best_hits = None, 0
-        for new, new_hist in candidates.items():
-            hits = [d for d, b in old_hist.items() if d in new_hist and abs(new_hist[d] - b) < 0.005]
-            if any(abs(old_hist[d]) >= 0.005 for d in hits) and len(hits) > best_hits:
-                best, best_hits = new, len(hits)
-        if best is None or best_hits < min(3, len(old_hist)) or best_hits < 0.8 * len(old_hist):
-            continue
-        candidates.pop(best)
-        moves.append((old, best, best_hits, len(old_hist)))
-    return moves
+    return guard.detect_renames(incoming, stored, taken)
 
 
 def _move_account(conn: sqlite3.Connection, old: str, new: str) -> None:
@@ -251,15 +240,12 @@ def _import_rows(conn: sqlite3.Connection, rows: list[tuple[str, str, str, float
     latest = max(r[0] for r in rows)
     # F-02: a future-dated row would win MAX(date) and deactivate every other account. Rejected like a stale file,
     # for a fresh export and for a mirror alike (a mirror has no `today`, so the clock decides).
-    ceiling = (today or date.today()) + timedelta(days=1)
-    if date.fromisoformat(latest) > ceiling:
-        return _reject(conn, now, source, f"future-dated export: latest date {latest} is later than tomorrow ({ceiling})")
-    if today is not None:  # the guards of a fresh export; a mirror of rows the plan already accepted skips them
-        if date.fromisoformat(latest) < today - timedelta(days=1):
-            return _reject(conn, now, source, f"stale export: latest date {latest} is older than yesterday ({today - timedelta(days=1)})")
+    reason = guard.date_rejection(latest, today or date.today(), fresh=today is not None)
+    if reason is None and today is not None:  # the guards of a fresh export; a mirror of rows the plan already accepted skips them
         prev = conn.execute("SELECT accounts FROM import_runs WHERE status='ok' ORDER BY id DESC LIMIT 1").fetchone()
-        if prev and prev["accounts"] and len(keys) < prev["accounts"] * (1 - MAX_ACCOUNT_DROP):
-            return _reject(conn, now, source, f"account count fell from {prev['accounts']} to {len(keys)} (more than {int(MAX_ACCOUNT_DROP * 100)}% drop)")
+        reason = guard.account_drop_rejection(prev["accounts"] if prev else None, len(keys))
+    if reason:
+        return _reject(conn, now, source, reason)
 
     # Display name = the name on each key's latest row.
     names: dict[str, tuple[str, str]] = {}
@@ -269,8 +255,7 @@ def _import_rows(conn: sqlite3.Connection, rows: list[tuple[str, str, str, float
     detected = _detect_renames(conn, rows)
     # F-03: a rename merge deletes the old key's history. It is automatic only when the new key repeats EVERY one of the
     # old rows exactly (nothing is lost); a partial match waits for an explicit confirm_rename().
-    renames = [(o, n) for o, n, hit, total in detected if hit == total]
-    held = [(o, n, hit, total) for o, n, hit, total in detected if hit != total]
+    renames, held = guard.split_renames(detected)
     mirror_drops = [r[0] for r in conn.execute("SELECT account_key FROM accounts") if mirror and r[0] not in keys
                     and r[0] not in {o for o, _ in renames}]
     snapshot = snapshot_db(conn, now=now) if (renames or mirror_drops) else None

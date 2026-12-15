@@ -8,7 +8,9 @@ dates, full history every run), so an import is an idempotent upsert by (date, a
 
 A file that fails a guard is rejected, recorded in ``monarch_balance_imports`` and never written, so a
 partial or changed export cannot corrupt the history: wrong header, an unreadable value, a latest date
-older than yesterday, or an account count more than 20% below the last accepted import.
+older than yesterday, a latest date after tomorrow, or an account count more than 20% below the last accepted import.
+The guards are ``src.balance_guard``, shared with Financial Insight's store. A rename whose
+new key repeats only part of the old key's history is held (reported, nothing deleted), not merged.
 """
 
 import csv
@@ -17,10 +19,10 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from . import active_plan, platform_runtime
+from . import active_plan, balance_guard as guard, platform_runtime
 
 EXPECTED_HEADER = ["date", "account_key", "account", "balance"]
-MAX_ACCOUNT_DROP = 0.20
+MAX_ACCOUNT_DROP = guard.MAX_ACCOUNT_DROP
 
 
 def default_source_path(base_dir: str | Path) -> Path:
@@ -97,15 +99,60 @@ def import_balance_rows(base_dir: str | Path, rows: list[tuple[str, str, str, fl
             return reject("balances file contained no rows")
         keys = {r[1] for r in rows}
         latest = max(r[0] for r in rows)
-        if date.fromisoformat(latest) < today - timedelta(days=1):
-            return reject(f"stale export: latest date {latest} is older than yesterday ({today - timedelta(days=1)})")
+        if reason := guard.date_rejection(latest, today, fresh=True):
+            return reject(reason)
         prev = repo.last_import(ok_only=True, source=source if compare_same_source else None)
-        if prev and prev["accounts"] and len(keys) < prev["accounts"] * (1 - MAX_ACCOUNT_DROP):
-            return reject(f"account count fell from {prev['accounts']} to {len(keys)} (more than {int(MAX_ACCOUNT_DROP * 100)}% drop)")
+        if reason := guard.account_drop_rejection(prev["accounts"] if prev else None, len(keys)):
+            return reject(reason)
         with store.transaction():
-            renamed = repo.migrate_renames(rows)
+            renamed, held = repo.migrate_renames(rows)
             repo.upsert_balances(rows)
+            detail = [f"renamed {old!r} -> {new!r}" for old, new in renamed]
+            detail += [f"held rename {old!r} -> {new!r} ({hit} of {total} dates match)" for old, new, hit, total in held]
             repo.record_import(stamp, source, "ok", rows=len(rows), accounts=len(keys), latest_date=latest,
-                               detail="; ".join(f"renamed {old!r} -> {new!r}" for old, new in renamed))
-    return {"success": True, "status": "ok", "rows": len(rows), "accounts": len(keys), "latest_date": latest,
-            "renamed": renamed}
+                               detail="; ".join(detail))
+    out = {"success": True, "status": "ok", "rows": len(rows), "accounts": len(keys), "latest_date": latest,
+           "renamed": renamed}
+    if held:
+        out["held_renames"] = [{"old": o, "new": n, "matched": h, "of": t} for o, n, h, t in held]
+    return out
+
+
+def future_ceiling(today: date | None = None) -> str:
+    """The newest date a stored balance row may carry: tomorrow (the import guard's own ceiling)."""
+    return ((today or platform_runtime.today()) + timedelta(days=1)).isoformat()
+
+
+def future_dated_summary(repo: Any, today: date | None = None) -> dict[str, Any] | None:
+    """What a purge would remove, or None when no stored row is dated after tomorrow."""
+    ceiling = future_ceiling(today)
+    rows = repo.future_rows(ceiling)
+    if not rows:
+        return None
+    return {"rows": len(rows), "ceiling": ceiling, "dates": sorted({d for d, _ in rows}),
+            "accounts": len({k for _, k in rows})}
+
+
+def purge_future_rows(base_dir: str | Path, *, today: date | None = None, apply: bool = False,
+                      now: datetime | None = None) -> dict[str, Any]:
+    """Remove balance rows dated after tomorrow from the plan file (the counterpart of Financial Insight's
+    ``purge_future_rows``). Such rows predate the import guard or came from an edited file; one 2099 row becomes
+    MAX(date) and shows every other account as closed at 0, and it blocks Financial Insight's mirror of the plan.
+    A dry run unless ``apply``. An applied purge is recorded as an accepted import (so nothing reports a rejection)
+    naming the dates removed. Rows dated today or tomorrow are never touched."""
+    now = now or datetime.now(timezone.utc)
+    with active_plan.workspace_store(base_dir, write=apply) as store:
+        repo = store.monarch
+        found = future_dated_summary(repo, today)
+        out: dict[str, Any] = {"ceiling": future_ceiling(today), "rows": found["rows"] if found else 0,
+                               "dates": found["dates"] if found else [], "applied": False}
+        if not apply or not found:
+            return out
+        with store.transaction():
+            repo.delete_future_rows(found["ceiling"])
+            repo.record_import(now.isoformat(timespec="seconds"), "purge future-dated rows", "ok", rows=repo.count(),
+                               accounts=repo.account_count(), latest_date=repo.latest_date(),
+                               detail=f"removed {found['rows']} row(s) dated after {found['ceiling']}: "
+                                      + ", ".join(found["dates"][:5]))
+        out.update(applied=True, latest_date=repo.latest_date())
+        return out

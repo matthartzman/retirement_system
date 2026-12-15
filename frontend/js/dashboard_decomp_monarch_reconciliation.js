@@ -218,6 +218,14 @@ export function rcImportNote(data) {
   return "";
 }
 
+export function rcFutureNote(data) {
+  const f = data.future_dated;
+  if (!f) return "";
+  return `<div class="section-note rc-warn" role="alert">This plan holds ${f.rows} balance row(s) dated after tomorrow (${esc(f.dates.slice(0, 3).join(", "))}). ` +
+    `They make every other account look closed, and they stop Financial Insight from following this plan. ` +
+    `<button class="btn" type="button" data-on-click="rcPurgeFuture()">Remove them</button></div>`;
+}
+
 export function rcBodyHtml(state) {
   const { data, loading, error, message, selected, preview, showMatched, tolerance, log, tab } = state;
   if (error) return `<div class="section-note rc-warn">${esc(error)} <button class="btn" type="button" data-on-click="loadMonarchReconciliation()">Retry</button></div>`;
@@ -236,7 +244,7 @@ export function rcBodyHtml(state) {
   const rebuild = state.needsBuild ? `<div class="section-note rc-warn" data-kind="warn" role="status">The workbook needs to be rebuilt to include these changes. ` +
     `<button class="btn primary" type="button" data-requires-app="1" data-on-click="runBuild(false)">Build again</button></div>` : "";
   const head = rebuild + panelMsgHtml("rc", message, "section-note rc-warn", "section-note", "div") +
-    (note ? `<div class="section-note rc-warn" role="alert">${note}</div>` : "") + rcAutoBannerHtml(log) +
+    (note ? `<div class="section-note rc-warn" role="alert">${note}</div>` : "") + rcFutureNote(data) + rcAutoBannerHtml(log) +
     window.tabBarHtml("rc", [["inbox", `Needs a decision (${need})`], ["all", "All mappings"]], tab, "rcSetTab", "Reconciliation sections", "rc-tabs", "btn", "good");
   const panel = (html) => head + window.tabPanelHtml("rc", tab, controls + rcPreviewHtml(preview) + html);
   if (tab === "inbox") return panel(rcInboxHtml(data));
@@ -419,6 +427,17 @@ export async function rcUndoAuto() {
   await loadMonarchReconciliation();
 }
 
+export async function rcPurgeFuture() {
+  try {
+    const out = await api("/api/reconcile/purge-future", { method: "POST", body: JSON.stringify({ apply: true }) });
+    rcMessage = { text: `Removed ${out.rows} balance row(s) dated after ${out.ceiling}.`, error: false };
+    rcPlanChanged();
+  } catch (e) {
+    rcMessage = { text: e.message, error: true };
+  }
+  await loadMonarchReconciliation();
+}
+
 export async function rcImportCsv(file) {
   if (!file) return;
   try {
@@ -451,4 +470,4 @@ Object.assign(window, {
   rcPolicyHtml, rcParkedHtml, rcInboxItems, rcInboxHtml, rcClosedHtml, rcAutoBannerHtml,
   rcSetTab, rcDecide, rcUndoAuto, });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { loadMonarchReconciliation, rcApply, rcDecide, rcImportCsv, rcMap, rcPreview,
-  rcPreviewCancel, rcRestoreDismissed, rcSelectGroup, rcSetAsOf, rcSetPolicy, rcSetShowMatched, rcSetTolerance, rcToggle, rcUndo, rcUndoAuto, rcUnmatch });
+  rcPreviewCancel, rcRestoreDismissed, rcSelectGroup, rcSetAsOf, rcSetPolicy, rcSetShowMatched, rcSetTolerance, rcToggle, rcUndo, rcUndoAuto, rcUnmatch, rcPurgeFuture });

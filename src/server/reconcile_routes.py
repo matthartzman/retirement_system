@@ -72,6 +72,20 @@ def reconcile_undo_auto():
     return response
 
 
+@route("/api/reconcile/purge-future", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
+def reconcile_purge_future():
+    """Remove stored balance rows dated after tomorrow. ``{"apply": false}`` previews; ``true`` deletes."""
+    denied = _require("write_config")
+    if denied:
+        return denied
+    from .. import monarch_balances_import as _mbi
+    apply = bool(_json_obj().get("apply"))
+    result = _mbi.purge_future_rows(_ytd_input_root().parent, apply=apply)
+    if result["applied"]:
+        _audit("reconcile_purge_future", {"rows": result["rows"], "dates": result["dates"][:5]})
+    return jsonify({"success": True, **result}), 200
+
+
 @route("/api/reconcile/seed", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
 def reconcile_seed():
     denied = _require("write_config")
