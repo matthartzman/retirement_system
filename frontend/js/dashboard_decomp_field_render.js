@@ -297,7 +297,7 @@ export function fieldHtml(r, opts) {
     saveErr ? errId : "",
     missing ? reqId : "",
     units && !hideUnit ? unitId : "",
-    inactiveRevealed ? inactiveId : "",
+    inactiveRevealed ? inactiveId : "", lblNorm === "portability_enabled" ? "field-" + r.row_index + "-assumed" : "",
   ].filter(Boolean);
   const invalid = missing || saveValidationInvalidRows.has(r.row_index);
   // Shared by every control branch below. Checkboxes additionally get
@@ -348,7 +348,7 @@ export function fieldHtml(r, opts) {
     const inputValue = displayValueForInput(r, value);
     control = `<input type="${inputType}"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(inputValue)}" placeholder="${esc(r.schema?.default || "")}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
   }
-  const assumed = lblNorm === "portability_enabled" ? '<span class="field-label-note">Portability is always assumed: turning this off does not change the estate tax</span>' : ""; // FIN-02
+  const assumed = lblNorm === "portability_enabled" ? `<div class="unit" id="field-${r.row_index}-assumed">Portability is always assumed: turning this off does not change the estate tax</div>` : ""; // FIN-02
   const req = missing
     ? `<span class="badge req" id="${reqId}">Required</span>`
     : "";
@@ -375,7 +375,7 @@ export function fieldHtml(r, opts) {
   const sizeClass = fieldSizeClass(r);
   const flow = dependencyRank(r.label) > "01" && sizeClass !== "w-long";
   const saveErrHtml = saveErr ? saveFieldErrorHtml(r.row_index) : "";
-  return `<div class="field ${missing ? "missing" : ""} ${saveErr ? "invalid" : ""} ${dirtyHere ? "dirty" : ""} ${inactiveRevealed ? "inactive-edit" : ""}${paired ? " paired" : ""}${flow ? " flow" : ""}${sizeClass ? " " + sizeClass : ""}${negClass}" id="field-${r.row_index}" data-on-click="showFieldHelp(${r.row_index})"><div><div class="field-label"><label id="${lblId}"${boolish ? "" : ` for="${ctlId}"`}>${esc(opts && opts.dropRoth ? humanLabel(r.label, r).replace(/^Roth\s+/i, "") : humanLabel(r.label, r))}${fieldLabelNoteHtml(r)}${assumed}</label>${fieldTooltipHtml(lblNorm, r)}</div><div class="field-meta">${req}${dirtyHere ? '<span class="badge dirty">Edited</span>' : ""}${inactiveBadge}</div></div><div>${control}${saveErrHtml}${unit}${inactiveRevealed ? `<div class="unit" id="${inactiveId}">${esc(formatAcronyms(inactiveState.activation || "Change this value or its controlling setting to make it active in the build."))}</div>` : ""}</div></div>`;
+  return `<div class="field ${missing ? "missing" : ""} ${saveErr ? "invalid" : ""} ${dirtyHere ? "dirty" : ""} ${inactiveRevealed ? "inactive-edit" : ""}${paired ? " paired" : ""}${flow ? " flow" : ""}${sizeClass ? " " + sizeClass : ""}${negClass}" id="field-${r.row_index}" data-on-click="showFieldHelp(${r.row_index})"><div><div class="field-label"><label id="${lblId}"${boolish ? "" : ` for="${ctlId}"`}>${esc(opts && opts.dropRoth ? humanLabel(r.label, r).replace(/^Roth\s+/i, "") : humanLabel(r.label, r))}${fieldLabelNoteHtml(r)}</label>${fieldTooltipHtml(lblNorm, r)}</div><div class="field-meta">${req}${dirtyHere ? '<span class="badge dirty">Edited</span>' : ""}${inactiveBadge}</div></div><div>${control}${saveErrHtml}${unit}${assumed}${inactiveRevealed ? `<div class="unit" id="${inactiveId}">${esc(formatAcronyms(inactiveState.activation || "Change this value or its controlling setting to make it active in the build."))}</div>` : ""}</div></div>`;
 }
 
 export function sortRowsByDependency(rs) {
