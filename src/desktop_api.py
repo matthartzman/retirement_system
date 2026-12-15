@@ -22,6 +22,25 @@ from src.bootstrap import run_startup_bootstrap  # noqa: E402
 
 
 _SHUTDOWN_URLS = frozenset(["/api/shutdown", "/api/admin/server/shutdown"])
+ADMIN_NOT_RUNNING = ("The Admin app is not running. Start Retirement Planner Admin from its desktop shortcut "
+                     "(or launchers/START_ADMIN_APP.bat), then try again.")
+
+
+def open_admin_app(opener: Callable[[str], object] | None = None) -> dict:
+    """Open the Admin app in the system browser with its one-time handoff link.
+
+    ``{"success": False, "error": ...}`` when it is not answering, so the planner can say so in the app rather than
+    send the browser to a port with nothing listening (R1214-UX-01, W2-03)."""
+    import webbrowser  # noqa: PLC0415
+
+    from src.http_runtime.local_token_gate import request_open_url  # noqa: PLC0415
+    from src.platform_runtime import workspace_root  # noqa: PLC0415
+
+    handoff = request_open_url("http://127.0.0.1:5056/", workspace_root(), "admin")  # needs its per-boot token
+    if handoff is None:
+        return {"success": False, "error": ADMIN_NOT_RUNNING}
+    (opener or webbrowser.open)(handoff)
+    return {"success": True}
 
 
 def _safe_evaluate_js(window, js: str) -> None:
@@ -107,7 +126,7 @@ class DesktopApi:
 
             return self._convert(resp)
 
-    def navigate(self, url: str) -> None:
+    def navigate(self, url: str) -> dict | None:
         """Called by the JS bridge when the page performs an internal navigation."""
         import webview  # noqa: PLC0415
 
@@ -121,14 +140,7 @@ class DesktopApi:
             target = root / "frontend" / "plan_assumptions.html"
         elif "/admin" in url or "/system-configuration" in url:
             # System configuration lives in the Admin app: open it in the system browser, not this window.
-            import webbrowser  # noqa: PLC0415
-
-            from src.http_runtime.local_token_gate import request_open_url  # noqa: PLC0415
-            from src.platform_runtime import workspace_root  # noqa: PLC0415
-
-            admin_url = "http://127.0.0.1:5056/"  # the Admin app needs its per-boot token: use a one-time handoff URL
-            webbrowser.open(request_open_url(admin_url, workspace_root(), "admin") or admin_url)
-            return
+            return open_admin_app()
         else:
             return
         window.load_url(target.as_uri())

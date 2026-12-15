@@ -639,7 +639,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/allocation_policy.py` | — | — |
 | `src/api_contracts.py` | — | — |
 | `src/app_state.py` | `stores` | — |
-| `src/attention.py` | `fallback_log`, `governance` | — |
+| `src/attention.py` | `fallback_log`, `governance`, `tax_law` | — |
 | `src/balance_guard.py` | — | — |
 | `src/balance_sheet_liabilities.py` | — | — |
 | `src/blank_plan.py` | `csv_exchange` | — |

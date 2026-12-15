@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from src import active_plan, attention, monarch_autoupdate, reconcile
+from src import active_plan, attention, dismissals, monarch_autoupdate, platform_runtime, reconcile, remote_mode
 from src import monarch_balances_import as mbi
 from src import ytd_tracking as ytd
 from src.server import app
@@ -49,10 +49,17 @@ def _add_checking(client):
     assert r.status_code == 200  # this page adds accounts as "Always update"; ask, so the difference waits
 
 
-def _get(client):
-    r = client.get("/api/attention")
+def _get(client, **kwargs):
+    r = client.get("/api/attention", **kwargs)
     assert r.status_code == 200
     return r.get_json()
+
+
+def _remote(monkeypatch):
+    """The worker behind the gateway: remote mode on, every request carrying the worker token."""
+    monkeypatch.setenv(remote_mode.REMOTE_MODE_ENV, "1")
+    monkeypatch.setenv(remote_mode.TOKEN_ENV, "worker-token")
+    return {"headers": {remote_mode.TOKEN_HEADER: "worker-token"}}
 
 
 def _item(out, kind):
@@ -107,7 +114,19 @@ def test_waiting_sales_flag_the_sales_ledger(client):
     assert _item(out, "sales")["go"] == {"step": "sales_ledger", "tab": "fix", "sec": "queue"}
 
 
-def test_tax_values_due_can_be_marked_as_checked(client):
+TAX_ROWS = [{"constant": "state_standard_deduction", "year": 2026, "category": "State", "status": "STALE",
+             "last_reviewed": "2025-01-01", "blocking": False}]
+
+
+@pytest.fixture()
+def pinned(monkeypatch):
+    """Today and the tax dashboard fixed, so no test here depends on the clock or on the reference data."""
+    from src import governance
+    monkeypatch.setattr(platform_runtime, "today", lambda: TODAY)
+    monkeypatch.setattr(governance, "tax_law_dashboard", lambda: [dict(r) for r in TAX_ROWS])
+
+
+def test_tax_values_due_can_be_marked_as_checked(client, pinned):
     out = _get(client)
     item = _item(out, "tax")
     assert item and item["step"] == "start" and item["count"] == len(item["keys"]) == len(item["details"]) > 0
@@ -156,3 +175,91 @@ def test_one_failing_check_does_not_hide_the_others(client, monkeypatch):
 def test_check_skips_named_providers(client):
     out = attention.check(client.base / "input", skip=("tax",))
     assert _item(out, "tax") is None
+
+
+def test_a_remote_session_gets_no_tax_item_and_cannot_dismiss_one(client, pinned, monkeypatch):
+    """W2-03: install-wide tax values are the operator's; the worker behind the gateway never offers them."""
+    assert _item(_get(client), "tax")  # the desktop still gets it
+    hdr = _remote(monkeypatch)
+    out = _get(client, **hdr)
+    assert _item(out, "tax") is None and "start" not in out["steps"]
+    refused = client.post("/api/attention/dismiss", json={"kind": "tax", "keys": ["x"]}, **hdr)
+    assert refused.status_code == 403 and refused.get_json()["error"] == remote_mode.DISABLED_FEATURE
+    assert client.post("/api/attention/dismiss", json={"kind": "reconcile", "restore": True}, **hdr).status_code == 200
+
+
+def test_a_view_only_session_cannot_dismiss(client, monkeypatch):
+    """W2-05: the dismiss route needs write_config; a session without it is refused and nothing is stored."""
+    from src.server import attention_routes
+    from src.server.app_core import jsonify
+
+    monkeypatch.setattr(attention_routes, "_require", lambda perm: (jsonify({"success": False}), 403) if perm == "write_config" else None)
+    assert client.post("/api/attention/dismiss", json={"kind": "import", "keys": ["k"]}).status_code == 403
+    with active_plan.workspace_store(client.base) as store:
+        assert dismissals.keys(store, "import") == set()
+
+
+def _job_failed(client, when):
+    monarch_autoupdate.write_balances_status(client.base, success=False, status="failed", detail="login expired", now=when)
+
+
+def test_a_failed_daily_balance_job_is_flagged_until_a_later_import(client):
+    """W2-05: the import below ran at 04:00 UTC (written with +00:00); the job stamp uses Z. Order decides."""
+    _job_failed(client, NOW.replace(hour=5))
+    item = _item(_get(client), "import")
+    assert item and "daily account balance import failed: login expired" in item["reason"]
+    _job_failed(client, NOW.replace(hour=3))  # the accepted import is newer than the failed run
+    assert _item(_get(client), "import") is None
+
+
+def test_the_job_comparison_does_not_depend_on_the_timestamp_spelling(client):
+    assert attention._stamp("2026-10-14T05:00:00Z") == attention._stamp("2026-10-14T05:00:00+00:00")
+    assert attention._stamp("2026-10-14T05:00:00") == attention._stamp("2026-10-14T05:00:00Z")  # no zone means UTC
+    assert attention._stamp("2026-10-14 05:00:00+00:00") > attention._stamp("2026-10-14T04:59:59Z")
+    assert attention._stamp("not a time") is None and attention._stamp(None) is None
+    assert attention._stamp("2026-10-14T05:30:00+02:00") < attention._stamp("2026-10-14T04:00:00Z")  # an instant, not text
+
+
+def test_an_unreadable_job_stamp_still_shows_the_failure(client, monkeypatch):
+    monkeypatch.setattr(monarch_autoupdate, "load_balances_status",
+                        lambda base: {"success": False, "status": "failed", "detail": "x", "last_run_at": "garbled"})
+    assert _item(_get(client), "import")
+
+
+def _part_b(client, value):
+    with active_plan.workspace_store(client.base, write=True) as store:
+        store.set_value("Wellness", "Medicare", "part_b_base_premium_monthly", value)
+
+
+def test_a_part_b_premium_below_the_current_row_is_flagged_as_a_plan_assumption(client, pinned):
+    assert _item(_get(client), "assumption") is None  # blank: the dated rows apply
+    _part_b(client, "$185")
+    item = _item(_get(client), "assumption")
+    assert item["step"] == "retirement_wellness" and item["kind"] != "tax" and item["count"] == 1
+    assert "$185.00" in item["reason"] and "$202.90" in item["reason"] and "2026" in item["reason"]
+    assert _get(client)["steps"]["retirement_wellness"]["count"] == 1
+
+
+def test_part_b_at_or_above_the_current_row_is_not_flagged(client, pinned):
+    for value in ("202.90", "$210", "not a number"):
+        _part_b(client, value)
+        assert _item(_get(client), "assumption") is None
+
+
+def test_the_part_b_flag_can_be_dismissed_and_returns_when_the_value_or_year_changes(client, pinned, monkeypatch):
+    _part_b(client, "185")
+    item = _item(_get(client), "assumption")
+    assert client.post("/api/attention/dismiss", json={"kind": "assumption", "keys": item["keys"]}).status_code == 200
+    assert _item(_get(client), "assumption") is None
+    _part_b(client, "190")
+    assert _item(_get(client), "assumption")
+    _part_b(client, "185")
+    monkeypatch.setattr(platform_runtime, "today", lambda: date(2027, 1, 5))  # the 2027 row is $209.40
+    assert "$209.40" in _item(_get(client), "assumption")["reason"]
+
+
+def test_a_remote_member_sees_the_part_b_flag_for_their_own_plan(client, pinned, monkeypatch):
+    hdr = _remote(monkeypatch)
+    _part_b(client, "185")
+    out = _get(client, **hdr)
+    assert _item(out, "assumption") and _item(out, "tax") is None

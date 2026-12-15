@@ -8,6 +8,7 @@ be dismissed from the list (``POST /api/attention/dismiss``).
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -84,6 +85,38 @@ def _tax_items(input_dir: Path) -> list[Item]:
                   keys=list(due), details=list(due.values()))]
 
 
+def _stamp(value: Any) -> datetime | None:
+    """An ISO timestamp as an aware datetime (no zone means UTC, which both writers use); None when unreadable."""
+    try:
+        when = datetime.fromisoformat(str(value or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def _part_b_items(input_dir: Path) -> list[Item]:
+    """An entered Part B premium below this year's standard amount (W2-06, FIN-04). A blank row already follows the
+    dated CMS rows, so only a typed-in value can be stale. It is the plan's own assumption, not an install-wide tax value."""
+    from .tax_law import default_tax_law_dataset  # noqa: PLC0415 - loads the tax tables
+    name, year = "part_b_base_premium_monthly", platform_runtime.today().year
+    with active_plan.workspace_store(input_dir.parent) as store:
+        typed = str(store.sectioned_data().get("Wellness", {}).get("Medicare", {}).get(name, "")).strip()
+        dismissed = dismissals.keys(store, "assumption")
+    if not typed:
+        return []
+    try:
+        entered = float(typed.replace("$", "").replace(",", ""))
+    except ValueError:
+        return []
+    current = float(default_tax_law_dataset().indexed_value(name, year, 0.0))
+    key = f"{name}@{entered:.2f}|{year}"
+    if entered >= current - 0.005 or key in dismissed:
+        return []
+    return [_item("assumption", "retirement_wellness", 1,
+                  f"The Medicare Part B premium in your plan (${entered:,.2f} a month) is below the {year} standard amount "
+                  f"(${current:,.2f}). Update it, or clear the row to use the published amount.", keys=[key])]
+
+
 def _import_items(input_dir: Path) -> list[Item]:
     base = input_dir.parent
     with active_plan.workspace_store(base) as store:
@@ -103,7 +136,9 @@ def _import_items(input_dir: Path) -> list[Item]:
     status = monarch_autoupdate.load_balances_status(base)
     if not rejected and policy["balances"] and status and not status.get("success"):
         # A later accepted import (an upload, the connector) also clears a failed daily run.
-        if not last or str(last["run_at"])[:19] < str(status.get("last_run_at"))[:19]:
+        # The two writers use different spellings ("+00:00" and "Z"), so compare instants, not text (W2-05).
+        imported, ran = _stamp(last["run_at"]) if last else None, _stamp(status.get("last_run_at"))
+        if imported is None or ran is None or imported < ran:  # a stamp that cannot be read never hides the failure
             add(f"balances-job@{status.get('last_run_at')}", "system_configuration",
                 f"The daily account balance import failed: {status.get('detail') or status.get('status')}.")
     status = monarch_autoupdate.load_status(base)
@@ -127,6 +162,7 @@ PROVIDERS: tuple[tuple[str, str, Callable[[Path], list[Item]]], ...] = (
     ("sales", "sales waiting for lots", _sales_items),
     ("import", "imports", _import_items),
     ("tax", "tax and benefit values", _tax_items),
+    ("assumption", "plan assumptions", _part_b_items),
 )
 
 
