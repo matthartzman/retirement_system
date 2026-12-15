@@ -11,11 +11,13 @@ import io
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from .text_csv import _UnguardingDictReader, safe_row
+
 
 def parse_csv_dicts(text: str) -> list[dict[str, str]]:
     """The data rows of a headed CSV text as ``{column: stripped text}`` dicts, in order."""
     out: list[dict[str, str]] = []
-    for row in csv.DictReader(io.StringIO((text or "").lstrip("﻿"))):
+    for row in _UnguardingDictReader(io.StringIO((text or "").lstrip("﻿"))):
         clean = {str(k or "").strip(): str(v or "").strip() for k, v in row.items() if k is not None}
         if any(clean.values()):
             out.append(clean)
@@ -28,16 +30,16 @@ def dataset_csv_text(repo) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     header = [*repo.columns, *repo.extra_columns()]
-    w.writerow(header)
+    w.writerow(safe_row(header))
     for r in repo.rows():
-        w.writerow([r.get(c, "") for c in header])
+        w.writerow(safe_row([r.get(c, "") for c in header]))
     return buf.getvalue()
 
 
 def dataset_rows_from_csv_text(text: str) -> tuple[list[str], list[dict[str, str]]]:
     """``(header, rows)`` of a flat dataset CSV text as the dataset tables take it: UTF-8 BOM
     ignored, cells kept unstripped, fully blank lines skipped."""
-    reader = csv.DictReader(io.StringIO((text or "").lstrip("\ufeff")))
+    reader = _UnguardingDictReader(io.StringIO((text or "").lstrip("\ufeff")))
     header = [str(c) for c in (reader.fieldnames or []) if c is not None and str(c)]
     rows = []
     for raw in reader:

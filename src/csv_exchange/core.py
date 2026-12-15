@@ -29,7 +29,7 @@ import io
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from . import rental_csv
+from . import rental_csv, text_csv
 from .flat_csv import FLAT_DATASET_FILES, dataset_csv_text, dataset_rows_from_csv_text
 from .plan_csv import PLAN_CSV_FILES, collapse_duplicate_keys, parse_plan_csv
 
@@ -501,7 +501,7 @@ def export_dataset(store: Any, name: str) -> str:
         raise KeyError(f"{name} is an import-only shape; export {spec.table!r} instead")
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow(spec.columns)
+    w.writerow(text_csv.safe_row(spec.columns))
     for r in current_rows(store, name):
-        w.writerow([r.get(c, "") for c in spec.columns])
+        w.writerow(text_csv.safe_row([r.get(c, "") for c in spec.columns]))
     return buf.getvalue()

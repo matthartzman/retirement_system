@@ -177,7 +177,7 @@ def report_csv(report: Mapping[str, Any]) -> str:
                     f["basis"]["ledger"], _blank(f["basis"]["official"]), f["basis"]["delta"],
                     f["gain"]["ledger"], _blank(f["gain"]["official"]), f["gain"]["delta"],
                     _blank(f["holding_period"]["ledger"]), _blank(f["holding_period"]["official"]), r["wash_disallowed"], note])
-    return text_csv.rows_to_text(out)
+    return text_csv.rows_to_text(out, safe=True)
 
 
 def _blank(v: Any) -> Any:

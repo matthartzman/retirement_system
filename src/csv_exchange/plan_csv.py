@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from ..plan_label_rules import canonical_label, dropped_at_load
+from . import text_csv
 
 # The plan CSV set, in read order (anchor first). Equals
 # plan_data_registry.client_data_csv_files() (the layout ``data_io.load_csv`` still reads for
@@ -257,7 +258,7 @@ def parse_plan_csv(text: str, source_file: str) -> PlanCsvSet:
     writers collapse them."""
     report = ImportReport(files_read=[source_file])
     rows: list[PlanCsvRow] = []
-    reader = csv.reader(io.StringIO(text.removeprefix("\ufeff"), newline=""))
+    reader = text_csv._UnguardingReader(csv.reader(io.StringIO(text.removeprefix("\ufeff"), newline="")))
     columns: _Columns | None = None
     pending: list[str] = []
     seen_data = False
