@@ -11,6 +11,15 @@ is created.
 """
 from __future__ import annotations
 
+#: The tolerance label is granted only to a funded base plan whose headline is at least this (R1214 W1-08).
+MC_TOLERANCE_MIN_HEADLINE = 0.95
+
+
+def _mc_approximation_status(base_plan_shortfall: bool, success_rate: float) -> str:
+    if base_plan_shortfall:
+        return 'BASE_PLAN_SHORTFALL'
+    return 'TOLERANCE_BOUNDED' if success_rate >= MC_TOLERANCE_MIN_HEADLINE else 'AT_RISK_UNVERIFIED'
+
 
 def _scalar_mc_setup(st):
     """Configuration, success threshold and accumulator initialisation for the exact scalar Monte Carlo."""
@@ -934,7 +943,9 @@ def _mc_headline_result(st):
         # by 6 to 65pp (documentation/archive/reference/MC_PARITY_MEASUREMENT_WI036.md).
         # The +/-tolerance holds only when the base plan is fully funded.
         'mc_base_plan_shortfall': base_plan_shortfall,
-        'mc_approximation_status': 'BASE_PLAN_SHORTFALL' if base_plan_shortfall else 'TOLERANCE_BOUNDED',
+        # R1214 W1-08 (FIN-01): the tolerance was only demonstrated for households near 100% success. Below the
+        # floor a funded-but-at-risk plan is labelled for what it is: not yet measured, possibly optimistic.
+        'mc_approximation_status': _mc_approximation_status(base_plan_shortfall, success_rate),
         'mc_parity_tolerance_pp': MC_VECTORIZED_PARITY_TOLERANCE_PP,
         'mc_parity_policy_demonstrated': (
             str(c.get('roth_policy') or 'optimize_terminal_tax').lower() in MC_PARITY_DEMONSTRATED_POLICIES),
@@ -942,5 +953,7 @@ def _mc_headline_result(st):
             mc_scalar_spotcheck(c, n=int(c.get('mc_scalar_spotcheck_n') or 0), base_rows=base_rows)
             if int(c.get('mc_scalar_spotcheck_n') or 0) > 0
             else {'status': 'not_run', 'note': 'Set mc_scalar_spotcheck_n > 0 to run a small-N paired scalar spot-check.'}),
-        'model_risk_rating': 'APPROXIMATE_VECTORIZED_MC' if base_plan_shortfall else 'TOLERANCE_BOUNDED_VECTORIZED_MC',
+        'model_risk_rating': ('TOLERANCE_BOUNDED_VECTORIZED_MC'
+                              if _mc_approximation_status(base_plan_shortfall, success_rate) == 'TOLERANCE_BOUNDED'
+                              else 'APPROXIMATE_VECTORIZED_MC'),
     }

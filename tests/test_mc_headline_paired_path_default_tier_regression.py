@@ -58,3 +58,30 @@ def test_headline_status_reflects_whether_the_base_plan_is_funded():
         assert result["mc_approximation_status"] == expected, shape
         expected_rating = "APPROXIMATE_VECTORIZED_MC" if flagged else "TOLERANCE_BOUNDED_VECTORIZED_MC"
         assert result["model_risk_rating"] == expected_rating, shape
+
+
+@pytest.mark.parametrize("shape", ["pressure:1.5:225000", "pressure:1.3:200000"])
+def test_funded_but_at_risk_plan_is_not_labelled_tolerance_bounded(shape):
+    """R1214 W1-08 (FIN-01). These shapes have no deterministic shortfall (so they were once labelled
+    'within tolerance') yet succeed in only about 85 to 90% of scenarios, a range the 8pp tolerance was never
+    measured on. The label needs a headline of about 95% or better."""
+    from src import governance
+    from src import planning_engines as pe
+    from src.engine_sections.monte_carlo_headline import MC_TOLERANCE_MIN_HEADLINE
+
+    with frozen_holdings_prices():
+        result = pe.monte_carlo(build_config(shape, "fill_to_bracket", 40), n_sims=40, seed=SEED)
+    assert result["mc_base_plan_shortfall"] is False, f"{shape} no longer funded; pick another shape"
+    assert result["success_rate"] < MC_TOLERANCE_MIN_HEADLINE, f"{shape} is no longer at risk; pick another shape"
+    assert result["mc_approximation_status"] == "AT_RISK_UNVERIFIED"
+    assert result["model_risk_rating"] == "APPROXIMATE_VECTORIZED_MC"
+    text = governance.model_risk_rating(result)["description"]
+    assert "not been measured" in text and "within" not in text
+
+
+def test_a_nearly_certain_funded_plan_keeps_the_tolerance_label():
+    from src.engine_sections.monte_carlo_headline import _mc_approximation_status
+
+    assert _mc_approximation_status(False, 0.95) == "TOLERANCE_BOUNDED"
+    assert _mc_approximation_status(False, 0.949) == "AT_RISK_UNVERIFIED"
+    assert _mc_approximation_status(True, 1.0) == "BASE_PLAN_SHORTFALL"
