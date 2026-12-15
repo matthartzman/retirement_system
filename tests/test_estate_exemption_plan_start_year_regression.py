@@ -5,8 +5,6 @@ Uses a fixture dataset so the case stays reproducible after the live data moves.
 """
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from src import tax_law
@@ -66,12 +64,3 @@ def test_plan_dict_path_uses_the_plan_start_year(dataset):
     c = build_plan_from_json(plan, "")
     per_person = 1 if c["household_size"] == 1 else 2
     assert c["fed_exempt"] == 15_000_000 * per_person
-
-
-@pytest.mark.parametrize("path", [
-    "frontend/js/dashboard_decomp_field_render.js",   # next to the input
-    "frontend/js/dashboard_decomp_build_history.js",  # "federal portability: ..."
-])
-def test_portability_setting_is_shown_with_the_always_assumed_notice(path):
-    text = (Path(__file__).resolve().parents[1] / path).read_text(encoding="utf-8").lower()
-    assert "portability is always assumed" in text

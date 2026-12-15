@@ -899,7 +899,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/system_config.py` | `app_state` | — |
 | `src/tax_assumptions.py` | `tax_law` | — |
 | `src/tax_kernel.py` | `core` | — |
-| `src/tax_law.py` | `stores.ref_getters.tax_law` | — |
+| `src/tax_law.py` | `platform_runtime`, `stores.ref_getters.tax_law` | — |
 | `src/taxes.py` | `tax_law` | — |
 | `src/tlh.py` | `lot_growth`, `stores.ref_getters.security_master` | — |
 | `src/transactions.py` | `broker_import`, `sales_confirm`, `sales_ledger`, `wash_adjustments` | — |
@@ -978,7 +978,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/reporting/sheets_strategy.py` | `after_tax`, `core`, `housing_comparison`, `hsa_schedule`, `person_labels`, `planning_engines`, `projection_stages.income`, `reporting`, `reporting.sheets_strategy_pair_worker`, `reporting.workbook_common`, `withdrawal_strategy_comparison` | — |
 | `src/reporting/sheets_strategy_pair_worker.py` | `after_tax`, `planning_engines` | — |
 | `src/reporting/sheets_stress.py` | `after_tax`, `optimization`, `person_labels`, `planning_engines`, `reporting`, `reporting.workbook_common` | — |
-| `src/reporting/sheets_summary_builder.py` | `governance`, `planning_engines`, `reporting`, `reporting.sheets_allocation_helpers`, `reporting.workbook_common`, `result_contract` | — |
+| `src/reporting/sheets_summary_builder.py` | `core`, `governance`, `planning_engines`, `reporting`, `reporting.sheets_allocation_helpers`, `reporting.workbook_common`, `result_contract` | — |
 | `src/reporting/sheets_tax_capacity.py` | `reporting.workbook_common` | — |
 | `src/reporting/sheets_tax_reporter.py` | `balance_sheet_liabilities`, `reporting.workbook_common` | — |
 | `src/reporting/sheets_wealth.py` | `reporting.workbook_common` | — |
