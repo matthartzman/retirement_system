@@ -73,6 +73,7 @@ ACTIONS = {
     "/api/run-cancel": ("run cancelled", lambda b: ""),
 }
 COOKIE = "trends_session"
+MAX_REAUTH_FAILURES = 4  # wrong current-password or code checks one session may make before it is ended (W2-14)
 OWNER_NAME = "owner (PC)"
 CHANGE_PASSWORD_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "change_password.html"
 SIGNIN_HTML_PATH = Path(__file__).resolve().parent / "frontend" / "signin.html"
@@ -119,6 +120,37 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         env = request.environ
         source = forwarded_client_ip(request.headers) if current_listener() == "remote" else ""
         store.log_event(person or env.get("person") or "(not signed in)", current_listener(), event, details, source, now=clock())
+
+    def _source() -> str:
+        """The client address failures are counted against: the Funnel-supplied one on the remote listener (W2-12 vouches for it)."""
+        return forwarded_client_ip(request.headers) if current_listener() == "remote" else ""
+
+    def _end_session(message: str) -> Response:
+        token = request.environ.get("token")
+        _log("session ended", "too many wrong checks")
+        sessions.end(token)
+        store.drop_session(token)
+        resp = _json({"success": False, "error": message, "signed_out": True}, 401)
+        resp.delete_cookie(COOKIE)
+        return resp
+
+    def _wrong_check(user, event: str, details: str, error: str) -> Response:
+        """A wrong current password or code from inside a session (W2-14): it counts toward the account's lock for this
+        source and the sign-in delay, and a few of them end the session, so a stolen session cannot guess without limit."""
+        locked = store.note_reauth_failure(user["id"], clock(), _source())
+        count = sessions.note_reauth_failure(request.environ.get("token"))
+        _log(event, details)
+        if locked or count >= MAX_REAUTH_FAILURES:
+            return _end_session("Too many wrong tries. Sign in again.")
+        return _json({"success": False, "error": error}, 400)
+
+    def _password_recheck(user, body: dict, what: str) -> Response | None:
+        """None when the current password is right; else the refusal to return."""
+        if store.is_locked(user["id"], clock(), _source()):
+            return _end_session("Too many wrong tries. Sign in again.")
+        if store.check_current_password(user["id"], str(body.get("current") or "")):
+            return None
+        return _wrong_check(user, "current password wrong", what, "Your current password is not right.")
 
     store.clear_app_sessions("insights")  # a restarted app holds no sessions; mirror rows from before are stale
 
@@ -272,15 +304,19 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
     def signin():
         body = request.get_json(silent=True) or {}
         now = clock()
-        delay = store.global_delay(now)
-        if delay and now - store.last_failure_at() < delay:
+        source = _source()
+        delay = store.global_delay(now, source)  # per source: one address's failures never slow another's sign-in (W2-13)
+        if delay and now - store.last_failure_at(source) < delay:
             _log("sign-in throttled", person="(not signed in)")
             return _json({"success": False, "error": "Too many attempts. Try again shortly."}, 429, {"Retry-After": str(int(delay) + 1)})
         code = str(body.get("code") or "")[:32]
         try:
-            result = store.verify_login(str(body.get("username") or ""), str(body.get("password") or ""), now, code=code)
+            result = store.verify_login(str(body.get("username") or ""), str(body.get("password") or ""), now, code=code,
+                                        source=source)
         except SecretStoreUnavailable:  # fail closed: a second factor that cannot be checked never lets anyone in
             return _json({"success": False, "error": "Two-factor sign-in is unavailable right now."}, 503)
+        if store.surge_started(now):  # detection only: failures from many sources at once are worth the owner's eye
+            _log("sign-in surge", "many failed sign-ins from many sources", person="(not signed in)")
         attempted = str(body.get("username") or "")[:64]
         if result.reason == "locked":
             _log("locked out", attempted, person="(not signed in)")
@@ -350,12 +386,15 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if user is None:
             return _json({"success": False, "error": "Only signed-in guests have a password."}, 400)
         body = request.get_json(silent=True) or {}
-        if not store.check_current_password(user["id"], str(body.get("current") or "")):
-            return _json({"success": False, "error": "Your current password is not right."}, 400)
+        if (refused := _password_recheck(user, body, "change password")) is not None:
+            return refused
         try:
             store.set_password(user["id"], str(body.get("new") or ""), must_change=False, now=clock())
         except ValueError as exc:
             return _json({"success": False, "error": str(exc)}, 400)
+        # W2-14: a passkey added from a stolen session would outlive the password change, so passkeys go with the old password.
+        if store.remove_passkeys(user["id"]):
+            _log("passkeys removed", "password changed")
         # The new password ends this person's other sessions (epoch bump); this one carries on.
         sessions.set_epoch(request.environ.get("token"), store.session_epoch(user["id"]) or 0)
         _log("password changed")
@@ -409,15 +448,14 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if err:
             return err
         body = request.get_json(silent=True) or {}
-        if not store.check_current_password(user["id"], str(body.get("current") or "")):
-            return _json({"success": False, "error": "Your current password is not right."}, 400)
+        if (refused := _password_recheck(user, body, "recovery codes")) is not None:
+            return refused
         try:
             codes = store.regenerate_recovery_codes(user["id"], str(body.get("code") or "")[:32], now=clock())
         except SecretStoreUnavailable:
             return _json({"success": False, "error": "Two-factor sign-in is unavailable right now."}, 503)
         if codes is None:
-            _log("two-factor code failed", "recovery codes")
-            return _json({"success": False, "error": "That code is not right."}, 400)
+            return _wrong_check(user, "two-factor code failed", "recovery codes", "That code is not right.")
         _log("recovery codes replaced")
         return _json({"success": True, "recovery_codes": codes}, headers={"Cache-Control": "no-store"})
 
@@ -518,8 +556,18 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
         if not passkeys.available():
             return _unavailable()
         body = request.get_json(silent=True) or {}
-        if not store.check_current_password(user["id"], str(body.get("current") or "")):
-            return _json({"success": False, "error": "Your current password is not right."}, 400)
+        if (refused := _password_recheck(user, body, "passkey set-up")) is not None:
+            return refused
+        if store.totp_enrolled(user["id"]):  # W2-14: a stolen session and its password are not enough to add a passkey
+            try:
+                code_ok = store.verify_second_factor(user["id"], str(body.get("code") or "")[:32], now=clock())
+            except SecretStoreUnavailable:
+                return _json({"success": False, "error": "Two-factor sign-in is unavailable right now."}, 503)
+            if not code_ok:
+                resp = _wrong_check(user, "two-factor code failed", "passkey set-up", "Enter a fresh authenticator code.")
+                if resp.status_code == 400:
+                    resp = _json({"success": False, "needs_code": True, "error": "Enter a fresh authenticator code."}, 400)
+                return resp
         challenge = _challenge("register", user["id"], f"user:{user['id']}")
         if challenge is None:
             return _too_many()
@@ -548,7 +596,7 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
                               now=clock())
         except ValueError as exc:
             return _json({"success": False, "error": str(exc)}, 409)
-        _log("passkey added")
+        _log("passkey added", f"{str(body.get('name') or 'Phone')[:40]} from {_source() or 'this device'}")
         return _json({"success": True})
 
     @app.route("/api/passkey/remove", methods=["POST"])

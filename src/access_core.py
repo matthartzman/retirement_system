@@ -121,6 +121,14 @@ class KeyedThrottle:
     def record(self, key: str, now: float) -> None:
         self._get(key, create=True).record(now)  # type: ignore[union-attr]
 
+    def delay(self, key: str, now: float) -> float:
+        item = self._get(key, create=False)
+        return item.delay(now) if item else 0.0
+
+    def last_failure_at(self, key: str) -> float:
+        item = self._get(key, create=False)
+        return item.last_failure_at() if item else 0.0
+
     def retry_after(self, key: str, now: float) -> float:
         item = self._get(key, create=False)
         return item.retry_after(now) if item else 0.0

@@ -28,6 +28,7 @@
   <p>Your phone keeps your fingerprint. This server only gets a signature from the phone. Your screen lock PIN also works.</p>
   <form id="f">
     <label>Current password <input id="pw" type="password" autocomplete="current-password" required></label>
+    <label>Authenticator code (if you use one) <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
     <label>Name for this phone <input id="name" maxlength="40" value="Phone"></label>
     <button type="submit">Set up fingerprint sign-in</button>
   </form>
@@ -73,13 +74,14 @@ $("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("msg").textContent = "";
   try {
-    const start = await api("/api/passkey/register/options", { current: $("pw").value });
+    const start = await api("/api/passkey/register/options", { current: $("pw").value, code: $("code").value });
     if (!start.success) { $("msg").textContent = start.error || "Could not start."; return; }
     const credential = await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(start.options) });
     const out = await api("/api/passkey/register", { name: $("name").value, credential: credential.toJSON() });
     if (!out.success) { $("msg").textContent = out.error || "Set-up did not work."; return; }
     localStorage.setItem(FLAG, credential.id); // the sign-in page uses it to skip the chooser
     $("pw").value = "";
+    $("code").value = "";
     $("msg").textContent = "Done. Next time, sign in with your fingerprint.";
     show();
   } catch (x) {
