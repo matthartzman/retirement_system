@@ -9,13 +9,6 @@ const DF_FIX = {
   targets: ["strategy_optimize", "Open Optimize"], cash: ["cash_accounts", "Open Cash Accounts"],
   account_import: ["optional_functions", "Open Plan Features"], qcd_giving: ["optional_functions", "Open Plan Features"],
 };
-const DF_LIMITS = {
-  L1: "One price path per account: all holdings of an account are assumed to appreciate alike, so later-year lot fractions and gains are estimates.",
-  L2: "No drift in later years: asset classes are assumed to grow together after the first year.",
-  L3: "Annual engine: months are a schedule laid over annual results. Monthly returns, sequence risk inside a year and tax timing within a year are not modeled.",
-  L4: "Baseline only: this is not a Monte Carlo band. A bad market year changes the right draws.",
-  L5: "Not advice: it shows what the plan's own rules imply. Trades are your decision, and wash-sale and tax questions belong with a tax advisor.",
-};
 const DF_SETTINGS = { window: ["draw_forecast_window_months", "window_months", "Months to schedule", 6, 36], cover: ["draw_forecast_cover_months", "cover_months", "Months of cash each draw covers", 1, 12] };
 let dfData = null, dfError = "", dfLoading = false, dfAt = 0, dfQuery = {};
 const dfMoney = (v) => (v === null || v === undefined ? "Not available" : fmtMoney(v));
@@ -73,7 +66,7 @@ export function dfHtml(d) {
   const ready = d.readiness && d.readiness.ready;
   const controls = Object.entries(DF_SETTINGS).map(([k, s]) => `<label>${s[2]} <input type="number" min="${s[3]}" max="${s[4]}" value="${esc(String((d.settings || {})[s[1]] ?? ""))}" data-on-change="dfSet('${k}', this.value)"></label>`).join(" ");
   const sections = ready ? `<h3>Next ${esc(String(d.settings.window_months))} months</h3>${dfMonthsHtml(d.months)}<h3>By year</h3><p class="muted">Years past the monthly window are estimates.</p>${dfYearsHtml(d.years)}<h3>This year so far</h3>${dfThisYearHtml(d.current_year)}` : "";
-  const limits = (d.limitations || []).map((k) => `<li>${esc(DF_LIMITS[k] || k)}</li>`).join("");
+  const limits = (d.limitations || []).map((k) => `<li>${esc((d.limitation_text || {})[k] || k)}</li>`).join("");
   return `<p>When to draw, from which account and what to sell, laid over the engine's annual plan.</p>${dfReadinessHtml(d.readiness || {})}` +
     `<div class="table-actions">${controls} <button class="btn" type="button" data-on-click="dfCsv()" ${ready ? "" : "disabled"}>Export CSV</button></div>` +
     `${Object.keys(dfQuery).length ? '<p class="small" data-kind="state">This plan has no saved Draw Forecast settings yet, so your choice applies for this session only.</p>' : ""}${(d.notices || []).length ? `<ul class="small">${d.notices.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}${sections}<h3>Limits of this forecast</h3><ul>${limits}</ul>`;

@@ -33,11 +33,11 @@
   .card-head h2 { margin: 0; }
   .fy-toggle { font-size: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
   .acct-btn { border: 1px solid var(--line-strong); background: transparent; color: inherit; border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
-  .empty { color: #888; font-size: 13px; }
+  .empty { color: var(--muted); font-size: 13px; }
   #exitBtn { margin-left: auto; }
   .worker-bar { margin-left: auto; font-size: 13px; display: inline-flex; gap: 10px; align-items: center; }
   .worker-bar[hidden] { display: none; }  /* display above would otherwise beat the hidden attribute: local pages showed Planner / Sign out beside Exit */
-  .unit { font-size: 11px; font-weight: 400; color: #888; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+  .unit { font-size: 11px; font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 4px; }
   .unit-line { margin: 0 0 6px; }
   .live-card.pm .col-day { display: none; }
   svg text { fill: currentColor; font-size: 12px; }
@@ -49,7 +49,7 @@
   #chartNetWorth, #chartHoldings, #chartInvFlows, #chartCategories { min-width: 0; }
   .price-note { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-line); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 16px; }
   @media (prefers-color-scheme: dark) { .price-note { background: #3b2a08; color: var(--warn-line); border-color: #92660a; } }
-  .note { font-size: 11px; color: #777; margin-top: 8px; line-height: 1.45; }
+  .note { font-size: var(--text-label); color: var(--muted); margin-top: 8px; line-height: 1.45; }
   .bar-row { cursor: default; }
   .row-label { cursor: pointer; outline: none; }
   .row-label:hover text, .row-label:focus-visible text { text-decoration: underline; }
@@ -74,7 +74,7 @@
   .dock-bar .grow { flex: 1; }
   .pop-cat { cursor: pointer; }
   .pop-cat.pinned { background: rgba(37,99,235,.2); border-radius: 3px; }
-  #rollPopup, #acctPop { position: fixed; z-index: 10; display: none; min-width: 340px; max-width: 420px; padding: 10px 12px;
+  #rollPopup { position: fixed; z-index: 10; display: none; min-width: 340px; max-width: 420px; padding: 10px 12px;
     background: var(--card-bg); color: inherit; border: 1px solid #c8c8cc; border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 12px; max-height: 80vh; overflow-y: auto; }
   .pop-title { font-weight: 600; margin-bottom: 6px; }
@@ -106,7 +106,7 @@
   /* The Change line's three parts (Liquid Investments and Cash), indented under it. */
   .pop-parts { margin: -4px 0 6px; padding-left: 10px; border-left: 2px solid rgba(127,127,127,.3); }
   .pop-parts .pop-row { grid-template-columns: 140px 1fr 80px; }
-  .legend { font-size: 11px; color: #888; margin-top: 6px; }
+  .legend { font-size: var(--text-label); color: var(--muted); margin-top: 6px; }
   .error { color: var(--danger); font-size: 13px; }
   @media (prefers-color-scheme: dark) { .error { color: #f87171; } }
   .review-warning { background:var(--warn-soft); border:1px solid #d97706; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:13px; }
@@ -116,7 +116,10 @@
     overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
   }
   /* account toggles popover */
-  #acctPop { min-width: 300px; max-width: 360px; }
+  #acctPop { position: fixed; margin: 0; min-width: 300px; max-width: 360px; padding: 10px 12px; background: var(--card-bg); color: inherit;
+    border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 12px; max-height: 80vh; overflow-y: auto; }
+  #acctPop::backdrop { background: transparent; }
+  #acctPopMsg:not(:empty) { margin-top: 8px; color: var(--danger); font-weight: 600; }
   .acct-closed-toggle { display: block; font-size: 12px; margin-bottom: 8px; cursor: pointer; }
   .acct-actions { display: flex; gap: 6px; margin-bottom: 8px; }
   .acct-actions button { border: 1px solid var(--line-strong); background: transparent; color: inherit; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
@@ -127,7 +130,7 @@
   .flow-summary { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin-bottom: 10px; }
   .flow-year { font-weight: 600; font-size: 13px; }
   .flow-stat { display: flex; flex-direction: column; }
-  .flow-stat-label { font-size: 11px; color: #777; }
+  .flow-stat-label { font-size: var(--text-label); color: var(--muted); }
   .flow-stat-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .flow-credit .flow-stat-value { color: #0d9488; }
   .flow-debit .flow-stat-value { color: #d97706; }
@@ -277,7 +280,7 @@
   @media (prefers-color-scheme: dark) { .group-by-label, .group-by .chip.fixed, .group-by .chip.off { color: var(--muted); } .sort-by select { border-color: #55585f; } .group-by .chip.fixed, .group-by .chip.off { border-color: #55585f; } }
   .live-table .total-row th, .live-table .total-row td { border-top: 2px solid var(--line-strong); font-weight: 700; }
   .live-table button.expand { border: 0; background: none; color: inherit; font: inherit; font-weight: 600; padding: 0; cursor: pointer; }
-  .up { color: #1a7f37; } .down { color: #b42318; } .na, .muted, .flat { color: #888; }
+  .up { color: #1a7f37; } .down { color: #b42318; } .na, .muted, .flat { color: var(--muted); }
   @media (prefers-color-scheme: dark) { .up { color: #3fb950; } .down { color: #ff8a80; } }
   .recon { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .recon.warn, .warn-text { color: #9a6700; font-weight: 600; }
@@ -378,9 +381,9 @@
   .proj-table th.proj-h, .proj-table td { text-align: right; }
   .proj-table .proj-h.d0 { color: inherit; }
   .proj-table .proj-h.d1, .proj-table .proj-h.d2, .proj-table td.d { font-weight: 400; }
-  .proj-table .proj-h.d1 { color: #555; } .proj-table .proj-h.d2 { color: #777; font-size: 11px; }
+  .proj-table .proj-h.d1 { color: var(--muted); } .proj-table .proj-h.d2 { color: var(--muted); font-size: var(--text-label); }
   .proj-table .proj-h.open { box-shadow: inset 0 -2px 0 var(--accent); }
-  .proj-table td.ctx, .proj-table th.context { color: #888; font-style: italic; }
+  .proj-table td.ctx, .proj-table th.context { color: var(--muted); font-style: italic; }
   .proj-toggle { border: 0; background: none; color: inherit; font: inherit; font-weight: 600; padding: 0; cursor: pointer; white-space: nowrap; }
   .proj-table .proj-h.d1 .proj-toggle, .proj-table .proj-h.d2 .proj-toggle { font-weight: 400; }
   .proj-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
@@ -465,7 +468,7 @@
 <div id="updateChip" class="update-chip" role="status" hidden><span>Update still running in the background.</span> <button type="button" id="updateShow" class="update-btn">Show progress</button></div>
 <div id="spendDock" role="region" aria-label="Spending breakdown"><div id="detailPopup" aria-live="polite"></div><div id="detailPopup2" aria-live="polite"></div><div id="detailPopup3" aria-live="polite"></div></div>
 <div id="rollPopup" role="tooltip"></div>
-<div id="acctPop" role="dialog" aria-label="Choose accounts"></div>
+<dialog id="acctPop" aria-label="Choose accounts"><div id="acctPopBody"></div><div id="acctPopMsg" role="alert"></div></dialog>
 
 <script type="module">
 // Finding QUA-302 (Wave 6 item W6-11): the chart-rendering logic below used
@@ -876,12 +879,30 @@ for (const [id, kind] of [["chartNetWorth", "networth"], ["chartHoldings", "inve
 // A toggle writes an explicit per-chart override; "Reset to defaults" clears them so the
 // account follows its type's default again.
 const acctPop = document.getElementById("acctPop");
+const acctPopBody = document.getElementById("acctPopBody"), acctPopMsg = document.getElementById("acctPopMsg");
+let acctPopOpener = null;
 let acctPopChart = null, acctPopTitle = "", acctShowClosed = false;   // closed accounts hidden by default
-function hideAcctPop() { acctPop.style.display = "none"; acctPopChart = null; }
+function hideAcctPop() { if (acctPop.open) acctPop.close(); }
+acctPop.addEventListener("close", () => {
+  acctPopChart = null;
+  const o = acctPopOpener; acctPopOpener = null;
+  if (o && o.isConnected) o.focus();
+});
+function renderAcctPopBody() {
+  // Re-render in place and put focus back on the control the user was on (the HTML is rebuilt).
+  const a = document.activeElement;
+  const sel = a && acctPopBody.contains(a) ? (a.matches("input[data-show-closed]") ? "input[data-show-closed]"
+    : a.dataset.key ? `input[data-key="${CSS.escape(a.dataset.key)}"][data-chart="${CSS.escape(a.dataset.chart || "")}"]`
+    : a.dataset.bulk ? `button[data-bulk="${CSS.escape(a.dataset.bulk)}"]` : null) : null;
+  acctPopBody.innerHTML = accountToggleHtml(balances.accounts, acctPopChart, acctPopTitle, acctShowClosed);
+  const el = sel && acctPopBody.querySelector(sel);
+  if (el) el.focus();
+}
 function showMsg(text, isError) {
   const el = document.getElementById("accountsMsg");
   el.textContent = text;
   el.className = isError ? "error" : "";
+  if (isError && acctPop.open) acctPopMsg.textContent = text;   // outside a modal dialog is inert, so say it inside
 }
 async function postJson(url, body) {
   const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -910,23 +931,24 @@ async function reloadBalances() {
   if (resp.ok) { const p = await resp.json(); if (hasMonarchBalances(p)) balances = p; }
 }
 function refreshOpenAccountViews() {
-  if (acctPopChart && hasMonarchBalances(balances)) acctPop.innerHTML = accountToggleHtml(balances.accounts, acctPopChart, acctPopTitle, acctShowClosed);
+  if (acctPopChart && hasMonarchBalances(balances)) renderAcctPopBody();
 }
 function openAcctPop(btn) {
   if (!hasMonarchBalances(balances)) return;
   acctPopChart = btn.dataset.acctChart; acctPopTitle = btn.dataset.acctTitle;
-  acctPop.innerHTML = accountToggleHtml(balances.accounts, acctPopChart, acctPopTitle, acctShowClosed);
-  acctPop.style.display = "block"; acctPop.scrollTop = 0;
+  acctPopOpener = btn; acctPopMsg.textContent = "";
+  acctPopBody.innerHTML = accountToggleHtml(balances.accounts, acctPopChart, acctPopTitle, acctShowClosed);
+  acctPop.showModal(); acctPop.scrollTop = 0;
   const r = btn.getBoundingClientRect(), pw = acctPop.offsetWidth;
   acctPop.style.left = Math.max(MARGIN, Math.min(r.right - pw, window.innerWidth - pw - MARGIN)) + "px";
   fitVertically(acctPop, r.bottom + 6);
 }
 document.addEventListener("click", (e) => {
   const btn = e.target.closest && e.target.closest("button[data-acct-chart]");
-  if (btn) { if (acctPopChart === btn.dataset.acctChart) hideAcctPop(); else openAcctPop(btn); return; }
-  if (acctPop.style.display === "block" && !(e.target.closest && e.target.closest("#acctPop"))) hideAcctPop();
+  if (btn && !acctPop.open) openAcctPop(btn);
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideAcctPop(); });
+// A click on the backdrop lands on the dialog element itself: close. Escape is native; "close" returns focus.
+acctPop.addEventListener("click", (e) => { if (e.target === acctPop) hideAcctPop(); });
 acctPop.addEventListener("change", (e) => {
   if (e.target.matches && e.target.matches("input[data-show-closed]")) { acctShowClosed = e.target.checked; refreshOpenAccountViews(); return; }
   const box = e.target.closest && e.target.closest("input[data-key]");

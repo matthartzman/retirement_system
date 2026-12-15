@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from ..draw_forecast import LIMITATION_TEXT
 from .workbook_common import (
     Alignment,
     BLUE,
@@ -171,5 +170,6 @@ def build_sheet_draw_forecast(ws, payload: Mapping[str, Any]) -> None:
     r = _years_section(ws, r, payload["years"])
     r = _this_year_section(ws, r, payload["current_year"])
     section_title(ws, r, "D. LIMITS OF THIS FORECAST", SPAN, bg=NAVY); r += 1
+    texts = payload.get("limitation_text") or {}
     for key in payload.get("limitations") or []:
-        r = _note(ws, r, LIMITATION_TEXT.get(key, key))
+        r = _note(ws, r, texts.get(key, key))

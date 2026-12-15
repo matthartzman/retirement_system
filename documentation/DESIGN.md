@@ -2326,7 +2326,7 @@ Response (`schema: draw_forecast_v1`):
   conversion transfer).
 - `current_year {planned, withdrawn_ytd, remaining}` by account name; the last two are null with no
   year-to-date figure.
-- `notices[]` (text) and `limitations[]` (codes `L1` to `L5`).
+- `notices[]` (text) and `limitations[]` (codes `L1` to `L5`) and `limitation_text` (code to wording, the one source for the page and the workbook sheet; L1 reads "gains are understated" when the plan row `lot_growth` is `flat`).
 
 ### `/api/reconcile`
 

@@ -75,7 +75,7 @@ def not_built_payload(enabled: bool = True) -> dict[str, Any]:
     return {"success": True, "enabled": enabled, "schema": "draw_forecast_v1",
             "readiness": {"ready": False, "degraded": [],
                           "missing": [{"key": "build", "message": BUILD_FIRST}]},
-            "months": [], "years": [], "notices": [], "limitations": []}
+            "months": [], "years": [], "notices": [], "limitations": [], "limitation_text": {}}
 
 
 def lot_sale_events(event_log: Any) -> list[dict[str, Any]]:
@@ -307,7 +307,8 @@ def build_payload(window_months: int | None = None, cover_months: int | None = N
                 "qcd_giving": feature_enabled(c, "qcd_giving")}
     ytd = _ytd_withdrawn(now.year) if features["account_import"] else None
     settings = {"window_months": window, "cover_months": cover, "floor": floor, "floor_bucket":
-                "cash" if bucket == "cash" else bucket, "snapshot_created_at": snap.get("created_at")}
+                "cash" if bucket == "cash" else bucket, "snapshot_created_at": snap.get("created_at"),
+                "lot_growth": c.get("lot_growth", "account")}
     result = draw_forecast.build_draw_forecast(
         rows, events, holdings, targets,
         {"balance": cash_balance} if cash_balance is not None else None, ytd, _members(c, data), features,

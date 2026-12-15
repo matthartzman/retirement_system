@@ -18,7 +18,8 @@ from .draw_timing import NO_BUDGET_FLAG, monthly_need, schedule_year, simulate_f
 
 SCHEMA = "draw_forecast_v1"
 LIMITATIONS = ["L1", "L2", "L3", "L4", "L5"]
-# The workbook sheet's wording; the page keeps the same text in dashboard_decomp_draw_forecast.js.
+# The one source of the wording: the result carries it as ``limitation_text`` and both the page and the workbook
+# sheet show that, so there is no second copy in the JavaScript or the sheet writer.
 LIMITATION_TEXT = {
     "L1": "One price path per account: all holdings of an account are assumed to appreciate alike, so later-year "
           "lot fractions and gains are estimates.",
@@ -29,6 +30,19 @@ LIMITATION_TEXT = {
     "L5": "Not advice: it shows what the plan's own rules imply. Trades are your decision, and wash-sale and tax "
           "questions belong with a tax advisor.",
 }
+# L1 under the plan row ``lot_growth = flat``: lots stay at today's price, so gains are understated (FINANCIAL_METHODS 7.6).
+LIMITATION_L1_FLAT = ("Lots held at today's price: this plan opts out of lot growth (lot_growth = flat), so later-year "
+                      "lot fractions are estimates and gains are understated.")
+
+
+def limitation_texts(lot_growth: Any = "account") -> dict[str, str]:
+    """The wording for ``LIMITATIONS``, with L1 chosen by the plan's ``lot_growth`` setting."""
+    text = dict(LIMITATION_TEXT)
+    if str(lot_growth or "account").strip().lower() == "flat":
+        text["L1"] = LIMITATION_L1_FLAT
+    return text
+
+
 _TAX_ADVANTAGED = ("pretax", "roth", "hsa")
 _TAXABLE = ("taxable", "trust")
 _REASONS = {
@@ -157,6 +171,7 @@ def build_draw_forecast(rows: Sequence[Mapping[str, Any]], lot_events: Sequence[
         "readiness": ready, "months": [], "years": [],
         "current_year": {"planned": {}, "withdrawn_ytd": None, "remaining": None},
         "notices": [], "limitations": list(LIMITATIONS),
+        "limitation_text": limitation_texts(settings.get("lot_growth")),
     }
     if not ready["ready"]:
         return result
