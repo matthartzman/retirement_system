@@ -80,7 +80,7 @@ test('Monarch settings card: toggle persists via autosave, and Import now update
     // Independent proof both values are on disk/DB, not just the in-memory
     // policy this same page session already trusts: a fresh navigation
     // away and back re-fetches monarch-autoupdate status from the server.
-    await navigateToStep(page, 'start', 'Retirement planning workspace');
+    await navigateToStep(page, 'start', 'Plan Status');
     await navigateToStep(page, 'system_configuration', 'Data & Backups');
     const reloadedCheckbox = page.locator('.monarch-autoupdate-card #monarchAutoUpdateEnabled');
     const reloadedSourceDir = page.locator('.monarch-autoupdate-card #monarchAutoUpdateSourceDir');

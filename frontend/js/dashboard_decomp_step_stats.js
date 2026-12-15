@@ -1,4 +1,18 @@
 import { updateUndoButton } from "./dashboard_decomp_field_undo.js";
+// One status vocabulary for the left nav (W3-03): Missing (red count), Edited, Over budget (! >3%), Out of date, OK, and
+// the amber "! N" Needs your action tag (dashboard_decomp_attention.js). Each is spoken in full, not just shown.
+const navTag = (cls, shown, spoken, title) =>
+  `<span class="${cls}"${title ? ` title="${esc(title)}"` : ""}><span aria-hidden="true">${shown}</span><span class="sr-only">${esc(spoken)}</span></span>`;
+export function missingBadgeHtml(n) { return n ? navTag("badge bad", n, `${n} required ${n === 1 ? "field" : "fields"} missing`) : ""; }
+export function stepBadgeHtml({ missing, edited, overBudget, stale, ok }) {
+  let out = missingBadgeHtml(missing); // the state badge: the first that applies
+  if (!out && edited) out = navTag("badge dirty", "Edited", "Edited: unsaved changes on this page");
+  if (!out && stale) out = navTag("badge warn", "Out of date", "Out of date: build again to refresh the reports");
+  if (!out && ok) out = navTag("badge ok", "OK", "All required fields are complete");
+  // Over budget is a second badge, so editing the step no longer hides it.
+  const over = overBudget ? navTag("nav-badge nav-badge--warn", "! &gt;3%", "Over budget: annualized spending is more than 3% over the annual budget", "Annualized spending is more than 3% over the annual budget (details at the top of Actual Spending)") : "";
+  return out + over;
+}
 // ── Step stats, plan-state banner, unsaved tracking and renderSteps (W4-06): extracted verbatim from row_model ──
 export function stepStats(id) {
   const rs = rowsForStep(id);
@@ -298,32 +312,17 @@ export function renderSteps() {
     // from navigation.js's PLAN_INDEPENDENT_STEPS -- the same list setStep()
     // routes by -- so the nav, the router and renderMain cannot disagree.
     const navDisabled = !planLoaded && !planIndependentSteps().includes(s.id);
-    let badge = "";
     const at = window.attention?.badge([s.id]) || "";
     const reportStale =
-      [
-        "review",
-        "build_impact",
-        "detailed_results",
-        "reports_and_review",
-      ].includes(s.id) &&
-      planLoaded &&
-      !planStateFresh();
+      ["review", "build_impact", "detailed_results", "reports_and_review"].includes(s.id) && planLoaded && !planStateFresh();
     const spendingWarn =
       s.id === "actual_spending" &&
       typeof window.getSpendingDivergencePct === "function" &&
       Number(window.getSpendingDivergencePct()) > 0.03;
-    if (st.missing.length)
-      badge = `<span class="badge bad">${st.missing.length}</span>`;
-    else if (st.dirty.length) badge = `<span class="badge dirty">Edited</span>`;
-    else if (spendingWarn)
-      badge = `<span class="nav-badge nav-badge--warn" title="Annualized spending is more than 3% over the annual budget (details at the top of Actual Spending)">! &gt;3%</span>`;
-    else if (reportStale) badge = `<span class="badge warn">Stale</span>`;
-    else if (st.required.length && !at) badge = `<span class="badge ok">OK</span>`;
-    badge += at;
+    const badge = stepBadgeHtml({ missing: st.missing.length, edited: st.dirty.length, overBudget: spendingWarn, stale: reportStale, ok: st.required.length && !at }) + at;
     // UX-010 (WI-509): the current step is announced, not shown by colour only.
     const current = s.id === activeStep ? ' aria-current="step"' : "";
-    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span class="step-title">${esc(s.title)}</span>${badge}</button>`; // one line per step; the description is in page help (W2-00)
+    return `<button class="stepbtn ${cls}" type="button" data-step-id="${s.id}"${current} ${navDisabled ? "disabled" : ""} ><span class="num">${stepNumber}</span><span class="step-title">${esc(s.title)}</span>${badge && `<span class="step-tags">${badge}</span>`}</button>`; // one line per step; the description is in page help (W2-00)
   }
   const groups = [];
   let cg = null;
@@ -355,7 +354,7 @@ export function renderSteps() {
       (n, s) => n + statsOf(s.id).missing.length,
       0,
     );
-    const badge = (gMissing ? `<span class="badge bad">${gMissing}</span>` : "") +
+    const badge = missingBadgeHtml(gMissing) +
       (window.attention?.badge(g.steps.map((s) => s.id), "at-group") || "");
     const todo = g.steps.filter((s) => statsOf(s.id).missing.length).length;
     const countWord = todo ? " to do" : g.steps.length === 1 ? " page" : " pages";  // the word hides in a narrow sidebar (CSS)
@@ -385,6 +384,6 @@ export function renderSteps() {
 }
 Object.assign(window, {
   overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
-  reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
+  missingBadgeHtml, reportsUiContext, stepBadgeHtml, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice });

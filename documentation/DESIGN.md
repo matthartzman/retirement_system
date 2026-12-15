@@ -1335,6 +1335,16 @@ and the others still answer. The left nav shows an amber "! N" tag on the step, 
 its group when collapsed, and Plan Status lists every item with a way to act on it.
 The page checks again after every write.
 
+**Left-nav status words** (R1214-UX-06; `stepBadgeHtml` in `dashboard_decomp_step_stats.js`): one
+vocabulary, each word also spoken in full for screen readers. A step shows at most one state word, the
+first that applies: a red count of **required fields missing**, **Edited** (unsaved changes on that page),
+**Out of date** (the reports need a new build) or **OK** (all required fields complete). **Over budget**
+(`! >3%`, Actual Spending only) is shown beside it, so an edit no longer hides it. The amber `! N`
+**Needs your action** tag (imports, balances, sales, tax values, plan assumptions) is separate from
+"missing"; the words "need attention" are not used for either. A row with two or more tags puts them under
+the step name. In Maintain mode the progress line says "N required missing". The Plan Status page is
+titled "Plan Status" like its nav label, and its Needs your action list comes right after the plan buttons.
+
 #### 4.8 Year-to-date actuals
 Upload or manually enter actual account transactions and balances for the
 current year (with add/replace/deduplicate import modes); the system blends
