@@ -1023,7 +1023,7 @@ as **present but inert**, not as enforced access control. The exception is the C
   OPTIONS short-circuit. Bearer/API-token identity resolution still exists
   and populates `g.user_context` if a token is presented, but nothing
   requires one.
-- CORS: the planner sets no CORS headers. A wildcard `Access-Control-Allow-Origin: *` was removed on 2026-09-07
+- CORS: the planner sets no CORS headers. The blanket allow-any-origin header it once set was removed on 2026-09-07
   (system review SEC-1): the frontend is served same-origin, so nothing legitimate needs it. The CSP and frame headers are set on every response
   (`src/http_runtime/security_headers.py`); scripts are same-origin only.
 - **Secrets storage** (`src/secrets_store.py`) keeps API keys in the OS
