@@ -134,9 +134,10 @@ def test_part_d_and_wage_base_rows():
 
 
 def test_federal_estate_default_derived_from_household():
-    # The latest dated row: 15,480,000 per person for 2027 (Rev. Proc. 2026-35 sec. 3.44).
-    assert parse_estate_planning({}, household_size=1)["fed_exempt"] == 15_480_000
-    assert parse_estate_planning({}, household_size=2)["fed_exempt"] == 30_960_000
-    assert parse_estate_planning({})["fed_exempt"] == 30_960_000   # unknown size keeps the couple default
+    # The plan_start year's row (2027: 15,480,000, Rev. Proc. 2026-35 sec. 3.44), not the latest row.
+    assert parse_estate_planning({}, household_size=1, plan_start=2026)["fed_exempt"] == 15_000_000
+    assert parse_estate_planning({}, household_size=1, plan_start=2027)["fed_exempt"] == 15_480_000
+    assert parse_estate_planning({}, household_size=2, plan_start=2027)["fed_exempt"] == 30_960_000
+    assert parse_estate_planning({}, plan_start=2027)["fed_exempt"] == 30_960_000   # unknown size keeps the couple default
     explicit = {"Estate Planning": {"Federal": {"exemption_mfj": "30000000"}}}
     assert parse_estate_planning(explicit, household_size=1)["fed_exempt"] == 30_000_000

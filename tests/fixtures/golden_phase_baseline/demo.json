@@ -16070,6 +16070,16 @@
     null
    ],
    [
+    "Portability",
+    "Portability is always assumed: turning it off does not change the federal estate tax",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
     "Projected Estate at Second Death",
     13170425.68,
     null,
@@ -17260,7 +17270,7 @@
    ],
    [
     "Estate and survivor treatment",
-    "Basis step-up On; CST On; CST funded/excluded $3,923,817; portability On",
+    "Basis step-up On; CST On; CST funded/excluded $3,923,817; portability On. Portability is always assumed: turning it off does not change the federal estate tax",
     "text",
     "Action: compare one rebuild with CST or estate objective off if you need to isolate estate-policy impact.",
     null,
