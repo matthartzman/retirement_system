@@ -27,7 +27,7 @@ from . import totp
 from .admin_console import register_admin_console
 from .share_routes import register_share_routes
 from .share_store import ShareSettings, ShareStore
-from .store import ENROL_CODE_SECONDS, MEMBER, Actor, GatewayStore, HashBusyError, LastAdminError
+from .store import ENROL_CODE_SECONDS, MEMBER, UNKNOWN_USERNAME, Actor, GatewayStore, HashBusyError, LastAdminError
 from .upstream import Identity, PlaceholderUpstream, Upstream
 from .viewer_api import register_viewer_api
 from .viewer_routes import NOT_AVAILABLE_BODY, STATUS_RULE, VIEWER_HOME, viewer_may
@@ -497,7 +497,9 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
         if not check.ok:
             _count_failure(now, username)
             event = "account locked" if check.reason == "locked" else "login failed"
-            store.audit(event, now=now, actor=_actor(check.user_id, username), details=f"reason {check.reason}")
+            # W4-11: a name that matches no account is not stored (it is often a password typed in the wrong box).
+            logged = username if check.user_id is not None else UNKNOWN_USERNAME
+            store.audit(event, now=now, actor=_actor(check.user_id, logged), details=f"reason {check.reason}")
             return _refused(LOGIN_ERROR, 401)
         old = request.environ.get("session_token")
         if old:

@@ -25,6 +25,13 @@ from src.access_core import LOCK_SECONDS, MAX_FAILED_BEFORE_LOCK, MIN_PASSWORD_L
 DB_FILENAME = "identity.db"
 LEGACY_ACCESS_DB = "access.db"
 SCHEMA_VERSION = 6
+# W4-11: what a failed sign-in logs instead of a submitted username that matches no account (often a password typed
+# into the username box). The parentheses keep it from being a username.
+UNKNOWN_USERNAME = "(unknown username)"
+_PURGE_UNKNOWN_USERNAMES = (
+    "UPDATE activity SET details = ? WHERE person = '(not signed in)' AND details NOT IN ('', ?)"
+    " AND event IN ('locked out', 'sign-in failed', 'two-factor code failed')"
+    " AND lower(trim(details)) NOT IN (SELECT username FROM users)")
 MAX_PASSKEY_LABEL = 40
 PENDING_ENROLMENT_SECONDS = 10 * 60
 MAX_ENROLMENT_ATTEMPTS = 5
@@ -168,6 +175,8 @@ class IdentityStore:
                 if "totp_required" not in {r["name"] for r in conn.execute("PRAGMA table_info(users)")}:
                     # Existing people default to required, so they are prompted to enroll at next sign-in.
                     conn.execute("ALTER TABLE users ADD COLUMN totp_required INTEGER NOT NULL DEFAULT 1")
+                # W4-11: rows logged before unknown usernames stopped being recorded lose that text. Idempotent.
+                conn.execute(_PURGE_UNKNOWN_USERNAMES, (UNKNOWN_USERNAME, UNKNOWN_USERNAME))
                 conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
                 conn.commit()
             finally:
