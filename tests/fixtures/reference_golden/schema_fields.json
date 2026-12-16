@@ -5903,6 +5903,26 @@
   [
    {
     "$tuple": [
+     "Social Security",
+     "Policy",
+     "survivor_benefit_start"
+    ]
+   },
+   {
+    "section": "Social Security",
+    "subsection": "Policy",
+    "label": "survivor_benefit_start",
+    "type": "choice",
+    "required": "FALSE",
+    "default": "earliest",
+    "min": "",
+    "max": "",
+    "description": "When the survivor benefit starts: earliest | own_first_switch_at_fra | best"
+   }
+  ],
+  [
+   {
+    "$tuple": [
      "Wellness",
      "ACA Premium Tax Credit",
      "enabled"

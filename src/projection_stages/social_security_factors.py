@@ -136,3 +136,52 @@ def survivor_monthly_amount(base, ceiling, reduction):
     """Age-reduce the survivor base, then apply the RIB-LIM ceiling when there is one."""
     amount = base * reduction
     return amount if ceiling is None else min(amount, ceiling)
+
+
+SURVIVOR_START_POLICIES = ('earliest', 'own_first_switch_at_fra', 'best')
+
+
+def survivor_benefit_start_policy(c):
+    """The plan's survivor-benefit start policy (W4-10); unknown or blank values read as 'earliest'."""
+    v = str((c or {}).get('survivor_benefit_start') or 'earliest').strip().lower()
+    return v if v in SURVIVOR_START_POLICIES else 'earliest'
+
+
+def survivor_benefit_start_age(policy, *, survivor_dob_yr, survivor_fra_override, deceased_death_yr,
+                               survivor_last_yr, base, ceiling, ref_yr, own_monthly, own_claim_yr,
+                               survivor_pct, ss_ratio):
+    """Age at which the survivor starts the survivor benefit (W4-10, R1214-FIN-03).
+
+    ``earliest`` (default, the prior behaviour): the first eligible age, max(60, age the year
+    after the death), with the reduction set at that age for life.
+
+    ``own_first_switch_at_fra``: the survivor takes only their own benefit until survivor full
+    retirement age, then switches to the unreduced survivor benefit (SSA allows either benefit
+    to be taken first and the other later; POMS RS 00615.020). The annual benefit is still the
+    larger of the two, so a survivor whose own benefit is larger never loses by switching.
+
+    ``best``: whichever of the two gives more undiscounted Social Security income from the year
+    after the death through ``survivor_last_yr`` (the survivor's death year or the plan end),
+    comparing max(own, survivor) each year. The own-benefit side ignores the first-claim month
+    fraction and the earnings test; both affect the two paths alike.
+
+    Built ahead of the W0-04 benefits-counselor review as an owner decision (2026-12-16).
+    """
+    early = max(60.0, float(deceased_death_yr + 1 - survivor_dob_yr))
+    fra = float(survivor_fra_for_birth_year(survivor_dob_yr, survivor_fra_override))
+    if policy == 'earliest' or early >= fra:
+        return early
+    if policy == 'own_first_switch_at_fra':
+        return fra
+
+    def _total(start_age):
+        monthly = survivor_monthly_amount(
+            base, ceiling, ss_survivor_reduction_factor(start_age, survivor_dob_yr, survivor_fra_override))
+        total = 0.0
+        for y in range(int(deceased_death_yr) + 1, int(survivor_last_yr) + 1):
+            own = own_monthly * ss_ratio(y, own_claim_yr) if y >= own_claim_yr else 0.0
+            surv = monthly * ss_ratio(y, ref_yr) * survivor_pct if (y - survivor_dob_yr) >= start_age else 0.0
+            total += max(own, surv)
+        return total
+
+    return fra if _total(fra) > _total(early) else early

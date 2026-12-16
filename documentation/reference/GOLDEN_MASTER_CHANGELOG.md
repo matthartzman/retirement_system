@@ -8,6 +8,10 @@
 
 **Verified by hand.** The headline is the exact engine's own result by construction (`monte_carlo_of_record`); the drift list matches CI's Windows run on 91ff6f8 cell for cell, plus the new row 13 label. Cells that differ only on Linux (5D Assumptions, 5F rows 11 and 16) were not re-recorded.
 
+## 2026-12-16 — Workbook text only: portability notice (W4-09)
+
+**Reason.** The portability setting now changes the federal estate tax (W4-09, built ahead of the estate attorney's sign-off by owner decision). The notice "Portability is always assumed: turning it off does not change the federal estate tax" became false, so the phase baselines (`demo`, `sample_frozen`) pin the new wording in two cells each: 2J. Estate & Legacy Planning (Portability row) and 5D. Assumptions (Estate and survivor treatment). Both plans keep portability on, so no number moved. The survivor start policy (W4-10) defaults to the prior behaviour and moved nothing. This is not the D8 planner sign-off for a value re-pin.
+
 ## 2026-12-15 — Workbook text only: RMD Era phase label and Roth Conversion status (W1-07)
 
 **Reason.** The phase baselines (`demo`, `sample_frozen`) pin workbook cell text. The 'Phase 3: RMD Era (2037+)' label on the Executive Summary now uses the household's own first RMD year (demo 2041, sample 2036) instead of a literal 2037, and the Roth Conversion status 'Post-RMD — no conv' now reads 'RMDs started — no conversion selected' because conversions remain allowed after RMDs begin. No engine row, KPI or numeric cell moved. Re-recorded with `tools/golden_compare.py record`; planner sign-off for the wording is part of the W1-07 review (PR E).

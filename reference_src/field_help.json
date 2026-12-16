@@ -2714,6 +2714,11 @@
     "impact": "Changing the successor itself doesn't affect the plan's numbers directly, but different successors may bring different assumptions about timing, financing, or sale price.",
     "consider": "Write down who you'd ideally want to take over. If they don't have the skills or funding yet, the plan can help you think through the steps to prepare them."
   },
+  "survivor_benefit_start": {
+    "purpose": "When the survivor starts the survivor benefit. Earliest starts it at 60, cut for life. Own first takes your own check first and the full survivor check at full retirement age. Best picks the one that pays more.",
+    "impact": "Starting early pays sooner but keeps a cut of up to 28.5% for life. Waiting pays the full survivor check later. This changes Social Security income after a death.",
+    "consider": "A survivor may take one check first and switch to the other later. Ask Social Security before you count on it."
+  },
   "survivor_benefit_uses_deceased_claim_age": {
     "purpose": "When one spouse dies, Social Security pays a survivor benefit to the surviving spouse. This setting determines whether the survivor's payment uses the deceased spouse's actual claiming age, or a different calculation.",
     "impact": "If true, the survivor's benefit is computed from the deceased's chosen claiming age. If false, other Social Security rules apply. This affects the survivor's monthly cash flow after a spouse dies.",

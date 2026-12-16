@@ -1512,18 +1512,44 @@ def household_first_death_year(c):
     return min(years) if len(years) >= 2 else None
 
 
-# FIN-02: shown wherever the portability setting is shown, until the arithmetic reads it.
-PORTABILITY_ASSUMED_NOTICE = 'Portability is always assumed: turning it off does not change the federal estate tax'
+# FIN-02 / W4-09: shown wherever the portability setting is shown. The arithmetic reads the
+# setting (owner decision 2026-12-16, built ahead of the estate attorney's sign-off, register B2).
+PORTABILITY_ASSUMED_NOTICE = ('Portability on: the survivor keeps the first spouse\'s unused federal exemption. '
+                              'Off: the survivor has only their own exemption and the credit-shelter trust stays '
+                              'outside their estate. Awaiting estate-attorney sign-off')
+
+
+def federal_portability_enabled(c):
+    """The plan's federal portability election (DSUE, IRC 2010(c)(4)); TRUE when unset."""
+    v = (c or {}).get('federal_portability_enabled', True)
+    return True if v is None else bool(v)
 
 
 def estate_exemption_dsue_kwargs(c):
-    """Keyword arguments that make indexed_federal_estate_exemption freeze the DSUE."""
+    """Keyword arguments that make indexed_federal_estate_exemption freeze or drop the DSUE."""
     return {'first_death_year': household_first_death_year(c),
-            'members': len((c or {}).get('members') or [])}
+            'members': len((c or {}).get('members') or []),
+            'portability': federal_portability_enabled(c)}
+
+
+def federal_cst_exclusion(c, row_cst):
+    """CST dollars kept out of the survivor's federal taxable estate (W4-09, FIN-02).
+
+    With portability on, the combined exemption already includes the first
+    decedent's share, so subtracting the trust as well would count it twice
+    (FIN-009): nothing is excluded. With portability off the survivor keeps
+    only their own exemption, so the trust funded with the first decedent's
+    exemption stays outside the survivor's estate. The funded amount is
+    excluded; post-funding growth stays in the base (conservative) until the
+    estate attorney confirms the bypass arithmetic.
+    """
+    if federal_portability_enabled(c):
+        return 0.0
+    return max(0.0, float(row_cst or 0.0))
 
 
 def indexed_federal_estate_exemption(fed_exempt_base, plan_start, target_year, brk_inf,
-                                     first_death_year=None, members=1):
+                                     first_death_year=None, members=1, portability=True):
     """Grow the federal estate exemption to the year it is actually applied.
 
     The exemption is a statutory dollar figure indexed for inflation each
@@ -1539,11 +1565,16 @@ def indexed_federal_estate_exemption(fed_exempt_base, plan_start, target_year, b
     (DSUE) is fixed at its first-death-year amount (IRC 2010(c)(4)). A timely
     portability election is assumed. Without first_death_year the whole base
     is indexed as before.
+
+    W4-09 (FIN-02): with portability False the DSUE is lost at the first
+    death, so after it only the survivor's own indexed share remains.
     """
     years = max(0, int(target_year) - int(plan_start))
     if first_death_year is not None and int(members or 1) >= 2 and int(first_death_year) < int(target_year):
         per_person = max(0.0, float(fed_exempt_base or 0.0)) / int(members)
         rate = 1.0 + float(brk_inf or 0.0)
+        if not portability:
+            return per_person * (rate ** years)
         frozen_years = min(years, max(0, int(first_death_year) - int(plan_start)))
         return per_person * (rate ** years) + per_person * (rate ** frozen_years) * (int(members) - 1)
     return max(0.0, float(fed_exempt_base or 0.0)) * ((1.0 + float(brk_inf or 0.0)) ** years)
@@ -1736,6 +1767,8 @@ __all__ = [
     "federal_tentative_tax",
     "household_first_death_year",
     "estate_exemption_dsue_kwargs",
+    "federal_cst_exclusion",
+    "federal_portability_enabled",
     "indexed_federal_estate_exemption",
     "inflate_brackets",
     "irmaa_lookback_magi",

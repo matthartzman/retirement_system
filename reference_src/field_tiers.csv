@@ -294,6 +294,7 @@ Social Security,Member 1,fra_age,standard
 Social Security,Member 2,fra_age,standard
 Social Security,Policy,spousal_benefits_enabled,standard
 Social Security,Policy,survivor_benefit_uses_deceased_claim_age,standard
+Social Security,Policy,survivor_benefit_start,standard
 Wellness,ACA Premium Tax Credit,enabled,advanced
 Wellness,ACA Premium Tax Credit,household_size,advanced
 Wellness,ACA Premium Tax Credit,federal_poverty_level_base_year,advanced

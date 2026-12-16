@@ -16071,7 +16071,7 @@
    ],
    [
     "Portability",
-    "Portability is always assumed: turning it off does not change the federal estate tax",
+    "Portability on: the survivor keeps the first spouse's unused federal exemption. Off: the survivor has only their own exemption and the credit-shelter trust stays outside their estate. Awaiting estate-attorney sign-off",
     null,
     null,
     null,
@@ -17270,7 +17270,7 @@
    ],
    [
     "Estate and survivor treatment",
-    "Basis step-up On; CST On; CST funded/excluded $3,923,817; portability On. Portability is always assumed: turning it off does not change the federal estate tax",
+    "Basis step-up On; CST On; CST funded/excluded $3,923,817; portability On. Portability on: the survivor keeps the first spouse's unused federal exemption. Off: the survivor has only their own exemption and the credit-shelter trust stays outside their estate. Awaiting estate-attorney sign-off",
     "text",
     "Action: compare one rebuild with CST or estate objective off if you need to isolate estate-policy impact.",
     null,

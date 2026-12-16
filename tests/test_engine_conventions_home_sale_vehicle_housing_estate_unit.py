@@ -97,8 +97,12 @@ def test_x_estate_counts_the_bypass_trust_federally_and_the_business_once():
         10_000_000.0, c["plan_start"], c["plan_end"], c.get("brk_inf", 0.02),
         **__import__("src.core", fromlist=["x"]).estate_exemption_dsue_kwargs(c))   # FIN-007: DSUE frozen at first death
     assert base == pytest.approx(0.40 * (30_000_000.0 - exempt))      # FIN-009: the combined exemption already covers the CST
-    c["federal_portability_enabled"] = False
-    assert estimate_terminal_estate_tax(c, terminal) == pytest.approx(0.40 * (30_000_000.0 - exempt))
+    c["federal_portability_enabled"] = False                         # W4-09: own share only, CST outside the estate
+    own = __import__("src.core", fromlist=["x"]).indexed_federal_estate_exemption(
+        10_000_000.0, c["plan_start"], c["plan_end"], c.get("brk_inf", 0.02),
+        **__import__("src.core", fromlist=["x"]).estate_exemption_dsue_kwargs(c))
+    assert own < exempt
+    assert estimate_terminal_estate_tax(c, terminal) == pytest.approx(0.40 * (30_000_000.0 - 2_000_000.0 - own))
     c["federal_portability_enabled"] = True
     assert business_taxable_estate_value(c) == 0.0                                   # module off: nothing added
     c["opt"] = dict(c.get("opt") or {}, business_succession=True)
