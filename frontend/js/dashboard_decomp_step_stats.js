@@ -384,6 +384,6 @@ export function renderSteps() {
 }
 Object.assign(window, {
   overallStats, planStateArtifactsReady, planStateFresh, refreshBuildStatus, renderSteps,
-  missingBadgeHtml, reportsUiContext, stepBadgeHtml, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
+  reportsUiContext, stepStats, unsavedChangeCount, updatePlanStateBanner, updateUnsaved,
 });
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { refreshBuildStatus, snoozeNotice });
