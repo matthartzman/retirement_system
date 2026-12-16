@@ -474,12 +474,16 @@ export function setAppControls(on) {
   }
 }
 
+// W3-06: mode-aware not-ready text; a remote user cannot start anything, and no text names a developer script.
+export function appUnavailableMessage() {
+  return window.RetirementRemote && window.RetirementRemote.enabled
+    ? "Application is not available: the server is not answering. Try again in a minute, or contact your administrator."
+    : "Application is not available. Close this window and reopen Retirement Planner from its desktop icon.";
+}
+
 export async function api(path, opts = {}) {
   if (!appReady) await checkAppStatus(false);
-  if (!appReady)
-    throw new Error(
-      "Application is not available. Start with tools/launchers/start_ui.bat or python tools/launchers/START_UI.py.",
-    );
+  if (!appReady) throw new Error(appUnavailableMessage());
   opts = Object.assign({}, opts || {});
   window.__retirementCsrfToken = csrfToken || "";
   window.__retirementApiBase = apiBase || "";
