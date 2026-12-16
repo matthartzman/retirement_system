@@ -44,6 +44,11 @@ export function choiceOptions(r) {
       "fixed_dollar",
       "none",
     ],
+    survivor_benefit_start: [
+      { value: "earliest", label: "Earliest (age 60, reduced for life)" },
+      { value: "own_first_switch_at_fra", label: "Own benefit first, switch at full retirement age" },
+      { value: "best", label: "Whichever pays more over the plan" },
+    ],
     core_spending_growth_mode: [
       { value: "cpi", label: "Use CPI / General Inflation" },
       { value: "manual_override", label: "Manual spending increase override" },

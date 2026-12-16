@@ -402,7 +402,9 @@ def federal_estate_materiality(c, rows=None, margin=CST_MATERIALITY_MARGIN):
     estate, terminal = projected_second_death_estate(c, rows)
     if estate is None:
         return None, None, False
-    from ..core import estate_exemption_dsue_kwargs, indexed_federal_estate_exemption
+    from ..core import estate_exemption_dsue_kwargs, federal_cst_exclusion, indexed_federal_estate_exemption
+    # W4-09: with portability off the funded CST is outside the survivor's federal estate.
+    estate = max(0.0, estate - federal_cst_exclusion(c, (terminal or {}).get('cst_excluded_from_survivor_estate')))
     target_year = int((terminal or {}).get('year', c.get('plan_end', c.get('plan_start', 0))) or 0)
     fed_exempt = indexed_federal_estate_exemption(
         c.get('fed_exempt'), c.get('plan_start', target_year), target_year, c.get('brk_inf', 0.02),

@@ -108,7 +108,7 @@ def _avg_pretax(row_list) -> float:
 
 
 def _estate_tax_for_row(c, fed_exempt_base, row: Mapping) -> float:
-    from ..core import estate_exemption_dsue_kwargs
+    from ..core import estate_exemption_dsue_kwargs, federal_cst_exclusion
     from ..engine_kernels import (
         indexed_federal_estate_exemption,
         resolved_state_estate_exemption,
@@ -120,8 +120,8 @@ def _estate_tax_for_row(c, fed_exempt_base, row: Mapping) -> float:
     row_year = int(row.get('year', c.get('plan_start', 0)) or 0)
     fed_exempt = indexed_federal_estate_exemption(fed_exempt_base, c.get('plan_start', row_year), row_year, c.get('brk_inf', 0.02),
                                                 **estate_exemption_dsue_kwargs(c))
-    # FIN-009: no CST subtraction federally; the exemption is already the combined amount (see after_tax).
-    federal_taxable = max(0.0, row_total)
+    # FIN-009 / W4-09: CST subtracted federally only with portability off (see after_tax).
+    federal_taxable = max(0.0, row_total - federal_cst_exclusion(c, row_cst))
     state_taxable = max(0.0, row_total - row_cst)
     federal_tax = max(0.0, federal_taxable - fed_exempt) * 0.40 if fed_exempt else 0.0
     # Item 3.6 (F5): New York's 3-year gift add-back.

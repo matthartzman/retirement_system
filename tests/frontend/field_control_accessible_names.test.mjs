@@ -237,5 +237,5 @@ test("the portability input is described by the always-assumed notice", () => {
   setup([{ ...BOOL_ROW, row_index: 104, section: "Estate Planning", subsection: "Federal", label: "portability_enabled" }]);
   const html = run("fieldHtml(rows[0])");
   assert.match(controls(html)[0].attrs["aria-describedby"], /field-104-assumed/);
-  assert.match(html, /id="field-104-assumed">Portability is always assumed/);
+  assert.match(html, /id="field-104-assumed">When off, the survivor keeps only their own federal exemption/);
 });

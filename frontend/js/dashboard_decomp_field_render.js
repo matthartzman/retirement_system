@@ -348,7 +348,7 @@ export function fieldHtml(r, opts) {
     const inputValue = displayValueForInput(r, value);
     control = `<input type="${inputType}"${a11y} data-row="${r.row_index}" data-focus-key="field:${r.row_index}" value="${esc(inputValue)}" placeholder="${esc(r.schema?.default || "")}" data-on-input="editValue(${r.row_index},this.value,this)" data-on-focus="beginEdit(${r.row_index},this)" data-on-blur="finishEdit(${r.row_index},this)">`;
   }
-  const assumed = lblNorm === "portability_enabled" ? `<div class="unit" id="field-${r.row_index}-assumed">Portability is always assumed: turning this off does not change the estate tax</div>` : ""; // FIN-02
+  const assumed = lblNorm === "portability_enabled" ? `<div class="unit" id="field-${r.row_index}-assumed">When off, the survivor keeps only their own federal exemption and the credit-shelter trust stays outside their estate. Awaiting estate-attorney sign-off</div>` : ""; // FIN-02
   const req = missing
     ? `<span class="badge req" id="${reqId}">Required</span>`
     : "";

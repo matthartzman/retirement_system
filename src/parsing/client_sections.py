@@ -430,6 +430,8 @@ def parse_members_and_economics(data, c, _w_dob_error):
     c['h_ss_pia']  = _n(_v(data,'Social Security','Member 1','monthly_pia_at_fra_today_dollars','0'), 0) or c['h_ss_benefit_table'].get(67, c['h_ss_claim_monthly'])
     c['ss_surv']   = _n(_v(data,'Social Security','Policy','survivor_pct_of_higher_benefit','100'), 100)/100
     c['survivor_benefit_uses_deceased_claim_age'] = _b(_v(data,'Social Security','Policy','survivor_benefit_uses_deceased_claim_age','TRUE'))
+    # W4-10: earliest | own_first_switch_at_fra | best (see social_security_factors.survivor_benefit_start_age).
+    c['survivor_benefit_start'] = (_v(data,'Social Security','Policy','survivor_benefit_start','earliest').strip().lower() or 'earliest')
     c['spousal_benefits_enabled'] = _b(_v(data,'Social Security','Policy','spousal_benefits_enabled','TRUE'))
 
     # Wellness / Medicare cash-flow inputs.
