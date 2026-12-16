@@ -76,6 +76,8 @@ POWERSHELL_SHORTCUTS = [
     ('Financial Insight - Stop Server', LAUNCHERS_DIR / 'stop_trends_server.ps1', '', True),
     ('Retirement Planner - Remote User', LAUNCHERS_DIR / 'open_remote.ps1', '-Role user', False),
     ('Retirement Planner - Remote Admin', LAUNCHERS_DIR / 'open_remote.ps1', '-Role admin', False),
+    # W2-09: re-enter a wrong saved server address (the prompt needs the window open).
+    ('Retirement Planner - Change Server Address', LAUNCHERS_DIR / 'open_remote.ps1', '-Role user -Reset', True),
 ]
 
 launchers = [
