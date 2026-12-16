@@ -1695,6 +1695,7 @@ Usage is given relative to a 5-hour Pro-plan session: light, moderate or heavy. 
   - Depends on: none. Priority: P2. Effort: S. Owner: owner with architect. Group: Z0.
   - Model: Opus, medium. Usage: light.
   - Exit criteria: the policy is written next to the comment at `src/gateway/app.py:331-333`.
+  - **Decided 2026-12-16 (owner):** key presses, clicks and taps, the tab coming back into view, and scrolling (wheel, trackpad or scroll bar) count as activity, turned into at most one gateway touch a minute. Background polls never count. The 15-minute idle and 12-hour limits are unchanged. Written in `src/gateway/app.py` and `frontend/shared/session_warning.js`.
 - **W0-03. Planner and owner decision: Monte Carlo engine of record, option A or B.**
   - Findings: FIN-01.
   - Depends on: W1-08. Priority: P2. Effort: S. Owner: owner with financial planner. Group: Z0.
@@ -1715,6 +1716,7 @@ Usage is given relative to a 5-hour Pro-plan session: light, moderate or heavy. 
 - **W0-05. Owner scope decisions.**
   - Findings: FIN-05, QA-03.
   - Are inherited accounts in scope? Is merging identical rows within one file intended policy for "Add without replacing"?
+  - **Decided 2026-12-16 (owner):** inherited accounts are partly in scope: a notice (N11) plus a manual inherited-distribution income stream (D5 option B); option A only if that changes. Identical rows inside one file are not merged: they are separate purchases, as in Replace all (W4-04, option 1 of QA-03).
   - Depends on: none. Priority: P3. Effort: S. Owner: owner. Group: Z0.
   - Model: n/a.
   - Exit criteria: the decisions are recorded in BACKLOG.
@@ -1938,6 +1940,7 @@ Usage is given relative to a 5-hour Pro-plan session: light, moderate or heavy. 
 - **W2-18. Keep connector tokens out of gateway backups, or record that they are in them.**
   - Findings: SEC-13.
   - Either strip the `secrets.machine`, `secrets.names` and Monarch token rows from the `app.db` image before archiving (keeping the live rows on restore), or keep them and say so. The owner chooses; W1-13 records today's behaviour in the meantime.
+  - **Decided 2026-12-16 (owner):** strip them, and keep the live rows on restore.
   - Depends on: W1-13. Priority: P3. Effort: S–M. Risk: low to medium (restore path). Owner: security with owner. Group: R11.
   - Model: Sonnet, high. Usage: light to moderate.
   - Validation: a gateway-side backup test that asserts whichever behaviour is chosen.
