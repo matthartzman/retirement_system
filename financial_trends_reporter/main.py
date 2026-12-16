@@ -220,6 +220,12 @@ def create_app(retirement_system_dir: Path, log_path: Path | None = None, access
         return Response((_REPO_ROOT / "frontend" / "shared" / "app_help.js").read_text(encoding="utf-8"),
                         content_type="text/javascript; charset=utf-8")
 
+    @app.route("/shared/session_warning.js", methods=["GET"])
+    def session_warning_js():
+        # The remote session warning and activity policy shared with the planner (R1214 W0-02, W2-07).
+        return Response((_REPO_ROOT / "frontend" / "shared" / "session_warning.js").read_text(encoding="utf-8"),
+                        content_type="text/javascript; charset=utf-8")
+
     @app.route("/tokens.css", methods=["GET"])
     def tokens_css():
         # The shared design tokens (colors light and dark, type, spacing) of all four apps.
