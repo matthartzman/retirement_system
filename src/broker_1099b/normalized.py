@@ -4,6 +4,8 @@ Pure data and number/date helpers; every broker parser returns a ``ParsedStateme
 """
 from __future__ import annotations
 
+import math
+
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -29,6 +31,8 @@ def parse_money(token: str) -> float:
         raise ValueError(f"not an amount: {token!r}")
     neg = t.startswith("(") or "-" in t
     value = float(t.strip("()").replace("-", "").replace("$", "").replace(",", ""))
+    if not math.isfinite(value):  # a digit run too long for a float (W1-14)
+        raise ValueError(f"not a finite amount: {token!r}")
     return round(-value if neg else value, 2)
 
 
