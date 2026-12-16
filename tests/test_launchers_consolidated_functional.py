@@ -58,22 +58,23 @@ def test_installer_makes_every_shortcut(tmp_path, monkeypatch):
     for name in ("Retirement Planner", "Retirement Planner - Reset Local Mode", "Financial Insight",
                  "Retirement Planner Admin", "Update Retirement Server", "Financial Insight - Restart Server",
                  "Financial Insight - Stop Server", "Retirement Planner - Remote User",
-                 "Retirement Planner - Remote Admin"):
+                 "Retirement Planner - Remote Admin", "Retirement Planner - Change Server Address"):
         assert any(f"{name}.lnk" in s for s in scripts), name
     restart = next(s for s in scripts if "Restart Server.lnk" in s)
     assert "start_trends_server.ps1" in restart and "-Restart" in restart
     assert "open_remote.ps1" in next(s for s in scripts if "Remote Admin.lnk" in s)
     assert "-Role admin" in next(s for s in scripts if "Remote Admin.lnk" in s)
+    assert "-Reset" in next(s for s in scripts if "Change Server Address.lnk" in s)
 
 
-def _run_open_remote(tmp_path, stubs):
+def _run_open_remote(tmp_path, stubs, args=""):
     """Run a copy of the script laid out as <parent>/Retirement Planner beside <parent>/Server,
     with the browser (and anything in ``stubs``) replaced by PowerShell functions."""
     launchers = tmp_path / "Retirement Planner" / "launchers"
     launchers.mkdir(parents=True)
     script = Path(shutil.copy(LAUNCHERS / "open_remote.ps1", launchers))
     env = {k: v for k, v in os.environ.items() if k != "RETIREMENT_REMOTE_ORIGIN"}
-    command = f"function Start-Process {{ }}; {stubs}; & '{script}' -Role admin"
+    command = f"function Start-Process {{ }}; {stubs}; & '{script}' -Role admin {args}"
     return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command],
                           capture_output=True, text=True, timeout=60, env=env)
 
@@ -99,3 +100,40 @@ def test_remote_opener_asks_when_the_server_folder_is_locked(tmp_path):
              "function Read-Host { 'https://typed.example:8443' }")
     done = _run_open_remote(tmp_path, stubs)
     assert "Opening https://typed.example:8443/gateway/admin" in done.stdout, done.stderr
+
+
+def _save_origin(tmp_path, text):
+    saved = tmp_path / "Retirement Planner" / "local_state" / "remote_origin.txt"
+    saved.parent.mkdir(parents=True)
+    saved.write_text(text + "\n", encoding="ascii")
+    return saved
+
+
+@_needs_powershell
+def test_remote_opener_reset_asks_again_and_replaces_a_wrong_saved_address(tmp_path):
+    """W2-09: a mistyped saved address can be re-entered from the shortcut."""
+    saved = _save_origin(tmp_path, "https://typo.example:8443")
+    done = _run_open_remote(tmp_path, "function Read-Host { 'https://right.example:8443' }", "-Reset")
+    assert "Opening https://right.example:8443/gateway/admin" in done.stdout, done.stderr
+    assert saved.read_text(encoding="ascii").strip() == "https://right.example:8443"
+
+
+@_needs_powershell
+def test_remote_opener_names_the_saved_file_and_the_reset_when_it_uses_it(tmp_path):
+    _save_origin(tmp_path, "https://saved.example:8443")
+    done = _run_open_remote(tmp_path, "$null = 0")
+    assert "Opening https://saved.example:8443/gateway/admin" in done.stdout, done.stderr
+    assert "remote_origin.txt" in done.stdout and "-Reset" in done.stdout
+
+
+@_needs_powershell
+def test_remote_opener_error_for_a_bad_saved_address_names_the_file_and_the_reset(tmp_path):
+    _save_origin(tmp_path, "http://not-https.example")
+    done = _run_open_remote(tmp_path, "$null = 0")
+    assert done.returncode != 0
+    assert "remote_origin.txt" in done.stderr + done.stdout and "-Reset" in done.stderr + done.stdout
+
+
+def test_remote_opener_has_a_reset_switch():
+    text = (LAUNCHERS / "open_remote.ps1").read_text(encoding="utf-8")
+    assert "[switch]$Reset" in text and "-not $Reset" in text
