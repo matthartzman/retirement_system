@@ -26,6 +26,7 @@ const FROZEN_SCRIPT_ORDER = [
   "js/pywebview_bridge.js",
   "js/dashboard_shared_helpers.js",
   "js/render_hooks.js",
+  "shared/session_warning.js", // R1214 W2-07: the session banner and activity policy, read by remote_mode.js
   "js/remote_mode.js", // multi-user Phase 5: wraps fetch (401, keep-alive) before any module issues a request
   "js/remote_files.js",
   "js/text_size.js",
@@ -158,8 +159,8 @@ function definesOrWraps(src, sym) {
   return assign.test(stripped) || define.test(stripped);
 }
 
-test("index.html script list and order are frozen (93 module scripts)", () => {
-  assert.equal(scriptSrcs().length, 93);
+test("index.html script list and order are frozen (94 module scripts)", () => {
+  assert.equal(scriptSrcs().length, 94);
   assert.deepEqual(scriptSrcs(), FROZEN_SCRIPT_ORDER);
 });
 
