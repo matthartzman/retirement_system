@@ -319,7 +319,8 @@ class _Runtime:
                             build_waiting=self.queue.waiting_count(), data_root=self.data_root,
                             backup_dir=self.backup_dir, backups=self.backups, backup_interval=self.backup_interval,
                             insights_schedule=self.insights_schedule, launcher=self.launcher_mode,
-                            internet_facing=self.internet_facing)
+                            internet_facing=self.internet_facing,
+                            second_factor_alerts=self.store.second_factor_alerts(time.time()))
 
     def start(self) -> None:
         from .logs import start_housekeeping  # noqa: PLC0415

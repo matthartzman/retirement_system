@@ -58,6 +58,15 @@ ENROL_CODE_LENGTH = 10  # about 49 bits
 MAX_VIEWERS_PER_SPONSOR = 5
 TOUCH_EVERY_SECONDS = 30
 AUDIT_DETAILS_MAX = 300
+# W3-09 (R1214-SEC-06): wrong two-factor codes after a correct password. Every SECOND_FACTOR_LOCK_EVERY of them since
+# the last completed sign-in (at most a day back) lock the account against unknown sources, for LOCK_SECONDS doubled
+# each time up to a day; the admin health report flags SECOND_FACTOR_ALERT_AT in a day; and the next completed sign-in
+# is told how many there were.
+SECOND_FACTOR_FAILURE_EVENT = "totp failed"
+SECOND_FACTOR_WINDOW_SECONDS = 24 * 3600
+SECOND_FACTOR_LOCK_EVERY = 10
+SECOND_FACTOR_MAX_LOCK_SECONDS = 24 * 3600
+SECOND_FACTOR_ALERT_AT = 10
 # W4-11: what a failed sign-in records instead of a submitted username that matches no account. People type their
 # password into the username box, so the raw text is never stored. The parentheses keep it from being a username.
 UNKNOWN_USERNAME = "(unknown username)"
@@ -756,6 +765,47 @@ class GatewayStore:
 
     def is_locked(self, user_id: int, now: float, source: str = "") -> bool:
         return self._lock_state(user_id, now, source)
+
+    @staticmethod
+    def _second_factor_failures(conn: sqlite3.Connection, user_id: int, since: float) -> int:
+        return int(conn.execute("SELECT COUNT(*) FROM audit_log WHERE actor_user_id=? AND event=? AND at>?",
+                                (int(user_id), SECOND_FACTOR_FAILURE_EVENT, since)).fetchone()[0])
+
+    def second_factor_failures_since_last_login(self, user_id: int) -> int:
+        """Wrong two-factor codes recorded since this account's last completed sign-in (all of them if it has none)."""
+        conn = self._connect()
+        try:
+            row = conn.execute("SELECT last_login_at FROM users WHERE id=?", (int(user_id),)).fetchone()
+            return self._second_factor_failures(conn, user_id, float(row["last_login_at"] or 0) if row else 0.0)
+        finally:
+            conn.close()
+
+    def escalate_second_factor_lock(self, user_id: int, now: float) -> float:
+        """Call after auditing a wrong code; returns the seconds of account lock it started (0.0 for none).
+
+        The lock is the account-wide one, so a source with a recent completed sign-in still reaches the password check.
+        """
+        with self._tx() as conn:
+            row = conn.execute("SELECT last_login_at, locked_until FROM users WHERE id=?", (int(user_id),)).fetchone()
+            if row is None:
+                return 0.0
+            since = max(now - SECOND_FACTOR_WINDOW_SECONDS, float(row["last_login_at"] or 0))
+            n = self._second_factor_failures(conn, user_id, since)
+            if n == 0 or n % SECOND_FACTOR_LOCK_EVERY:
+                return 0.0
+            seconds = float(min(LOCK_SECONDS * 2 ** (n // SECOND_FACTOR_LOCK_EVERY - 1), SECOND_FACTOR_MAX_LOCK_SECONDS))
+            conn.execute("UPDATE users SET locked_until=?, failed_count=0 WHERE id=?",
+                         (max(float(row["locked_until"]), now + seconds), int(user_id)))
+            self._end_user_sessions(conn, int(user_id), stage="pending")
+            return seconds
+
+    def second_factor_alerts(self, now: float) -> list[dict]:
+        """Accounts with SECOND_FACTOR_ALERT_AT or more wrong two-factor codes in the last day (for the health report)."""
+        rows = self._read("SELECT a.actor_user_id AS user_id, u.username, COUNT(*) AS failures FROM audit_log a"
+                          " JOIN users u ON u.id = a.actor_user_id WHERE a.event=? AND a.at>?"
+                          " GROUP BY a.actor_user_id HAVING COUNT(*) >= ? ORDER BY failures DESC",
+                          (SECOND_FACTOR_FAILURE_EVENT, now - SECOND_FACTOR_WINDOW_SECONDS, SECOND_FACTOR_ALERT_AT))
+        return [{"user_id": int(r["user_id"]), "username": r["username"], "failures": int(r["failures"])} for r in rows]
 
     def touch_login(self, user_id: int, now: float, source: str = "") -> None:
         """A sign-in completed: clear the account-wide count and this source's count, and remember the source as known-good."""

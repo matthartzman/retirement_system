@@ -21,10 +21,10 @@ function load() {
   sandbox.window.addEventListener = () => {};
   vm.createContext(sandbox);
   new vm.Script(fs.readFileSync(SRC, "utf8"), { filename: "gateway.js" }).runInContext(sandbox);
-  return sandbox.GatewayLanding.landingPath;
+  return sandbox.GatewayLanding;
 }
 
-const landingPath = load();
+const { landingPath, failedCodesText } = load();
 
 test("a member who chose Financial Insight lands there when the server offers it", () => {
   assert.equal(landingPath({ next: "/", app: "insights", kind: "member", insights: true }), "/insights/");
@@ -48,4 +48,9 @@ test("a guest is never sent to Financial Insight, whatever the saved choice", ()
 test("an explicit address wins over the choice", () => {
   assert.equal(landingPath({ next: "/insights/", app: "planner", kind: "member", insights: true }), "/insights/");
   assert.equal(landingPath({ next: "/gateway/account", app: "insights", kind: "member", insights: true }), "/gateway/account");
+});
+
+test("after wrong two-factor codes the sign-in page says how many and what to do (W3-09)", () => {
+  assert.match(failedCodesText(1), /^1 wrong two-factor code was entered for your account since your last sign-in\./);
+  assert.match(failedCodesText(10), /^10 wrong two-factor codes were entered .* change it now and tell your administrator\.$/);
 });
