@@ -53,7 +53,7 @@ def main() -> int:
     env = {k: v for k, v in __import__("os").environ.items() if not k.startswith("RETIREMENT_SYSTEM_")}
     cmd = [sys.executable, "-m", "src.gateway", "--db", str(db), "--local-port", "0", "--funnel-port", "0",
            "--public-origin", "https://node.example.ts.net:8443", "--no-tailscale-check",
-           "--data-root", str(base / "data"), "--provision", "demo", "--ready-file", str(ready_file),
+           "--data-root", str(base / "data"), "--allow-same-account-on-funnel", "--provision", "demo", "--ready-file", str(ready_file),
            "--build-concurrency", "1", "--insights", "--worker-env", "RETIREMENT_SYSTEM_DISABLE_LIVE_PRICE_PROVIDERS=1"]
     if shared:
         cmd.append("--shared-views")
