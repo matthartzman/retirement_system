@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 
 from financial_trends_reporter import live_snapshot as ls, realized_tax_line as rtl
-from src.realized_tax import net_realized_by_year, realized_gain_tax
+from src.realized_tax import incremental_gain_tax, net_realized_by_year
 from tests.test_live_snapshot_compute_unit import BASELINE, MONARCH, SECURITY_MASTER, TAX
 from tests.test_realized_tax_unit import _C
 
@@ -43,7 +43,7 @@ def test_planner_method_calls_the_engine_with_the_netting():
     sales = [_sale(4000.0, "short"), _sale(10000.0, "long")]
     out = rtl.line(_C, sales, [], TODAY, ordinary_income=60000.0)
     rows, _ = rtl.ledger_rows(sales)
-    want = realized_gain_tax(_C, net_realized_by_year(rows, {}, "MFJ")[2026], year=2026, ordinary_income=60000.0, magi=60000.0)
+    want = incremental_gain_tax(_C, net_realized_by_year(rows, {}, "MFJ")[2026], year=2026, other_income=60000.0)
     assert out["method"] == "planner" and out["total"] == round(want["total"], 2)
     assert out["ordinary_tax"] == round(want["ordinary_tax"], 2) and out["ltcg_tax"] == round(want["ltcg_tax"], 2)
     assert rtl.line(_C, sales, [], TODAY, ordinary_income=400000.0)["total"] > out["total"]   # a higher bracket costs more
