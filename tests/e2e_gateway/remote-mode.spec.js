@@ -124,6 +124,24 @@ test('balances CSV: dry run first, nothing imported until confirmed', async ({ p
   fs.unlinkSync(csv);
 });
 
+test('the text size follows the user to another browser (W2-10)', async ({ page, stack, browser }) => {
+  await signIn(page, stack);
+  await openPlanner(page);
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/prefs') && r.request().method() === 'POST');
+  await page.locator('#textSizeSelect').selectOption('130', { force: true });
+  expect((await saved).status()).toBe(200); // the gateway's CSRF check let the write through
+  const fresh = await browser.newContext({ baseURL: stack.url }); // empty localStorage: only the server knows the size
+  try {
+    await fresh.addCookies(stack.cookies);
+    const other = await fresh.newPage();
+    await openPlanner(other);
+    await expect(other.locator('#textSizeSelect')).toHaveValue('130');
+  } finally {
+    await fresh.close();
+    await page.locator('#textSizeSelect').selectOption('100', { force: true });
+  }
+});
+
 test('an expired session sends the page to the login page on the next request', async ({ page, stack, context }) => {
   await signIn(page, stack);
   await openPlanner(page);
