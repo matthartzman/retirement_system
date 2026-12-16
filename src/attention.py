@@ -3,6 +3,9 @@
 Each area is a provider returning items. An item is something the user can clear by acting (updating, confirming
 or dismissing it). A provider that fails is named in ``failed`` and the others still answer.
 
+Imports cover Monarch balance and transaction runs, the data feed, and the last refused broker file (noted by
+``broker_import.commit``, cleared by the next accepted one).
+
 Item: ``{kind, step, count, reason, go: {step, tab?, sec?}, keys?, details?}``. ``keys`` present means the item can
 be dismissed from the list (``POST /api/attention/dismiss``).
 """
@@ -12,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from . import active_plan, dismissals, monarch_autoupdate, platform_runtime, reconcile
+from . import active_plan, broker_import, dismissals, monarch_autoupdate, platform_runtime, reconcile
 from .fallback_log import log_fallback
 
 Item = dict[str, Any]
@@ -121,13 +124,19 @@ def _import_items(input_dir: Path) -> list[Item]:
     base = input_dir.parent
     with active_plan.workspace_store(base) as store:
         last = store.monarch.last_import()
+        refused = broker_import.last_rejection(store)
         dismissed = dismissals.keys(store, "import")
     out: list[Item] = []
 
-    def add(key: str, step: str, reason: str) -> None:
+    def add(key: str, step: str, reason: str, **go: str) -> None:
         if key not in dismissed:
             out.append(_item("import", step, 1, reason, keys=[key]))
+            out[-1]["go"].update(go)
 
+    if refused:  # a refused broker file changed nothing; the next accepted one clears this
+        name = f" ({refused['file_name']})" if refused.get("file_name") else ""
+        add(f"broker@{refused['at']}", "holdings",
+            f"The last broker file import{name} was rejected: {refused.get('error') or 'unknown reason'}.", tab="import")
     rejected = bool(last) and last["status"] != "ok"
     if rejected:
         add(f"balances@{last['run_at']}", "system_configuration",

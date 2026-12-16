@@ -63,8 +63,9 @@ export async function loadAttention() {
 
 export function attentionGo(i) {
   const { step, tab, sec } = atData.items[i].go;
-  const open = tab && globalThis.__rpActionRegistry.slOpen; // the ledger's own tab and section
-  if (open) open(tab, sec);
+  const reg = globalThis.__rpActionRegistry;
+  if (step === "holdings" && tab === "import" && reg.openHoldingsImport) reg.openHoldingsImport(); // a refused broker file
+  else if (step === "sales_ledger" && tab && reg.slOpen) reg.slOpen(tab, sec); // the ledger's own tab and section
   else window.setStep(step);
 }
 

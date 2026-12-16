@@ -10,7 +10,8 @@ amount - basis; the fees stay on the candidate and the activity rows.
 """
 from __future__ import annotations
 
-from datetime import date
+import json
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -26,6 +27,7 @@ LOT_SHARE_TOLERANCE = 0.001
 MONARCH_DAY_TOLERANCE = 3
 MONARCH_AMOUNT_TOLERANCE = 1.0
 _EPS = 1e-6
+REJECTED_META_KEY = "broker_import.rejected"  # plan_meta: the last refused commit, cleared by the next accepted one
 
 
 def _base(input_dir: str | Path) -> Path:
@@ -332,6 +334,34 @@ def commit(input_dir: str | Path, *, broker: str = "", text: str, file_name: str
     trades) are stored for the income check and the record, but no lot is added or reduced and no sale is queued."""
     if confirm_method is not None and confirm_method not in AIDS:
         raise ValidationError(f"confirm_method must be one of {', '.join(AIDS)}")
+    try:
+        out, rep = _commit(input_dir, broker, text, file_name, account, accounts, confirm_method, history_only)
+    except ValueError as exc:  # the file was refused and nothing was written: say so under "Needs your action"
+        _note_rejection(input_dir, broker, file_name, exc)
+        raise
+    sales_tax_year.auto_refresh(input_dir)   # new buys/confirmed sales can create or clear flags
+    return {"import_id": out["import_ids"][0], "account": rep["account"], **out}
+
+
+def last_rejection(store: Any) -> dict[str, Any] | None:
+    """The last refused commit of this plan (``{at, broker, file_name, error}``), or None once a later one was accepted."""
+    try:
+        data = json.loads(store.get_meta(REJECTED_META_KEY) or "null")
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) and data.get("at") else None
+
+
+def _note_rejection(input_dir: str | Path, broker: str, file_name: str | None, exc: Exception) -> None:
+    """Kept outside the refused commit's transaction, which rolled back. The file name and the message are masked."""
+    record = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "broker": str(broker or ""),
+              "file_name": mask_file_name(file_name), "error": mask_text(str(exc))[:300]}
+    with active_plan.workspace_store(_base(input_dir), write=True) as store:
+        store.set_meta(REJECTED_META_KEY, json.dumps(record, sort_keys=True))
+
+
+def _commit(input_dir, broker, text, file_name, account, accounts, confirm_method, history_only):
+    """The body of ``commit``: one transaction, ``(totals, report)``."""
     with active_plan.workspace_store(_base(input_dir), write=True) as store, store.transaction():
         rep = _report(store, broker, text, file_name, account, accounts, confirm_method or "fifo", history_only)
         if rep["needs_account"]:
@@ -350,8 +380,8 @@ def commit(input_dir: str | Path, *, broker: str = "", text: str, file_name: str
             for k in ("candidates", "confirmed", "queued", "superseded_monarch"):
                 out[k] += res[k]
         transactions.sync_if_started(store)
-    sales_tax_year.auto_refresh(input_dir)   # new buys/confirmed sales can create or clear flags
-    return {"import_id": out["import_ids"][0], "account": rep["account"], **out}
+        store.delete_meta(REJECTED_META_KEY)  # an accepted file clears the earlier refusal
+    return out, rep
 
 
 def _commit_part(store, broker: str, label: str, rep: dict[str, Any], file_name: str | None,

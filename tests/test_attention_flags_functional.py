@@ -55,8 +55,11 @@ def _get(client, **kwargs):
     return r.get_json()
 
 
-def _remote(monkeypatch):
-    """The worker behind the gateway: remote mode on, every request carrying the worker token."""
+def _remote(monkeypatch, base=None):
+    """The worker behind the gateway: remote mode on, every request carrying the worker token. ``base`` makes it the
+    member's workspace, as the worker's is, so paths stored in the plan (the Monarch folder) resolve inside it."""
+    if base is not None:
+        monkeypatch.setenv(platform_runtime.WORKSPACE_ROOT_ENV, str(base))
     monkeypatch.setenv(remote_mode.REMOTE_MODE_ENV, "1")
     monkeypatch.setenv(remote_mode.TOKEN_ENV, "worker-token")
     return {"headers": {remote_mode.TOKEN_HEADER: "worker-token"}}
@@ -263,3 +266,109 @@ def test_a_remote_member_sees_the_part_b_flag_for_their_own_plan(client, pinned,
     _part_b(client, "185")
     out = _get(client, **hdr)
     assert _item(out, "assumption") and _item(out, "tax") is None
+
+
+# ---- Rejected broker files and remote mode (W2-05 leftovers, R1214-QA-02; PR #595 deferrals) ----
+
+BROKER_ACCT = "Member_1_HSA"
+
+
+def _refused_broker_file(client, **kw):
+    """A Vanguard file with one of its two accounts left unmapped: the commit is refused whole."""
+    from tests.broker_activity_fixtures import VANGUARD_FILE_NAME, vanguard_csv
+    r = client.post("/api/sales/broker/commit", json={"content": vanguard_csv(), "file_name": VANGUARD_FILE_NAME,
+                                                      "accounts": {"vanguard:1111": "Member_2_IRA"}}, **kw)
+    assert r.status_code == 400
+    return r.get_json()["error"]
+
+
+def test_a_rejected_broker_file_is_flagged_and_opens_the_import_tab(client):
+    error = _refused_broker_file(client)
+    item = _item(_get(client), "import")
+    assert item["step"] == "holdings" and item["go"] == {"step": "holdings", "tab": "import"}
+    assert "broker file import (OfxDownload.csv) was rejected" in item["reason"] and error[:40] in item["reason"]
+    assert item["keys"][0].startswith("broker@")
+    with active_plan.workspace_store(client.base) as store:
+        assert store.broker.list_imports() == []  # the refusal changed nothing but the note
+
+
+def test_the_rejected_broker_file_note_masks_account_numbers_in_the_file_name(client):
+    from src import broker_import
+    with pytest.raises(ValueError):
+        broker_import.commit(client.base / "input", broker="fidelity", text="not,a,broker,file\n1,2,3,4\n",
+                             file_name="History_for_Account_X12345678.csv", account=BROKER_ACCT)
+    reason = _item(_get(client), "import")["reason"]
+    assert "12345678" not in reason and "5678" in reason
+
+
+def test_a_rejected_broker_file_can_be_dismissed_and_a_new_refusal_asks_again(client):
+    _refused_broker_file(client)
+    item = _item(_get(client), "import")
+    assert client.post("/api/attention/dismiss", json={"kind": "import", "keys": item["keys"]}).status_code == 200
+    assert _item(_get(client), "import") is None
+    with active_plan.workspace_store(client.base, write=True) as store:  # a later refusal is a new note with a new time
+        store.set_meta("broker_import.rejected", '{"at": "2099-01-01T00:00:00+00:00", "error": "again"}')
+    assert "again" in _item(_get(client), "import")["reason"]
+
+
+def test_an_accepted_broker_file_clears_the_rejection(client):
+    from tests.broker_activity_fixtures import FILE_NAME, history_csv
+    _refused_broker_file(client)
+    ok = client.post("/api/sales/broker/commit", json={"broker": "fidelity", "content": history_csv(),
+                                                       "file_name": FILE_NAME, "account": BROKER_ACCT})
+    assert ok.status_code == 200, ok.get_json()
+    assert _item(_get(client), "import") is None
+
+
+def test_an_unreadable_rejection_note_is_ignored(client):
+    with active_plan.workspace_store(client.base, write=True) as store:
+        store.set_meta("broker_import.rejected", "{not json")
+    out = _get(client)
+    assert _item(out, "import") is None and out["failed"] == []
+
+
+def test_a_remote_member_sees_and_dismisses_the_import_and_sales_flags_of_their_own_plan(client, monkeypatch):
+    hdr = _remote(monkeypatch, client.base)
+    _refused_broker_file(client, **hdr)
+    with active_plan.workspace_store(client.base, write=True) as store:
+        store.sales.add_candidate(source="monarch", account="Family Checking", symbol="VTI", sale_date="2026-10-02", amount=500.0)
+    out = _get(client, **hdr)
+    item = _item(out, "import")
+    assert out["failed"] == [] and item and item["step"] == "holdings" and out["steps"]["sales_ledger"]["count"] == 1
+    r = client.post("/api/attention/dismiss", json={"kind": "import", "keys": item["keys"]}, **hdr)
+    assert r.status_code == 200
+    assert _item(_get(client, **hdr), "import") is None
+    with active_plan.workspace_store(client.base) as store:
+        assert dismissals.keys(store, "import") == set(item["keys"])  # stored in the member's plan file
+    assert client.post("/api/attention/dismiss", json={"kind": "import", "restore": True}, **hdr).status_code == 200
+    assert _item(_get(client, **hdr), "import")
+
+
+def test_a_remote_member_sees_a_failed_daily_balance_job_and_reconcile_differences(client, monkeypatch):
+    _add_checking(client)
+    _job_failed(client, NOW.replace(hour=5))
+    hdr = _remote(monkeypatch, client.base)
+    out = _get(client, **hdr)
+    assert out["failed"] == []
+    assert "daily account balance import failed" in _item(out, "import")["reason"]
+    assert out["steps"]["monarch_reconciliation"]["count"] == 2
+
+
+def test_a_remote_request_without_the_worker_token_gets_nothing(client, monkeypatch):
+    _remote(monkeypatch, client.base)
+    assert client.get("/api/attention").status_code in (401, 403)
+    r = client.post("/api/attention/dismiss", json={"kind": "import", "keys": ["k"]})
+    assert r.status_code in (401, 403)
+    with active_plan.workspace_store(client.base) as store:
+        assert dismissals.keys(store, "import") == set()
+
+
+def test_a_remote_dismissal_is_refused_while_plan_writes_are_switched_off(client, monkeypatch):
+    import dataclasses
+    from src.server import app_core
+    hdr = _remote(monkeypatch, client.base)
+    real = app_core._runtime_config()
+    monkeypatch.setattr(app_core, "_runtime_config", lambda: dataclasses.replace(real, allow_csv_write=False))
+    r = client.post("/api/attention/dismiss", json={"kind": "import", "keys": ["k"]}, **hdr)
+    assert r.status_code == 403
+    assert _get(client, **hdr)["failed"] == []  # the check is a read and still answers
