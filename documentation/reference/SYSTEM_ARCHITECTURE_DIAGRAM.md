@@ -594,7 +594,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/__init__.py` | — | — |
 | `src/server_services/admin_service.py` | `active_plan`, `engine_defaults`, `plan_file_io`, `secrets_store`, `system_config` | — |
 | `src/server_services/base_service.py` | `app_state` | — |
-| `src/server_services/blank_plan_service.py` | — | — |
+| `src/server_services/blank_plan_service.py` | `server_services.plan_file_service` | — |
 | `src/server_services/build_job_service.py` | `platform_runtime` | — |
 | `src/server_services/build_service.py` | `calc_code_fingerprint`, `schema_registry`, `server_services` | — |
 | `src/server_services/config_service.py` | `daf_optimizer`, `field_help`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
