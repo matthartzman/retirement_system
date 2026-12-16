@@ -303,7 +303,7 @@
 /* ── Collapsible nav groups (4.4) ───────────────────────────────────── */
 .nav-group{border:none;border-radius:0;margin:0 0 2px;background:transparent;box-shadow:none}
 /* Always reserve the scrollbar's width, so opening a group never narrows the headings. */
-aside.side{scrollbar-gutter:stable;padding-right:6px}
+nav.side{scrollbar-gutter:stable;padding-right:6px}
 .nav-group-summary{list-style:none;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;padding:6px 2px 4px;background:transparent;border-radius:0;border:none;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 6px}
 .nav-group-summary::-webkit-details-marker{display:none}
 .nav-group-summary::before{content:'▸';font-size:11px;margin-right:4px;transition:transform .15s}
@@ -896,9 +896,9 @@ details.nav-group[open]>summary .at-group{display:none}
   .brand h1{font-size:16px}
   .mobile-progress{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2}
   .mobile-progress .bar{height:4px;margin:0;border-radius:0;border:none;background:rgba(255,255,255,.22)}
-  aside.card.side{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);max-width:86vw;z-index:60;transform:translateX(-100%);transition:transform .22s ease;overflow-y:auto;max-height:100vh;border-radius:0;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  nav.card.side{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);max-width:86vw;z-index:60;transform:translateX(-100%);transition:transform .22s ease;overflow-y:auto;max-height:100vh;border-radius:0;box-shadow:0 0 40px rgba(0,0,0,.25)}
   .nav-close{display:flex;align-items:center;justify-content:center;width:40px;height:40px;position:sticky;top:0;margin-left:auto;font-size:16px;border-radius:999px;background:var(--surface);z-index:2}
-  body.nav-open aside.card.side{transform:translateX(0)}
+  body.nav-open nav.card.side{transform:translateX(0)}
   body.nav-open .nav-backdrop{display:block}
   body.nav-open{overflow:hidden}
 

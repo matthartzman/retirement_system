@@ -18,8 +18,8 @@ def test_dashboard_css_has_phone_breakpoints_and_mobile_shell_rules():
     assert "@media(max-width:768px)" in css
     assert "@media(max-width:480px)" in css
     # 1.1 drawer + collapsible help
-    assert "aside.card.side{position:fixed" in css
-    assert "body.nav-open aside.card.side{transform:translateX(0)}" in css
+    assert "nav.card.side{position:fixed" in css
+    assert "body.nav-open nav.card.side{transform:translateX(0)}" in css
     assert "body.help-open aside.card.help #helpPanel{display:block}" in css
     # 1.2 touch targets + iOS zoom guard
     assert ".btn,.stepbtn,.helpbtn,button{min-height:44px}" in css
