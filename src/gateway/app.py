@@ -635,9 +635,9 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
             "csrf_token": sess["csrf_token"], "insights": bool(cfg.insights and member and sess["stage"] == "active"),
             "shared_views": bool(cfg.shared_views and member and sess["stage"] == "active"),
             "kind": MEMBER if member else "viewer",
-            # Seconds left before the absolute limit, so a page can warn before it (W2-07). Not a secret: the
-            # session's own holder already knows when it signed in.
-            "expires_in": max(0, int(float(sess["expires_at"]) - clock())),
+            # Seconds left before the session's 12-hour limit, so a page can warn before it (W2-07). Not the account's
+            # expiry, which a member never sees (tests/test_gateway_admin_phase2_functional.py): no "expires" key.
+            "session_seconds_left": max(0, int(float(sess["expires_at"]) - clock())),
             "user": {"id": sess["user_id"], "username": sess["username"], "display_name": sess["display_name"],
                      "role": sess["role"], "must_change": bool(sess["must_change"])},
         })

@@ -77,11 +77,11 @@
 
   const warn = SW && doc ? SW.createBanner(doc, { onStay: function () { R.touch(); }, onSignIn: function () { R.toLogin(); } }) : null;
   function hideBanner() { if (warn) warn.hide(); }
-  // The gateway's session answer says how long is left before the 12-hour limit (expires_in, seconds).
+  // The gateway's session answer says how long is left before the 12-hour limit (session_seconds_left, seconds).
   async function noteSession(res) {
     try {
       const j = await res.clone().json();
-      if (j && typeof j.expires_in === 'number' && isFinite(j.expires_in)) absoluteAt = R.now() + j.expires_in * 1000;
+      if (j && typeof j.session_seconds_left === 'number' && isFinite(j.session_seconds_left)) absoluteAt = R.now() + j.session_seconds_left * 1000;
     } catch (_e) {}
   }
   R.touch = function () { return rawFetch ? global.fetch('/api/auth/session', { cache: 'no-store' }).catch(function () {}) : null; };

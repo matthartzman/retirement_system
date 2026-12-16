@@ -166,9 +166,9 @@ test("W2-07: the banner element and its button stay the same across ticks; only 
   } finally { R.now = realNow; }
 });
 
-test("W2-07: a notice appears before the 12-hour limit, from the session's expires_in", async () => {
+test("W2-07: a notice appears before the 12-hour limit, from the session's session_seconds_left", async () => {
   const win = makeWindow({ routes: { "/api/ping": res(200, { remote_mode: true }),
-    "/api/auth/session": res(200, { success: true, authenticated: true, expires_in: 5 * 60 }) } });
+    "/api/auth/session": res(200, { success: true, authenticated: true, session_seconds_left: 5 * 60 }) } });
   await win.RetirementRemote.ready; await settle();
   await win.RetirementRemote.touch(); await settle();
   win.RetirementRemote.tick();
