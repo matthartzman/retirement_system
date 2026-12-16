@@ -61,6 +61,12 @@ def model_risk_rating(mc_data: dict[str, Any] | None, deterministic: bool = Fals
         rating = 'EXACT_SCALAR_MC'
         label = 'Exact scalar Monte Carlo validation mode'
         desc = 'Runs full scalar tax/withdrawal projection per path; slower but highest internal fidelity.'
+        if mc_data.get('mc_exact_escalation'):
+            # R1214 W0-03 option A (W4-07): the exact engine is the engine of record below about 95% or on a shortfall.
+            label = 'Exact scalar Monte Carlo (engine of record for this plan)'
+            desc = ('The fast engine read below about 95% or the plan projects a shortfall, where it can read optimistic, '
+                    'so the headline was re-run on the exact scalar engine. The sensitivity grid and the spending-cut '
+                    'statistics still come from the fast engine.')
     elif 'vectorized' in engine:
         rating = 'APPROXIMATE_VECTORIZED_MC' if status != 'TOLERANCE_BOUNDED' else 'TOLERANCE_BOUNDED_VECTORIZED_MC'
         label = 'Approximate vectorized Monte Carlo' if status != 'TOLERANCE_BOUNDED' else 'Tolerance-bounded vectorized Monte Carlo'

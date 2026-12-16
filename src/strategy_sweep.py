@@ -21,7 +21,7 @@ master and the frozen candidate/pair tables before and after.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
 
@@ -39,6 +39,8 @@ class SweepResult:
     candidates: list[dict]
     best: dict
     all_infeasible: bool
+    #: Exact-engine re-check of the pick (R1214 W0-03 option A, W4-07); empty when none ran.
+    exact_recheck: dict = field(default_factory=dict)
 
 
 def run_sweep(
@@ -48,6 +50,9 @@ def run_sweep(
     sort_key: Callable[[Mapping[str, Any]], Any],
     feasibility_key: str = "feasibility_gate_met",
     fallback_best: Mapping[str, Any] | None = None,
+    exact_recheck: Callable[[Mapping[str, Any]], float] | None = None,
+    exact_threshold: float = 0.0,
+    exact_recheck_top: int = 3,
 ) -> SweepResult:
     """Enumerate `specs`, evaluate each, rank, and gate on feasibility.
 
@@ -72,6 +77,15 @@ def run_sweep(
     candidates were ever generated); both existing call sites use this for
     their own "no voluntary conversions" / "current configured ages"
     default rather than raising on an empty sweep.
+
+    `exact_recheck` (R1214 W0-03 option A, W4-07): the search itself runs on
+    the fast Monte Carlo engine, which can read optimistic below about 95%.
+    When given, the callback returns the exact-engine feasibility probability
+    for a candidate. The feasible candidates are re-checked in rank order, at
+    most `exact_recheck_top` of them, and the first that reaches
+    `exact_threshold` becomes `best`. If none does, `best` stays the fast pick
+    and `exact_recheck['gate_met']` is False so the caller can disclose it.
+    Each re-checked candidate carries `exact_feasibility_probability`.
     """
     candidates = [{**spec, **evaluate_fn(spec)} for spec in specs]
     candidates.sort(key=sort_key, reverse=True)
@@ -86,4 +100,22 @@ def run_sweep(
     else:
         best = {}
 
-    return SweepResult(candidates=candidates, best=best, all_infeasible=all_infeasible)
+    recheck: dict = {}
+    if exact_recheck is not None and feasible:
+        checked = []
+        for cand in feasible[:max(1, int(exact_recheck_top))]:
+            prob = float(exact_recheck(cand))
+            cand['exact_feasibility_probability'] = prob
+            checked.append(cand)
+            if prob >= exact_threshold:
+                break
+        passed = [x for x in checked if x['exact_feasibility_probability'] >= exact_threshold]
+        if passed:
+            best = passed[0]
+        recheck = {
+            'ran': True, 'checked': len(checked), 'gate_met': bool(passed),
+            'threshold': float(exact_threshold),
+            'fast_pick_kept': best is feasible[0],
+        }
+
+    return SweepResult(candidates=candidates, best=best, all_infeasible=all_infeasible, exact_recheck=recheck)

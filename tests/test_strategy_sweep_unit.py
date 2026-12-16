@@ -112,3 +112,36 @@ def test_custom_feasibility_key():
     )
 
     assert result.best['id'] == 'b'
+
+
+def _three_feasible():
+    specs = [{'id': 'a'}, {'id': 'b'}, {'id': 'c'}]
+    scores = {'a': 3.0, 'b': 2.0, 'c': 1.0}
+    return specs, (lambda spec: {'score': scores[spec['id']], 'feasibility_gate_met': True})
+
+
+def test_exact_recheck_moves_to_the_next_pick_when_the_fast_pick_fails():
+    specs, evaluate = _three_feasible()
+    exact = {'a': 0.90, 'b': 0.97, 'c': 0.99}
+    result = run_sweep(specs, evaluate, sort_key=lambda x: x['score'],
+                       exact_recheck=lambda cand: exact[cand['id']], exact_threshold=0.95)
+    assert result.best['id'] == 'b'
+    assert result.exact_recheck == {'ran': True, 'checked': 2, 'gate_met': True, 'threshold': 0.95,
+                                    'fast_pick_kept': False}
+    assert result.candidates[0]['exact_feasibility_probability'] == 0.90
+    assert 'exact_feasibility_probability' not in result.candidates[2]
+
+
+def test_exact_recheck_keeps_the_fast_pick_and_says_so_when_none_pass():
+    specs, evaluate = _three_feasible()
+    result = run_sweep(specs, evaluate, sort_key=lambda x: x['score'],
+                       exact_recheck=lambda cand: 0.5, exact_threshold=0.95, exact_recheck_top=2)
+    assert result.best['id'] == 'a'
+    assert result.exact_recheck['gate_met'] is False
+    assert result.exact_recheck['checked'] == 2
+
+
+def test_no_exact_recheck_unless_asked():
+    specs, evaluate = _three_feasible()
+    result = run_sweep(specs, evaluate, sort_key=lambda x: x['score'])
+    assert result.exact_recheck == {}

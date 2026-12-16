@@ -37,7 +37,7 @@ LCV_FEASIBILITY_GATE_THRESHOLD = 0.95
 
 from types import SimpleNamespace  # noqa: E402  WI-034: state carrier for the split MC headline functions
 from .engine_sections.monte_carlo_headline import (  # noqa: E402
-    _mc_headline_batch, _mc_headline_distributions, _mc_headline_result, _mc_headline_setup,
+    MC_TOLERANCE_MIN_HEADLINE, _mc_headline_batch, _mc_headline_distributions, _mc_headline_result, _mc_headline_setup,
     _mc_headline_success_stats, _scalar_mc_result, _scalar_mc_run_paths, _scalar_mc_setup,
     _scalar_mc_summarize,
 )
@@ -945,7 +945,26 @@ def optimize_roth_conversion_strategy(c: dict) -> dict:
         c2, rows = run_scenario(base, overrides)
         return _score_candidate(c2, rows)
 
-    return _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optimize, base, c, requested_policy)
+    def _exact_roth_feasibility(spec: dict) -> float:
+        # R1214 W0-03 option A (W4-07): re-check a fast-engine pick on the exact engine, same sample size and seed.
+        overrides = {'roth_policy': spec['policy'], **(spec.get('overrides') or {})}
+        if spec.get('target_rate') is not None:
+            overrides['roth_target_rate'] = overrides['roth_brk'] = float(spec['target_rate'])
+        if spec.get('fixed_amount') is not None:
+            overrides['roth_fixed_amount'] = float(spec['fixed_amount'])
+        c2, rows = run_scenario(base, overrides)
+        c2.update({'mc_sims': _ROTH_FEASIBILITY_MC_SIMS, 'mc_sensitivity_sims': 1, 'mc_engine_mode': 'exact_scalar'})
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                mc = monte_carlo_exact_scalar(
+                    c2, n_sims=_ROTH_FEASIBILITY_MC_SIMS, seed=_ROTH_FEASIBILITY_MC_SEED, base_rows=rows)
+            return float(mc.get('essential_fully_funded_probability', 0.0) or 0.0)
+        except Exception:
+            return 0.0
+
+    return _roth_candidate_sweep(
+        _evaluate_roth_candidate, _score_candidate, auto_optimize, base, c, requested_policy,
+        exact_recheck=None if mc_engine_is_exact(c) else _exact_roth_feasibility)
 
 
 
@@ -3131,5 +3150,52 @@ def monte_carlo(c, n_sims=1000, seed=42, base_rows=None, survivor_buckets='__uns
     _mc_headline_success_stats(st)
 
     return _mc_headline_result(st)
+
+
+#: Engine modes that already run the exact scalar engine; no escalation applies to them.
+_MC_EXACT_ENGINE_MODES = frozenset({'exact_scalar', 'scalar', 'advanced_exact_scalar'})
+
+
+def mc_engine_is_exact(c) -> bool:
+    """True when the plan has opted into the exact scalar engine for every Monte Carlo run."""
+    return str(c.get('mc_engine_mode', 'vectorized_batched')).lower() in _MC_EXACT_ENGINE_MODES
+
+
+def monte_carlo_of_record(c, n_sims=1000, seed=42, base_rows=None):
+    """The displayed Monte Carlo headline (R1214 W0-03 option A, W4-07).
+
+    Runs the fast vectorized engine first. When its result does not earn the
+    tolerance label (headline under ``MC_TOLERANCE_MIN_HEADLINE``, or the
+    deterministic base plan runs short), the exact scalar engine is re-run on
+    the same seed and its figures become the result of record. The fast run's
+    sensitivity grid and the vectorized-only fields (spending-policy cut
+    statistics, sustainable-spending solve) are kept, and listed in
+    ``mc_fast_engine_fields`` so a reader can tell which figures are still
+    approximate. Optimizers keep calling ``monte_carlo`` directly; this is
+    only for the headline.
+    """
+    fast = monte_carlo(c, n_sims=n_sims, seed=seed, base_rows=base_rows)
+    if mc_engine_is_exact(c) or not isinstance(fast, dict):
+        return fast
+    status = str(fast.get('mc_approximation_status') or '')
+    if status == 'TOLERANCE_BOUNDED':
+        return fast
+    c_exact = _clone_for_mc(c)
+    c_exact['mc_engine_mode'] = 'exact_scalar'
+    # The 25-cell sensitivity grid would cost 25 x 200 scalar paths; keep the fast grid instead.
+    c_exact['mc_sensitivity_sims'] = 1
+    exact = monte_carlo_exact_scalar(c_exact, n_sims=n_sims, seed=seed, base_rows=base_rows)
+    fast_only = sorted(k for k in fast if k not in exact)
+    merged = {**{k: fast[k] for k in fast_only}, **exact}
+    merged['sensitivity'] = fast.get('sensitivity', exact.get('sensitivity'))
+    merged['sensitivity_sims'] = fast.get('sensitivity_sims', exact.get('sensitivity_sims'))
+    merged['mc_fast_engine_fields'] = sorted(set(fast_only) | {'sensitivity', 'sensitivity_sims'})
+    merged['mc_engine_label'] = 'Exact scalar Monte Carlo (engine of record for this plan)'
+    merged['mc_exact_escalation'] = {
+        'reason': status,
+        'vectorized_success_rate': float(fast.get('success_rate', 0.0) or 0.0),
+        'threshold': MC_TOLERANCE_MIN_HEADLINE,
+    }
+    return merged
 
 # ===== END v8.3_vectorized_monte_carlo_engine.py =====
