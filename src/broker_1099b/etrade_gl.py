@@ -11,6 +11,8 @@ description, ``UNITED STATES TREASURY BILL 0% 10/27/2026``) is recorded as ``CAS
 """
 from __future__ import annotations
 
+import math
+
 import re
 from datetime import datetime
 from typing import Any, Iterable
@@ -54,9 +56,10 @@ def _money(token: str) -> float | None:
 def _qty(token: str) -> float | None:
     """Share counts keep their fractional digits (the money helper rounds to cents)."""
     try:
-        return float((token or "").replace(",", "").strip())
+        value = float((token or "").replace(",", "").strip())
     except ValueError:
         return None
+    return value if math.isfinite(value) else None  # nan and inf are not share counts (W1-14)
 
 
 def _symbol(raw: str) -> tuple[str, str]:

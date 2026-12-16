@@ -5,6 +5,8 @@ Pure data and helpers; every broker parser returns a ``ParsedActivity`` of rows 
 """
 from __future__ import annotations
 
+import math
+
 import hashlib
 from dataclasses import dataclass, field
 from datetime import date
@@ -27,12 +29,18 @@ def us_date(text: str) -> date:
 
 
 def number(text: Any) -> float | None:
-    """A cell as a float: ``None`` for empty or ``--``, ``(1.5)`` is negative, ``$`` and ``,`` are dropped."""
+    """A cell as a float: ``None`` for empty or ``--``, ``(1.5)`` is negative, ``$`` and ``,`` are dropped.
+
+    ``nan``, ``inf`` and overflowing values such as ``1e999`` raise ``ValueError``, which every parser reports as a
+    per-line error, so a damaged export cannot put NaN or infinity into lots and sales (R1214-SEC-12, W1-14).
+    """
     t = str(text or "").strip().replace(",", "").replace("$", "")
     if t in ("", "--"):
         return None
     neg = t.startswith("(") and t.endswith(")")
     value = float(t.strip("()"))
+    if not math.isfinite(value):
+        raise ValueError(f"not a finite number: {text!r}")
     return -value if neg else value
 
 
