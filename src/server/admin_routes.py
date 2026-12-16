@@ -40,7 +40,7 @@ _HAND_OFF_PAGE = (
     "<body style=\"font:16px system-ui;max-width:40em;margin:3em auto;padding:0 1em\">"
     "<h2>System configuration now lives in the Admin app</h2>"
     "<p>Users, install-wide settings and system tools moved out of the planner. Start the Admin app "
-    "(<code>python -m admin_app</code>, or its launcher), then open "
+    "from its <b>Retirement Planner Admin</b> desktop icon, then open "
     "<a href=\"" + ADMIN_APP_URL + "\">" + ADMIN_APP_URL + "</a>.</p>"
     "<p>Plan-level engine settings are on the planner's <b>Plan assumptions</b> pages.</p></body>"
 )

@@ -69,10 +69,25 @@ test("any other status from /api/build/start is rethrown, not retried", async ()
   assert.deepEqual(calls, ["POST /api/build/start"]);
 });
 
-// Was a source grep in tests/test_ui_tax_ss_cleanup.py: with no server, a request says how to start the app.
-test("a request while the app is not running says how to start it", async () => {
+// W3-06: with no server, a request says what the user can do in their mode, and never names a developer script.
+const DEV_TEXT = /start_ui|START_UI|python -m|\.bat\b|\.py\b/;
+test("a desktop request while the app is not running says to reopen it from the desktop icon", async () => {
   const sb = loadDashboardSandbox();
   sb.checkAppStatus = async () => false;
   vm.runInContext("appReady = false;", sb);
-  await assert.rejects(() => sb.api("/api/anything"), /Application is not available\. Start with tools\/launchers\/start_ui\.bat/);
+  await assert.rejects(
+    () => sb.api("/api/anything"),
+    (err) => /Application is not available\. .*reopen Retirement Planner from its desktop icon/.test(err.message) && !DEV_TEXT.test(err.message),
+  );
+});
+
+test("a remote request while the server is not answering says to try again or contact the administrator", async () => {
+  const sb = loadDashboardSandbox();
+  sb.window.RetirementRemote = { enabled: true };
+  sb.checkAppStatus = async () => false;
+  vm.runInContext("appReady = false;", sb);
+  await assert.rejects(
+    () => sb.api("/api/anything"),
+    (err) => /server is not answering.*contact your administrator/.test(err.message) && !DEV_TEXT.test(err.message),
+  );
 });
