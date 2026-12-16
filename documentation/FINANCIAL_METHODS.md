@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-12-15
+Last verified: 2026-12-16
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
