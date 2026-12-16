@@ -77,7 +77,7 @@ Android allows the screen-lock PIN, and synced passkeys make the Google account 
 
 ### 5. Test coverage
 
-Security-relevant suites exist for access gating, TOTP, CSRF/Origin, Funnel guard, percent leakage, worker allowlist, share snapshot/store/publish, gateway auth/throttle/ACL/backup crypto/pre-auth limits, multi-user isolation, credential exclusion from the OneDrive backup tool (`tools/backup_to_onedrive.py` only; gateway backups copy each member's `app.db`, which holds DPAPI-sealed Monarch connector tokens, until R1214 W2-18 lands) and chart escaping.
+Security-relevant suites exist for access gating, TOTP, CSRF/Origin, Funnel guard, percent leakage, worker allowlist, share snapshot/store/publish, gateway auth/throttle/ACL/backup crypto/pre-auth limits, multi-user isolation, credential exclusion from backups (`tools/backup_to_onedrive.py`; and, since R1214 W2-18, gateway backups, which delete the sealed secret store and Monarch token rows from each member's archived `app.db` and keep the live rows on restore: `tests/test_gateway_backup_strips_connector_tokens_regression.py`) and chart escaping.
 
 **Gaps (no test found):** guest writes to the owner store (F-01); future-dated balances (F-02); client `idle_ms` extension (F-04); `X-Forwarded-For` spoofing; headers on FI listeners and proxied planner pages; unescaped data interpolation across frontends; `next=` redirect with control characters (SEC-01).
 

@@ -13,7 +13,7 @@ import re
 from datetime import date
 from typing import Any
 
-from .normalized import SWEEP_SYMBOLS, ParsedActivity
+from .normalized import SWEEP_SYMBOLS, ParsedActivity, number
 
 BROKER = "fidelity"
 
@@ -57,12 +57,8 @@ def _date(text: str) -> date:
 
 
 def _num(text: Any) -> float | None:
-    t = str(text or "").strip().replace(",", "").replace("$", "")
-    if t in ("", "--"):
-        return None
-    neg = t.startswith("(") and t.endswith(")")
-    value = float(t.strip("()"))
-    return -value if neg else value
+    # Same rules as the shared parser, including the refusal of nan and inf (W1-14).
+    return number(text)
 
 
 def parse(text: str, *, file_name: str | None = None) -> ParsedActivity:
