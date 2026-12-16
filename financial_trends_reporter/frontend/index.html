@@ -464,7 +464,7 @@
   <div id="projBody"></div>
 </section>
 <div id="accountsMsg" role="status"></div>
-<div id="updateOverlay" class="update-overlay" role="status" aria-live="polite" aria-hidden="true"><div class="update-card"><div class="update-spinner" aria-hidden="true"></div><div class="update-title">Updating Data</div><div id="updateOverlayDetail" class="update-detail">Elapsed 0:00</div><div class="update-bar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="updateOverlayBar"></span></div><div id="updateOverlayAvg" class="update-avg">Working…</div><div class="update-actions"><button type="button" id="updateCancel" class="update-btn">Cancel update</button><button type="button" id="updateHide" class="update-btn">Hide</button></div><div class="update-note">The update keeps running if you hide this window.</div></div></div>
+<div id="updateOverlay" class="update-overlay" aria-hidden="true"><div class="update-card"><div class="update-spinner" aria-hidden="true"></div><div class="update-title" role="status" aria-live="polite">Updating Data</div><div id="updateOverlayDetail" class="update-detail">Elapsed 0:00</div><div class="update-bar" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="updateOverlayBar"></span></div><div id="updateOverlayAvg" class="update-avg">Working…</div><div class="update-actions"><button type="button" id="updateCancel" class="update-btn">Cancel update</button><button type="button" id="updateHide" class="update-btn">Hide</button></div><div class="update-note">The update keeps running if you hide this window.</div></div></div>
 <div id="updateChip" class="update-chip" role="status" hidden><span>Update still running in the background.</span> <button type="button" id="updateShow" class="update-btn">Show progress</button></div>
 <div id="spendDock" role="region" aria-label="Spending breakdown"><div id="detailPopup" aria-live="polite"></div><div id="detailPopup2" aria-live="polite"></div><div id="detailPopup3" aria-live="polite"></div></div>
 <div id="rollPopup" role="tooltip"></div>
@@ -1006,6 +1006,10 @@ function showUpdateOverlay() {
   updateTimer = setInterval(tick, 1000);
   document.getElementById("updateOverlayAvg").textContent = averageRuntimeText(UPDATE_POPUP_ID) || "Working…";
   showUpdateWindow(true);
+  // W3-04: only the title line is live; rewriting it once announces the start, never the per-second timer.
+  const title = updateOverlay.querySelector(".update-title");
+  title.textContent = "";
+  setTimeout(() => (title.textContent = "Updating Data"), 50);
 }
 function showUpdateWindow(show) {
   updateChip.hidden = show;

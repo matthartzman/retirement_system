@@ -52,8 +52,10 @@ describe("page markup", () => {
     assert.match(html, /"Investment Net Flows"/);
     assert.ok(!/YTD expenses/.test(html));
   });
-  test("the Updating Data overlay is an accessible status region with the average line", () => {
-    assert.match(html, /id="updateOverlay"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-hidden="true"/);
+  test("the Updating Data overlay's title line is its only status region, with the average line", () => {
+    assert.match(html, /id="updateOverlay"[^>]*aria-hidden="true"/);
+    assert.ok(!/id="updateOverlay"[^>]*aria-live/.test(html), "the whole card must not be live (W3-04)");
+    assert.match(html, /class="update-title" role="status" aria-live="polite">Updating Data</);
     assert.match(html, /Updating Data/);
     assert.match(html, /id="updateOverlayAvg"/);
   });
