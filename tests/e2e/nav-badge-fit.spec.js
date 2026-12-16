@@ -26,7 +26,9 @@ for (const [width, height] of [[1440, 900], [1181, 900], [375, 812]]) {
       return { name: (el.querySelector('.step-title, .nav-group-name') || el).textContent.trim().slice(0, 30),
         height: Math.round(el.getBoundingClientRect().height), title: title ? Math.round(title.getBoundingClientRect().width) : null };
     }), rows);
-    const force = (several) => page.evaluate(({ several, reportSteps }) => {
+    const force = (several) => page.evaluate(async ({ several, reportSteps }) => {
+      // The badge helpers are module exports, not window globals (window-globals ceiling).
+      const { stepBadgeHtml, missingBadgeHtml } = await import(new URL('js/dashboard_decomp_step_stats.js', document.baseURI).href);
       const tag = '<span class="nav-badge nav-badge--warn at-group"><span aria-hidden="true">! 12</span><span class="sr-only">x</span></span>';
       document.querySelectorAll('#steps .stepbtn').forEach((b) => {
         const id = b.dataset.stepId;
@@ -35,11 +37,11 @@ for (const [width, height] of [[1440, 900], [1181, 900], [375, 812]]) {
         cell.className = 'step-tags';
         b.appendChild(cell);
         const state = id === 'actual_spending' ? { edited: 1, overBudget: several } : reportSteps.includes(id) ? { stale: true } : { edited: 1 };
-        cell.innerHTML = window.stepBadgeHtml(state) + (several ? tag : '');
+        cell.innerHTML = stepBadgeHtml(state) + (several ? tag : '');
       });
       document.querySelectorAll('#steps .nav-group-name').forEach((n) => {
         n.querySelectorAll('.badge, .nav-badge').forEach((x) => x.remove());
-        n.insertAdjacentHTML('beforeend', window.missingBadgeHtml(12) + tag);
+        n.insertAdjacentHTML('beforeend', missingBadgeHtml(12) + tag);
       });
     }, { several, reportSteps: REPORT_STEPS });
     const grew = (after, before, limit) => after.filter((a, i) => a.height > before[i].height + limit)
