@@ -168,7 +168,9 @@ def build_sheet_executive_summary(ws, c, rows, mc_data, ss_sweep=None):
     ]
     if _mc_on:
         headlines += [
-            ('Worst-Case Ending Wealth (5th %ile)', worst_case_ending_wealth, FMT_DOLLAR),
+            # Owner decision 2026-12-16 (W4-07): the exact engine ends each path at its sampled second death.
+            ('Worst-Case Ending Wealth at Second Death (5th %ile)' if mc_data.get('terminal_measured_at') == 'second_death'
+             else 'Worst-Case Ending Wealth (5th %ile)', worst_case_ending_wealth, FMT_DOLLAR),
             ('Model Risk Rating', (mc_data.get('model_risk') or {}).get('rating', mc_data.get('model_risk_rating','')), None),
         ]
     # Plain language, not the raw enum. ADVISOR_READY/BLOCKED/REVIEW_REQUIRED

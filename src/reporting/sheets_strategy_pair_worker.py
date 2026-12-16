@@ -156,6 +156,9 @@ def evaluate_claim_age_pair(config: dict, spec: dict, settings: dict) -> dict:
         try:
             c2['mc_sims'] = SWEEP_MC_SIMS
             c2['mc_sensitivity_sims'] = 1
+            if settings.get('exact_mc'):
+                # R1214 W0-03 option A (W4-07): the exact re-check of the sweep's pick.
+                c2['mc_engine_mode'] = 'exact_scalar'
             # The pre-built _survivor_buckets_for_sweep are keyed to the
             # household's CONFIGURED death-timing assumption -- reusing
             # them under an overridden mortality age would silently

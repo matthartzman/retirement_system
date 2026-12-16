@@ -331,6 +331,10 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
         # A Financial Insight page left open polls in the background; those requests must not keep the session
         # (or the worker) alive, so an idle tab signs out like any other. Only /insights/ requests (and a viewer's
         # status poll) may say so.
+        # Session activity policy (owner decision R1214 W0-02, 2026-12-16): a key press, click or tap, the tab coming
+        # back into view, and scrolling (wheel, trackpad or scroll bar) count as activity. The pages turn activity into
+        # at most one plain request a minute (frontend/shared/session_warning.js); background polls never count, and
+        # the 15-minute idle and 12-hour absolute limits are unchanged.
         background = ((cfg.insights and _is_insights_path(path)) or (not member and rule == STATUS_RULE)) \
             and str(request.headers.get(BACKGROUND_POLL_HEADER, "") or "").strip() == "1"
         env["gateway_background_poll"] = background
@@ -631,6 +635,9 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
             "csrf_token": sess["csrf_token"], "insights": bool(cfg.insights and member and sess["stage"] == "active"),
             "shared_views": bool(cfg.shared_views and member and sess["stage"] == "active"),
             "kind": MEMBER if member else "viewer",
+            # Seconds left before the session's 12-hour limit, so a page can warn before it (W2-07). Not the account's
+            # expiry, which a member never sees (tests/test_gateway_admin_phase2_functional.py): no "expires" key.
+            "session_seconds_left": max(0, int(float(sess["expires_at"]) - clock())),
             "user": {"id": sess["user_id"], "username": sess["username"], "display_name": sess["display_name"],
                      "role": sess["role"], "must_change": bool(sess["must_change"])},
         })

@@ -344,7 +344,8 @@ def _roth_conversion_amount_and_caps(aca_bridge_people, bal, base_tax_est, brack
     )
 
 
-def _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optimize, base, c, requested_policy):
+def _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optimize, base, c, requested_policy,
+                          exact_recheck=None):
     """Evaluate the candidate Roth strategies and choose the winner."""
     from ..planning_engines import (
         LCV_FEASIBILITY_GATE_THRESHOLD,
@@ -413,6 +414,9 @@ def _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optim
         _evaluate_roth_candidate,
         sort_key=lambda x: (x['score'], x['after_tax_terminal_nw'], -x['lifetime_tax']),
         fallback_best={'policy': 'none', 'label': 'No voluntary conversions'},
+        # R1214 W0-03 option A (W4-07): only an engine-chosen policy depends on the gate, so only it is re-checked.
+        exact_recheck=exact_recheck if auto_optimize else None,
+        exact_threshold=LCV_FEASIBILITY_GATE_THRESHOLD,
     )
     candidates = _sweep.candidates
     _all_candidates_infeasible = _sweep.all_infeasible
@@ -499,6 +503,7 @@ def _roth_candidate_sweep(_evaluate_roth_candidate, _score_candidate, auto_optim
         'survivor_tax_risk_weight': float(c.get('roth_survivor_tax_risk_weight', 0.0) or 0.0),
         'feasibility_gate_threshold': LCV_FEASIBILITY_GATE_THRESHOLD,
         'all_candidates_infeasible': _all_candidates_infeasible,
+        'exact_recheck': dict(_sweep.exact_recheck),
         'candidates': candidates,
     }
     return c
