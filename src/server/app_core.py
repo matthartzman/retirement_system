@@ -20,113 +20,55 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-try:
-    from ..csv_exchange import text_csv as _tcsv
-except ImportError:  # direct file loading fallback
-    from src.csv_exchange import text_csv as _tcsv  # type: ignore
+from ..csv_exchange import text_csv as _tcsv
 
-try:
-    from ..http_runtime import security_headers
-except ImportError:  # direct file loading fallback
-    from src.http_runtime import security_headers  # type: ignore
+from ..http_runtime import security_headers
 
-try:
-    from ..http_runtime.wsgi_facade import (
-        Flask,
-        HTTPException,
-        Response,
-        g,
-        jsonify,
-        make_response,
-        redirect,
-        request,
-        send_file,
-        send_from_directory,
-        url_for,
-    )
-except ImportError:  # direct file loading fallback
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from src.http_runtime.wsgi_facade import (
-        Flask,
-        HTTPException,
-        Response,
-        g,
-        jsonify,
-        make_response,
-        redirect,
-        request,
-        send_file,
-        send_from_directory,
-        url_for,
-    )
+from ..http_runtime.wsgi_facade import (
+    Flask,
+    HTTPException,
+    Response,
+    g,
+    jsonify,
+    make_response,
+    redirect,
+    request,
+    send_file,
+    send_from_directory,
+    url_for,
+)
 
-try:
-    from ..schema_registry import load_schema as _load_schema_registry, validate_value as _schema_validate_value
-    from ..runtime_config import load_runtime_config
-    from . import csv_write_gate as _csv_write_gate
-    from ..system_config import load_system_config, set_system_settings, setting as system_config_setting
-    from ..app_state import app_db_env, app_store_path
-    from ..security import append_audit_event, constant_time_token_ok, extract_bearer_or_header, get_server_token, redact_text, sha256_fingerprint
-    from ..permissions import UserContext, require as require_permission, user_from_headers
-    from ..secrets_store import encryption_status, set_secret  # require_secure_master_key: system review 4.5, its one call site (SaaS-only) removed
-    from ..workspace_context import sanitize_id, workspace_input_dir, workspace_output_dir
-    from ..blank_plan import blank_plan_rows
-    from ..roth_ui_build_guard import normalize_roth_csv_value
-    from ..us_states import state_abbr_choice_options, state_name_choice_options
-    from ..plan_file_io import atomic_write
-    from ..active_plan import active_plan_path, active_plan_store, edit_active_plan, peek_plan_data
-    from .. import plan_datasets as _plan_datasets
-    from ..config_backend import (
-        load_active_config,
-        lookup_api_token,
-    )
-except ImportError:  # direct execution fallback
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from src.schema_registry import load_schema as _load_schema_registry, validate_value as _schema_validate_value
-    from src.runtime_config import load_runtime_config
-    from src.server import csv_write_gate as _csv_write_gate
-    from src.system_config import load_system_config, set_system_settings, setting as system_config_setting
-    from src.app_state import app_db_env, app_store_path
-    from src.security import append_audit_event, constant_time_token_ok, extract_bearer_or_header, get_server_token, redact_text, sha256_fingerprint
-    from src.permissions import UserContext, require as require_permission, user_from_headers
-    from src.secrets_store import encryption_status, set_secret
-    from src.workspace_context import sanitize_id, workspace_input_dir, workspace_output_dir
-    from src.blank_plan import blank_plan_rows
-    from src.roth_ui_build_guard import normalize_roth_csv_value
-    from src.plan_file_io import atomic_write
-    from src.us_states import state_abbr_choice_options, state_name_choice_options
-    from src.active_plan import active_plan_path, active_plan_store, edit_active_plan, peek_plan_data
-    from src import plan_datasets as _plan_datasets
-    from src.config_backend import (
-        load_active_config,
-        lookup_api_token,
-    )
+from ..schema_registry import load_schema as _load_schema_registry, validate_value as _schema_validate_value
+from ..runtime_config import load_runtime_config
+from . import csv_write_gate as _csv_write_gate
+from ..system_config import load_system_config, set_system_settings, setting as system_config_setting
+from ..app_state import app_db_env, app_store_path
+from ..security import append_audit_event, constant_time_token_ok, extract_bearer_or_header, get_server_token, redact_text, sha256_fingerprint
+from ..permissions import UserContext, require as require_permission, user_from_headers
+from ..secrets_store import encryption_status, set_secret  # require_secure_master_key: system review 4.5, its one call site (SaaS-only) removed
+from ..workspace_context import sanitize_id, workspace_input_dir, workspace_output_dir
+from ..blank_plan import blank_plan_rows
+from ..roth_ui_build_guard import normalize_roth_csv_value
+from ..us_states import state_abbr_choice_options, state_name_choice_options
+from ..plan_file_io import atomic_write
+from ..active_plan import active_plan_path, active_plan_store, edit_active_plan, peek_plan_data
+from .. import plan_datasets as _plan_datasets
+from ..config_backend import (
+    load_active_config,
+    lookup_api_token,
+)
 
 # Persistent multi-user build queue removed from local-only package; /api/build/start uses in-memory progress only.
 
-try:
-    from .. import allocation_policy as allocation_policy_mod
-except ImportError:
-    from src import allocation_policy as allocation_policy_mod
+from .. import allocation_policy as allocation_policy_mod
 
-try:
-    from .. import plan_data_backfill
-except ImportError:
-    from src import plan_data_backfill
+from .. import plan_data_backfill
 
-try:
-    from .. import other_asset_tax
-    from .. import note_installment_tax
-    from .. import working_balances
-except ImportError:
-    from src import other_asset_tax
-    from src import note_installment_tax
-    from src import working_balances
+from .. import other_asset_tax
+from .. import note_installment_tax
+from .. import working_balances
 
-try:
-    from .. import platform_runtime, remote_mode
-except ImportError:  # direct execution fallback
-    from src import platform_runtime, remote_mode
+from .. import platform_runtime, remote_mode
 
 # BASE_DIR is the code/package root: reference_data/, frontend static assets,
 # and tools/build_workbook.py live here. WORKSPACE_ROOT is
@@ -202,42 +144,23 @@ def _runtime_config():
 # (ARC-010, same review) until ARC-001's CSRF/Origin gate below started using
 # it to exempt bearer/API-token clients, which are not cookie-auto-attached
 # and so are not CSRF targets.
-try:
-    from .security_audit import (
-        _admin_changes_between,
-        _audit,
-        _bootstrap_workspace,
-        _authorized_and_identity,
-        _client_id,
-        _csrf_token_for_current_request,
-        _current_user,
-        _has_bearer_or_api_header,
-        _html_request,
-        _public_path,
-        _read_last_build_timestamp,
-        _record_admin_config_change,
-        _workspace_id,
-        _workspace_output,
-        _write_last_build_metadata,
-    )
-except ImportError:
-    from src.server.security_audit import (
-        _admin_changes_between,
-        _audit,
-        _bootstrap_workspace,
-        _authorized_and_identity,
-        _client_id,
-        _csrf_token_for_current_request,
-        _current_user,
-        _has_bearer_or_api_header,
-        _html_request,
-        _public_path,
-        _read_last_build_timestamp,
-        _record_admin_config_change,
-        _workspace_id,
-        _workspace_output,
-        _write_last_build_metadata,
-    )
+from .security_audit import (
+    _admin_changes_between,
+    _audit,
+    _bootstrap_workspace,
+    _authorized_and_identity,
+    _client_id,
+    _csrf_token_for_current_request,
+    _current_user,
+    _has_bearer_or_api_header,
+    _html_request,
+    _public_path,
+    _read_last_build_timestamp,
+    _record_admin_config_change,
+    _workspace_id,
+    _workspace_output,
+    _write_last_build_metadata,
+)
 
 
 def _spending_budget_table_rows() -> list[list[str]]:
@@ -751,10 +674,7 @@ def _classify_config_row(section: str, subsection: str, label: str) -> str:
 
 
 def _import_tax_tables_for_choices():
-    try:
-        from .. import taxes as _taxes
-    except ImportError:  # pragma: no cover - direct execution fallback
-        from src import taxes as _taxes
+    from .. import taxes as _taxes
     return _taxes
 
 
