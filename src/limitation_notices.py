@@ -16,6 +16,7 @@ the dataset's own ``status`` vocabulary (never "verified" unless the rows say so
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
@@ -143,6 +144,19 @@ NOTICES: tuple[Notice, ...] = (
         "The Existing Life Insurance module has at least one policy",
         (RemovalTrigger("W4-04", "Policy proceeds are integrated into the projection and estate base: remove"),),
     ),
+    Notice(
+        "N11", "FIN-05", SEVERITY_INFO,
+        "This plan does not handle inherited IRAs or inherited Roth IRAs. If you enter one, the plan treats "
+        "it as your own account and waits to take money out until you reach your own age for required "
+        "withdrawals. Most people who inherit an IRA must empty it within 10 years. Some must also take money"
+        " out each year. So taxes, Medicare premiums (IRMAA) and the room for Roth conversions can be wrong "
+        "in those years. Ask a tax professional what you must take out each year.",
+        "A retirement account's name suggests it was inherited (inherited, beneficiary)",
+        (RemovalTrigger("W4-05", "A scheduled inherited-distribution income stream ships: update the wording to point to it",
+                        "update_wording"),
+         RemovalTrigger("W4-05", "Option A: inherited account types with the 10-year rule are modeled (only if the owner "
+                        "brings inherited accounts fully into scope, W0-05): remove"),),
+    ),
 )
 
 NOTICE_BY_ID = {n.id: n for n in NOTICES}
@@ -251,6 +265,19 @@ def _has_life_policies(c: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) 
     return bool(c.get("life_policies")) and not life_insurance_enabled(c)
 
 
+_INHERITED_NAME = re.compile(r"inherit|beneficiar|\bbdas?\b", re.I)
+
+
+def _inherited_retirement_account(c: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> bool:
+    # R1214-FIN-05, owner decision W0-05 (2026-12-16): inherited accounts are disclosed, not modeled.
+    for acct in c.get("account_registry") or []:
+        if str(acct.get("tax") or "") not in {"pre_tax", "roth"}:
+            continue
+        if _INHERITED_NAME.search(f"{acct.get('id') or ''} {acct.get('label') or ''}".replace("_", " ")):
+            return True
+    return False
+
+
 CONDITIONS: dict[str, Callable[[Mapping[str, Any], Sequence[Mapping[str, Any]]], bool]] = {
     "N1": _sells_taxable_at_gain,
     "N2": _taxable_equity,
@@ -261,6 +288,7 @@ CONDITIONS: dict[str, Callable[[Mapping[str, Any], Sequence[Mapping[str, Any]]],
     "N7": lambda c, rows: True,
     "N8": _qbi_on_with_business,
     "N10": _has_life_policies,
+    "N11": _inherited_retirement_account,
 }
 
 
