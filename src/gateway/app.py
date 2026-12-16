@@ -520,12 +520,14 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
         return sess, request.environ["session_token"]
 
     def _promote(sess: dict, token: str, now: float, event: str) -> Response:
+        # W3-09: counted before touch_login moves last_login_at, so the person hears of codes tried since last time.
+        failed_codes = store.second_factor_failures_since_last_login(sess["user_id"])
         new_token, csrf = store.rotate_session(token, "active", now)
         store.touch_login(sess["user_id"], now, request.environ["client_ip"])
         actor = _actor(sess["user_id"], sess["username"])
         store.audit(event, now=now, actor=actor)
         store.audit("login succeeded", now=now, actor=actor)
-        resp = _json({"success": True, "csrf_token": csrf})
+        resp = _json({"success": True, "csrf_token": csrf, **({"failed_code_attempts": failed_codes} if failed_codes else {})})
         resp.headers["Set-Cookie"] = _session_cookie(new_token)
         return resp
 
@@ -534,8 +536,14 @@ def create_gateway_app(store: GatewayStore, *, config: GatewayConfig | None = No
         locked = store.record_failure(sess["user_id"], now, request.environ["client_ip"])
         actor = _actor(sess["user_id"], sess["username"])
         store.audit("totp failed", now=now, actor=actor)
-        if locked:
-            store.audit("account locked", now=now, actor=actor, details="reason totp")
+        escalated = store.escalate_second_factor_lock(sess["user_id"], now)  # W3-09
+        if escalated:
+            store.audit("account locked", now=now, actor=actor,
+                        details=f"reason repeated totp failures, {int(escalated // 60)} min")
+        # A source with a recent completed sign-in is exempt from the account-wide lock, so it keeps its session.
+        if locked or (escalated and store.is_locked(sess["user_id"], now, request.environ["client_ip"])):
+            if locked:
+                store.audit("account locked", now=now, actor=actor, details="reason totp")
             store.end_session(request.environ["session_token"])
             resp = _json({"success": False, "authenticated": False, "error": LOGIN_ERROR}, 401)
             resp.headers["Set-Cookie"] = _clear_cookie()

@@ -157,12 +157,34 @@
     });
     onSubmit(cf, function () {
       return api("POST", "/api/auth/totp/verify", { code: $("code").value.trim() }).then(function (r) {
-        if (r.status === 200 && r.json.success) { return goHome(); }
+        if (r.status === 200 && r.json.success) {
+          var tried = r.json.failed_code_attempts || 0;
+          return tried > 0 ? warnFailedCodes(tried) : goHome();
+        }
         say(errText(r, "Incorrect code."));
         if (r.status === 401) { showPassword(); } else { $("code").select(); }
       });
     });
   }
+
+  // W3-09: wrong codes were tried since the last sign-in. Say so before going on, and let the person choose when.
+  function failedCodesText(n) {
+    return n + (n === 1 ? " wrong two-factor code was" : " wrong two-factor codes were") +
+      " entered for your account since your last sign-in. If that was not you, someone may know your password:" +
+      " change it now and tell your administrator.";
+  }
+  function warnFailedCodes(n) {
+    $("code-form").classList.add("hidden");
+    say(failedCodesText(n));
+    var go = document.createElement("button");
+    go.type = "button";
+    go.id = "failed-codes-continue";
+    go.textContent = "Continue";
+    go.addEventListener("click", goHome);
+    $("status").insertAdjacentElement("afterend", go);
+    go.focus();
+  }
+  window.GatewayLanding.failedCodesText = failedCodesText;
 
   /* ---------- enroll ---------- */
   function initEnrol() {

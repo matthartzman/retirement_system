@@ -176,6 +176,12 @@ Open:
 4. Is the repository or any fixture shared outside the household? (F-18.)
 5. Passkey set-up (Financial Insights) checked the current password with no attempt limit, and a correct guess let a stolen session add a passkey (R1214-SEC-03, PR #590 deferral). Fixed in code (W2-14): wrong current passwords and codes count toward the account lock for that source and end the session after four, password re-checks share three hash slots, passkey set-up needs a fresh authenticator code when one is enrolled, and a self-service password change removes passkeys. Owner check outstanding: the Tailscale-peer test is Windows-only and was not run against a live Funnel.
 
+Gateway second-factor guessing (W3-09, R1214-SEC-06): wrong two-factor codes after a correct password are counted from the
+audit log since the last completed sign-in (at most a day back). Every 10th locks the account against sources with no
+recent completed sign-in, for 15 minutes doubled each time up to a day, so code guessing with a stolen password drops
+from about 1,500 to under 100 a day. The admin health report warns about any account with 10 or more in a day, and the
+next completed sign-in tells the person how many wrong codes were entered.
+
 Export safety (W2-16, W2-17, R1214-SEC-09 to -11): text written through `write_cell`, `write_hdr` and `section_title` stays text in the workbook even when it starts with `=`; a formula the code builds goes through `write_formula` or `Formula(...)`. CSV exports that open in a spreadsheet (`csv_exchange` datasets, plan set and rental files, the 1099-B report, the investment-income export) prefix formula-like text (`=`, `+`, `-`, `@`, tab, carriage return) with an apostrophe unless it is a real number, and the matching readers remove it, so round trips are unchanged. The Monarch upload file, YTD tracking and plan-data migration keep writing raw CSV. A cell that already begins with `'` followed by formula-like text loses that apostrophe on import. The offline HTML dashboard escapes names, state and notices as text and writes its data script with `<`, `>` and `&` as `\u` escapes. Tests: `test_workbook_formula_neutralising_regression.py`, `test_csv_export_formula_guard_regression.py`, `test_html_dashboard_escaping_regression.py`.
 
 ### 8. Limitations

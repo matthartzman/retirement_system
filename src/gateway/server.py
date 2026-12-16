@@ -300,7 +300,8 @@ class _Runtime:
                             workers_running=self.supervisor.running_count(), build_running=len(self.queue.running()),
                             build_waiting=self.queue.waiting_count(), data_root=self.data_root,
                             backup_dir=self.backup_dir, backups=self.backups, backup_interval=self.backup_interval,
-                            insights_schedule=self.insights_schedule)
+                            insights_schedule=self.insights_schedule,
+                            second_factor_alerts=self.store.second_factor_alerts(time.time()))
 
     def start(self) -> None:
         from .logs import start_housekeeping  # noqa: PLC0415

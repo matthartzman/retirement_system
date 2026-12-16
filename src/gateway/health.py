@@ -32,9 +32,14 @@ def disk_report(path: Path | None) -> dict | None:
 def build_health(*, started_at: float, schema_version: int | None, workers_running: int | None,
                  build_running: int | None, build_waiting: int | None, data_root: Path | None,
                  backup_dir: Path | None, backups=None, backup_interval: float = 86400.0, insights_schedule=None,
+                 second_factor_alerts: list[dict] | None = None,
                  clock: Callable[[], float] = time.time) -> dict:
     now = clock()
     warnings: list[str] = []
+    alerts = list(second_factor_alerts or [])
+    if alerts:  # W3-09: someone with the password may be guessing codes; the admin decides (reset, disable, ask)
+        warnings.append(f"{len(alerts)} account(s) had many wrong two-factor codes in the last 24 hours: "
+                        + ", ".join(f"{a['username']} ({a['failures']})" for a in alerts))
     data_disk, backup_disk = disk_report(data_root), disk_report(backup_dir)
     for label, disk in (("data", data_disk), ("backup", backup_disk)):
         if disk and disk.get("low"):
@@ -64,4 +69,5 @@ def build_health(*, started_at: float, schema_version: int | None, workers_runni
             "uptime_seconds": round(now - started_at), "schema_version": schema_version,
             "workers": {"running": workers_running},
             "build_queue": {"running": build_running, "waiting": build_waiting},
-            "disk": {"data": data_disk, "backups": backup_disk}, "backup": backup, "insights_schedule": schedule}
+            "disk": {"data": data_disk, "backups": backup_disk}, "backup": backup, "insights_schedule": schedule,
+            "second_factor_alerts": alerts}
