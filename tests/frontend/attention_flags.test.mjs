@@ -131,6 +131,17 @@ describe("loading", () => {
     assert.deepEqual(went, [["slOpen", "fix", "queue"], ["setStep", "monarch_reconciliation"]]);
   });
 
+  test("Go there on a refused broker file opens the holdings Import tab", async () => {
+    const went = [];
+    globalThis.__rpActionRegistry.openHoldingsImport = () => went.push("import");
+    globalThis.__rpActionRegistry.slOpen = () => went.push("slOpen");
+    const item = { kind: "import", step: "holdings", count: 1, reason: "The last broker file import was rejected: x.", go: { step: "holdings", tab: "import" }, keys: ["broker@t"] };
+    globalThis.api = async () => ({ ...DATA, steps: { holdings: { count: 1, reason: item.reason } }, items: [item] });
+    await m.loadAttention();
+    m.attentionGo(0);
+    assert.deepEqual(went, ["import"]);
+  });
+
   test("no plan open: no tag and no list", async () => {
     await m.loadAttention();
     globalThis.planLoaded = false;
