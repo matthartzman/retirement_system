@@ -1,7 +1,9 @@
 /* Remote mode (multi-user server): the one place the frontend learns it is served through the gateway; inert on the
    desktop until GET /api/ping answers {"remote_mode": true}. Provides window.RetirementRemote.enabled, class "remote-mode"
    on <html>, event "retirement-remote-mode"; ONE window.fetch wrapper sends a 401 to /login; keep-alive (15-minute idle
-   clock: local ping answers while hidden or idle, a touch a minute while active, "Stay signed in" 3 minutes before expiry);
+   clock: local ping answers while hidden or idle, a touch a minute while active, "Stay signed in" 3 minutes before expiry,
+   a notice 10 minutes before the 12-hour limit). What counts as activity, and the banner, are in
+   frontend/shared/session_warning.js (W0-02, W2-07), shared with Financial Insight;
    CSS-hides controls for routes a worker refuses (src/server/remote_allowlist.py); the Financial Insight header link. */
 (function (global) {
   'use strict';
@@ -10,7 +12,8 @@
   const R = (global.RetirementRemote = { enabled: false, idleMs: IDLE_MS, warnMs: WARN_MS, now: () => Date.now() });
   const desktop = !global.location || global.location.protocol === 'file:' || !!(global.pywebview && global.pywebview.api);
   const rawFetch = global.fetch && global.fetch.bind(global);
-  let lastTouch = R.now(), lastActivity = R.now(), lastPing = { success: true, remote_mode: true }, banner = null;
+  const SW = global.RetirementSessionWarning;
+  let lastTouch = R.now(), lastActivity = R.now(), lastPing = { success: true, remote_mode: true }, absoluteAt = null;
   const HIDE = ['.local-backup-card', '.monarch-autoupdate-card',
     '.feature-card:has([data-on-click*="openSystemConfigurationConsole"])', '[data-on-click*="recoverYtdAccountSetup"]',
     '[data-on-click*="clearAppCache"]', '[data-on-click*="shutdown()"]', 'a[href="/system-configuration"]'];
@@ -34,9 +37,7 @@
       const st = doc.createElement('style');
       st.id = 'remoteModeCss';
       st.textContent = 'html.remote-mode :is(' + HIDE.join(',') + '){display:none!important}' +
-        'html:not(.remote-mode) .remote-only{display:none!important}' +
-        '#remoteSessionBanner{position:fixed;left:16px;right:16px;top:8px;z-index:100000;padding:10px 14px;' +
-        'background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn-line);border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';
+        'html:not(.remote-mode) .remote-only{display:none!important}';
       doc.head.appendChild(st);
     }
     if (global.dispatchEvent && global.CustomEvent) global.dispatchEvent(new global.CustomEvent('retirement-remote-mode'));
@@ -65,6 +66,7 @@
       else if (res && res.ok && /\/api\//.test(path)) {
         lastTouch = R.now();
         hideBanner();
+        if (/\/api\/auth\/session$/.test(path)) noteSession(res);
         if (isPing) {
           try { const j = await res.clone().json(); if (j && j.remote_mode) { lastPing = j; R.setEnabled(true); } } catch (_e) {}
         }
@@ -73,30 +75,21 @@
     };
   };
 
-  function hideBanner() { if (banner) { banner.remove(); banner = null; } }
+  const warn = SW && doc ? SW.createBanner(doc, { onStay: function () { R.touch(); }, onSignIn: function () { R.toLogin(); } }) : null;
+  function hideBanner() { if (warn) warn.hide(); }
+  // The gateway's session answer says how long is left before the 12-hour limit (expires_in, seconds).
+  async function noteSession(res) {
+    try {
+      const j = await res.clone().json();
+      if (j && typeof j.expires_in === 'number' && isFinite(j.expires_in)) absoluteAt = R.now() + j.expires_in * 1000;
+    } catch (_e) {}
+  }
   R.touch = function () { return rawFetch ? global.fetch('/api/auth/session', { cache: 'no-store' }).catch(function () {}) : null; };
   function tick() {
-    if (!R.enabled || !doc) return;
-    const idle = R.now() - lastTouch;
-    if (idle < WARN_MS) return hideBanner();
-    const left = Math.max(0, Math.ceil((IDLE_MS - idle) / 60000));
-    const text = idle >= IDLE_MS ? 'Your session has expired. Sign in again to keep working.'
-      : 'Your session expires in about ' + left + ' minute' + (left === 1 ? '' : 's') + ' because of inactivity.';
-    if (!banner) {
-      banner = doc.createElement('div');
-      banner.id = 'remoteSessionBanner';
-      banner.setAttribute('role', 'alert');
-      doc.body.appendChild(banner);
-    }
-    banner.innerHTML = '';
-    const span = doc.createElement('span'), btn = doc.createElement('button');
-    span.textContent = text;
-    btn.type = 'button';
-    btn.className = 'btn';
-    btn.textContent = idle >= IDLE_MS ? 'Sign in' : 'Stay signed in';
-    btn.onclick = idle >= IDLE_MS ? R.toLogin : function () { R.touch(); };
-    banner.appendChild(span);
-    banner.appendChild(btn);
+    if (!R.enabled || !doc || !warn) return;
+    const state = SW.decide(R.now() - lastTouch, absoluteAt === null ? null : absoluteAt - R.now(),
+      { idleMs: IDLE_MS, warnMs: WARN_MS });
+    if (state) warn.show(state); else warn.hide();
   }
   R.tick = tick;
   function onActivity() {
@@ -118,9 +111,10 @@
     global.fetch = R.wrapFetch(rawFetch);
     R.ready = global.fetch('/api/ping', { cache: 'no-store' }).catch(function () {});
     if (doc) {
-      ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) { doc.addEventListener(ev, onActivity, { passive: true, capture: true }); });
+      if (SW) SW.watchActivity(doc, onActivity);  // keys, clicks, taps and scrolling (W0-02)
       doc.addEventListener('visibilitychange', function () { if (!doc.hidden) onActivity(); });
       if (global.setInterval) global.setInterval(tick, 15000);
+      R.ready.then(function () { if (R.enabled) R.touch(); });  // learn the 12-hour limit's time left
     }
   }
 })(window);

@@ -470,6 +470,7 @@
 <div id="rollPopup" role="tooltip"></div>
 <dialog id="acctPop" aria-label="Choose accounts"><div id="acctPopBody"></div><div id="acctPopMsg" role="alert"></div></dialog>
 
+<script type="module" src="./shared/session_warning.js"></script>
 <script type="module">
 // Finding QUA-302 (Wave 6 item W6-11): the chart-rendering logic below used
 // to be defined inline, right here, with no module boundary. It now lives
@@ -1084,10 +1085,14 @@ document.getElementById("retryUpdate").addEventListener("click", () => updateDat
 
 // ---- Keep-alive ping, sign-in state, Exit / Sign out ----
 // The ping reports how long ago the person last touched the page; only that keeps a remote
-// session alive (the ping itself and background polling do not).
+// session alive (the ping itself and background polling do not). What counts as a touch, and the
+// worker-mode session warning, come from ./shared/session_warning.js (W0-02, W2-07), as in the planner.
+const SW = window.RetirementSessionWarning;
 let lastInteraction = Date.now();
-for (const evt of ["pointerdown", "keydown", "scroll", "touchstart"]) {
-  window.addEventListener(evt, () => { lastInteraction = Date.now(); }, { passive: true });
+const markInteraction = () => { lastInteraction = Date.now(); workerActivity(); };
+if (SW) SW.watchActivity(document, markInteraction);
+else for (const evt of ["pointerdown", "keydown", "scroll", "touchstart", "wheel"]) {
+  document.addEventListener(evt, markInteraction, { passive: true, capture: true });
 }
 const BASE = baseFromPath(location.pathname);   // "" on the desktop listeners, "/insights" behind the gateway
 const goToSignin = () => { location.href = loginUrl(BASE); };
@@ -1138,6 +1143,30 @@ const whoamiReady = (async () => {
   if (whoami.must_change) location.href = BASE + "/change-password";
 })();
 document.getElementById("workerSignOut").addEventListener("click", signOut);
+// Worker mode: the gateway owns the session and its 15-minute idle and 12-hour limits. The 5-second ping above is a
+// background poll there and never extends it, so activity on this page sends at most one plain touch a minute,
+// and a banner warns before either limit, as in the planner.
+let gatewayTouch = Date.now(), gatewayAbsoluteAt = null;
+const gatewayBanner = SW ? SW.createBanner(document, { onStay: () => touchGateway(), onSignIn: goToSignin }) : null;
+async function touchGateway() {
+  gatewayTouch = Date.now();
+  try {
+    const r = await fetch("/api/auth/session", { cache: "no-store" });
+    if (!r.ok) return;
+    const s = await r.json();
+    if (s && typeof s.expires_in === "number" && isFinite(s.expires_in)) gatewayAbsoluteAt = Date.now() + s.expires_in * 1000;
+    sessionTick();
+  } catch (err) { /* the next tick or request tries again */ }
+}
+function workerActivity() {
+  if (SW && client.isWorker() && Date.now() - gatewayTouch > SW.TOUCH_EVERY_MS) touchGateway();
+}
+function sessionTick() {
+  if (!gatewayBanner || !client.isWorker()) return;
+  const state = SW.decide(Date.now() - gatewayTouch, gatewayAbsoluteAt === null ? null : gatewayAbsoluteAt - Date.now());
+  if (state) gatewayBanner.show(state); else gatewayBanner.hide();
+}
+whoamiReady.then(() => { if (client.isWorker() && SW) { touchGateway(); setInterval(sessionTick, 15000); } });
 // Worker mode only: the "as of" line, the empty state, and the automatic first/daily update.
 function showWorkerStatus(text) { const el = document.getElementById("workerNote"); el.textContent = text; el.hidden = !text; }
 function renderWorkerState() {
