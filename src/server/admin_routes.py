@@ -154,7 +154,7 @@ def admin_csv_backup():
         return denied
     if not _runtime_config().allow_downloads:
         return jsonify({"success": False, "error": "Downloads are disabled"}), 403
-    data, filename = admin_service.build_csv_backup_zip(BASE_DIR)
+    data, filename = admin_service.build_csv_backup_zip()
     _audit("admin_csv_backup_exported", {"bytes": len(data)})
     return Response(
         data,

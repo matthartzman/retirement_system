@@ -317,7 +317,7 @@ def test_admin_csv_backup_zip_is_the_plan_set_export(tmp_path, monkeypatch):
     monkeypatch.setenv(PLAN_DB_ENV, str(tmp_path / "plan.rpx"))
     with active_plan_store():  # creates the empty plan file
         pass
-    data, name = admin_service.build_csv_backup_zip(tmp_path)
+    data, name = admin_service.build_csv_backup_zip()
     assert name.startswith("plan_data_csv_backup_") and name.endswith(".zip")
     assert "manifest.json" in zipfile.ZipFile(io.BytesIO(data)).namelist()
 

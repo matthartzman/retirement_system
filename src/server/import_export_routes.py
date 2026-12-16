@@ -14,14 +14,9 @@ from __future__ import annotations
 import base64
 import binascii
 
-try:
-    from .. import csv_exchange as _cx
-    from ..active_plan import _PLAN_LOCK, active_plan_store
-    from .app_core import _require, _runtime_config, app, jsonify, make_response, request
-except ImportError:  # direct file loading fallback
-    from src import csv_exchange as _cx  # type: ignore
-    from src.active_plan import _PLAN_LOCK, active_plan_store  # type: ignore
-    from src.server.app_core import _require, _runtime_config, app, jsonify, make_response, request  # type: ignore
+from .. import csv_exchange as _cx
+from ..active_plan import _PLAN_LOCK, active_plan_store
+from .app_core import _require, _runtime_config, app, jsonify, make_response, request
 from .route_registry import READ, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 ROUTE_DOMAIN = "import_export"
