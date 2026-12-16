@@ -22,11 +22,9 @@ export function setTextSize(v) {
   try {
     localStorage.setItem("rpTextSize", String(n));
   } catch (_e) {}
-  fetch("/api/prefs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rpTextSize: n }),
-  }).catch(function () {});
+  // W2-10: the shared client adds the CSRF token remote mode needs, so the size follows the user to other devices.
+  const client = typeof window !== "undefined" && window.RetirementApiClient;
+  if (client) client.request("/api/prefs", { method: "POST", body: JSON.stringify({ rpTextSize: n }) }).catch(() => {});
   return n;
 }
 
