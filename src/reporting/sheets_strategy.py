@@ -18,6 +18,7 @@ from .workbook_common import (
     get_column_letter,
     indexed_federal_estate_exemption,
     estate_exemption_dsue_kwargs,
+    federal_cst_exclusion,
     marginal_rate,
     module_enabled,
     qc,
@@ -2118,7 +2119,9 @@ def build_sheet_estate_plan(ws, c, rows):
     )
     fed_exempt = max(0.0, fed_exempt_gross - lifetime_exemption_used)
     est2 = yr_second['total_nw']
-    fed_estate_tax = max(0, est2 - fed_exempt) * 0.40
+    # W4-09: with portability off the funded CST stays outside the survivor's federal estate.
+    _fed_cst_excluded = federal_cst_exclusion(c, yr_second.get('cst_excluded_from_survivor_estate', 0.0))
+    fed_estate_tax = max(0, est2 - _fed_cst_excluded - fed_exempt) * 0.40
     write_cell(ws, r, 1, 'Federal Exemption (MFJ, OBBBA)')
     write_cell(ws, r, 2, fed_exempt_gross, fmt=FMT_DOLLAR); r+=1
     write_cell(ws, r, 1, 'Portability')
@@ -2131,6 +2134,9 @@ def build_sheet_estate_plan(ws, c, rows):
         write_cell(ws, r, 2, fed_exempt, fmt=FMT_DOLLAR, bold=True); r+=1
     write_cell(ws, r, 1, 'Projected Estate at Second Death')
     write_cell(ws, r, 2, est2, fmt=FMT_DOLLAR); r+=1
+    if _fed_cst_excluded > 0:
+        write_cell(ws, r, 1, 'Less: Credit-Shelter Trust (portability off)')
+        write_cell(ws, r, 2, -_fed_cst_excluded, fmt=FMT_DOLLAR); r+=1
     write_cell(ws, r, 1, 'Est. Federal Estate Tax', bold=True)
     write_cell(ws, r, 2, fed_estate_tax, fmt=FMT_DOLLAR, bold=True,
                bg='FCE4D6' if fed_estate_tax > 0 else 'E2EFDA'); r+=1
@@ -2138,7 +2144,7 @@ def build_sheet_estate_plan(ws, c, rows):
         write_cell(ws, r, 1, '⚠ ACTION REQUIRED', bold=True, bg='FCE4D6', fg=RED)
         write_cell(ws, r, 2,
                    f'Estate exceeds the ${fed_exempt/1e6:.1f}M federal exemption by '
-                   f'${(est2 - fed_exempt)/1e6:.1f}M, generating est. ${fed_estate_tax/1e6:.2f}M in federal '
+                   f'${(est2 - _fed_cst_excluded - fed_exempt)/1e6:.1f}M, generating est. ${fed_estate_tax/1e6:.2f}M in federal '
                    'estate tax. Consider: annual gifting, ILIT, charitable bequest, or credit-shelter/QTIP trust.'); r+=1
         ws.merge_cells(start_row=r-1, start_column=2, end_row=r-1, end_column=4)
     else:

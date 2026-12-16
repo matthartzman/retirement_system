@@ -820,6 +820,7 @@ def _choice_options_for_config_row(section: str, subsection: str, label: str, un
     fixed = {
         "filing_status": ["MFJ", "Single", "HOH", "MFS"],
         "survivor_filing_status": ["Single", "HOH", "MFS"],
+        "survivor_benefit_start": ["earliest", "own_first_switch_at_fra", "best"],
         "allocation_selection_mode": ["user_target", "optimizer_recommendation"],
         "selection_action": ["include", "exclude", "consider_alternate_first"],
         "roth_conversion_policy": ["optimize_terminal_tax", "fill_to_bracket", "fill_to_irmaa", "fixed_dollar", "none"],
@@ -835,6 +836,12 @@ def _choice_options_for_config_row(section: str, subsection: str, label: str, un
         return [
             {"value": "cpi", "label": "Use CPI / General Inflation"},
             {"value": "manual_override", "label": "Manual spending increase override"},
+        ]
+    if lbl == "survivor_benefit_start":
+        return [
+            {"value": "earliest", "label": "Earliest (age 60, reduced for life)"},
+            {"value": "own_first_switch_at_fra", "label": "Own benefit first, switch at full retirement age"},
+            {"value": "best", "label": "Whichever pays more over the plan"},
         ]
     if lbl == "mc_engine_mode":
         return [

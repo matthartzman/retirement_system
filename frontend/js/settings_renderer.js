@@ -294,7 +294,7 @@ function choicesFor(row) {
     correlation_preset: ["LOW", "MODERATE", "HIGH", "STRESS"],
     plan_data_canonical_format: ["CSV", "JSON", "YAML"],
     filing_status: ["MFJ", "Single", "HOH", "MFS"],
-    survivor_filing_status: ["Single", "HOH", "MFS"],
+    survivor_filing_status: ["Single", "HOH", "MFS"], survivor_benefit_start: ["earliest", "own_first_switch_at_fra", "best"],
     allocation_selection_mode: ["user_target", "optimizer_recommendation", "max_sharpe", "tangency"],
     selection_action: ["include", "exclude", "consider_alternate_first"],
     roth_conversion_policy: [

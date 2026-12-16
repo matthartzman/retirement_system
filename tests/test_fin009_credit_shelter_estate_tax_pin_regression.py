@@ -14,8 +14,10 @@ indexing, no lifetime gifts, state estate tax off):
   trust consumes 5M of the first decedent's 15M exemption, so the survivor has
   10M of unused exemption (portability) plus their own 15M = 25M against a 30M
   estate: (30M - 25M) * 40% = 2.0M. The model used to return 0.0.
-* Same couple, portability OFF: the model does not subtract the CST and
-  applies 30M: (35M - 30M) * 40% = 2.0M, which happens to equal the hand value.
+* Same couple, portability OFF (W4-09, built ahead of the estate attorney's
+  sign-off): the survivor keeps only their own 15M and the 5M trust stays
+  outside their estate: (35M - 5M - 15M) * 40% = 6.0M. The tests that pinned
+  on == off are replaced by these hand values.
 
 Fixed: the federal taxable estate no longer subtracts the CST, because the
 combined exemption already covers the first decedent's share. The CST is still
@@ -58,12 +60,33 @@ def test_cst_under_portability_equals_the_hand_computed_tax():
     assert tax == pytest.approx(2.0 * M)
 
 
-def test_cst_without_portability_is_not_subtracted():
-    tax = estimate_terminal_estate_tax(_plan(federal_portability_enabled=False), _terminal(35 * M, cst=5 * M))
-    assert tax == pytest.approx(2.0 * M)
+def _couple(**over):
+    """A couple whose first death (2027) precedes the terminal year (2030); brk_inf 0, so no indexing."""
+    return _plan(brk_inf=0.0, members=[{"death_yr": 2027}, {"death_yr": 2030}], **over)
 
 
-def test_cst_does_not_change_federal_tax_with_or_without_portability():
-    on = estimate_terminal_estate_tax(_plan(federal_portability_enabled=True), _terminal(35 * M, cst=5 * M))
-    off = estimate_terminal_estate_tax(_plan(federal_portability_enabled=False), _terminal(35 * M, cst=5 * M))
-    assert on == pytest.approx(off)
+def _terminal_2030(total_nw, cst=0.0):
+    return {"total_nw": total_nw, "year": 2030, "cst_excluded_from_survivor_estate": cst}
+
+
+@pytest.mark.parametrize("estate, on_tax, off_tax", [
+    (25 * M, 0.0, 4.0 * M),     # V-F2: (25M - 15M) * 40% without portability; 0 under the 30M combined
+    (35 * M, 2.0 * M, 8.0 * M),  # V-F2: (35M - 15M) * 40% off; (35M - 30M) * 40% on
+])
+def test_v_f2_portability_pins_without_a_trust(estate, on_tax, off_tax):
+    on = estimate_terminal_estate_tax(_couple(federal_portability_enabled=True), _terminal_2030(estate))
+    off = estimate_terminal_estate_tax(_couple(federal_portability_enabled=False), _terminal_2030(estate))
+    assert on == pytest.approx(on_tax)
+    assert off == pytest.approx(off_tax)
+
+
+def test_cst_without_portability_stays_outside_the_survivor_estate():
+    on = estimate_terminal_estate_tax(_couple(federal_portability_enabled=True), _terminal_2030(35 * M, cst=5 * M))
+    off = estimate_terminal_estate_tax(_couple(federal_portability_enabled=False), _terminal_2030(35 * M, cst=5 * M))
+    assert on == pytest.approx(2.0 * M)   # (35M - 30M) * 40%: the combined exemption already covers the trust
+    assert off == pytest.approx(6.0 * M)  # (35M - 5M - 15M) * 40%
+
+
+def test_portability_off_changes_nothing_before_the_first_death():
+    c = _plan(brk_inf=0.0, members=[{"death_yr": 2032}, {"death_yr": 2035}], federal_portability_enabled=False)
+    assert estimate_terminal_estate_tax(c, _terminal_2030(35 * M)) == pytest.approx(2.0 * M)

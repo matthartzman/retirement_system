@@ -7,7 +7,12 @@ from typing import Any, Callable, NamedTuple
 from .. import core as _aa  # consolidated from account_access
 from ..equity_comp import equity_comp_year_events as _equity_comp_year_events
 from ..engine_kernels import EvIncome, annuity_cash_income
-from .social_security_factors import survivor_claimed_base_and_ceiling, survivor_monthly_amount
+from .social_security_factors import (
+    survivor_benefit_start_age,
+    survivor_benefit_start_policy,
+    survivor_claimed_base_and_ceiling,
+    survivor_monthly_amount,
+)
 
 
 class IncomeResult(NamedTuple):
@@ -550,16 +555,29 @@ def apply_income(
         drc_factor = ss_claim_factor(drc_claim_age, record_dob_yr, record_fra_override) if age_at_death > 67 else 1.0
         return record_pia * drc_factor, death_yr, None
 
+    # W4-10: when the survivor benefit starts (survivor_benefit_start). The default 'earliest'
+    # keeps the prior behaviour; the switch policies let the survivor take their own benefit
+    # first and the unreduced survivor benefit from survivor full retirement age.
+    _survivor_start_policy = survivor_benefit_start_policy(c)
+
+    def _survivor_start_age(surv, base, ceiling, ref_yr, own_monthly, own_claim_yr, deceased_death_yr, fra_override):
+        return survivor_benefit_start_age(
+            _survivor_start_policy, survivor_dob_yr=c[f'{surv}_dob_yr'], survivor_fra_override=fra_override,
+            deceased_death_yr=deceased_death_yr,
+            survivor_last_yr=min(int(c.get('plan_end', year) or year), int(c.get(f'{surv}_death_yr') or year)),
+            base=base, ceiling=ceiling, ref_yr=ref_yr, own_monthly=own_monthly, own_claim_yr=own_claim_yr,
+            survivor_pct=float(c['ss_surv']), ss_ratio=ss_ratio)
+
     if not h_alive and w_alive and year > c['h_death_yr']:
         h_survivor_base, h_survivor_ref_yr, h_survivor_ceiling = _survivor_base_and_reference_year(
             h_pia, h_monthly_claim, h_ss_yr, c['h_dob_yr'], h_fra_override, c['h_death_yr'], h_benefit_table)
-        if w_age >= 60:
-            # The reduction factor is fixed at the survivor's age in their
-            # first eligible year (age 60, or their age at the death year if
-            # already past 60), not recomputed off the growing current age --
-            # matching SSA's own "the percentage is set once you start
-            # collecting" convention.
-            w_survivor_start_age = max(60.0, float(c['h_death_yr'] + 1 - c['w_dob_yr']))
+        # The reduction factor is fixed at the survivor's age when the survivor
+        # benefit starts (age 60, their age the year after the death if older,
+        # or survivor FRA under a switch policy), not recomputed off the growing
+        # current age -- SSA's "the percentage is set once you start collecting".
+        w_survivor_start_age = _survivor_start_age('w', h_survivor_base, h_survivor_ceiling, h_survivor_ref_yr,
+                                                   w_monthly_claim, w_ss_yr, c['h_death_yr'], w_fra_override)
+        if w_age >= w_survivor_start_age:
             w_reduction = ss_survivor_reduction_factor(w_survivor_start_age, c['w_dob_yr'], w_fra_override)
             _h_mo = survivor_monthly_amount(h_survivor_base, h_survivor_ceiling, w_reduction)
             h_ss_at_death = _h_mo * 12 * ss_ratio(year, h_survivor_ref_yr)
@@ -570,8 +588,9 @@ def apply_income(
     if not w_alive and h_alive and year > c['w_death_yr']:
         w_survivor_base, w_survivor_ref_yr, w_survivor_ceiling = _survivor_base_and_reference_year(
             w_pia, w_monthly_claim, w_ss_yr, c['w_dob_yr'], w_fra_override, c['w_death_yr'], w_benefit_table)
-        if h_age >= 60:
-            h_survivor_start_age = max(60.0, float(c['w_death_yr'] + 1 - c['h_dob_yr']))
+        h_survivor_start_age = _survivor_start_age('h', w_survivor_base, w_survivor_ceiling, w_survivor_ref_yr,
+                                                   h_monthly_claim, h_ss_yr, c['w_death_yr'], h_fra_override)
+        if h_age >= h_survivor_start_age:
             h_reduction = ss_survivor_reduction_factor(h_survivor_start_age, c['h_dob_yr'], h_fra_override)
             _w_mo = survivor_monthly_amount(w_survivor_base, w_survivor_ceiling, h_reduction)
             w_ss_at_death = _w_mo * 12 * ss_ratio(year, w_survivor_ref_yr)

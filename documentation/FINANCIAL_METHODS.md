@@ -1,6 +1,6 @@
 # Financial methods
 
-Last verified: 2026-12-15
+Last verified: 2026-12-16
 Audience: the owner, the CPA and the estate attorney. How the planner treats taxes, rental property, sale gains
 and Roth conversions, which expert decisions it rests on, and which limitation notices it shows.
 
@@ -96,13 +96,14 @@ Dates: 2026-11-11 CPA answers were relayed by the owner in chat; the CPA has not
 | A24 | Home and rental sale gains in AGI (IRMAA, NIIT, ACA lookback) | Home and rental sales only; other AGI-keyed rules unchanged; IRMAA two-year lookback confirmed | Owner and tax preparer | `CAPITAL_GAINS_IN_AGI.md` | 2026-10-13 | Once | Medium | Extend to all gains (see A15) | A15 | Overlaps A15 phase 1 |
 | A25 | Rental H3 move-back (nonqualified use order, suspended losses stay, mid-month convention) | Built; one rental period; reversion month 7 | Tax preparer | Header says owner and tax preparer approved; questions 10.6 listed | 2026-10-13 | Once | Low | Allow several periods | A22 | Confirm questions 10.6(a) to (c) have a written answer |
 | A26 | Installment-sale gain tax | Note-installment tax design exists | CPA | Not read for this register | TBA | Once | Unknown | | | Add a row once reviewed |
+| A27 | Survivor Social Security start age and switch (FIN-03, W4-10) | `survivor_benefit_start`: `earliest` (default; max(60, age the year after the death), reduction locked for life), `own_first_switch_at_fra` (own benefit first, unreduced survivor benefit from survivor FRA), `best` (larger undiscounted total over the plan) | Benefits counselor | Owner decision 2026-12-16 to build ahead of the W0-04 review; default left at the prior behaviour so no golden re-pin | 2026-12-16; counselor review TBA | Once | Medium (about $220 a month after survivor FRA in the V-F3 switch case) | Change the default to `best` after the counselor's answer | C5 | If the counselor confirms the switch, changing the default re-pins survivor fixtures (W4-10 second FIN-03 re-pin) with planner sign-off under D8 |
 
 ### B. Estate and legal (estate attorney)
 
 | ID | Decision / assumption | Built-in assumption today | Who decides | Approved by / source | Date | Frequency | Impact | Alternatives | Related | Comment |
 |---|---|---|---|---|---|---|---|---|---|---|
 | B1 | Illinois estate tax method (FIN-004) | Adjusted estate = taxable estate - $60,000; credit = lesser of old 2011(b) table and federal tax on a $4M exclusion; interrelated deduction | Estate attorney | Attorney signed off on the method | 2026-11-11 | Law change | High (was $269k vs about $40k at $4.1M) | Illinois AG calculator | B2, B3, A18 | Test values are hand-derived, not matched to the AG calculator. The backlog row still reads "Awaits attorney" and should be updated |
-| B2 | DSUE and portability treatment (FIN-007, IRC 2058) | Deceased spouse's unused exemption frozen at first-death year; timely election assumed; `portability_enabled` TRUE | Estate attorney | Illinois part signed off; DSUE and 2058 treatment not recorded | TBA | Once | High after first death | Index DSUE; no portability | B1, B3 | Built in W4-02 before written sign-off. Needs the attorney's yes |
+| B2 | DSUE and portability treatment (FIN-007, FIN-02, IRC 2058) | Deceased spouse's unused exemption frozen at first-death year; timely election assumed when `portability_enabled` TRUE (default). When FALSE (W4-09): after the first death the survivor keeps only their own indexed exclusion, and the funded credit-shelter trust is kept out of the survivor's federal estate (post-funding trust growth stays in, conservative) | Estate attorney | Owner decision 2026-12-16 to build W4-09 ahead of written sign-off; Illinois part signed off; DSUE, 2058 and the portability-off arithmetic not yet confirmed | 2026-12-16; attorney sign-off TBA | Once | High after first death | Index DSUE; no portability | B1, B3 | Built in W4-02 and W4-09 before written sign-off. Pins: $25M survivor estate $4.0M off / $0 on; $35M $8.0M off / $2.0M on; $35M with a $5M trust $6.0M off / $2.0M on. Needs the attorney's yes, including trust growth |
 | B3 | Federal exemption derived from the household (WI-002e) | One-person household uses single exemption; couples need a portability election | Estate attorney | Owner decision | 2026-10-19; attorney sign-off TBA | Once | High | Default married exemption | B2, N6 | The credit-shelter arithmetic review is a separate attorney task (WI-003 note) |
 | B4 | Basis step-up property regime | `COMMON_LAW` (50% step-up on joint property) vs community property | Estate attorney or CPA | Plan setting; no approval recorded | TBA | Per plan | Medium | Community property | A25, B8 | Matters if the household ever lives in a community-property state |
 | B5 | Life insurance proceeds and estate inclusion (FIN-005) | Module toggle default OFF; when on, proceeds pay the survivor and join the estate base | Estate attorney or planner | Owner decision to build W4-04; N10 wording draft | Built 2026-11; wording TBA | Per plan | High for policy owners | Inventory only | N10, B1 | Inclusion depends on ownership and control (IRC 2042), not modeled by owner. Planner wording review pending |
@@ -241,7 +242,8 @@ Rows retire their notice only when every "remove" trigger in the code is marked 
 | Engagement | Status |
 |---|---|
 | CPA | Answers relayed 2026-11-11; firm and engagement date not recorded. Open: written confirmation, W2-W5 wash-sale rules, 2027 rows, state rows |
-| Estate attorney | Illinois method signed off 2026-11-11. Open: DSUE and IRC 2058 (B2), federal exemption derivation (B3), life insurance inclusion (B5) |
+| Estate attorney | Illinois method signed off 2026-11-11. Open: DSUE and IRC 2058 (B2, including the portability-off arithmetic built 2026-12-16 as W4-09), federal exemption derivation (B3), life insurance inclusion (B5) |
+| Benefits counselor | W0-04 questions open: survivor formula (W1-03), start age and the own-benefit-first switch (A27, built 2026-12-16 as an opt-in) |
 | Financial planner | No sign-off recorded for C1 to C10; planner wording review of N8 and N10 pending |
 | Economist / actuary | No named reviewer for C1, C5, C6, C14 |
 | Legal / security adviser | None engaged; D1, D3, D4, D5, D7 have owner decisions only |
@@ -260,6 +262,7 @@ The question wording for the professionals, the original per-finding questions a
 
 - 2026-11-11: first version (sections A to F), then split into three parts and added sections L and R, the maintenance rules and this log.
 - 2026-11-12: added section N (limitation notices N1 to N10), which the Related column already referred to.
+- 2026-12-16: B2 updated and A27 added. Owner decision to build W4-09 (portability-off arithmetic) and W4-10 (survivor start policy) ahead of the W0-04 estate-attorney and benefits-counselor answers. Default plans are unchanged.
 
 ## 2. Rental property tax rules
 

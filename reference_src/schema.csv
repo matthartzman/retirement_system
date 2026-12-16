@@ -294,6 +294,7 @@ Social Security,Member 1,fra_age,number,FALSE,0,0,70,"Full Retirement Age (SSA),
 Social Security,Member 2,fra_age,number,FALSE,0,0,70,"Full Retirement Age (SSA), in years, e.g. 66.67 for 66 years 8 months. 0 auto-derives from date of birth (67 for birth year 1960 or later); otherwise enter 60-70."
 Social Security,Policy,spousal_benefits_enabled,boolean,FALSE,TRUE,,,Approximate spousal benefit top-up.
 Social Security,Policy,survivor_benefit_uses_deceased_claim_age,boolean,FALSE,TRUE,,,Survivor benefit uses deceased claim-age factor.
+Social Security,Policy,survivor_benefit_start,choice,FALSE,earliest,,,When the survivor benefit starts: earliest | own_first_switch_at_fra | best
 Wellness,ACA Premium Tax Credit,enabled,boolean,FALSE,TRUE,,,Enable ACA premium tax credit model.
 Wellness,ACA Premium Tax Credit,household_size,integer,FALSE,2,1,12,ACA household size.
 Wellness,ACA Premium Tax Credit,federal_poverty_level_base_year,dollars,FALSE,21150,0,,Base-year FPL.
