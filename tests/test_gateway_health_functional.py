@@ -36,7 +36,7 @@ def _health(tmp_path, backups, **kw):
 def test_report_has_every_field_the_task_names(tmp_path):
     rep = _health(tmp_path, FakeBackups(newest=9_000.0))
     assert rep["status"] == "ok" and rep["warnings"] == []
-    assert rep["workers"] == {"running": 2} and rep["build_queue"] == {"running": 1, "waiting": 4}
+    assert rep["workers"] == {"running": 2, "launcher": None} and rep["build_queue"] == {"running": 1, "waiting": 4}
     assert rep["uptime_seconds"] == 10_000 and rep["schema_version"] == 7
     for vol in ("data", "backups"):
         assert rep["disk"][vol]["free_bytes"] > 0 and rep["disk"][vol]["total_bytes"] >= rep["disk"][vol]["free_bytes"]
@@ -91,3 +91,13 @@ def test_a_failing_provider_returns_a_generic_error(tmp_path):
     admin, _ = rig.signed_in("root", role="admin")
     r = admin.get("/api/auth/admin/health")
     assert r.status_code == 500 and "secret" not in r.get_data(as_text=True)
+
+
+def test_same_account_launcher_serving_the_internet_is_a_warning(tmp_path):
+    """W2-15: the report names the launcher, and warns when members share the gateway's account on the internet."""
+    rep = _health(tmp_path, FakeBackups(newest=9_000.0), launcher="same-account", internet_facing=True)
+    assert rep["workers"]["launcher"] == "same-account" and rep["status"] == "warning"
+    assert any("not isolated" in w for w in rep["warnings"])
+    for launcher, internet in (("per-account", True), ("same-account", False)):
+        rep = _health(tmp_path, FakeBackups(newest=9_000.0), launcher=launcher, internet_facing=internet)
+        assert rep["workers"]["launcher"] == launcher and rep["warnings"] == []

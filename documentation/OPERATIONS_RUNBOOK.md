@@ -432,6 +432,9 @@ data folder or the install folder; the key is never inside the backup folder; `C
    Lock the file to admins: `icacls C:\Projects\Retirement Planning\Server\state /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"`.
    The gateway refuses to start (exit 2, in the log) when the destination is a synced, profile, data or install folder,
    when `--backup-dir` has no `--backup-key-file`, or when the key is missing, unreadable or inside the backup folder.
+   It also refuses `--funnel-port` with `--data-root` unless `--launcher per-account` is given (W2-15): without it every
+   member's worker would run under the gateway's own account. `--allow-same-account-on-funnel` overrides this for
+   testing only; the gateway then logs an error and the health report warns.
 6. **First admin** (a hidden password prompt; refused once any admin exists):
    ```powershell
    & $PY -m src.gateway.cli create-admin --db C:\Projects\Retirement Planning\Server\state\gateway.db --username owner

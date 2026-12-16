@@ -90,6 +90,8 @@ def gateway_command(python, db: Path, data_root: Path, ready_file: Path, *, publ
     if per_account:
         cmd += ["--launcher", "per-account", "--account-prefix", PREFIX,
                 "--install-dir", str(per_account["install_dir"]), "--python", str(per_account["python"])]
+    else:  # PR CI: the same-account launcher behind the Funnel listener needs the explicit override (W2-15)
+        cmd.append("--allow-same-account-on-funnel")
     return cmd
 
 
