@@ -94,3 +94,17 @@ def load(retirement_system_dir: Path) -> dict[str, Any]:
     years = [r.get("year") for r in ((doc.get("tables") or {}).get("net_worth") or {}).get("rows") or []]
     return {**doc, "plan_changed": _plan_changed(plan, results),
             "plan_first_year": min(years) if years else None, "plan_last_year": max(years) if years else None}
+
+
+def gain_basis_by_year(retirement_system_dir: Path) -> dict[str, dict] | None:
+    """The latest build's per-year gain basis (``src.reporting.projection_tables.gain_basis_row``), for the tax on
+    realized gains (W3-07 Option B). None when there is no current build, its file predates the basis, or the plan's
+    inputs changed since the build: the line then stacks the gains on its own income estimate (Option A)."""
+    try:
+        doc = load(Path(retirement_system_dir))
+    except Exception:  # noqa: BLE001 - never take the Snapshot or the log down
+        return None
+    if doc.get("missing") or doc.get("plan_changed"):
+        return None
+    basis = doc.get("gain_basis")
+    return basis if isinstance(basis, dict) and basis else None

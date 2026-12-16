@@ -224,7 +224,8 @@ def test_read_back_failure_returns_none_not_raise(off_sheets):
     assert read_projection_tables(ws5, None, ws6, cols6, []) is None
     assert read_projection_tables(ws5, cols5, ws6, cols6, [{"year": 2026, "cst_nw": "x"}]) is None
     ok = read_projection_tables(ws5, cols5, ws6, cols6, case("off")[1])
-    assert ok is not None and set(ok) == {"net_worth", "cash_flow"}
+    assert ok is not None and set(ok) == {"net_worth", "cash_flow", "gain_basis"}
+    assert set(ok["gain_basis"]) == {str(r["year"]) for r in case("off")[1]}   # W3-07 Option B: one basis per engine year
 
 
 def test_no_tables_clears_the_previous_builds_file(tmp_path):

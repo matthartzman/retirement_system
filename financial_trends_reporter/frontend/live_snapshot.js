@@ -296,11 +296,11 @@ function realizedTaxHtml(tax) {
   const body = rows.map(([label, v], i) => `<tr${i === 2 ? ' class="total-row"' : ""}><th scope="row">${esc(label)}</th><td class="num">${fmtUsd(v)}</td></tr>`).join("");
   const unknown = r.unknown_term?.count
     ? ` ${r.unknown_term.count} ${r.unknown_term.count === 1 ? "sale has" : "sales have"} no holding period yet and ${r.unknown_term.count === 1 ? "is" : "are"} left out.` : "";
-  const how = r.method === "planner"
+  const how = r.method === "planner" || r.method === "planner_build"
     ? "Netted short and long term with any carryforward you entered, then taxed with the Retirement Planner's federal, NIIT and state rules."
     : "Netted short and long term with any carryforward you entered, at flat rates.";
   return `<h3>Tax on realized gains</h3><div class="table-wrap"><table class="live-table simple"><tbody>${body}</tbody></table></div>`
-    + `<p class="note">${how} Uses the income recorded so far this year, so it is an estimate.${unknown}</p>`;
+    + `<p class="note">${how} ${esc(r.income_note || "Uses the income recorded so far this year, so it is an estimate.")}${unknown}</p>`;
 }
 
 function totalsHtml(t, checking, debt, tax, nonLiquid, liquid) {
