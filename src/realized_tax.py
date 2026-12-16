@@ -2,7 +2,8 @@
 
 ``net_realized_year`` nets one tax year; ``net_realized_by_year`` chains years from ledger rows and the
 entered ``realized_adjustments``; ``realized_gain_tax`` prices a netted year by calling the existing federal,
-NIIT and state functions (nothing is re-implemented here).
+NIIT and state functions (nothing is re-implemented here), and ``incremental_gain_tax`` prices it as the tax
+with the gains minus the tax without them, after deductions.
 
 Conventions: carryforwards are positive loss magnitudes. ``net_st`` / ``net_lt`` are each bucket after its own
 carryforward and before cross-netting. A loss that is deducted against ordinary income uses the short-term
@@ -13,7 +14,8 @@ from __future__ import annotations
 from typing import Any, Iterable, Mapping
 
 from .core import (
-    compute_fed_tax, ltcg_tax_on_gain, niit_tax, state_for_year, state_income_tax,
+    compute_fed_tax, ltcg_tax_on_gain, niit_tax, senior_bonus_deduction, social_security_taxable_amount,
+    standard_deduction, state_for_year, state_income_tax,
 )
 from .taxes import CAPITAL_LOSS_ORDINARY_LIMIT, capital_loss_ordinary_limit
 
@@ -125,6 +127,52 @@ def realized_gain_tax(c: Mapping[str, Any], netting: Mapping[str, float], *, yea
             age_over_65=True, filing=filing, brk_inf=brk_inf, rate_override=state_rate_override)
     total = ordinary_tax + ltcg_tax + niit + state_tax
     return {"ordinary_tax": ordinary_tax + 0.0, "ltcg_tax": ltcg_tax, "niit": niit, "state_tax": state_tax,
+            "total": total + 0.0}
+
+
+def _federal_after_deductions(c: Mapping[str, Any], *, year: int, filing: str, brk_inf: float, other_income: float,
+                              social_security: float, n_over_65: int, ordinary_gain: float, ltcg_gain: float,
+                              offset: float) -> tuple[float, float, float]:
+    """(federal income tax, of which on long-term gains, AGI) for one year's stack after the standard deduction.
+
+    Taxable Social Security and the senior deduction's phase-out are worked out on the AGI that includes the
+    gains, as the return does; the long-term part of taxable income is priced on top of the ordinary part."""
+    non_ss = max(0.0, other_income + ordinary_gain + ltcg_gain - offset)
+    agi = non_ss + social_security_taxable_amount(social_security, non_ss, filing)
+    deduction = standard_deduction(year, filing, brk_inf, n_over_65) + senior_bonus_deduction(year, filing, agi, n_over_65)
+    taxable = max(0.0, agi - deduction)
+    preferential = min(max(0.0, ltcg_gain), taxable)
+    ordinary_taxable = taxable - preferential
+    ltcg = ltcg_tax_on_gain(c, preferential, ordinary_taxable, year) if preferential > 0 else 0.0
+    return compute_fed_tax(ordinary_taxable, year, filing, brk_inf) + ltcg, ltcg, agi
+
+
+def incremental_gain_tax(c: Mapping[str, Any], netting: Mapping[str, float], *, year: int, other_income: float,
+                         social_security: float = 0.0, n_over_65: int = 0,
+                         state_rate_override: float | None = None) -> dict[str, float]:
+    """Tax on one netted year as the difference between the year's tax with the gains and without them (W3-07).
+
+    ``other_income`` is the year's AGI before the gains other than Social Security; ``social_security`` is the gross
+    benefit. Both sides take the standard deduction (with the age-65 add-on for ``n_over_65`` filers) and the
+    2025-2028 senior deduction, and both recompute taxable Social Security, so a gain that makes more of the benefit
+    taxable or phases the senior deduction out is charged for it, and a gain that fits under the deduction or in the
+    0% band costs nothing. Itemized deductions are not modelled. ``ltcg_tax`` is the long-term part of the with-gains
+    federal tax and ``ordinary_tax`` the rest of the federal increment (negative when only a loss is deducted). NIIT
+    and state tax are priced as ``realized_gain_tax`` prices them."""
+    filing = str(c.get("filing_status", "MFJ") or "MFJ")
+    brk_inf = float(c.get("brk_inf", 0.02) or 0.02)
+    ordinary_gain = netting["gain_to_tax_ordinary"]
+    ltcg_gain = netting["gain_to_tax_ltcg"]
+    common = {"year": year, "filing": filing, "brk_inf": brk_inf, "other_income": max(0.0, float(other_income)),
+              "social_security": max(0.0, float(social_security)), "n_over_65": int(n_over_65)}
+    without, _, agi_before = _federal_after_deductions(c, **common, ordinary_gain=0.0, ltcg_gain=0.0, offset=0.0)
+    with_gains, ltcg_tax, _ = _federal_after_deductions(c, **common, ordinary_gain=ordinary_gain, ltcg_gain=ltcg_gain,
+                                                        offset=netting["ordinary_offset"])
+    rest = realized_gain_tax(c, netting, year=year, ordinary_income=agi_before, magi=agi_before,
+                             state_rate_override=state_rate_override)
+    ordinary_tax = with_gains - without - ltcg_tax
+    total = ordinary_tax + ltcg_tax + rest["niit"] + rest["state_tax"]
+    return {"ordinary_tax": ordinary_tax + 0.0, "ltcg_tax": ltcg_tax, "niit": rest["niit"], "state_tax": rest["state_tax"],
             "total": total + 0.0}
 
 

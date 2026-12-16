@@ -109,7 +109,7 @@ def test_plan_data_file_reads_writes_and_the_zip_use_the_tables(tmp_path, monkey
     assert app_core._write_plan_data_file("ytd_transactions.csv", text) == plan
     assert app_core._read_plan_data_file("ytd_transactions.csv") == text
     assert app_core._read_plan_data_file("ytd_account_setup.csv") is None  # an empty table reads as "no file"
-    blob, _name = build_csv_backup_zip(tmp_path)
+    blob, _name = build_csv_backup_zip()
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
         assert zf.read("ytd_transactions.csv").decode() == text
 

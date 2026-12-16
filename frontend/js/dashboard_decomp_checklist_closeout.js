@@ -357,12 +357,8 @@ export function setAutoLoad(v) {
   try {
     localStorage.setItem("rpAutoLoad", v ? "1" : "0");
   } catch (_e) {}
-  // Also persist server-side so the preference survives WebView2 session resets.
-  fetch("/api/prefs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ rpAutoLoad: v }),
-  }).catch(function () {});
+  // Also persist server-side so the preference survives WebView2 session resets; api() carries the CSRF token (W2-10).
+  api("/api/prefs", { method: "POST", body: JSON.stringify({ rpAutoLoad: v }) }).catch(() => {});
 }
 
 export function checklistItemStatus(stepIds) {

@@ -316,14 +316,11 @@ class ConfigService:
         """Best-effort optional-module gating status for the UI (see
         ``module_catalog.module_status``). module_catalog has zero heavy
         dependencies (A9), so unlike the reporting package this import is not
-        lazy for cost reasons - it just still degrades to ``{}`` rather than
+        lazy for cost reasons - it still degrades to ``{}`` (below) rather than
         failing the whole config payload if anything's amiss.
         """
-        try:
-            from ..module_catalog import module_status
-            from ..report_compute import prepare_config_from_sectioned_data
-        except ImportError:  # pragma: no cover - direct execution fallback
-            return {}
+        from ..module_catalog import module_status
+        from ..report_compute import prepare_config_from_sectioned_data
         # #234: this only reads module on/off toggles from cfg -- it never
         # needs real holding values, so the live price-provider network calls
         # parse_client() makes for every held symbol (measured: ~12s of the

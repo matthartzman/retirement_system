@@ -61,7 +61,13 @@ class BlankPlanService:
     def _backup_current_database(self) -> str | None:
         """Back up the plan file (its rows and the flat dataset tables a blank plan clears) before
         anything is cleared. Returns the backup path."""
-        return self._backup_file(Path(self.context.plan_db()), "before_blank")
+        plan = Path(self.context.plan_db())
+        backup = self._backup_file(plan, "before_blank")
+        if backup:
+            from .plan_file_service import prune_recovery_copies  # noqa: PLC0415
+
+            prune_recovery_copies(plan.parent, f"{plan.name}.before_blank_*")
+        return backup
 
     def start_blank_payload(self, *, ytd_blend_enabled: bool | None = None) -> tuple[JsonDict, int]:
         """Start a blank plan, all or nothing.

@@ -3,7 +3,8 @@ daily log's ``tax_estimate``.
 
 It nets the taxable-account sales of the year with ``src.realized_tax`` (carryforwards chained from the
 ``realized_adjustments`` the user entered) and prices the result with the Planner's own tax functions when its
-config is readable. It is a line of its own, apart from "tax on unrealized gains if liquidated": a sold lot has
+config is readable: the tax with the gains minus the tax without them, after the standard and senior deductions,
+with taxable Social Security recomputed (``realized_tax.incremental_gain_tax``, W3-07). It is a line of its own, apart from "tax on unrealized gains if liquidated": a sold lot has
 left holdings, so the two never overlap.
 
 Without the Planner's config the same netting is priced at flat rates. The year's ordinary income is not known to
@@ -36,7 +37,7 @@ def line(cfg: Mapping[str, Any] | None, sales: Iterable[Mapping[str, Any]], adju
          today: date, *, ordinary_income: float = 0.0, ordinary_rate: float = DEFAULT_ORDINARY_RATE,
          ltcg_rate: float = DEFAULT_LTCG_RATE) -> dict[str, Any]:
     from src.realized_income_stack import plan_income_stack
-    from src.realized_tax import net_realized_by_year, realized_gain_tax   # the engine's tax code loads on first use
+    from src.realized_tax import incremental_gain_tax, net_realized_by_year   # the engine's tax code loads on first use
 
     year = today.year
     rows, unknown = ledger_rows(sales)
@@ -50,11 +51,13 @@ def line(cfg: Mapping[str, Any] | None, sales: Iterable[Mapping[str, Any]], adju
     if cfg:
         try:
             # The gains stack on the year's whole income: the larger of what is recorded so far and the plan's own figure.
+            # Recorded income above the plan's is taken to hold the plan's taxable Social Security too.
             stack = plan_income_stack(cfg, year)
             income = max(float(ordinary_income), stack["ordinary_income"])
             override = (by_year.get(year) or {}).get("state_rate_override")
-            parts = realized_gain_tax(cfg, netting, year=year, ordinary_income=income, magi=income,
-                                      state_rate_override=override)
+            parts = incremental_gain_tax(cfg, netting, year=year, other_income=income - stack["social_security_taxable"],
+                                         social_security=stack["social_security"], n_over_65=stack["n_over_65"],
+                                         state_rate_override=override)
             method = "planner"
         except Exception:  # noqa: BLE001 - a partial plan must not take the page or the log down
             parts, income, stack = None, ordinary_income, None

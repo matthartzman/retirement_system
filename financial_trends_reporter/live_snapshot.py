@@ -22,7 +22,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from . import realized_tax_line  # noqa: E402
-from src.portfolio_analytics import _fixed_income_subclass, _is_cash_symbol, classify_symbol  # noqa: E402,F401  (ARC-002: moved to src; re-exported)
+from src.portfolio_analytics import _is_cash_symbol, classify_symbol  # noqa: E402,F401  (ARC-002: moved to src; next_draw imports _is_cash_symbol from here)
 
 
 def _nth_sunday(year: int, month: int, n: int) -> date:

@@ -67,6 +67,12 @@ SECOND_FACTOR_WINDOW_SECONDS = 24 * 3600
 SECOND_FACTOR_LOCK_EVERY = 10
 SECOND_FACTOR_MAX_LOCK_SECONDS = 24 * 3600
 SECOND_FACTOR_ALERT_AT = 10
+# W4-11: what a failed sign-in records instead of a submitted username that matches no account. People type their
+# password into the username box, so the raw text is never stored. The parentheses keep it from being a username.
+UNKNOWN_USERNAME = "(unknown username)"
+_PURGE_UNKNOWN_USERNAMES = (
+    "UPDATE audit_log SET actor_username = ? WHERE actor_user_id IS NULL AND actor_username NOT IN ('', ?)"
+    " AND event IN ('login failed', 'account locked') AND actor_username NOT IN (SELECT username FROM users)")
 # scrypt (n=2**16, r=8) holds ~64 MiB while it runs: only this many password hashes at once, and a caller
 # waits at most HASH_WAIT_SECONDS for a slot before the gateway answers 503 (P7-O3).
 DEFAULT_HASH_CONCURRENCY = 4
@@ -339,6 +345,8 @@ class GatewayStore:
                     else:
                         conn.execute(sql)
                 conn.execute(f"PRAGMA user_version = {int(target)}")
+            # W4-11: rows written before failed sign-ins stopped recording unknown usernames lose that text. Idempotent.
+            conn.execute(_PURGE_UNKNOWN_USERNAMES, (UNKNOWN_USERNAME, UNKNOWN_USERNAME))
             # Version 3 gained ``modules`` after it was first written; a database already at 3 gets it here.
             if "modules" not in {r[1] for r in conn.execute("PRAGMA table_info(users)")}:
                 conn.execute("ALTER TABLE users ADD COLUMN modules TEXT NOT NULL DEFAULT '{}'")

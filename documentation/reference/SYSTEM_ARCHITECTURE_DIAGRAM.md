@@ -559,7 +559,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server/__init__.py` | `server`, `server.app_core` | — |
 | `src/server/__main__.py` | `http_runtime.server`, `server`, `version` | — |
 | `src/server/admin_routes.py` | `governance`, `http_runtime.local_token_gate`, `platform_runtime`, `server.app_core`, `server.route_registry`, `server_services`, `version` | — |
-| `src/server/app_core.py` | `src`, `active_plan`, `app_state`, `blank_plan`, `config_backend`, `core`, `csv_exchange`, `http_runtime`, `http_runtime.wsgi_facade`, `permissions`, `plan_dates`, `plan_file_io`, `roth_ui_build_guard`, `runtime_config`, `schema_registry`, `secrets_store`, `security`, `server`, `server.security_audit`, `stores.ref_getters.schema_fields`, `system_config`, `us_states`, `workspace_context` | — |
+| `src/server/app_core.py` | `active_plan`, `app_state`, `blank_plan`, `config_backend`, `core`, `csv_exchange`, `http_runtime`, `http_runtime.wsgi_facade`, `permissions`, `plan_dates`, `plan_file_io`, `roth_ui_build_guard`, `runtime_config`, `schema_registry`, `secrets_store`, `security`, `server`, `server.security_audit`, `stores.ref_getters.schema_fields`, `system_config`, `us_states`, `workspace_context` | — |
 | `src/server/attention_routes.py` | `dismissals`, `server.app_core`, `server.route_helpers`, `server.route_registry` | — |
 | `src/server/base_routes.py` | `api_contracts`, `glossary`, `server.app_core`, `server.route_manifest`, `server.route_registry`, `server_services`, `version` | — |
 | `src/server/cash_routes.py` | `server.app_core`, `server.route_helpers`, `server.route_registry` | — |
@@ -567,8 +567,8 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server/draw_forecast_routes.py` | `server.app_core`, `server.route_registry`, `server_services` | — |
 | `src/server/holdings_routes.py` | `import_preview`, `server.app_core`, `server.route_registry`, `server_services` | — |
 | `src/server/housing_routes.py` | `housing`, `module_catalog`, `report_compute`, `server.app_core`, `server.route_helpers`, `server.route_registry`, `server_services` | — |
-| `src/server/import_export_routes.py` | `src`, `active_plan`, `server.app_core`, `server.route_registry` | — |
-| `src/server/monarch_routes.py` | `src`, `secrets_store`, `server.app_core`, `server.route_helpers`, `server.route_registry` | — |
+| `src/server/import_export_routes.py` | `active_plan`, `server.app_core`, `server.route_registry` | — |
+| `src/server/monarch_routes.py` | `secrets_store`, `server.app_core`, `server.route_helpers`, `server.route_registry` | — |
 | `src/server/plan_config_routes.py` | `plan_interview`, `schema_registry`, `server.app_core`, `server.route_helpers`, `server.route_registry`, `server_forecast`, `server_services`, `version` | — |
 | `src/server/plan_routes.py` | `active_plan`, `http_runtime.wsgi_facade`, `monarch_autoimport_job`, `server`, `server.app_core`, `server.route_helpers`, `server.route_registry`, `server_services` | — |
 | `src/server/plans_registry_routes.py` | `server.app_core`, `server.route_helpers`, `server.route_registry`, `server.workbook_routes` | — |
@@ -596,7 +596,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/server_services/__init__.py` | — | — |
 | `src/server_services/admin_service.py` | `active_plan`, `engine_defaults`, `plan_file_io`, `secrets_store`, `system_config` | — |
 | `src/server_services/base_service.py` | `app_state` | — |
-| `src/server_services/blank_plan_service.py` | — | — |
+| `src/server_services/blank_plan_service.py` | `server_services.plan_file_service` | — |
 | `src/server_services/build_job_service.py` | `platform_runtime` | — |
 | `src/server_services/build_service.py` | `calc_code_fingerprint`, `schema_registry`, `server_services` | — |
 | `src/server_services/config_service.py` | `daf_optimizer`, `field_help`, `module_catalog`, `optimization`, `plan_interview`, `qlac_optimizer`, `report_compute`, `roth_ui_build_guard`, `schema_registry`, `server_services.plan_tier_service` | — |
@@ -684,7 +684,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/csv_exchange/text_csv.py` | — | — |
 | `src/daf_optimizer.py` | — | — |
 | `src/data_io.py` | `core`, `csv_exchange`, `engine_defaults`, `market_data`, `money`, `parsing.advanced_modules`, `parsing.allocation_optimizer_inputs`, `parsing.client_sections`, `parsing.daf`, `parsing.estate_planning`, `parsing.hsa_policy`, `parsing.insurance`, `parsing.note_receivable`, `parsing.rental_properties`, `parsing.roth_conversion_policy`, `parsing.validation`, `parsing.withdrawal_order`, `parsing.withdrawal_policy`, `plan_config`, `plan_data_migration`, `plan_data_registry`, `plan_defaults`, `plan_label_rules`, `report_compute`, `roth_ui_build_guard`, `stores.ref_getters.cma`, `system_config`, `tax_law`, `workspace_context` | — |
-| `src/desktop_api.py` | `src`, `bootstrap`, `http_runtime.local_token_gate`, `platform_runtime`, `server`, `server.app_core`, `server.workbook_routes`, `server_services` | `pywebview` |
+| `src/desktop_api.py` | `src`, `bootstrap`, `http_runtime.local_token_gate`, `platform_runtime`, `server`, `server.workbook_routes`, `server_services` | `pywebview` |
 | `src/desktop_app.py` | `desktop_api` | `pywebview` |
 | `src/detailed_results.py` | `results_model` | `openpyxl` |
 | `src/dismissals.py` | — | — |

@@ -23,14 +23,9 @@ from .app_core import _audit, _require, _runtime_config, app, jsonify, request
 from .route_helpers import _ytd_input_root
 from .route_registry import READ, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
-try:
-    from .. import monarch_connector as _connector
-    from .. import monarch_upload as _upload
-    from ..secrets_store import SecretStoreUnavailable
-except ImportError:  # direct file loading fallback
-    from src import monarch_connector as _connector  # type: ignore
-    from src import monarch_upload as _upload  # type: ignore
-    from src.secrets_store import SecretStoreUnavailable  # type: ignore
+from .. import monarch_connector as _connector
+from .. import monarch_upload as _upload
+from ..secrets_store import SecretStoreUnavailable
 
 ROUTE_DOMAIN = "monarch_upload"
 

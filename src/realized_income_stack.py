@@ -125,11 +125,22 @@ def plan_income_stack(c: Mapping[str, Any], year: int, filing: str | None = None
              ("taxable Social Security", "social_security_taxable"), ("rental income", "rental"))
     included = [label for label, key in names if parts[key]]
     return {**{k: round(v, 2) for k, v in parts.items()}, "ordinary_income": round(other + ss_taxable, 2),
+            "other_income": round(other, 2), "n_over_65": n_over_65(c, year, h_alive, w_alive),
             "included": included, "label": income_label(included)}
+
+
+def n_over_65(c: Mapping[str, Any], year: int, h_alive: bool = True, w_alive: bool = True) -> int:
+    """Living spouses aged 65 or more in ``year`` by birth year, as the projection counts them for the standard
+    deduction's add-on and the senior deduction. A spouse with no birth year is not counted."""
+    count = 0
+    for who, alive in (("h", h_alive), ("w", w_alive)):
+        dob = int(_num(c.get(f"{who}_dob_yr")))
+        count += 1 if alive and dob and year - dob >= 65 else 0
+    return count
 
 
 def income_label(included: list[str]) -> str:
     """Words for the estimate note: what the gains are stacked on and what is left out."""
     base = ", ".join(included) if included else "no other ordinary income"
-    return (f"Estimate: gains are stacked on the plan's {base}. Retirement withdrawals and required minimum "
+    return (f"Estimate: gains are stacked on the plan's {base}, after the standard and senior deductions. Retirement withdrawals and required minimum "
             "distributions are not included.")

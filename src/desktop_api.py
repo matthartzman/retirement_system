@@ -317,8 +317,7 @@ class DesktopApi:
             if not webview.windows:
                 return {"cancelled": True, "error": "No window"}
             from src.server_services import admin_service  # noqa: PLC0415
-            from src.server.app_core import BASE_DIR  # noqa: PLC0415
-            data, default_name = admin_service.build_csv_backup_zip(BASE_DIR)
+            data, default_name = admin_service.build_csv_backup_zip()
             result = webview.windows[0].create_file_dialog(
                 webview.SAVE_DIALOG,
                 directory=str(Path.home() / "Documents"),

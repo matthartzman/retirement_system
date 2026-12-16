@@ -1,50 +1,15 @@
 from pathlib import Path
-import importlib.util
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_app_core_without_flask():
-    import sys, types
-    if 'flask' not in sys.modules:
-        flask = types.ModuleType('flask')
-        class Flask:
-            def __init__(self, *a, **k): pass
-            def route(self, *a, **k):
-                def deco(f): return f
-                return deco
-            def errorhandler(self, *a, **k):
-                def deco(f): return f
-                return deco
-            def before_request(self, f): return f
-            def after_request(self, f): return f
-        flask.Flask = Flask
-        flask.g = types.SimpleNamespace()
-        flask.jsonify = lambda *a, **k: {'args': a, 'kwargs': k}
-        flask.make_response = lambda x=None, *a, **k: x
-        flask.redirect = lambda *a, **k: None
-        flask.request = types.SimpleNamespace(method='GET')
-        flask.send_file = lambda *a, **k: None
-        flask.send_from_directory = lambda *a, **k: None
-        flask.url_for = lambda *a, **k: ''
-        sys.modules['flask'] = flask
-        exc = types.ModuleType('werkzeug.exceptions')
-        class HTTPException(Exception):
-            code = 500
-            description = ''
-        exc.HTTPException = HTTPException
-        sys.modules['werkzeug.exceptions'] = exc
-        prox = types.ModuleType('werkzeug.middleware.proxy_fix')
-        class ProxyFix:
-            def __init__(self, app, *a, **k): self.app = app
-            def __call__(self, environ, start_response): return self.app(environ, start_response)
-        prox.ProxyFix = ProxyFix
-        sys.modules['werkzeug.middleware.proxy_fix'] = prox
-    spec = importlib.util.spec_from_file_location('app_core_for_test', ROOT / 'src/server/app_core.py')
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    # W4-03: app_core is a package module (its relative imports have no direct-file fallback any more), and the
+    # runtime is Flask-free, so it imports normally.
+    from src.server import app_core
+
+    return app_core
 
 
 def test_canonical_large_discretionary_rows_are_visible_as_planned_spending(tmp_path):

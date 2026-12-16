@@ -21,7 +21,7 @@ from src.http_runtime.wsgi_facade import LocalRequest, Response, request
 from src.access_core import forwarded_client_ip
 from src.http_runtime import security_headers
 from src.identity import totp as totp_lib
-from src.identity.store import IdentityStore
+from src.identity.store import UNKNOWN_USERNAME, IdentityStore
 from src.secrets_store import SecretStoreUnavailable
 
 from . import passkeys, percent_view
@@ -320,7 +320,11 @@ def register_access(app, store: IdentityStore, sessions: SessionTable, clock=tim
             return _json({"success": False, "error": "Two-factor sign-in is unavailable right now."}, 503)
         if store.surge_started(now):  # detection only: failures from many sources at once are worth the owner's eye
             _log("sign-in surge", "many failed sign-ins from many sources", person="(not signed in)")
-        attempted = str(body.get("username") or "")[:64]
+        # W4-11: log the account's own username, or a fixed marker when the text matches no account (people type their
+        # password into the username box; the raw text is never stored).
+        known = (store.get_user(result.user_id) if result.user_id is not None
+                 else store.get_user_by_username(str(body.get("username") or "")))
+        attempted = known["username"] if known else UNKNOWN_USERNAME
         if result.reason == "locked":
             _log("locked out", attempted, person="(not signed in)")
             # Same answer as a wrong password (F-07, X-8): a caller learns nothing about whether the account exists or is

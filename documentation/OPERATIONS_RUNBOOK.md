@@ -432,6 +432,9 @@ data folder or the install folder; the key is never inside the backup folder; `C
    Lock the file to admins: `icacls C:\Projects\Retirement Planning\Server\state /inheritance:r /grant:r "SYSTEM:(OI)(CI)F" "Administrators:(OI)(CI)F"`.
    The gateway refuses to start (exit 2, in the log) when the destination is a synced, profile, data or install folder,
    when `--backup-dir` has no `--backup-key-file`, or when the key is missing, unreadable or inside the backup folder.
+   It also refuses `--funnel-port` with `--data-root` unless `--launcher per-account` is given (W2-15): without it every
+   member's worker would run under the gateway's own account. `--allow-same-account-on-funnel` overrides this for
+   testing only; the gateway then logs an error and the health report warns.
 6. **First admin** (a hidden password prompt; refused once any admin exists):
    ```powershell
    & $PY -m src.gateway.cli create-admin --db C:\Projects\Retirement Planning\Server\state\gateway.db --username owner
@@ -1134,7 +1137,7 @@ here when you add one. On the server `$PY` is the runtime's Python (section 3).
 | `launchers/START_ADMIN_APP.bat` or `python -m admin_app` | Opens the Admin app |
 | `launchers/START_TRENDS_APP.bat` (or `START_TRENDS_APP.ps1`) or `python financial_trends_reporter/main.py` | Opens the Financial Insight app |
 | `launchers/RESTART_INSIGHTS.bat` | Restarts the always-on Financial Insight server (same as the "Financial Insight - Restart Server" shortcut) |
-| `launchers/open_remote.ps1 -Role user\|admin` (`OPEN_REMOTE_USER.bat`, `OPEN_REMOTE_ADMIN.bat`) | Opens the remote server's sign-in page (`/login`) or Admin console (`/gateway/admin`). The https address comes from `-Origin`, `RETIREMENT_REMOTE_ORIGIN`, `local_state\remote_origin.txt`, or the server's `gateway.json`, else it asks once and saves it |
+| `launchers/open_remote.ps1 -Role user\|admin` (`OPEN_REMOTE_USER.bat`, `OPEN_REMOTE_ADMIN.bat`) | Opens the remote server's sign-in page (`/login`) or Admin console (`/gateway/admin`). The https address comes from `-Origin`, `RETIREMENT_REMOTE_ORIGIN`, `local_state\remote_origin.txt`, or the server's `gateway.json`, else it asks once and saves it. `-Reset` (the **Retirement Planner - Change Server Address** shortcut) asks again and replaces a wrong saved address |
 | `launchers/reporter_startup_task.ps1` | Registers (`-Install`), removes (`-Remove`) or runs (`-Run`) the "RetirementReporterStartup" scheduled task that starts the Financial Insight server and re-applies Funnel |
 | `launchers/register_trends_report_task.ps1` and `launchers/register_trends_server_task.ps1` | Register or remove the Financial Insight log-append task and the always-on server task (`-Action Register` or `Unregister`) |
 | `launchers/stop_trends_server.ps1` | Stops the Financial Insight server (run at the PC) |

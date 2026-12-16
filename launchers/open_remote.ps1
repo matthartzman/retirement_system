@@ -12,19 +12,24 @@
     4. the --public-origin in ..\Server\state\gateway.json (beside this checkout), when this PC is the server and
        the account may read it
     5. a prompt (the answer is saved to local_state\remote_origin.txt)
+  -Reset skips 3 and 4 and asks again, saving the new answer: use it when the saved address is wrong (the
+  "Retirement Planner - Change Server Address" shortcut runs it).
   Only an https:// origin is accepted. Nothing is sent anywhere by this script except the browser opening the page.
 
 .EXAMPLE
   .\open_remote.ps1 -Role user
   .\open_remote.ps1 -Role admin -Origin https://examplepc.tailnet.ts.net:8443
+  .\open_remote.ps1 -Role user -Reset
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet("user", "admin")][string]$Role,
-    [string]$Origin = ""
+    [string]$Origin = "",
+    [switch]$Reset
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$ResetHint = "To enter a different address, use the 'Retirement Planner - Change Server Address' shortcut or run open_remote.ps1 -Reset."
 $SavedFile = Join-Path $RepoRoot "local_state\remote_origin.txt"
 $GatewayConfig = Join-Path (Split-Path $RepoRoot) "Server\state\gateway.json"
 
@@ -48,14 +53,23 @@ function ConvertTo-Origin([string]$Text) {
 }
 
 $prompted = $false
+$fromSaved = $false
 if (-not $Origin) { $Origin = $env:RETIREMENT_REMOTE_ORIGIN }
-if (-not $Origin -and (Test-Path $SavedFile)) { $Origin = (Get-Content $SavedFile -TotalCount 1) }
-if (-not $Origin) { $Origin = Read-OriginFromGatewayConfig }
+if (-not $Origin -and -not $Reset -and (Test-Path $SavedFile)) {
+    $Origin = (Get-Content $SavedFile -TotalCount 1)
+    $fromSaved = $true
+}
+if (-not $Origin -and -not $Reset) { $Origin = Read-OriginFromGatewayConfig }
 if (-not $Origin) {
     $Origin = Read-Host "Remote server address (https://NODE.ts.net:8443)"
     $prompted = $true
 }
-$Origin = ConvertTo-Origin $Origin
+try {
+    $Origin = ConvertTo-Origin $Origin
+} catch {
+    if ($fromSaved) { throw "$($_.Exception.Message) It was read from $SavedFile. $ResetHint" }
+    throw
+}
 if ($prompted) {
     New-Item -ItemType Directory -Force (Split-Path $SavedFile) | Out-Null
     Set-Content -Path $SavedFile -Value $Origin -Encoding ascii
@@ -65,4 +79,5 @@ if ($prompted) {
 $path = if ($Role -eq "admin") { "/gateway/admin" } else { "/login" }
 $url = "$Origin$path"
 Write-Host "Opening $url"
+if ($fromSaved) { Write-Host "Server address saved in $SavedFile. $ResetHint" }
 Start-Process $url

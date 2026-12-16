@@ -154,7 +154,7 @@ def save_engine_assumptions(body: dict[str, Any]) -> tuple[dict[str, Any], int, 
     return {"success": True, "path": "active plan"}, 200, before_rows, engine_assumptions_payload()["rows"]
 
 
-def build_csv_backup_zip(base_dir: Path | None = None) -> tuple[bytes, str]:
+def build_csv_backup_zip() -> tuple[bytes, str]:
     """The active plan's CSV set as one zip: the same bytes as ``GET /api/export/plan-set``."""
     from datetime import datetime, timezone
 

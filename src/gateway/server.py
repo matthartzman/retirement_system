@@ -86,6 +86,9 @@ def _parser() -> argparse.ArgumentParser:
     w.add_argument("--data-root", help="folder holding users/<id>/ workspaces")
     w.add_argument("--launcher", choices=("same-account", "per-account"), default="same-account",
                    help="run workers as the gateway's account (development, CI) or as each user's own account")
+    w.add_argument("--allow-same-account-on-funnel", action="store_true",
+                   help="start with --funnel-port and --data-root although workers share the gateway's account "
+                        "(no OS isolation between members); refused without this, and logged as an error (W2-15)")
     w.add_argument("--account-prefix", default="rpw_", help="Windows account name prefix for per-account workers")
     w.add_argument("--account-rotate-days", type=float, default=90.0, help="rotate worker account passwords this often")
     w.add_argument("--provision", choices=("blank", "demo"), default="blank", help="a new user's first plan")
@@ -156,6 +159,20 @@ def check_shared_view_args(args: argparse.Namespace) -> str | None:
     return None
 
 
+def serves_internet_with_same_account(args: argparse.Namespace) -> bool:
+    """True when workers would run under the gateway's own account while the Funnel listener serves the internet."""
+    return args.funnel_port is not None and bool(args.data_root) and args.launcher != "per-account"
+
+
+def check_launcher_args(args: argparse.Namespace) -> str | None:
+    """Why the launcher settings are refused, or None (W2-15, R1214-SEC-05). Serving the internet with every member's
+    worker under one OS account leaves isolation to application path checks alone, so it needs an explicit override."""
+    if serves_internet_with_same_account(args) and not args.allow_same_account_on_funnel:
+        return ("--funnel-port with --data-root needs --launcher per-account, so each member's worker runs under their "
+                "own Windows account. To run without that isolation anyway, add --allow-same-account-on-funnel.")
+    return None
+
+
 def protect_totp_at_startup(store: GatewayStore) -> None:
     """Seal clear-text TOTP secrets (P7-O1) and name any user whose sealed secret this account cannot open."""
     try:
@@ -207,6 +224,7 @@ class _Runtime:
         self.backup_dir: Path | None = None
         self.backup_interval = args.backup_hours * 3600
         self.data_root, self.store, self.started_at = data_root, store, time.time()
+        self.launcher_mode, self.internet_facing = args.launcher, args.funnel_port is not None
         if args.backup_key_file:
             from .backup_crypto import is_sealed, read_key_file  # noqa: PLC0415
             from .backup_dest import default_backup_dir, validate_backup_destination, validate_key_location  # noqa: PLC0415
@@ -300,7 +318,8 @@ class _Runtime:
                             workers_running=self.supervisor.running_count(), build_running=len(self.queue.running()),
                             build_waiting=self.queue.waiting_count(), data_root=self.data_root,
                             backup_dir=self.backup_dir, backups=self.backups, backup_interval=self.backup_interval,
-                            insights_schedule=self.insights_schedule,
+                            insights_schedule=self.insights_schedule, launcher=self.launcher_mode,
+                            internet_facing=self.internet_facing,
                             second_factor_alerts=self.store.second_factor_alerts(time.time()))
 
     def start(self) -> None:
@@ -362,6 +381,10 @@ def run_gateway(argv: list[str] | None, stop_event: threading.Event) -> int:
     if shared_refusal:
         print(shared_refusal, file=err)
         return 2
+    same_account_refusal = check_launcher_args(args)
+    if same_account_refusal:
+        print(same_account_refusal, file=err)
+        return 2
     if args.local_port and not args.no_tailscale_check and tailscale_serves_port(args.local_port):
         print(f"Tailscale is configured to serve port {args.local_port}, the gateway's local listener. Point Funnel at "
               "the --funnel-port only ('tailscale funnel reset', then 'tailscale funnel --https=8443 "
@@ -370,6 +393,9 @@ def run_gateway(argv: list[str] | None, stop_event: threading.Event) -> int:
 
     if not logging.getLogger().handlers:
         logging.basicConfig(level=logging.INFO, stream=err)
+    if serves_internet_with_same_account(args):  # only reached with --allow-same-account-on-funnel
+        LOG.error("workers run under the gateway's own account while it serves the internet (--launcher same-account "
+                  "with --funnel-port): members are not isolated by the OS; use --launcher per-account")
     store = GatewayStore(args.db, hash_concurrency=args.hash_concurrency)
     store.viewer_idle_seconds = args.viewer_idle_minutes * 60
     store.viewer_absolute_seconds = args.viewer_max_hours * 3600
