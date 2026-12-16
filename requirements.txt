@@ -25,3 +25,8 @@ keyring>=24,<26
 # Multi-user gateway: QR code on the TOTP enrollment page, rendered locally as SVG.
 # Pure Python, no dependencies, BSD-3-Clause; see src/gateway/THIRD_PARTY_NOTICES.md.
 segno==1.6.6
+
+# 1099-B broker statement import from PDF (src/broker_1099b/pdf_text.py reads the text layer). Imported lazily,
+# but the statement picker offers .pdf, so it is declared here and bundled in the frozen build.
+# Pure Python, no dependencies on Python 3.11+, BSD-3-Clause; see src/gateway/THIRD_PARTY_NOTICES.md.
+pypdf>=7.4,<8

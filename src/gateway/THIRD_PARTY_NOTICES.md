@@ -50,3 +50,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   in `financial_trends_reporter/passkeys.py`. Runs on this machine; nothing is sent to another service.
 - Source: https://github.com/duo-labs/py_webauthn (PyPI package `webauthn`, pinned in `requirements-dev.lock`).
 - Brings `cbor2`, `pyasn1`, `pyasn1-modules` and `pyOpenSSL`. Licence: BSD-3-Clause; the text ships in the wheel.
+
+
+## pypdf 7.4.0
+
+- Use: reads the text layer of a 1099-B broker statement PDF on this machine, in
+  `src/broker_1099b/pdf_text.py` (desktop planner and each member's worker). Nothing is sent anywhere.
+- Source: https://github.com/py-pdf/pypdf (PyPI package `pypdf`, `>=7.4,<8` in `requirements.txt`).
+- Pure Python, no dependencies on Python 3.11+. Licence: BSD-3-Clause (copyright Mathieu Fenniak and contributors);
+  the text ships in the wheel as `pypdf-7.4.0.dist-info/licenses/LICENSE` and so in the frozen build.

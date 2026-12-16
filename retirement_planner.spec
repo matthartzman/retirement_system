@@ -85,6 +85,8 @@ hidden_imports = hiddenimports_collected + [
     # segno (multi-user gateway TOTP enrollment QR code, BSD-3-Clause): only src/gateway imports it,
     # and the gateway is not yet reached from main.py, so name it here for the frozen build.
     "segno",
+    # pypdf (1099-B PDF import, BSD-3-Clause): imported lazily inside a function, so name it here (W4-01).
+    "pypdf",
     # keyring (WP8.2): backends are discovered through entry points / importlib at runtime, so
     # static analysis misses them. Windows Credential Manager is the primary target.
     "keyring",

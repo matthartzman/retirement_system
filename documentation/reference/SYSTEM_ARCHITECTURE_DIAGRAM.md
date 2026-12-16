@@ -64,6 +64,7 @@ From `requirements.txt` (the authoritative declared list):
 - `pywebview>=4.0,<7`
 - `keyring>=24,<26`
 - `segno==1.6.6`
+- `pypdf>=7.4,<8`
 
 Actual usage detected per layer (which layer imports which third-party package):
 
@@ -77,7 +78,7 @@ Actual usage detected per layer (which layer imports which third-party package):
 | Reporting / Workbook | `lxml`, `numpy`, `openpyxl`, `scipy` |
 | Dashboard UI Builder | _none (stdlib only)_ |
 
-**Detected but not in `requirements.txt`:** `cryptography`, `financial_trends_reporter`, `pypdf`, `requests`. Worth checking each one at the import site: as of this writing, `pyyaml` and `requests` are both guarded by `try/except ImportError` as optional/lazy imports (the feature degrades rather than crashing if absent) -- confirm any newly-appearing name here follows the same pattern before assuming it's safe to leave undeclared.
+**Detected but not in `requirements.txt`:** `cryptography`, `financial_trends_reporter`, `requests`. Worth checking each one at the import site: as of this writing, `pyyaml` and `requests` are both guarded by `try/except ImportError` as optional/lazy imports (the feature degrades rather than crashing if absent) -- confirm any newly-appearing name here follows the same pattern before assuming it's safe to leave undeclared.
 
 ## 3. Data Flow: Plan Inputs to Report Outputs
 
