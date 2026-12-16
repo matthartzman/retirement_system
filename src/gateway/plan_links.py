@@ -21,11 +21,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 
 import re
 import shutil
 from pathlib import Path
 from typing import Callable
+
+from . import fsguard
 
 LINK_DIR_NAME = "linkable_plans"
 LINKED_FILE = "linked_plan.rpx"
@@ -42,12 +45,45 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+LOG = logging.getLogger("retirement.gateway.plan_links")
+LINKED_FOLDER_ERROR = "this person's folder has a link where the plan goes, so nothing was changed; see the gateway log"
+
+
+def _refuse_links(workspace: Path, *paths: Path) -> None:
+    """W3-08 (R1214-SEC-04): the gateway account writes here, so a junction a worker planted must not redirect it."""
+    for path in paths:
+        if fsguard.has_reparse_point(path, workspace):
+            LOG.error("plan link refused: %s is or passes through a link (junction or symlink)", path)
+            raise ValueError(LINKED_FOLDER_ERROR)
+
+
+class _Pinned:
+    """``fsguard.pinned`` that reports a link found at the handle check as the same refusal as ``_refuse_links``."""
+
+    def __init__(self, path: Path, workspace: Path) -> None:
+        self._cm = fsguard.pinned(path, workspace)
+        self._path = path
+
+    def __enter__(self):
+        try:
+            return self._cm.__enter__()
+        except fsguard.UnsafePathError as exc:
+            LOG.error("plan link refused: %s failed the open-handle check (%s)", self._path, exc)
+            raise ValueError(LINKED_FOLDER_ERROR) from exc
+
+    def __exit__(self, *exc):
+        return self._cm.__exit__(*exc)
+
+
 def _write_marker(workspace: Path, data: dict) -> None:
     path = workspace / MARKER
-    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data), encoding="utf-8")
-    tmp.replace(path)
+    _refuse_links(workspace, path.parent, path, tmp)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _Pinned(path.parent, workspace):  # held across the write and the replace (SEC-02)
+        _refuse_links(workspace, path, tmp)
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        tmp.replace(path)
 
 
 class PlanLinks:
@@ -93,22 +129,26 @@ class PlanLinks:
             raise ValueError("only a planner member can have a plan; viewers have no planner")
         source = self._source(name)
         digest = _sha256(source)
-        self.stop_worker(int(user_id), "plan linked")
-        dest_dir = self.workspace(int(user_id)) / "saved_plans"
-        dest_dir.mkdir(parents=True, exist_ok=True)
+        workspace = self.workspace(int(user_id))
+        dest_dir = workspace / "saved_plans"
         dest = dest_dir / LINKED_FILE
-        if dest.exists():
-            dest.replace(dest_dir / f"linked_plan.replaced_{int(now)}.rpx")
-        for suffix in ("-wal", "-shm"):
-            dest.with_name(dest.name + suffix).unlink(missing_ok=True)
         tmp = dest.with_name(dest.name + ".copying")
-        shutil.copyfile(source, tmp)
-        if _sha256(tmp) != digest:
-            tmp.unlink(missing_ok=True)
-            raise ValueError("the plan changed while it was being copied; try again")
-        tmp.replace(dest)
-        _write_marker(self.workspace(int(user_id)), {"action": "activate", "file": f"saved_plans/{LINKED_FILE}",
-                                                     "name": Path(str(name)).stem})
+        _refuse_links(workspace, dest_dir, dest, tmp, workspace / MARKER)
+        self.stop_worker(int(user_id), "plan linked")
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        with _Pinned(dest_dir, workspace):  # the verified folder is the one written, until the copy is in place
+            _refuse_links(workspace, dest, tmp)
+            if dest.exists():
+                dest.replace(dest_dir / f"linked_plan.replaced_{int(now)}.rpx")
+            for suffix in ("-wal", "-shm"):
+                dest.with_name(dest.name + suffix).unlink(missing_ok=True)
+            shutil.copyfile(source, tmp)
+            if _sha256(tmp) != digest:
+                tmp.unlink(missing_ok=True)
+                raise ValueError("the plan changed while it was being copied; try again")
+            tmp.replace(dest)
+        _write_marker(workspace, {"action": "activate", "file": f"saved_plans/{LINKED_FILE}",
+                                  "name": Path(str(name)).stem})
         by = (getattr(actor, "username", "") or "")[:64]
         with self.store._tx() as conn:
             conn.execute("INSERT INTO plan_links(user_id, source_name, sha256, linked_at, linked_by) VALUES (?,?,?,?,?)"
@@ -126,8 +166,10 @@ class PlanLinks:
         current = self.links().get(int(user_id))
         if current is None:
             raise ValueError("this person has no linked plan")
+        workspace = self.workspace(int(user_id))
+        _refuse_links(workspace, workspace / MARKER)
         self.stop_worker(int(user_id), "plan unlinked")
-        _write_marker(self.workspace(int(user_id)), {"action": "release", "file": f"saved_plans/{LINKED_FILE}"})
+        _write_marker(workspace, {"action": "release", "file": f"saved_plans/{LINKED_FILE}"})
         with self.store._tx() as conn:
             conn.execute("DELETE FROM plan_links WHERE user_id=?", (int(user_id),))
             self.store.audit("plan unlinked", now=now, actor=actor, target_user_id=int(user_id),

@@ -729,7 +729,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/gateway/migrate_all.py` | `gateway.backup_store`, `gateway.migrate_user` | — |
 | `src/gateway/migrate_user.py` | `src`, `active_plan`, `gateway`, `plan_data_migration`, `remote_worker` | — |
 | `src/gateway/ops.py` | `src`, `gateway`, `gateway.health`, `gateway.server`, `gateway.service`, `gateway.store` | — |
-| `src/gateway/plan_links.py` | `src` | — |
+| `src/gateway/plan_links.py` | `src`, `gateway` | — |
 | `src/gateway/power.py` | — | — |
 | `src/gateway/proxy.py` | `gateway.build_queue`, `gateway.supervisor`, `gateway.upstream`, `http_runtime`, `http_runtime.wsgi_facade` | — |
 | `src/gateway/secret_box.py` | `gateway` | — |
