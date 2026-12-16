@@ -320,8 +320,10 @@ def build_sheet_social_security(ws, c, rows):
     # sheets_strategy_pair_worker.py; only the two names this function still
     # calls directly are imported here.
     from ..planning_engines import (
+        LCV_FEASIBILITY_GATE_THRESHOLD,
         _mc_survivor_bucket_flows,
         compute_baseline_lcv_and_eltr,
+        mc_engine_is_exact,
     )
 
     # P3 (system review 2026-07-21): $1 of guaranteed income during the fixed
@@ -517,6 +519,12 @@ def build_sheet_social_security(ws, c, rows):
                 )
         return [_evaluated[(s['h_age'], s['w_age'])] for s in specs]
 
+    def _exact_pair_feasibility(pair: dict) -> float:
+        exact = evaluate_claim_age_pair(c, {'h_age': pair['h_age'], 'w_age': pair['w_age']},
+                                        {**_sweep_settings, 'exact_mc': True})
+        pair['exact_mc_success_rate'] = exact.get('mc_success_rate')
+        return float(exact.get('feasibility_probability', 0.0) or 0.0)
+
     _coarse_h = sorted(set(range(h_floor, 71, _COARSE_STEP)) | {70})
     _coarse_w = sorted(set(range(w_floor, 71, _COARSE_STEP)) | {70})
     _coarse_pairs = [{'h_age': h, 'w_age': w} for h in _coarse_h for w in _coarse_w]
@@ -541,6 +549,9 @@ def build_sheet_social_security(ws, c, rows):
         _evaluate_pair,
         sort_key=lambda d: d['objective_value'],
         fallback_best={'h_age': h_current, 'w_age': w_current, 'objective_value': 0.0, 'rank_score': 0},
+        # R1214 W0-03 option A (W4-07): the search ran on the fast engine; re-check the pick on the exact engine.
+        exact_recheck=None if mc_engine_is_exact(c) else _exact_pair_feasibility,
+        exact_threshold=LCV_FEASIBILITY_GATE_THRESHOLD,
     )
     scenarios = _sweep.candidates
     # #200: normalize the raw dollar-scale objective into a 0-100 integer
@@ -620,6 +631,20 @@ def build_sheet_social_security(ws, c, rows):
         ('Best vs Current LCV', (best['lcv'] - (current or best)['lcv']) if current else 0.0, 'Positive means the sweep’s selected pair improves Expected After-Tax Lifetime Consumption-and-Transfer Value versus current config.'),
         ('Best vs Current NPV of Future Taxes', (best['npv_future_taxes'] - (current or best)['npv_future_taxes']) if current else 0.0, 'Negative means a lower present-value tax burden versus current config.'),
     ]
+    _exact = _sweep.exact_recheck
+    if _exact.get('ran'):
+        _exact_rate = best.get('exact_mc_success_rate')
+        summary.append((
+            'Exact-Engine Check',
+            'Met' if _exact.get('gate_met') else 'Not met',
+            (f"The sweep scored pairs on the fast Monte Carlo engine, then re-ran the top {_exact['checked']} "
+             'feasible pair(s) on the exact engine. '
+             + (f'The recommended pair funds the plan as asked in {_exact_rate:.0%} of exact-engine scenarios. '
+                if isinstance(_exact_rate, (int, float)) else '')
+             + ('' if _exact.get('gate_met') else
+                'No re-checked pair reached the essential-spending feasibility floor on the exact engine; '
+                'the fast-engine pick is shown.')),
+        ))
     if _all_scenarios_infeasible:
         summary.append((
             'Feasibility Gate', 'Not met by any pair',

@@ -18,7 +18,7 @@ from .data_io import (
     _apply_allocation_projection_assumptions,
 )
 from .plan_config import ensure_engine_config
-from .planning_engines import monte_carlo, optimize_owner_draw_policy, optimize_roth_conversion_strategy, project
+from .planning_engines import monte_carlo_of_record, optimize_owner_draw_policy, optimize_roth_conversion_strategy, project
 from .projection_pipeline import run_projection_pipeline
 from .governance import advisor_readiness, stress_narratives, source_citations
 from .result_contract import attach_plan_result
@@ -298,7 +298,7 @@ def run_projection_artifacts(c: Mapping[str, Any], run_mc: bool = True, enforce_
     if should_gate and validation.get('fail_count', 0):
         details = '; '.join(f'{y}:{code}:{msg}' for y, sev, code, msg in validation.get('failures', []) if sev == 'FAIL')
         raise ValueError(f'Projection release gate failed: {details}')
-    mc_data = monte_carlo(cfg, base_rows=rows) if run_mc else {}
+    mc_data = monte_carlo_of_record(cfg, base_rows=rows) if run_mc else {}
     try:
         readiness = advisor_readiness(cfg, mc_data, pricing_diagnostics())
         cfg['advisor_readiness'] = readiness

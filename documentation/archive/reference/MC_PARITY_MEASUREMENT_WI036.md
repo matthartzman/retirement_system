@@ -110,3 +110,32 @@ measured optimistic band so a repair must update it.
    study.
 3. **Scalar engine of record** for any displayed headline when the base plan has
    a shortfall (slower; removes the parity question for those plans).
+
+## Repair: exact engine of record (option 3, implemented 2026-12-16)
+
+Owner decision R1214 W0-03 (2026-12-16): option 3 now, option 2 later (BACKLOG).
+`planning_engines.monte_carlo_of_record` runs the vectorized engine and, when its
+status is not `TOLERANCE_BOUNDED` (headline under 95% or a base-plan shortfall),
+re-runs the exact scalar engine on the same seed and reports that result
+(`mc_approximation_status = EXACT`, with `mc_exact_escalation` naming the reason
+and the fast figure). The sensitivity grid and the vectorized-only spending-cut
+fields are kept from the fast run and listed in `mc_fast_engine_fields`. The Roth
+and claim-age sweeps stay on the fast engine and re-check their pick, up to three
+candidates, against the 95% essential-funding gate on the exact engine. Exact
+scalar cost measured about 0.025 s per path, so an escalated 1,000-path headline
+adds about 25 s to a build.
+
+Paired-path rerun, 2026-12-16 (n=1000, seeds 11 and 5, signed gap = vectorized
+minus scalar, percentage points):
+
+| Shape | Fast status | Fast | Exact | Gap by regime (none / fill_to_bracket / optimize_terminal_tax) |
+|---|---|---|---|---|
+| pressure:0.9:125000 | TOLERANCE_BOUNDED | 95 to 97% | 96 to 97% | +0.3 / -0.9 / +0.3 |
+| pressure:0.9:150000 | AT_RISK_UNVERIFIED | 87 to 89% | 87 to 88% | +1.2 / -0.2 / +1.2 |
+| pressure:1.2:175000 | AT_RISK_UNVERIFIED | 89 to 91% | 89 to 90% | +0.8 / -0.2 / +0.8 |
+| pressure:0.7:150000 | BASE_PLAN_SHORTFALL | 77% | 68 to 70% | +7.4 / +8.5 / +7.4 |
+| pressure:0.8:175000 | BASE_PLAN_SHORTFALL | 75 to 76% | 57 to 59% | +16.8 / +18.6 / +16.8 |
+
+The funded-but-at-risk shapes (FIN-01's evidence gap) read within 1.5 points of
+exact; the bias sits in plans whose base plan runs short. Under option 3 both
+groups now show the exact figure.
