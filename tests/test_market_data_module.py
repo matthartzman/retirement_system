@@ -649,3 +649,13 @@ def test_price_source_unknown_symbol_never_requested_is_missing_after_fetch():
     market_data.configure_holdings_pricing(mode="CACHE", cache_hours=24)
     assert market_data.fetch_price("ZZANOTHERUNSEENSYM") == 0.0
     assert market_data.price_source("ZZANOTHERUNSEENSYM") == "missing"
+
+
+def test_no_quote_url_uses_plain_http():
+    """W2-08: every provider URL is HTTPS; a blocked HTTPS call must not fall back to cleartext."""
+    urls = {name: value for name, value in vars(market_data).items() if name.endswith("_URL") and isinstance(value, str)}
+    assert urls, "expected provider URL constants in src.market_data"
+    for name, value in urls.items():
+        assert value.startswith("https://"), f"{name} is not HTTPS: {value}"
+    source = open(market_data.__file__, encoding="utf-8").read()
+    assert "http://" not in source

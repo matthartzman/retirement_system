@@ -70,7 +70,6 @@ FMP_QUOTE_URL = "https://financialmodelingprep.com/api/v3/quote/{symbol}?apikey=
 YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1d&interval=1d"
 ALPHA_VANTAGE_QUOTE_URL = "https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={symbol}&apikey={api_key}"
 STOOQ_QUOTE_URL = "https://stooq.com/q/l/?s={symbol}&f=sd2t2ohlcv&h&e=csv"
-STOOQ_QUOTE_HTTP_URL = "http://stooq.com/q/l/?s={symbol}&f=sd2t2ohlcv&h&e=csv"
 YAHOO_CHART_QUERY2_URL = "https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?range=1d&interval=1d&includePrePost=false"
 YAHOO_HISTORY_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={period1}&period2={period2}&interval=1d"
 YAHOO_QUOTE_URL ="https://query1.finance.yahoo.com/v7/finance/quote?symbols={symbol}"
@@ -836,7 +835,6 @@ class MarketDataProvider:
         stooq_symbol = self._stooq_symbol(symbol)
         urls = [
             STOOQ_QUOTE_URL.format(symbol=urllib.parse.quote(stooq_symbol)),
-            STOOQ_QUOTE_HTTP_URL.format(symbol=urllib.parse.quote(stooq_symbol)),
         ]
         last_cause = None
         for url in urls:
@@ -1227,7 +1225,6 @@ class MarketDataProvider:
 
         for url in (
             STOOQ_QUOTE_URL.format(symbol=urllib.parse.quote(self._stooq_symbol(symbol))),
-            STOOQ_QUOTE_HTTP_URL.format(symbol=urllib.parse.quote(self._stooq_symbol(symbol))),
         ):
             body, cause, attempts = self._probe_http_text("Stooq", symbol, url, "text/csv,*/*")
             px = self._parse_stooq_csv(body)
