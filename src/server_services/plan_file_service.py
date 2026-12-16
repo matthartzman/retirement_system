@@ -293,20 +293,8 @@ class PlanFileService:
             remove_sidecars(tmp)
 
     def _prune_backups(self, directory: Path, pattern: str) -> int:
-        """Keep only the most recent retention_count snapshots matching pattern.
-
-        Recovery backups like before_load_* accumulate one per Load Saved Plan
-        action; without pruning they grow unbounded over years of normal use.
-        """
-        snapshots = sorted(directory.glob(pattern), key=lambda p: p.name)
-        pruned = 0
-        for old in snapshots[:-max(1, int(self.ctx.retention_count or 10))]:
-            try:
-                old.unlink()
-                pruned += 1
-            except Exception:
-                pass
-        return pruned
+        """Keep only the most recent retention_count snapshots matching pattern (see prune_recovery_copies)."""
+        return prune_recovery_copies(directory, pattern, self.ctx.retention_count)
 
     def snapshot_compare_payload(self, body: dict[str, Any] | None = None) -> tuple[dict[str, Any], int]:
         snapshot = self._build_snapshot(body)
@@ -325,9 +313,32 @@ class PlanFileService:
             migrate=self.ctx.migrate,
         )
         if payload.get("success"):
+            plan = Path(self.ctx.plan_db())
+            payload["pruned_backups"] = self._prune_backups(plan.parent, f"{plan.name}.before_snapshot_restore_*")
             self.ctx.audit("plan_snapshot_restored", {"build_id": payload.get("restored_from"), "backup_database": payload.get("backup_database")})
             return payload, 200
         return payload, 400
+
+
+DEFAULT_RECOVERY_RETENTION = 10
+
+
+def prune_recovery_copies(directory: Path, pattern: str, keep: int | None = None) -> int:
+    """Delete all but the newest ``keep`` recovery copies matching ``pattern``; return how many went.
+
+    Every recovery prefix (version_*, before_load_*, before_snapshot_restore_*, before_blank_*) accumulates one copy
+    per action and counts toward a remote user's disk quota, so each is pruned the same way (W4-02). The names end
+    in a sortable timestamp, so name order is age order. At least the newest copy is always kept.
+    """
+    copies = sorted(Path(directory).glob(pattern), key=lambda p: p.name)
+    pruned = 0
+    for old in copies[:-max(1, int(keep or DEFAULT_RECOVERY_RETENTION))]:
+        try:
+            old.unlink()
+            pruned += 1
+        except Exception:
+            pass
+    return pruned
 
 
 def _safe_stem(text: str) -> str:
