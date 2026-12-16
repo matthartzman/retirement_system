@@ -66,7 +66,7 @@ def model_risk_rating(mc_data: dict[str, Any] | None, deterministic: bool = Fals
             label = 'Exact scalar Monte Carlo (engine of record for this plan)'
             desc = ('The fast engine read below about 95% or the plan projects a shortfall, where it can read optimistic, '
                     'so the headline was re-run on the exact scalar engine. The sensitivity grid and the spending-cut '
-                    'statistics still come from the fast engine.')
+                    'statistics still come from the fast engine. Ending wealth is measured at each path\'s second death.')
     elif 'vectorized' in engine:
         rating = 'APPROXIMATE_VECTORIZED_MC' if status != 'TOLERANCE_BOUNDED' else 'TOLERANCE_BOUNDED_VECTORIZED_MC'
         label = 'Approximate vectorized Monte Carlo' if status != 'TOLERANCE_BOUNDED' else 'Tolerance-bounded vectorized Monte Carlo'

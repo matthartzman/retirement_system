@@ -1,3 +1,13 @@
+## 2026-12-16 — Phase baselines re-recorded: exact Monte Carlo engine of record below 95% (R1214 W0-03 option A, W4-07)
+
+**Reason.** Owner decision 2026-12-16: when the fast engine's headline is under 95% or the base plan projects a shortfall, the exact scalar engine is re-run and becomes the headline of record. Both phase plans are below 95%, so their Monte Carlo KPIs move. Owner sign-off recorded 2026-12-16, including the label below.
+
+**What moved.** `demo`: model-risk status, label and rating (now `EXACT`, `EXACT_SCALAR_MC`); P5 terminal net worth $7,421,835 to $4,716,018; Executive Summary rows 13 and 14; Quality Control row 27 (P50 liquid end). Success stays 93.8%. `sample_frozen`: success 62% to 44% (the fast engine read optimistic); P5 terminal net worth $854,784 to $2,990,164; success CI low and high 0.39 to 0.23 and 0.82 to 0.67; the same label and Quality Control rows. Row 13's label now reads "Worst-Case Ending Wealth at Second Death (5th %ile)".
+
+**Why P5 terminal net worth can rise while success falls.** The exact engine ends each path at its own sampled second death, so ending wealth is measured then; the fast engine measures every path at the plan's fixed end year, where failing paths have drained to $0. The exact engine's failures on the sample plan are mid-plan funding gaps (liquid below the $123,876 floor), not paths that end empty. Both plans run only 16 paths, so the individual figures are noisy.
+
+**Verified by hand.** The headline is the exact engine's own result by construction (`monte_carlo_of_record`); the drift list matches CI's Windows run on 91ff6f8 cell for cell, plus the new row 13 label. Cells that differ only on Linux (5D Assumptions, 5F rows 11 and 16) were not re-recorded.
+
 ## 2026-12-15 — Workbook text only: RMD Era phase label and Roth Conversion status (W1-07)
 
 **Reason.** The phase baselines (`demo`, `sample_frozen`) pin workbook cell text. The 'Phase 3: RMD Era (2037+)' label on the Executive Summary now uses the household's own first RMD year (demo 2041, sample 2036) instead of a literal 2037, and the Roth Conversion status 'Post-RMD — no conv' now reads 'RMDs started — no conversion selected' because conversions remain allowed after RMDs begin. No engine row, KPI or numeric cell moved. Re-recorded with `tools/golden_compare.py record`; planner sign-off for the wording is part of the W1-07 review (PR E).

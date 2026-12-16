@@ -43,6 +43,7 @@ def test_plan_in_shortfall_is_rerun_on_the_exact_engine():
     assert "sustainable_spending_solve" in result
     assert "sensitivity" in result["mc_fast_engine_fields"]
     assert "sustainable_spending_solve" in result["mc_fast_engine_fields"]
+    assert result["terminal_measured_at"] == "second_death"
     assert model_risk_rating(result)["label"] == "Exact scalar Monte Carlo (engine of record for this plan)"
 
 

@@ -3191,6 +3191,9 @@ def monte_carlo_of_record(c, n_sims=1000, seed=42, base_rows=None):
     merged['sensitivity_sims'] = fast.get('sensitivity_sims', exact.get('sensitivity_sims'))
     merged['mc_fast_engine_fields'] = sorted(set(fast_only) | {'sensitivity', 'sensitivity_sims'})
     merged['mc_engine_label'] = 'Exact scalar Monte Carlo (engine of record for this plan)'
+    # Each exact path ends at its own sampled second death, not at the plan's fixed end year, so terminal
+    # net worth is measured then (owner decision 2026-12-16: keep the exact figures and say so).
+    merged['terminal_measured_at'] = 'second_death'
     merged['mc_exact_escalation'] = {
         'reason': status,
         'vectorized_success_rate': float(fast.get('success_rate', 0.0) or 0.0),
