@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from src.identity.store import UNKNOWN_USERNAME, IdentityStore
 from tests.test_trends_access_gate_functional import PW, Rig
 
 
@@ -32,11 +33,34 @@ def test_events_logged_for_signin_failed_signin_lockout_signout_timeout(tmp_path
     assert failed["details"] == "ann" and failed["listener"] == "remote"
 
 
-def test_failed_signin_logs_attempted_username_and_never_the_password(tmp_path):
+def test_failed_signin_with_an_unknown_username_stores_no_part_of_it(tmp_path):
+    """W4-11: a password typed into the username box must not be kept in the activity log."""
     rig = Rig(tmp_path)
-    rig.signin("nobody", "super secret guess")
+    rig.signin("MyS3cretPass!", "super secret guess")
     text = json.dumps(_events(rig))
-    assert "nobody" in text and "super secret guess" not in text
+    assert "MyS3cret" not in text and "mys3cret" not in text and "super secret guess" not in text
+    failed = [e for e in _events(rig) if e["event"] == "sign-in failed"][-1]
+    assert failed["details"] == UNKNOWN_USERNAME
+
+
+def test_failed_signin_for_a_real_account_logs_its_canonical_username(tmp_path):
+    rig = Rig(tmp_path)
+    rig.add()
+    rig.signin("  ANN ", "nope nope nope")
+    assert [e for e in _events(rig) if e["event"] == "sign-in failed"][-1]["details"] == "ann"
+
+
+def test_opening_the_store_purges_unknown_usernames_logged_before_w4_11(tmp_path):
+    rig = Rig(tmp_path)
+    rig.add()
+    for details in ("ann", "MyS3cretPass!"):
+        rig.store.log_event("(not signed in)", "remote", "sign-in failed", details)
+    rig.store.log_event("Ann", "remote", "signed in", "kept as is")
+    reopened = IdentityStore(rig.store.path, scrypt_n=2**4)
+    by_details = [(e["event"], e["details"]) for e in reopened.read_events()]
+    assert ("sign-in failed", "ann") in by_details and ("sign-in failed", UNKNOWN_USERNAME) in by_details
+    assert ("signed in", "kept as is") in by_details
+    assert "MyS3cret" not in json.dumps(by_details)
 
 
 def test_owner_actions_logged_with_account_detail_and_no_amounts(tmp_path):
