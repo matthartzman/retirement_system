@@ -565,12 +565,13 @@ def import_transactions(root: str | Path, text: str, mode: str = "replace", *, t
             if incremental_window_skips(d, latest_existing, existing_years):
                 skipped += 1
                 continue
-            h = transaction_hash(row)
-            if h in existing_hashes:
+            # Owner decision R1214 W0-05 (2026-12-16): only rows stored before this import count as duplicates.
+            # Identical rows inside one file are separate purchases (two same-day coffees), as in replace mode;
+            # Remove Duplicates is there for a file that really repeats itself.
+            if transaction_hash(row) in existing_hashes:
                 skipped += 1
                 continue
             final.append(row)
-            existing_hashes.add(h)
             added.append(row)
     final.sort(key=lambda r: (format_date(parse_date(r.get("Date"))) or "9999-12-31", r.get("Account", ""), r.get("Merchant", "")))
     write_transactions(root, final, today=today)

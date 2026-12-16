@@ -52,6 +52,13 @@ _INSIGHT_REL = rf"insights/(?:{_INSIGHT_PLAN_ID})/(?:{'|'.join(re.escape(n) for 
 _INSIGHT_MEMBER_RE = re.compile(rf"^users/([1-9]\d*)/({_INSIGHT_REL})$")
 _INSIGHT_LIVE = Path("output") / "plans"
 ALLOWED_OTHER = {"gateway.db", "manifest.json"}
+# R1214-SEC-13 / W2-18 (owner decision 2026-12-16): connector credentials never leave the live app.db. The sealed
+# secret store (src/secrets_store.py MACHINE_KEY and NAMES_KEY) and the Monarch token rows (src/monarch_connector.py
+# SECRET_NAMES) are deleted from each member's app.db image before it is archived, and a restore keeps the live
+# workspace's rows instead of the archive's. Machine-scope DPAPI blobs open only on the host that sealed them, so a
+# backup copy had no recovery value off that host; on it, a restore must not bring back a token disconnected since.
+SECRET_SETTING_KEYS = ("secrets.machine", "secrets.names", "monarch.client_id", "monarch.access_token",
+                       "monarch.refresh_token", "monarch.connector_meta")
 _CHECK_SECONDS = 60.0
 
 
@@ -75,6 +82,73 @@ def sqlite_bytes(path: Path) -> bytes:
             mem.close()
     finally:
         src.close()
+
+
+def _open_image(image: bytes) -> sqlite3.Connection:
+    con = sqlite3.connect(":memory:")
+    raw = bytearray(image)
+    if len(raw) > 19:
+        raw[18] = raw[19] = 1  # a WAL-mode image cannot be opened in memory; read it as a rollback-journal file
+    con.deserialize(bytes(raw))
+    return con
+
+
+def _has_settings(con: sqlite3.Connection) -> bool:
+    return con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'settings'").fetchone() is not None
+
+
+def strip_secret_rows(image: bytes) -> bytes:
+    """``image`` (an app.db) without the ``SECRET_SETTING_KEYS`` rows; their bytes are overwritten, not just freed.
+
+    An image with no settings table, or none of the rows, comes back unchanged. Any SQLite error is raised: the
+    caller leaves that app.db out rather than archive it with the credentials in it."""
+    con = _open_image(image)
+    try:
+        if not _has_settings(con):
+            return image
+        marks = ",".join("?" * len(SECRET_SETTING_KEYS))
+        if con.execute(f"SELECT 1 FROM settings WHERE key IN ({marks}) LIMIT 1", SECRET_SETTING_KEYS).fetchone() is None:
+            return image
+        con.execute("PRAGMA secure_delete = ON")
+        con.execute(f"DELETE FROM settings WHERE key IN ({marks})", SECRET_SETTING_KEYS)
+        con.commit()
+        con.execute("VACUUM")
+        return con.serialize()
+    finally:
+        con.close()
+
+
+def _live_secret_rows(app_db: Path) -> list[tuple[str, str]]:
+    """The live workspace's ``SECRET_SETTING_KEYS`` rows (read before a restore moves the file aside)."""
+    if not app_db.is_file():
+        return []
+    con = sqlite3.connect(f"file:{quote(Path(app_db).as_posix())}?mode=ro", uri=True)
+    try:
+        if not _has_settings(con):
+            return []
+        marks = ",".join("?" * len(SECRET_SETTING_KEYS))
+        return [(str(k), str(v)) for k, v in
+                con.execute(f"SELECT key, value FROM settings WHERE key IN ({marks})", SECRET_SETTING_KEYS)]
+    finally:
+        con.close()
+
+
+def _put_secret_rows(app_db: Path, rows: list[tuple[str, str]]) -> None:
+    """Make the restored ``app_db`` hold exactly ``rows`` of ``SECRET_SETTING_KEYS``: an older archive may still carry
+    the credentials it was taken with, and those must not replace (or outlive) the live ones."""
+    con = sqlite3.connect(app_db)
+    try:
+        if not _has_settings(con):
+            if not rows:
+                return
+            con.execute("CREATE TABLE settings (key TEXT PRIMARY KEY CHECK (key <> ''), value TEXT NOT NULL) WITHOUT ROWID")
+        marks = ",".join("?" * len(SECRET_SETTING_KEYS))
+        con.execute("PRAGMA secure_delete = ON")
+        con.execute(f"DELETE FROM settings WHERE key IN ({marks})", SECRET_SETTING_KEYS)
+        con.executemany("INSERT INTO settings (key, value) VALUES (?, ?)", rows)
+        con.commit()
+    finally:
+        con.close()
 
 
 def _add(tar: tarfile.TarFile, name: str, data: bytes, mtime: float) -> None:
@@ -219,6 +293,12 @@ def write_archive(dest: Path, master: bytes, *, data_root: Path, user_ids: Itera
                             with fsguard.pinned(app_db, root):  # SEC-02: the verified file is the one read
                                 app_bytes = sqlite_bytes(app_db)
                             rels += [r for r in _registered_plan_rels(app_bytes, root, uid, errors) if r not in rels]
+                            try:
+                                app_bytes = strip_secret_rows(app_bytes)
+                            except sqlite3.Error as exc:  # fail closed: never archive the credentials
+                                app_bytes = b""
+                                errors.append(f"user {uid} app.db: credentials could not be removed ({type(exc).__name__}), skipped")
+                                log.error("backup of user %s app.db skipped: credentials could not be removed", uid)
                         except fsguard.UnsafePathError:
                             errors.append(f"user {uid} app.db: link inside the workspace, skipped")
                         except Exception as exc:  # noqa: BLE001 - reported per user, never fatal
@@ -338,6 +418,8 @@ def restore_user(archive: Path, master: bytes, *, data_root: Path, user_id: int,
     the backup; a format 1 archive (plan.rpx and app.db only) replaces just those two.
     A format 3 archive also holds each plan's insight files (``INSIGHT_FILES``): they are restored, and live
     insight files the archive does not hold move aside too. Older archives leave the live insight files alone.
+    Connector credentials (``SECRET_SETTING_KEYS``) are never taken from the archive: the restored app.db keeps the
+    live workspace's rows, or none if the workspace had none (W2-18).
     """
     uid = int(user_id)
     workspace = Path(data_root) / "users" / str(uid)
@@ -382,6 +464,15 @@ def restore_user(archive: Path, master: bytes, *, data_root: Path, user_id: int,
         moved: list[tuple[Path, Path]] = []
         placed: list[Path] = []
         try:
+            live_app_db = workspace / _APP_DB_REL
+            keep_secrets = [] if fsguard.has_reparse_point(live_app_db, workspace) else _live_secret_rows(live_app_db)
+            if (staging / "app.db").is_file():
+                try:
+                    _put_secret_rows(staging / "app.db", keep_secrets)
+                except sqlite3.DatabaseError:  # not a database: it holds no rows to replace; restored as before
+                    log.warning("restore of user %s: the archived app.db is not a database; credentials not carried over", uid)
+                for side in ("-wal", "-shm", "-journal"):
+                    (staging / f"app.db{side}").unlink(missing_ok=True)
             incoming = sorted((p.relative_to(staging).as_posix() for p in staging.rglob("*") if p.is_file()),
                               key=lambda n: (n == "app.db", n))  # the registry last
             full_set = fmt >= 2
