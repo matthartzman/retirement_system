@@ -60,6 +60,16 @@ def test_plain_language_help_panel_is_served_and_loaded(tmp_path):
     assert '<script type="module" src="/shared/app_help.js"></script>' in client.get("/").get_data(as_text=True)
 
 
+def test_shared_session_warning_is_served_and_loaded(tmp_path):
+    # R1214 W0-02 / W2-07: the planner's session warning and activity policy, loaded before the page's own module.
+    client = create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl").test_client()
+    resp = client.get("/shared/session_warning.js")
+    assert resp.status_code == 200 and resp.content_type.startswith("text/javascript")
+    page = client.get("/").get_data(as_text=True)
+    tag = '<script type="module" src="./shared/session_warning.js"></script>'
+    assert tag in page and page.index(tag) < page.index("import { baseFromPath")
+
+
 def test_shared_runtime_history_js_is_served_with_a_js_capable_content_type(tmp_path):
     # The planner's run-time helpers are served to the trends page from the planner's own file.
     app = create_app(_workspace(tmp_path), log_path=tmp_path / "log.jsonl")

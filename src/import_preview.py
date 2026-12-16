@@ -126,15 +126,12 @@ def preview_ytd_transactions_import(input_root: str | Path, text: str, mode: str
         rows_replaced = len(existing)
     else:
         would_add = 0
-        hashes = set(existing_hashes)
-        for row in valid_current_year:
+        for row in valid_current_year:  # as ytd.import_transactions: only stored rows are duplicates (W0-05)
             d = ytd.parse_date(row.get("Date"))
-            h = ytd.transaction_hash(row)
             if ytd.incremental_window_skips(d, latest_existing, existing_years):
                 continue
-            if h in hashes:
+            if ytd.transaction_hash(row) in existing_hashes:
                 continue
-            hashes.add(h)
             would_add += 1
         rows_added = would_add
         rows_skipped = len(incoming_all) - would_add
@@ -176,16 +173,22 @@ def preview_ytd_transactions_import(input_root: str | Path, text: str, mode: str
         },
         "unmapped_categories": unmapped[:100],
         "unmapped_category_count": len(unmapped),
-        "warnings": _ytd_preview_warnings(non_current_year, duplicate_existing + duplicate_within_upload, len(unmapped), skipped_by_incremental_window, mode),
+        "warnings": _ytd_preview_warnings(non_current_year, duplicate_existing, len(unmapped), skipped_by_incremental_window, mode,
+                                          within_upload=duplicate_within_upload),
     }
 
 
-def _ytd_preview_warnings(non_current_year: int, duplicate_count: int, unmapped_count: int, incremental_window_skips: int, mode: str) -> list[str]:
+def _ytd_preview_warnings(non_current_year: int, duplicate_count: int, unmapped_count: int, incremental_window_skips: int, mode: str,
+                          within_upload: int = 0) -> list[str]:
     warnings: list[str] = []
+    replace = mode in {"replace", "reload", "delete_all_and_reload"}
     if non_current_year:
         warnings.append(f"{non_current_year} row(s) are outside the current reporting year and will be skipped.")
-    if duplicate_count:
-        warnings.append(f"{duplicate_count} duplicate candidate row(s) were detected before import.")
+    if duplicate_count and not replace:  # Replace all drops the stored rows, so a match there loses nothing
+        warnings.append(f"{duplicate_count} row(s) match transactions already stored and will be skipped.")
+    if within_upload:
+        warnings.append(f"{within_upload} row(s) repeat another row of this file exactly. They are kept as separate purchases; "
+                        "use Remove Duplicates afterwards if the file repeats itself.")
     if unmapped_count:
         warnings.append(f"{unmapped_count} incoming categor{'y is' if unmapped_count == 1 else 'ies are'} not currently mapped in spending categories.")
     if mode not in {"replace", "reload", "delete_all_and_reload"} and incremental_window_skips:

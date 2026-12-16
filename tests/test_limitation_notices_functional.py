@@ -18,7 +18,7 @@ from src.server_services import build_service
 ROOT = Path(__file__).resolve().parents[1]
 WORDING = ROOT / "documentation" / "archive" / "reports" / "SYSTEM_REVIEW_2026-10-19_WAVE1_NOTICE_WORDING.md"
 
-ALL_IDS = ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N10"]
+ALL_IDS = ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N10", "N11"]
 WAVE2_WORDING = ROOT / "documentation" / "FINANCIAL_METHODS.md"
 # The registry as shipped, captured before any test patches it.
 REAL_NOTICES = ln.NOTICES
@@ -71,6 +71,7 @@ TRIGGERS = {
     "N6": (_base_config(members=[{"name": "A"}], household_size=1, fed_exempt=30_000_000), [_row()]),
     "N8": (_base_config(qbi_elig=True, entity="s_corp"), [_row()]),
     "N10": (_base_config(life_policies=[{"face": 500_000}]), [_row()]),
+    "N11": (_base_config(account_registry=[_acct("Member_1_Inherited_IRA", "pre_tax", 0)]), [_row()]),
 }
 # A plan where none of N1-N6 holds.
 QUIET = (_base_config(), [_row()])
@@ -207,7 +208,7 @@ def test_notice_text_matches_approved_wording_file():
 def test_wave2_notice_text_and_severity_match_the_draft_wording_file():
     md = WAVE2_WORDING.read_text(encoding="utf-8")
     text = {m.group(1): m.group(2).strip() for m in re.finditer(r"^\*\*(N\d+)\.\*\*\s+(.+)$", md, re.M)}
-    assert sorted(text) == ["N10", "N8"]
+    assert sorted(text) == ["N10", "N11", "N8"]
     for nid, wording in text.items():
         assert ln.NOTICE_BY_ID[nid].text == wording, nid
     for m in re.finditer(r"^\| (N\d+) \| ([^|]+) \| (warning|info) \|", md, re.M):
@@ -218,6 +219,14 @@ def test_wave2_notice_text_and_severity_match_the_draft_wording_file():
 def test_n8_needs_qbi_on_and_a_business():
     assert "N8" not in _ids(_base_config(qbi_elig=False, entity="s_corp"), [_row()])
     assert "N8" not in _ids(_base_config(qbi_elig=True, entity="none"), [_row()])
+
+
+def test_n11_needs_a_retirement_account_named_as_inherited():
+    named = lambda aid, tax: _base_config(account_registry=[_acct(aid, tax, 0)])  # noqa: E731
+    assert "N11" in _ids(named("Mom_Beneficiary_Roth", "roth"), [_row()])
+    assert "N11" in _ids(named("BDA IRA", "pre_tax"), [_row()])
+    assert "N11" not in _ids(named("Inheritance_Brokerage", "taxable"), [_row()])
+    assert "N11" not in _ids(named("Member_1_IRA", "pre_tax"), [_row()])
 
 
 def test_n10_wording_does_not_say_every_non_ilit_policy_is_in_the_estate():

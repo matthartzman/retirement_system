@@ -192,6 +192,15 @@ def test_session_endpoint_payload_matches_the_planner_frontend(rig):
     assert j["user"] == {"id": uid, "username": "ann", "display_name": "Ann", "role": "user", "must_change": False}
 
 
+def test_session_endpoint_says_how_long_is_left_before_the_absolute_limit(rig):
+    # W2-07: the pages warn before the 12-hour limit from this number; it counts down and never goes negative.
+    b, _uid = rig.signed_in("ann")
+    first = b.get("/api/auth/session").get_json()["session_seconds_left"]
+    assert 0 < first <= gstore.ABSOLUTE_SECONDS
+    rig.advance(600)
+    assert b.get("/api/auth/session").get_json()["session_seconds_left"] == first - 600
+
+
 # ---- CSRF, Origin and Content-Type ----
 def test_csrf_token_required_on_unsafe_methods(rig):
     b, _uid = rig.signed_in("ann")
