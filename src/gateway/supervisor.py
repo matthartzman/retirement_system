@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Protocol
 
-from . import winapi
+from . import fsguard, winapi
 from .build_queue import BuildQueue
 from .launchers import DEDICATED_ACCOUNT_ENV, LaunchSpec, WorkerLauncher, WorkerProcess
 
@@ -255,6 +255,12 @@ class Supervisor:
         if self.accounts is not None:
             self.accounts.ensure(uid, workspace)
         port_file = workspace / PORT_FILE
+        # W3-08: the gateway account deletes the port file and makes the worker's temp folder by name; a junction the
+        # worker planted at local_state must not point either at another member's folder.
+        for path in (port_file, workspace / "local_state" / "tmp"):
+            if fsguard.has_reparse_point(path, workspace):
+                LOG.error("worker %s not started: %s is or passes through a link (junction or symlink)", uid, path)
+                raise WorkerUnavailable("Your planner could not start. Ask your administrator to check your folder.")
         port_file.unlink(missing_ok=True)
         token = secrets.token_urlsafe(32)
         started = self._clock()

@@ -7,6 +7,8 @@ workspace and puts the member's previous plan back when the link is removed.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
@@ -194,3 +196,61 @@ def test_worker_activates_only_its_own_copy_and_restores_the_previous_plan(tmp_p
     # A marker naming any other file is ignored and removed: the worker only ever applies its own linked copy.
     pl._write_marker(ws, {"action": "activate", "file": "../8/saved_plans/linked_plan.rpx", "name": "x"})
     assert pl.apply_plan_link(ws) == "none" and reg.active == "mine" and not (ws / pl.MARKER).exists()
+
+
+# ---- W3-08 (R1214-SEC-04): a junction a member's worker planted cannot redirect a gateway write -------------------
+# On Windows a worker account can turn its own folder into a junction with no privilege; a symlink is the Linux
+# equivalent, and fsguard treats both as links.
+def _point_at(link: Path, target: Path) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if link.exists():
+        shutil.rmtree(link)  # the worker replaces its own folder
+    if os.name == "nt":  # a junction, as a worker account would make: it needs no privilege
+        import _winapi  # noqa: PLC0415
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+def test_a_junctioned_saved_plans_folder_is_refused_and_the_other_member_is_untouched(rig):
+    admin, _ = rig.signed_in("root", role="admin")
+    ann, bob = rig.add_user("ann"), rig.add_user("bob")
+    bobs = rig.sup.workspace(bob) / "saved_plans"
+    _plan_file(bobs / pl.LINKED_FILE, "bob's own")
+    _point_at(rig.sup.workspace(ann) / "saved_plans", bobs)
+    r = admin.post(API + "/set", json={"id": ann, "plan": "Household A.rpx"})
+    assert r.status_code == 400 and "link" in r.get_json()["error"]
+    assert sorted(p.name for p in bobs.iterdir()) == [pl.LINKED_FILE]  # nothing renamed aside, nothing copied in
+    assert sqlite3.connect(bobs / pl.LINKED_FILE).execute("SELECT v FROM meta").fetchone()[0] == "bob's own"
+    assert rig.sup.stopped == [] and admin.get(API).get_json()["links"] == {}
+
+
+def test_a_junctioned_local_state_blocks_link_and_unlink_markers(rig):
+    admin, _ = rig.signed_in("root", role="admin")
+    ann, bob = rig.add_user("ann"), rig.add_user("bob")
+    assert admin.post(API + "/set", json={"id": ann, "plan": "Household A.rpx"}).status_code == 200
+    bobs_state = rig.sup.workspace(bob) / "local_state"
+    _point_at(rig.sup.workspace(ann) / "local_state", bobs_state)
+    assert admin.post(API + "/clear", json={"id": ann}).status_code == 400
+    assert admin.post(API + "/set", json={"id": ann, "plan": "Second.rpx"}).status_code == 400
+    assert not (bobs_state / "plan_link.json").exists()  # no 'release' marker reached the other member
+
+
+def test_the_supervisor_will_not_start_a_worker_through_a_junctioned_local_state(tmp_path):
+    from src.gateway.supervisor import Supervisor, SupervisorConfig, WorkerUnavailable
+
+    class NeverLaunch:
+        def launch(self, spec):
+            raise AssertionError("the worker must not be launched")
+
+    sup = Supervisor(SupervisorConfig(data_root=tmp_path / "data"), NeverLaunch(), is_member=lambda uid: True)
+    other = sup.workspace(8) / "local_state"
+    (other / "worker.port.json").parent.mkdir(parents=True)
+    (other / "worker.port.json").write_text("{}", encoding="utf-8")
+    _point_at(sup.workspace(7) / "local_state", other)
+    with pytest.raises(WorkerUnavailable):
+        sup.endpoint(7)
+    assert (other / "worker.port.json").exists() and not (other / "tmp").exists()
+    sup.shutdown()
