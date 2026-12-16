@@ -17,7 +17,8 @@ from . import realized_tax_line, realized_view
 
 
 def from_rows(sales: list[dict], candidates: list[dict], today: date, *, adjustments: list[dict] | None = None,
-              cfg: dict | None = None, ordinary_income: float = 0.0) -> dict[str, Any]:
+              cfg: dict | None = None, ordinary_income: float = 0.0,
+              build_basis: dict | None = None) -> dict[str, Any]:
     """The logged block from ledger rows. Pure. ``tax_estimate`` is the realized-tax line's total (Planner method when
     ``cfg`` is its config, else flat default rates; see ``realized_tax_line``)."""
     jan1 = date(today.year, 1, 1)
@@ -26,7 +27,8 @@ def from_rows(sales: list[dict], candidates: list[dict], today: date, *, adjustm
     waiting = [c for c in candidates if realized_view._in(c["sale_date"], jan1, today)]
     amount = sum(abs(float(c["amount"])) for c in waiting if c.get("amount") is not None)
     return {"year": today.year, "st_gain": s["st_gain"], "lt_gain": s["lt_gain"], "net": s["net"],
-            "tax_estimate": realized_tax_line.line(cfg, sales, adjustments, today, ordinary_income=ordinary_income)["total"],
+            "tax_estimate": realized_tax_line.line(cfg, sales, adjustments, today, ordinary_income=ordinary_income,
+                                                   build_basis=build_basis)["total"],
             "wash_flagged": s["wash_flagged"],
             "unconfirmed": {"count": len(waiting), "amount": round(amount, 2)}}
 
@@ -42,7 +44,9 @@ def realized_ytd(base_dir: str | Path, today: date, *, ytd_income: float | None 
             adjustments = store.sales.adjustments()
     except Exception:  # noqa: BLE001 - no plan, locked, or older than the ledger: no data, not zeros
         return None
+    from . import projections
     from .live_snapshot import planner_config, _num
 
+    basis = (projections.gain_basis_by_year(Path(base_dir)) or {}).get(str(today.year))
     return from_rows(sales, candidates, today, adjustments=adjustments, cfg=planner_config(Path(base_dir)),
-                     ordinary_income=_num(ytd_income))
+                     ordinary_income=_num(ytd_income), build_basis=basis)

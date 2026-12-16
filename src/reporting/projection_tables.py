@@ -88,16 +88,62 @@ def add_unshown_nw_lines(table: dict, rows: list[dict]) -> dict[str, Any]:
     return {"columns": columns, "rows": out_rows}
 
 
+def _num(v) -> float:
+    try:
+        f = float(v or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+    return f if math.isfinite(f) else 0.0
+
+
+def gain_basis_row(row: dict) -> dict[str, float]:
+    """One engine row's income with the sales ledger's seeded gains taken out, for Financial Insight's tax on
+    realized gains (W3-07 Option B). Each field is the year as the build modelled it:
+
+    * ``ordinary_other`` - AGI other than Social Security and other than long-term sale gains, less the net short-term
+      gain the ledger seeded into ordinary income (``realized_ledger_ordinary_gain``). It keeps IRA draws, RMDs, Roth
+      conversions and the collectible / short-term gains of Other Asset and Note sales.
+    * ``social_security`` - the gross benefit (taxable Social Security is recomputed by the pricer).
+    * ``ltcg_other`` - the long-term sale gain in AGI (home, rental, Other Asset, Note), less the net long-term gain
+      the ledger seeded (``realized_ledger_ltcg_gain``).
+    * ``projected_sale_gain`` - the gain the withdrawal cascade realizes selling taxable lots this year: ``ltcg_gain``
+      less the sale gain in AGI, which the cascade's gain line starts from (the engine's IRMAA step nets it the same
+      way).
+    * ``ledger_ordinary_seeded`` / ``ledger_ltcg_seeded`` - what was taken out, for the card's note."""
+    agi = _num(row.get('agi'))
+    agi_ordinary = _num(row.get('agi_ordinary', row.get('agi')))
+    sale_gain = _num(row.get('sale_cap_gain_in_agi'))
+    stacked = max(0.0, agi - agi_ordinary - sale_gain)
+    seeded_st = _num(row.get('realized_ledger_ordinary_gain'))
+    seeded_lt = _num(row.get('realized_ledger_ltcg_gain'))
+    out = {"ordinary_other": max(0.0, agi_ordinary - _num(row.get('ss_taxable')) - seeded_st + stacked),
+           "social_security": max(0.0, _num(row.get('h_ss')) + _num(row.get('w_ss'))),
+           "ltcg_other": max(0.0, sale_gain - seeded_lt),
+           "projected_sale_gain": max(0.0, _num(row.get('ltcg_gain')) - sale_gain),
+           "ledger_ordinary_seeded": seeded_st, "ledger_ltcg_seeded": seeded_lt}
+    return {k: round(v, 2) + 0.0 for k, v in out.items()}
+
+
+def gain_basis_by_year(rows: list[dict]) -> dict[str, dict[str, float]]:
+    """``gain_basis_row`` for every engine row, keyed by the year as a string (JSON object keys)."""
+    return {str(int(r['year'])): gain_basis_row(r) for r in rows if r.get('year') is not None}
+
+
 def read_projection_tables(nw_ws, nw_cols, cf_ws, cf_cols, rows) -> dict | None:
     """Both tables read back from the just-written sheets, or None (with a warning) on any failure:
     Recent Projections must never fail the workbook build."""
     try:
-        return {"net_worth": add_unshown_nw_lines(table_from_sheet(nw_ws, nw_cols), rows),
-                "cash_flow": table_from_sheet(cf_ws, cf_cols)}
+        tables = {"net_worth": add_unshown_nw_lines(table_from_sheet(nw_ws, nw_cols), rows),
+                  "cash_flow": table_from_sheet(cf_ws, cf_cols)}
     except Exception as exc:  # noqa: BLE001 - Recent Projections only; the workbook carries on
         print(f"WARNING: projection tables not read back ({exc.__class__.__name__}: {exc}); "
               "Projections in Financial Insight will ask for a build.")
         return None
+    try:
+        tables["gain_basis"] = gain_basis_by_year(rows)
+    except Exception as exc:  # noqa: BLE001 - the realized-gains line falls back to its own income stack
+        print(f"WARNING: gain basis not written ({exc.__class__.__name__}: {exc}).")
+    return tables
 
 
 def write_or_clear_projection_tables(out_dir: str | Path, tables: dict | None, *, build_id: str, built_at: str,
@@ -107,7 +153,8 @@ def write_or_clear_projection_tables(out_dir: str | Path, tables: dict | None, *
     try:
         if tables is not None:
             return write_projection_tables(out_dir, projection_tables_doc(
-                tables["net_worth"], tables["cash_flow"], build_id=build_id, built_at=built_at, owners=owners))
+                tables["net_worth"], tables["cash_flow"], build_id=build_id, built_at=built_at, owners=owners,
+                gain_basis=tables.get("gain_basis")))
     except Exception as exc:  # noqa: BLE001
         print(f"WARNING: {FILE_NAME} not written ({exc.__class__.__name__}: {exc}).")
     try:
@@ -117,9 +164,13 @@ def write_or_clear_projection_tables(out_dir: str | Path, tables: dict | None, *
     return None
 
 
-def projection_tables_doc(nw: dict, cf: dict, *, build_id: str, built_at: str, owners: list[str]) -> dict[str, Any]:
-    return {"schema": SCHEMA, "build_id": build_id, "built_at": built_at, "owners": list(owners),
-            "tables": {"net_worth": nw, "cash_flow": cf}}
+def projection_tables_doc(nw: dict, cf: dict, *, build_id: str, built_at: str, owners: list[str],
+                          gain_basis: dict | None = None) -> dict[str, Any]:
+    doc = {"schema": SCHEMA, "build_id": build_id, "built_at": built_at, "owners": list(owners),
+           "tables": {"net_worth": nw, "cash_flow": cf}}
+    if gain_basis:
+        doc["gain_basis"] = gain_basis
+    return doc
 
 
 def write_projection_tables(out_dir: str | Path, doc: dict) -> Path:

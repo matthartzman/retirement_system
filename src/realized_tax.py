@@ -148,7 +148,7 @@ def _federal_after_deductions(c: Mapping[str, Any], *, year: int, filing: str, b
 
 
 def incremental_gain_tax(c: Mapping[str, Any], netting: Mapping[str, float], *, year: int, other_income: float,
-                         social_security: float = 0.0, n_over_65: int = 0,
+                         social_security: float = 0.0, n_over_65: int = 0, base_ltcg: float = 0.0,
                          state_rate_override: float | None = None) -> dict[str, float]:
     """Tax on one netted year as the difference between the year's tax with the gains and without them (W3-07).
 
@@ -158,16 +158,22 @@ def incremental_gain_tax(c: Mapping[str, Any], netting: Mapping[str, float], *, 
     taxable or phases the senior deduction out is charged for it, and a gain that fits under the deduction or in the
     0% band costs nothing. Itemized deductions are not modelled. ``ltcg_tax`` is the long-term part of the with-gains
     federal tax and ``ordinary_tax`` the rest of the federal increment (negative when only a loss is deducted). NIIT
-    and state tax are priced as ``realized_gain_tax`` prices them."""
+    and state tax are priced as ``realized_gain_tax`` prices them.
+
+    ``base_ltcg`` is long-term gain already in the year without these gains (the build row's other sales and the
+    plan's projected sales not yet made, W3-07 Option B). It sits on both sides, under these gains, so they are
+    priced above it; ``ltcg_tax`` is then the increment of the long-term part."""
     filing = str(c.get("filing_status", "MFJ") or "MFJ")
     brk_inf = float(c.get("brk_inf", 0.02) or 0.02)
     ordinary_gain = netting["gain_to_tax_ordinary"]
     ltcg_gain = netting["gain_to_tax_ltcg"]
     common = {"year": year, "filing": filing, "brk_inf": brk_inf, "other_income": max(0.0, float(other_income)),
               "social_security": max(0.0, float(social_security)), "n_over_65": int(n_over_65)}
-    without, _, agi_before = _federal_after_deductions(c, **common, ordinary_gain=0.0, ltcg_gain=0.0, offset=0.0)
-    with_gains, ltcg_tax, _ = _federal_after_deductions(c, **common, ordinary_gain=ordinary_gain, ltcg_gain=ltcg_gain,
-                                                        offset=netting["ordinary_offset"])
+    base = max(0.0, float(base_ltcg))
+    without, ltcg_before, agi_before = _federal_after_deductions(c, **common, ordinary_gain=0.0, ltcg_gain=base, offset=0.0)
+    with_gains, ltcg_with, _ = _federal_after_deductions(c, **common, ordinary_gain=ordinary_gain, ltcg_gain=base + ltcg_gain,
+                                                         offset=netting["ordinary_offset"])
+    ltcg_tax = ltcg_with - ltcg_before
     rest = realized_gain_tax(c, netting, year=year, ordinary_income=agi_before, magi=agi_before,
                              state_rate_override=state_rate_override)
     ordinary_tax = with_gains - without - ltcg_tax

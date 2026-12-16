@@ -1032,6 +1032,7 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
             closes_by_day: dict[str, dict[str, float]] | None = None,
             sales: list[dict] | None = None, unconfirmed: list[dict] | None = None,
             adjustments: list[dict] | None = None, ytd_income: float | None = None,
+            gain_basis_by_year: dict[str, dict] | None = None,
             start_cash: dict[str, float] | None = None,
             balance_history: dict[str, dict[str, list[tuple[str, float]]]] | None = None) -> dict[str, Any]:
     """The Current Snapshot body (design 4.3) from already-loaded inputs. Pure, so tests pin every formula.
@@ -1164,7 +1165,8 @@ def compute(*, lots, quotes, baseline, security_master, accounts, flows_daily, m
     if sales or adjustments:
         realized = realized_tax_line.line(
             planner_cfg, sales or [], adjustments, today, ordinary_income=_num(ytd_income),
-            ordinary_rate=pre_rate or realized_tax_line.DEFAULT_ORDINARY_RATE, ltcg_rate=ltcg_rate or realized_tax_line.DEFAULT_LTCG_RATE)
+            ordinary_rate=pre_rate or realized_tax_line.DEFAULT_ORDINARY_RATE, ltcg_rate=ltcg_rate or realized_tax_line.DEFAULT_LTCG_RATE,
+            build_basis=(gain_basis_by_year or {}).get(str(today.year)))
         tax["realized_tax"] = realized
         tax["total_with_realized"] = round(tax["total"] + realized["total"], 2)
 
@@ -1323,7 +1325,7 @@ def tax_rates(data_dir: str | Path, *, plan_ltcg: Any = "") -> dict[str, float]:
 def _load_inputs_uncached(base_dir: Path, log_path: Path, balances_db: Path) -> dict[str, Any]:
     from src import portfolio_analytics
     from src.active_plan import dataset_rows_for_input_dir
-    from . import balance_series, plan_annuity_values
+    from . import balance_series, plan_annuity_values, projections
     from .trends_log import read_history
     from .trends_metrics import _plan_rows
 
@@ -1346,6 +1348,7 @@ def _load_inputs_uncached(base_dir: Path, log_path: Path, balances_db: Path) -> 
                                      base_dir, balances_db),
         "people": household_nicknames(plan),
         "planner_cfg": planner_config(base_dir),
+        "gain_basis_by_year": projections.gain_basis_by_year(base_dir),
     }
 
 
@@ -1457,6 +1460,7 @@ def build(*, inputs: dict[str, Any], data_dir: str | Path, quote_cache=None, now
                    tax_rates=inputs["tax_rates"], planner_cfg=inputs.get("planner_cfg"), today=today, closes_by_day=closes_by_day,
                    sales=inputs.get("sales"), unconfirmed=inputs.get("unconfirmed"),
                    adjustments=inputs.get("adjustments"), ytd_income=inputs.get("ytd_income"),
+                   gain_basis_by_year=inputs.get("gain_basis_by_year"),
                    # Year-start cash is the start of the year's figure: only a Time scope that starts there may use it.
                    start_cash=inputs.get("start_cash") if start_day == baseline_date(today.year) else None,
                    # Any other start day has no Planner figure: estimate it from the Monarch balances then.
