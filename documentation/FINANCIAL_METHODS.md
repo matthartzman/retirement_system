@@ -234,6 +234,7 @@ The notices are the in-product disclosures defined in `src/limitation_notices.py
 | N7 | FIN-005, FIN-006 | info | Always | Reference data status by family: verified, assumption or unreviewed | Always on; the status changes as data families are verified | A16, C6, D1 |
 | N8 | FIN-001 | warning | QBI on and the plan has an S-corp or sole-proprietor business | QBI treats the business as one business; `qbi_sstb` and `qbi_ubia` come from Plan Data | Active: the CPA's answer is recorded (A1), but `qbi_sstb` is still to be set in the live plan, so the notice stays (see `NOTICE_WORDING_2026-11_WAVE2.md`) | A1, A2, D2 |
 | N10 | FIN-005 | info | The Existing Life Insurance module has a policy | Policies are an inventory only; proceeds do not reach the survivor or the estate | Active until policy proceeds are integrated (W4-04) | B5, D2 |
+| N11 | FIN-05 | info | A retirement account's name suggests it was inherited | Inherited IRAs are treated as the household's own: no 10-year rule or beneficiary RMDs | Active. Owner decision W0-05 (2026-12-16): inherited accounts are disclosed, with a manual income stream to come (W4-05 option B); full modeling (option A) only if that scope changes | D2 |
 
 Rows retire their notice only when every "remove" trigger in the code is marked shipped (`Notice.retired`). Check the code before relying on the Status column above, which was read from it on the date given.
 
@@ -728,8 +729,11 @@ Status: draft. Wording is proposed by the engine maintainer and still needs the 
 |---|---|---|---|---|
 | N8 | FIN-001 | warning | QBI is switched on and the plan has an S-corp or sole-proprietor business | W3-02 follow-up: CPA confirms specified-service status and the plan gains screens for it (limits themselves modeled in W3-02, 2026-11-11) |
 | N10 | FIN-005 | info | The Existing Life Insurance module has at least one policy | W4-04: policy proceeds are integrated into the projection and estate base |
+| N11 | FIN-05 | info | A pre-tax or Roth account's name says inherited, beneficiary or BDA | Reworded when the W4-05 income stream ships; removed only if inherited accounts are modeled (option A) |
 
 **N8.** The qualified business income (QBI) deduction applies the income-threshold phase-in, the W-2 wage limit, the taxable-income cap and the 2026 minimum deduction, but treats the business as one business whose specified-service status and qualified property come from Plan Data (Cashflow, Self-Employment: qbi_sstb and qbi_ubia; the defaults are not a specified service business and no property). If your business is a specified service business (for example consulting, law, accounting or health), set qbi_sstb to TRUE: otherwise the deduction is overstated above the income threshold. Capital gains from withdrawals are not netted in the taxable-income cap. Ask a tax professional to confirm your status.
+
+**N11.** This plan does not handle inherited IRAs or inherited Roth IRAs. If you enter one, the plan treats it as your own account and waits to take money out until you reach your own age for required withdrawals. Most people who inherit an IRA must empty it within 10 years. Some must also take money out each year. So taxes, Medicare premiums (IRMAA) and the room for Roth conversions can be wrong in those years. Ask a tax professional what you must take out each year.
 
 **N10.** Life insurance policies entered in Plan Data are an inventory only. A death in the projection does not pay a death benefit to the survivor, and policy proceeds are not added to the estate tax calculation. Whether proceeds are part of a taxable estate depends on who owns and controls the policy; this plan does not decide that.
 

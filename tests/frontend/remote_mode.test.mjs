@@ -10,6 +10,7 @@ import { loadDashboardSandbox } from "./load_dashboard.mjs";
 
 const JS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "frontend", "js");
 const src = (n) => fs.readFileSync(path.join(JS_DIR, n), "utf8");
+const SHARED = path.join(JS_DIR, "..", "shared", "session_warning.js");
 
 function res(status, body, headers = {}) {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -37,6 +38,7 @@ function makeWindow({ protocol = "https:", routes = {} } = {}) {
     setInterval: () => 1, CustomEvent: class { constructor(t) { this.type = t; } }, dispatchEvent() {}, setTimeout, console };
   win.window = win;
   vm.createContext(win);
+  vm.runInContext(fs.readFileSync(SHARED, "utf8"), win, { filename: "session_warning.js" });
   vm.runInContext(src("remote_mode.js"), win, { filename: "remote_mode.js" });
   return win;
 }
@@ -123,6 +125,56 @@ test("keep-alive: a notice appears near expiry, with Stay signed in, and goes aw
     R.tick();
     assert.equal(win.document.getElementById("remoteSessionBanner").children[1].textContent, "Sign in");
   } finally { R.now = realNow; }
+});
+
+test("W0-02: scrolling and the wheel count as activity, at most one touch a minute", async () => {
+  const win = makeWindow({ routes: { "/api/ping": res(200, { remote_mode: true }) } });
+  await win.RetirementRemote.ready; await settle();
+  const L = win.document.listeners;
+  for (const ev of ["keydown", "pointerdown", "touchstart", "wheel", "scroll"]) assert.ok(L[ev] && L[ev].length, ev);
+  const R = win.RetirementRemote, realNow = () => Date.now();
+  const touches = () => win.calls.filter((c) => c === "GET /api/auth/session").length;
+  try {
+    const before = touches();
+    R.now = () => realNow() + 2 * 60000;
+    L.scroll[0](); L.wheel[0](); L.scroll[0]();
+    await settle();
+    assert.equal(touches(), before + 1, "a burst of scrolling sends one touch");
+  } finally { R.now = realNow; }
+});
+
+test("W2-07: the banner element and its button stay the same across ticks; only the text changes", async () => {
+  const win = makeWindow({ routes: { "/api/ping": res(200, { remote_mode: true }) } });
+  await win.RetirementRemote.ready; await settle();
+  const R = win.RetirementRemote, realNow = () => Date.now(), t0 = realNow();
+  try {
+    R.now = () => t0 + R.warnMs + 1000;
+    R.tick();
+    const banner = win.document.getElementById("remoteSessionBanner"), btn = banner.children[1];
+    assert.equal(banner.attrs.role, "alert");
+    const first = banner.children[0].textContent;
+    R.now = () => t0 + R.warnMs + 1500;
+    R.tick();
+    assert.equal(banner.children[0].textContent, first);
+    assert.equal(banner.attrs.role, "alert", "no change, no new announcement");
+    R.now = () => t0 + R.warnMs + 61000;
+    R.tick();
+    assert.equal(win.document.getElementById("remoteSessionBanner"), banner);
+    assert.equal(banner.children[1], btn, "the focused button is never replaced");
+    assert.notEqual(banner.children[0].textContent, first);
+    assert.equal(banner.attrs.role, "status");
+  } finally { R.now = realNow; }
+});
+
+test("W2-07: a notice appears before the 12-hour limit, from the session's session_seconds_left", async () => {
+  const win = makeWindow({ routes: { "/api/ping": res(200, { remote_mode: true }),
+    "/api/auth/session": res(200, { success: true, authenticated: true, session_seconds_left: 5 * 60 }) } });
+  await win.RetirementRemote.ready; await settle();
+  await win.RetirementRemote.touch(); await settle();
+  win.RetirementRemote.tick();
+  const banner = win.document.getElementById("remoteSessionBanner");
+  assert.match(banner.children[0].textContent, /12-hour limit in about 5 minutes/);
+  assert.equal(banner.children[1].hidden, true, "nothing to click: only signing in again resets it");
 });
 
 test("sign out posts to the gateway then leaves for the login page", async () => {
