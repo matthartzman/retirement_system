@@ -1307,6 +1307,16 @@ household owns a business.
 - **Combined stress test** — stacks multiple stress conditions in one run.
 - Each stress area (survivor, LTC, divorce) is gated by its own optional
   module toggle and shows an explanatory placeholder when off.
+- **Suggested fixes for a failing stress** (`src/stress_remediation.py`) —
+  when an LTC scenario or the divorce split fails, the LTC and Divorce/QDRO
+  sheets list, per scenario, the smallest change on each lever that makes it
+  pass again: cut base spending (half-percent steps, up to 40%), keep working
+  up to 5 more years, or claim Social Security later (up to 70). Every value
+  shown was re-run and passed; when no single lever is enough, the sheet says
+  whether all of them together would be. Suggestions only: the trials run on
+  copies, and nothing is applied to the plan. Levers and stress cases are
+  plain data, so another stress sheet can call the same search. Monte Carlo
+  keeps its own rescue analysis, the required spending cut on failing paths.
 
 #### 4.7 Reports and review
 Build a full report package on demand; watch build progress; review a
