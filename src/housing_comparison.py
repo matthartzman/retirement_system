@@ -233,13 +233,25 @@ def trajectory_steps(c: dict[str, Any], traj: Trajectory) -> list[dict[str, Any]
     return out
 
 
+ApplyTrajectory = Callable[[dict[str, Any], Trajectory], None]
+IsAllowed = Callable[[Trajectory], bool]
+
+
 def _score_trajectory(
     c: dict[str, Any], traj: Trajectory, base_lcv: float, *, skip_mc: bool, mc_sims: int,
+    apply_trajectory: Optional[ApplyTrajectory] = None,
 ) -> dict[str, Any]:
-    """Project ``traj`` and score it with §4.4's LCV/PV/feasibility block."""
+    """Project ``traj`` and score it with §4.4's LCV/PV/feasibility block.
+
+    ``apply_trajectory`` (the housing-engine chain, design 2026-12-17 §3.1)
+    replaces the two writes below when given; ``None`` is Sheet 38's own path.
+    """
     def _mutate(c2: dict[str, Any]) -> None:
-        c2['home_sale_yr'] = int(traj.sale_year)
-        c2['next_housing_steps'] = copy.deepcopy(trajectory_steps(c, traj))
+        if apply_trajectory is not None:
+            apply_trajectory(c2, traj)
+        else:
+            c2['home_sale_yr'] = int(traj.sale_year)
+            c2['next_housing_steps'] = copy.deepcopy(trajectory_steps(c, traj))
         c2.pop('plan_result', None)
         c2.pop('roth_strategy_result', None)
 
@@ -305,6 +317,7 @@ def _score_trajectory(
 def _coarse_descent(
     axes: dict[str, list[Any]], order: tuple[str, ...], start: Trajectory,
     evaluate: Callable[[Trajectory], dict[str, Any]],
+    is_allowed: Optional[IsAllowed] = None,
 ) -> tuple[Trajectory, dict[str, list[dict]]]:
     """One coordinate-descent pass over ``order`` (§4.2 step 1).
 
@@ -321,6 +334,9 @@ def _coarse_descent(
         specs = [
             {'axis': axis, 'value': value, 'trajectory': _with_axis(current, axis, value)}
             for value in axes[axis]
+            # The chain's rules (design 2026-12-17 §3.2). ``start`` is always
+            # allowed, so the running best's own value always survives.
+            if is_allowed is None or is_allowed(_with_axis(current, axis, value))
         ]
         # The coarse pass is deterministic, so no candidate can clear the
         # feasibility gate (feasibility_probability is 0.0 without a Monte
@@ -357,13 +373,21 @@ def _axis_neighbors(axis: str, values: list[Any], current: Any) -> list[Any]:
 
 
 def sweep_housing_trajectories(
-    c: dict[str, Any], base_rows: list[dict[str, Any]],
+    c: dict[str, Any], base_rows: list[dict[str, Any]], *,
+    apply_trajectory: Optional[ApplyTrajectory] = None,
+    is_allowed: Optional[IsAllowed] = None,
 ) -> Optional[dict[str, Any]]:
     """Run §4.2's full three-axis sweep and return everything the sheet renders.
 
     ``None`` when no Housing Step 1 is configured -- there is no trajectory to
     sweep. ``base_rows`` is this build's already-computed deterministic rows
     for the configured plan, used only as the Delta-LCV baseline.
+
+    The two keyword hooks exist for the housing-engine chain
+    (``src/housing/chain.py``, design 2026-12-17): ``apply_trajectory`` writes
+    a trajectory into the config in place of the sweep's own repricing, and
+    ``is_allowed`` keeps a refused point out of both passes. Sheet 38 passes
+    neither, and with both ``None`` nothing below behaves differently.
     """
     configured = configured_trajectory(c)
     if configured is None:
@@ -383,15 +407,18 @@ def sweep_housing_trajectories(
     # trajectory), and without this the second ordering would pay full price
     # for candidates the first already scored.
     coarse_cache: dict[Trajectory, dict[str, Any]] = {}
+    # Passed only when given, so Sheet 38's scorer call is the call it always was.
+    hook = {} if apply_trajectory is None else {'apply_trajectory': apply_trajectory}
 
     def _coarse_eval(traj: Trajectory) -> dict[str, Any]:
         if traj not in coarse_cache:
-            coarse_cache[traj] = _score_trajectory(c, traj, base_lcv, skip_mc=True, mc_sims=mc_sims)
+            coarse_cache[traj] = _score_trajectory(c, traj, base_lcv, skip_mc=True, mc_sims=mc_sims,
+                                                   **hook)
         return coarse_cache[traj]
 
     orderings = []
     for order in AXIS_ORDERINGS:
-        winner, axis_candidates = _coarse_descent(axes, order, configured, _coarse_eval)
+        winner, axis_candidates = _coarse_descent(axes, order, configured, _coarse_eval, is_allowed)
         orderings.append({
             'order': order,
             'trajectory': winner,
@@ -406,6 +433,8 @@ def sweep_housing_trajectories(
     for axis in AXES:
         for value in _axis_neighbors(axis, axes[axis], getattr(winning_order['trajectory'], axis)):
             neighbor = _with_axis(winning_order['trajectory'], axis, value)
+            if is_allowed is not None and not is_allowed(neighbor):
+                continue
             if neighbor not in refine_trajectories:
                 refine_trajectories.append(neighbor)
 
@@ -414,7 +443,8 @@ def sweep_housing_trajectories(
     def _refine_eval(spec: dict[str, Any]) -> dict[str, Any]:
         nonlocal mc_calls
         mc_calls += 1
-        return _score_trajectory(c, spec['trajectory'], base_lcv, skip_mc=False, mc_sims=mc_sims)
+        return _score_trajectory(c, spec['trajectory'], base_lcv, skip_mc=False, mc_sims=mc_sims,
+                                 **hook)
 
     refine_sweep = strategy_sweep.run_sweep(
         [{'trajectory': traj} for traj in refine_trajectories],
@@ -441,6 +471,10 @@ def sweep_housing_trajectories(
         'refine_candidates': ranked,
         'all_infeasible': refine_sweep.all_infeasible,
         'step2_configured': configured.step2 is not None,
+        # The as-configured point's deterministic score: every ordering starts
+        # there, so it is always cached. The chain reports its LCV change
+        # against it.
+        'configured_objective_value': _coarse_eval(configured)['objective_value'],
         'deterministic_calls': len(coarse_cache),
         'mc_calls': mc_calls,
     }

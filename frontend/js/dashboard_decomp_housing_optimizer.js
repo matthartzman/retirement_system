@@ -124,6 +124,22 @@ export function housingOptRentOutOn() {
     return false;
   }
 }
+// Design 2026-12-17 (the housing-engine chain): "Then refine the timing"
+// hands the location search's pick to the "When to move" sweep, which is the
+// Housing Comparison module. While that module is off the box is not drawn
+// and the request never carries the flag, so nothing on this panel refers to
+// a switched-off feature. A harness without the plan rows reads as off.
+export function housingOptChainAvailable() {
+  try {
+    return (
+      typeof optionalFunctionEnabled === "function" &&
+      optionalFunctionEnabled("housing_trajectory_comparison")
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 // The Phase 1 texts, shown while the feature is off.
 const HOUSING_OPT_PHASE1_PANEL_IMPACT =
   "Phase 1 limitation: keeping the current home (Disposition = Keep) is scored as a pure cost center -- its carrying costs keep accruing and no rental income is modelled. A kept home can still win on net worth or lifetime cost by avoiding a sale's costs and capital-gains tax while it appreciates, but the comparison does not yet credit any rent it could earn. That comparison is Phase 2 (see the Disposition field's help for the same note in context).";
@@ -417,6 +433,17 @@ Object.assign(HOUSING_OPT_FIELD_HELP, {
       "Leave it on for a household that genuinely cannot carry two mortgages/insurance/tax bills at once. Turn it off to let the optimizer consider overlapping ownership windows and let the objective decide whether the overlap is worth it.",
     impact:
       "Turning it off can surface candidates with a dual-ownership window (flagged with a note on that result row) that would otherwise never be generated; turning it on can eliminate the Keep + Buy combination entirely, which validation blocks the Run button for if it is the only combination available.",
+  },
+  housingOptChainScheduleSearch: {
+    title: "Then refine the timing",
+    meaning:
+      "After the location search ranks its candidates, hand the top one to the \"When to move\" sweep (the workbook's Housing Comparison), which holds that location fixed and tries nearby sale and move years, and buy versus rent where you left the action on Auto.",
+    connections:
+      "The sweep keeps this search's own rules: never own two homes at once, no gap year, family presence, move 2 after move 1, and the disposition you chose. It prices every year with the ZIP this search picked, not the state average Housing Comparison uses on its own. It is offered only while Housing Comparison is on in Plan Features.",
+    options:
+      "Leave it off for the plain location search. Turn it on for a second opinion on timing, ranked by lifetime value with a short Monte Carlo check.",
+    impact:
+      "Adds roughly the cost of one Housing Comparison sheet to the run. The refined timing is ranked by lifetime value (spending plus after-tax ending net worth, in today's dollars), the basis Housing Comparison uses. The results table and the Apply button are unchanged; the refined timing is shown under the table for you to compare, not applied.",
   },
   housingOptPresenceEnabled: {
     title: "Family presence -- enable",
@@ -1349,7 +1376,15 @@ export function renderHousingOptimizePanelHtml() {
         "Never own two homes at once",
         `<input type="checkbox" id="housingOptNoDualOwnership" checked data-on-change="debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptNoDualOwnershipConcurrentNote" data-kind="state" hidden>Not applicable in concurrent mode -- both homes are always kept.</span>`,
         "Constrains ownership only. Renting a residence while still owning the previous home is always permitted.",
-      ),
+      ) +
+      (housingOptChainAvailable()
+        ? housingOptField(
+          "housingOptChainScheduleSearch",
+          "Then refine the timing",
+          `<input type="checkbox" id="housingOptChainScheduleSearch">`,
+          "Hands the top location to the When to move sweep (Housing Comparison) and shows its timing under the results.",
+        )
+        : ""),
   );
 
   const presenceRow = housingOptRow(
@@ -2328,6 +2363,48 @@ export function renderHousingOptimizerApplyStrip(payload) {
   return `<div data-help-section="spending_core.where_to_live_apply">${html}</div>`;
 }
 
+// The chained "When to move" result (design 2026-12-17 section 3.3). Absent
+// unless the run asked for it, so a run without the chain renders as before.
+export function renderHousingOptScheduleSearchHtml(block) {
+  if (!block) return "";
+  if (!block.ran)
+    return `<div class="housing-opt-chain"><h4>Refined timing</h4><p class="small" data-kind="state">${esc(block.reason || "The timing sweep did not run.")}</p></div>`;
+  const where = (block.locations || [])
+    .map((l) => `Move ${l.move}: ${[l.zip_code, l.city, l.state].filter(Boolean).join(" · ")}`)
+    .join("; ");
+  const fmtMoney = (v) => {
+    const n = Math.round(Number(v) || 0);
+    return `${n < 0 ? "-" : "+"}$${Math.abs(n).toLocaleString()}`;
+  };
+  const fmtPct = (v) => (v == null ? "—" : `${Math.round(Number(v) * 100)}%`);
+  const headline = block.timing_changed
+    ? `The timing sweep prefers <strong>${esc(block.recommended.label)}</strong> over the location search's <strong>${esc(block.from.label)}</strong> (lifetime value ${esc(fmtMoney(block.lcv_change))}).`
+    : `The timing sweep agrees with the location search: <strong>${esc(block.from.label)}</strong>.`;
+  const rows = (block.candidates || [])
+    .map(
+      (c, i) =>
+        `<tr${c.is_location_pick ? ' class="housing-opt-chain-pick"' : ""}><td>${i + 1}</td><td>${esc(c.label)}${c.is_location_pick ? " (location search's pick)" : ""}</td>` +
+        `<td>${esc(fmtPct(c.mc_success_rate))}</td><td>${c.feasibility_gate_met ? "Yes" : "No"}</td><td>${esc(String(c.rank_score))}</td></tr>`,
+    )
+    .join("");
+  return (
+    '<div class="housing-opt-chain">' +
+    "<h4>Refined timing</h4>" +
+    `<p class="small" data-kind="state">${headline}</p>` +
+    (where ? `<p class="small" data-kind="state">Location held fixed: ${esc(where)}.</p>` : "") +
+    (block.all_infeasible
+      ? '<p class="small warning" data-kind="warn">No timing cleared the essential-spending gate; ranked by lifetime value alone.</p>'
+      : "") +
+    (rows
+      ? '<table class="lot-table scenario-diff-table housing-opt-chain-table"><thead><tr>' +
+        "<th>Rank</th><th>Timing</th><th>Monte Carlo success</th><th>Essential spending funded</th><th>Score (0-100)</th>" +
+        `</tr></thead><tbody>${rows}</tbody></table>`
+      : "") +
+    "<p class=\"small\" data-kind=\"state\">Ranked by lifetime value, as in Housing Comparison. Apply still uses the location search's pick.</p>" +
+    "</div>"
+  );
+}
+
 export function renderHousingOptimizeResultsHtml(payload) {
   if (!payload) return "";
   const candidates = payload.candidates || [];
@@ -2343,6 +2420,7 @@ export function renderHousingOptimizeResultsHtml(payload) {
     "<th>Rank</th><th>Current home</th><th>Move 1</th><th>Move 2</th>" +
     "<th>Objective (impact vs. staying put)</th><th>Notes</th>" +
     `</tr></thead><tbody>${rows}</tbody></table>` +
+    renderHousingOptScheduleSearchHtml(payload.schedule_search) +
     // §4.4: Housing's panel is not analysisFrame()-wrapped (deliberately -- it
     // is a self-contained search), so the same action strip is appended to its
     // own results table instead.
@@ -2419,6 +2497,11 @@ export function buildHousingOptRequest() {
     down_payment_pct,
     mortgage_rate_pct,
   };
+
+  // Only sent when on, so a request without the chain is byte-for-byte the
+  // one this panel always sent.
+  if (housingOptChainAvailable() && housingOptDomChecked("housingOptChainScheduleSearch"))
+    body.chain_schedule_search = true;
 
   if (housingOptDomChecked("housingOptMove2Enabled")) {
     body.move2 = {
@@ -2795,6 +2878,8 @@ Object.assign(window, {
   goToHousingOptStep,
   renderHousingZipShortlistHtml,
   renderHousingOptimizeResultsHtml,
+  renderHousingOptScheduleSearchHtml,
+  housingOptChainAvailable,
   buildHousingOptRequest,
   validateHousingOptForm,
   refreshHousingOptValidation,
