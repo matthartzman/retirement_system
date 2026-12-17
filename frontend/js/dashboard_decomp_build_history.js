@@ -110,6 +110,46 @@ export function buildHistoryProvenanceHtml(entry) {
   );
 }
 
+// #330: a build is reproducible only with the plan features it was built with.
+// The entry records its on-modules (provenance.module_set); this compares them
+// with the plan's switches now. null = no drift, or not comparable (an entry
+// from before module_set was recorded, or no current status loaded yet).
+export function moduleSetDrift(entry, status) {
+  const then = entry && entry.provenance && entry.provenance.module_set;
+  if (!Array.isArray(then) || !status || !Object.keys(status).length) return null;
+  const now = new Set(enabledModuleKeys(status));
+  const was = new Set(then);
+  const turnedOn = [...now].filter((k) => !was.has(k)).sort();
+  const turnedOff = [...was].filter((k) => !now.has(k)).sort();
+  return turnedOn.length || turnedOff.length ? { turnedOn, turnedOff } : null;
+}
+
+function currentModuleStatus() {
+  return typeof moduleStatus !== "undefined" ? moduleStatus : null;
+}
+
+function moduleNames(keys) {
+  const mods = (typeof planModuleTaxonomy === "function" ? planModuleTaxonomy() : {}).modules || {};
+  return keys.map((k) => (mods[k] || {}).name || k).join(", ");
+}
+
+export function moduleDriftText(drift) {
+  const parts = [];
+  if (drift.turnedOn.length) parts.push("turned on since: " + moduleNames(drift.turnedOn));
+  if (drift.turnedOff.length) parts.push("turned off since: " + moduleNames(drift.turnedOff));
+  return "Plan features differ from this build (" + parts.join("; ") + ").";
+}
+
+export function buildHistoryReproducibilityHtml(entry, status) {
+  const drift = moduleSetDrift(entry, status === undefined ? currentModuleStatus() : status);
+  if (!drift) return "";
+  return (
+    '<div class="section-note warning build-history-unreproducible" data-kind="warn" role="note">' +
+    "<b>Unreproducible.</b> " + esc(moduleDriftText(drift)) +
+    " Rebuilding now gives different results; reverting restores field values only, not features.</div>"
+  );
+}
+
 // A change's row_index is the plan row's id (WP4.3): stable while the row
 // exists, but a row deleted and added again (or a plan loaded since the
 // snapshot) has a new one, and replaying a stale id is skipped (#297 was the
@@ -139,9 +179,11 @@ export async function revertToBuildHistoryEntry(id) {
     showMessage("Snapshot not found.", "error");
     return;
   }
+  const drift = moduleSetDrift(entry, currentModuleStatus());
   if (
     !(await showInAppConfirm(
-      "Tracked field changes will be restored to their before-values from this snapshot.",
+      "Tracked field changes will be restored to their before-values from this snapshot." +
+        (drift ? " " + moduleDriftText(drift) + " Features are not reverted; switch them on Plan Features to match." : ""),
       { title: "Revert to Snapshot", confirmLabel: "Revert", variant: "warn" },
     ))
   )
@@ -279,6 +321,8 @@ export function buildHistoryEntryHtml(entry, isCurrent, heat) {
   const badge = entry.isSnapshot
     ? '<span class="badge">Snapshot</span>'
     : '<span class="badge good">Build</span>';
+  const unreproducible = buildHistoryReproducibilityHtml(entry);
+  const driftBadge = unreproducible ? ' <span class="badge warn">Unreproducible</span>' : "";
   const currentBadge = isCurrent
     ? '<span class="badge primary">Latest</span>'
     : "";
@@ -307,6 +351,7 @@ export function buildHistoryEntryHtml(entry, isCurrent, heat) {
     esc(entry.label || "") +
     " " +
     badge +
+    driftBadge +
     " " +
     currentBadge +
     '</span><span class="build-history-ts small">' +
@@ -320,6 +365,7 @@ export function buildHistoryEntryHtml(entry, isCurrent, heat) {
     eftrDial +
     "</div>" +
     buildHistoryProvenanceHtml(entry) +
+    unreproducible +
     "<details><summary>Changes in this entry</summary>" +
     changesHtml +
     "</details>" +
@@ -898,6 +944,9 @@ Object.assign(window, {
   saveBuildHistory,
   buildHistoryProvenanceHtml,
   revertValueForChange,
+  moduleSetDrift,
+  moduleDriftText,
+  buildHistoryReproducibilityHtml,
   buildHistoryEntryHtml,
   sourceStepForSpecialLabel,
   buildSourceJumpHtml,

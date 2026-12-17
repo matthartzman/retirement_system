@@ -2260,6 +2260,16 @@ Methods:
 - `GET`: returns the local build-history array stored in `app.db` (`run_history`, one scope per output folder); returns an empty array if no history exists or the store cannot be read.
 - `POST`: appends the request JSON body as one history entry, retention-trims to the latest 50 entries, and returns `{ success, count }`.
 
+#### Reproducibility flag (item #330)
+
+Each Build History entry's `provenance.module_set` records the switchable modules that were on
+(`module_status[k].enabled`) when the entry was made (`buildHistoryProvenance`,
+`frontend/js/dashboard_decomp_kpi_history.js`). On render, `moduleSetDrift` compares it with the
+current `module_status`; when the sets differ the entry shows an **Unreproducible** badge and a note
+naming the features turned on or off since, and the revert confirmation says that reverting restores
+field values only, not features. Entries saved before the module set was recorded carry no flag (their
+set is unknown, not different).
+
 #### `/api/xlsx`
 
 Method:
