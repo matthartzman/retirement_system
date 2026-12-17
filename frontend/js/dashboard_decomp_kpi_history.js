@@ -187,6 +187,6 @@ export function buildHistoryProvenance(preflight, status) {
   };
 }
 Object.assign(window, {
-  buildHistoryProvenance, currentKpi, enabledModuleKeys, deriveAfterTaxTerminalNw, firstFinite, fmtDelta, fmtPctDelta,
+  buildHistoryProvenance, currentKpi, deriveAfterTaxTerminalNw, firstFinite, fmtDelta, fmtPctDelta,
   loadBuildHistory, pushBuildHistoryEntry,
 });

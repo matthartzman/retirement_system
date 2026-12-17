@@ -1,4 +1,5 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { enabledModuleKeys } from "./dashboard_decomp_kpi_history.js";
 /* Build History & "What the Model Heard": the saved build-history list (view,
    revert, delete an entry, provenance badges) and the latest-build impact
    summary (before/after KPI dials, the plain-language narrative, the
@@ -146,7 +147,7 @@ export function buildHistoryReproducibilityHtml(entry, status) {
   return (
     '<div class="section-note warning build-history-unreproducible" data-kind="warn" role="note">' +
     "<b>Unreproducible.</b> " + esc(moduleDriftText(drift)) +
-    " Rebuilding now gives different results; reverting restores field values only, not features.</div>"
+    " Building again now gives different results; reverting restores field values only, not features.</div>"
   );
 }
 
@@ -944,9 +945,6 @@ Object.assign(window, {
   saveBuildHistory,
   buildHistoryProvenanceHtml,
   revertValueForChange,
-  moduleSetDrift,
-  moduleDriftText,
-  buildHistoryReproducibilityHtml,
   buildHistoryEntryHtml,
   sourceStepForSpecialLabel,
   buildSourceJumpHtml,
