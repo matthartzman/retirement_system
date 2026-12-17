@@ -753,16 +753,21 @@ machine with the scripts in `tools/multi_plan_checks/`. Each script prints one P
 
 **Steps.**
 
-All commands run in an **elevated Windows PowerShell** (right-click, Run as administrator). `$repo` is your checkout.
+All commands run in one **elevated Windows PowerShell** window (right-click, Run as administrator). `$repo` is your
+checkout, `$src` the temporary worktree.
 
 1. **Make the test copy.** The checks run against an installed copy of the code, not the checkout, because the worker
-   accounts cannot read your profile or your checkout. Before this branch merges, export the branch; after it merges,
-   use `origin/main`.
+   accounts cannot read your profile or your checkout. `git fetch` alone does not put a branch's files on disk, so take
+   the scripts from a temporary worktree (your checkout and its current branch stay as they are). Before this branch
+   merges use its name; after it merges use `origin/main`.
 
    ```powershell
    $repo = "C:\Projects\Retirement Planning\Retirement Planner"
+   $ref  = "origin/claude/project-thread-0j1a5k"
+   $src  = "C:\rp-multiplan-src"
    git -C $repo fetch origin
-   powershell -ExecutionPolicy Bypass -File "$repo\tools\multi_plan_checks\prepare_test_copy.ps1" -Ref origin/claude/project-thread-0j1a5k
+   git -C $repo worktree add --detach $src $ref
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\prepare_test_copy.ps1" -Ref $ref
    ```
 
    This builds `C:\rp-multiplan-test\app` with its own runtime, on the same base Python as the live runtime, and locks
@@ -771,13 +776,13 @@ All commands run in an **elevated Windows PowerShell** (right-click, Run as admi
 2. **Run the checks.** Run all three (about 20 to 40 minutes):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File "$repo\tools\multi_plan_checks\run_all.ps1"
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\run_all.ps1"
    ```
 
    Or run one at a time, for example:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File "$repo\tools\multi_plan_checks\check2_junctions_worker_account.ps1"
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\check2_junctions_worker_account.ps1"
    ```
 
    Each script takes `-InstallDir` if the copy lives somewhere other than `C:\rp-multiplan-test\app`.
@@ -786,10 +791,11 @@ All commands run in an **elevated Windows PowerShell** (right-click, Run as admi
    actually did, such as the job's peak memory, how long the worker took to die, and what the backup skipped. Send the
    report files from `C:\Users\Public\rpw_multiplan_checks\` back to the project thread, whatever the result.
 
-4. **Remove the test copy:**
+4. **Remove the test copy and the worktree:**
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File "$repo\tools\multi_plan_checks\prepare_test_copy.ps1" -Remove
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\prepare_test_copy.ps1" -Remove
+   git -C $repo worktree remove $src
    ```
 
    Afterwards, `net user` should list no `rpwtest_` account.
