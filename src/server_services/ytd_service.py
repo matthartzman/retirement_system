@@ -292,6 +292,18 @@ class YtdService:
         self.ctx.audit("ytd_transactions_deleted_all", {})
         return {"success": True, "total": 0, "summary": self.ytd.ytd_summary(self.input_root())}
 
+    def broker_writeback(self, body: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        """Turn the broker-file income writeback on or off (``{"enabled": bool}``), or bring it up to date
+        (``{}``)."""
+        from .. import ytd_broker_writeback as wb  # noqa: PLC0415 - keeps the service import light
+        on = body.get("enabled")
+        if on is not None and not isinstance(on, bool):
+            return {"success": False, "error": "enabled must be true or false"}, 400
+        result = wb.sync(self.input_root()) if on is None else wb.set_enabled(self.input_root(), on)
+        self.ctx.audit("ytd_broker_writeback", {"enabled": result["enabled"], "rows": result["rows"],
+                                                "added": result["added"], "removed": result["removed"]})
+        return {"success": True, "result": result, "summary": self.ytd.ytd_summary(self.input_root())}, 200
+
     def save_account_setup(self, body: dict[str, Any]) -> dict[str, Any]:
         accounts = body.get("accounts") if isinstance(body.get("accounts"), list) else []
         self.ytd.write_account_setup(self.input_root(), accounts)
