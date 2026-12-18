@@ -22,7 +22,6 @@ decision say so in the Note column, so an approval gate cannot be forgotten.
 
 | Item | Origin | Note |
 |---|---|---|
-| YTD writeback driven by confirmed broker fills | #329 | Not planned. |
 | General stress-remediation optimizer | #329 | Not planned. |
 | Mark Build History snapshots unreproducible when their module set no longer matches | #330 | Not planned. |
 | Data-conditional auto-off of modules | #330 | Not planned. |

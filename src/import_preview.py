@@ -99,7 +99,10 @@ def preview_ytd_transactions_import(input_root: str | Path, text: str, mode: str
     non_current_year = 0
     valid_current_year: list[dict[str, str]] = []
     invalid_date_rows = 0
-    existing_dates = [ytd.parse_date(r.get("Date")) for r in existing if ytd.parse_date(r.get("Date"))]
+    # As ytd.import_transactions: broker-file rows stay through a replace and do not move the incremental window.
+    kept_writeback = sum(1 for r in existing if ytd.is_broker_writeback(r))
+    existing_dates = [ytd.parse_date(r.get("Date")) for r in existing
+                      if ytd.parse_date(r.get("Date")) and not ytd.is_broker_writeback(r)]
     latest_existing = max(existing_dates or [None])
     existing_years = {d.year for d in existing_dates}
     skipped_by_incremental_window = 0
@@ -122,8 +125,8 @@ def preview_ytd_transactions_import(input_root: str | Path, text: str, mode: str
     if mode in {"replace", "reload", "delete_all_and_reload"}:
         rows_added = len(valid_current_year)
         rows_skipped = non_current_year + invalid_date_rows
-        total_after = len(valid_current_year)
-        rows_replaced = len(existing)
+        total_after = len(valid_current_year) + kept_writeback
+        rows_replaced = len(existing) - kept_writeback
     else:
         would_add = 0
         for row in valid_current_year:  # as ytd.import_transactions: only stored rows are duplicates (W0-05)

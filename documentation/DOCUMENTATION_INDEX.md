@@ -33,6 +33,8 @@ if you do). Every spec or plan in `future/` and in `archive/superpowers/` dated 
 | `reference/FEATURE_CATALOG.md` | Planner feature catalog |
 | `reference/GOLDEN_MASTER_CHANGELOG.md` | GOLDEN_MASTER_CHANGELOG |
 | `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
+| `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
+| `reference/SYSTEM_ARCHITECTURE_DIAGRAM.md` | System Architecture Diagram |
 | `reference/release_notes/` | 16 files (append-only record) |
 
 ## future/

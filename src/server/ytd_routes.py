@@ -116,3 +116,12 @@ def ytd_transactions_bulk_save():
     if denied:
         return denied
     return jsonify(_ytd_feature_service().bulk_save_transactions(_json_obj()))
+
+
+@route("/api/ytd/broker-writeback", methods=["POST"], remote=REMOTE_OK, writes=PLAN_WRITE)
+def ytd_broker_writeback():
+    denied = _require("write_config")
+    if denied:
+        return denied
+    payload, status = _ytd_feature_service().broker_writeback(_json_obj())
+    return jsonify(payload), status
