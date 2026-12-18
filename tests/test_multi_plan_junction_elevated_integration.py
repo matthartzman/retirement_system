@@ -19,6 +19,7 @@ them afterwards (checked there). The other user's files are compared byte for by
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import sqlite3
 import time
@@ -42,14 +43,15 @@ CMD = r"C:\Windows\System32\cmd.exe"
 
 # Run as the worker account. Plants ``link`` -> ``target`` with ``mklink /J`` (what a compromised worker would use: it
 # does not need to open the target, unlike _winapi.CreateJunction), then tries to read ``probe`` and list the folder
-# through the link. The result file is always written.
+# through the link. ``lexists``, not ``isdir``: isdir follows the link, and the worker may not open its target.
+# The result file is always written.
 _PLANT = chr(10).join([
     "import os, subprocess, sys",
     "cmd, link, target, probe, result = sys.argv[1:6]",
     "out = []",
     "os.makedirs(os.path.dirname(link), exist_ok=True)",
     "rc = subprocess.run([cmd, '/c', 'mklink', '/J', link, target], capture_output=True, text=True)",
-    "out.append('CREATED' if rc.returncode == 0 and os.path.isdir(link) else "
+    "out.append('CREATED' if rc.returncode == 0 and os.path.lexists(link) else "
     "'NOT CREATED ' + (rc.stdout + rc.stderr).strip().replace(chr(10), ' '))",
     "for action in ('read', 'list'):",
     "    try:",
@@ -117,7 +119,8 @@ def _ensure_link(box, uid: int, link: Path, target: Path) -> None:
         import _winapi  # noqa: PLC0415
 
         link.parent.mkdir(parents=True, exist_ok=True)
-        _winapi.CreateJunction(str(target), str(link))
+        if not os.path.lexists(link):
+            _winapi.CreateJunction(str(target), str(link))
     assert fsguard.has_reparse_point(link, _ws(box, uid)), f"{link} is not a link"
 
 
