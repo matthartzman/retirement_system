@@ -370,6 +370,30 @@ def test_period_that_does_not_apply_stops_the_export(me, monkeypatch):
         _select_period(me, _TransactionsPage(preset_applies=False))
 
 
+class _LabelOnlyPage(_TransactionsPage):
+    """Monarch from 2026-12-18: picking a preset relabels the Date button but leaves the URL alone."""
+
+    def locator(self, selector):
+        return _Control(children={"This year": _Control()})
+
+
+def test_period_applied_is_recognised_from_the_button_label(me, monkeypatch):
+    monkeypatch.setattr(me, "PlaywrightTimeoutError", TimeoutError)
+    _select_period(me, _LabelOnlyPage(preset_applies=False))
+
+
+def test_period_start_covers_each_preset(me):
+    from datetime import date
+
+    today = date(2026, 12, 18)
+    assert me.period_start("This year", today) == "2026-01-01"
+    assert me.period_start("Last year", today) == "2025-01-01"
+    assert me.period_start("This month", today) == "2026-12-01"
+    assert me.period_start("Last month", today) == "2026-11-01"
+    assert me.period_start("Last 30 days", today) == "2026-11-17"
+    assert me.period_start("Something else", today) == ""
+
+
 class _DownloadPage:
     """A Transactions page whose first export ignores the selected range (Monarch applies
     the filter a few seconds after the URL changes) and whose later ones honour it."""
