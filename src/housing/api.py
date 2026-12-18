@@ -19,7 +19,7 @@ import math
 from dataclasses import replace
 from typing import Any
 
-from ..module_catalog import feature_enabled
+from ..module_catalog import feature_enabled, module_enabled
 from .pricing import HOME_APPR_DEFAULT
 from .models import (
     AREA_TYPES,
@@ -420,6 +420,15 @@ def optimize_housing_from_request(
         if err:
             return {'success': False, 'error': err}, 400
 
+        # Design 2026-12-17: the chain hands the pick to the "When to move"
+        # sweep, which is the Housing Comparison module. It is never run for a
+        # plan that has that module off.
+        chain = bool(body.get('chain_schedule_search', False))
+        if chain and not module_enabled(c0, 'housing_trajectory_comparison'):
+            return {'success': False, 'error': (
+                'Housing Comparison is turned off for this plan. Turn it on in Plan '
+                'Features to refine the timing of the location search.')}, 400
+
         home = body.get('original_home') or {}
         disposition = str(home.get('disposition', 'auto') or 'auto').lower()
         rent_raw = home.get('monthly_rent') if rent_out_on else None
@@ -512,7 +521,7 @@ def optimize_housing_from_request(
             zip_screens['move2'] = screen_payload(move2_screen)
 
         if not locations1:
-            return {
+            empty = {
                 'success': True, 'schema': OPTIMIZE_SCHEMA,
                 'objective': objective, 'search_mode': search_mode,
                 'move2_strategy': move2_strategy, 'zip_screens': zip_screens,
@@ -522,7 +531,11 @@ def optimize_housing_from_request(
                     'The move-1 screen returned no candidate ZIPs. Widen the '
                     'radius, lower the minimum quality score, or add anchors.'
                 ),
-            }, 200
+            }
+            if chain:
+                from .chain import chain_schedule_search
+                empty['schedule_search'] = chain_schedule_search(c0, None, None)
+            return empty, 200
 
         dp_raw = body.get('down_payment_pct')
         down_payment_pct = 0.20 if dp_raw in (None, '') else float(dp_raw)
@@ -555,6 +568,7 @@ def optimize_housing_from_request(
             mortgage_rate_pct=mortgage_rate_pct,
             shortlist_size=shortlist_size,
             rent_out_monthly_rent=rent_out_monthly_rent,
+            chain_schedule_search=chain,
         )
         return result, 200
     except AnchorNotFoundError as exc:

@@ -38,6 +38,8 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[1]
 JS_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_optimizer.js"
 SHARED_HELPERS_PATH = ROOT / "frontend" / "js" / "dashboard_shared_helpers.js"
+# The chain module the optimizer imports from (design 2026-12-17); loads before it in index.html.
+CHAIN_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_chain.js"
 
 
 # Fields the design doc's Sec 9.5 calls out as carrying real decisions --
@@ -99,7 +101,7 @@ def _run_node_smoke(tmp_path: Path) -> dict:
     `ensureHelpPanelVisible` (simulating dashboard.js having since loaded) and
     exercises showHousingOptFieldHelp('_panel') for real.
     """
-    files_js_array = "[" + ", ".join(repr(str(p)) for p in (SHARED_HELPERS_PATH, JS_PATH)) + "]"
+    files_js_array = "[" + ", ".join(repr(str(p)) for p in (SHARED_HELPERS_PATH, CHAIN_PATH, JS_PATH)) + "]"
     script = tmp_path / "housing_opt_help_smoke.js"
     harness = textwrap.dedent(f"""
         const fs = require('fs');

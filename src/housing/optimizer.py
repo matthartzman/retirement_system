@@ -112,6 +112,7 @@ def optimize_housing(
     mortgage_rate_pct: float | None = None,
     shortlist_size: int = 5,
     rent_out_monthly_rent: float | None = None,
+    chain_schedule_search: bool = False,
 ) -> dict[str, Any]:
     if objective not in OBJECTIVES:
         raise ValueError(f"Unknown objective: {objective!r}")
@@ -358,7 +359,7 @@ def optimize_housing(
             baseline['as_entered'] = as_entered
             comparison_notes = baseline_comparison_notes(plan_entry, as_entered, baseline)
 
-    return format_output(
+    result = format_output(
         final_ranked, objective=objective, search_mode=search_mode,
         move2_strategy=move2_strategy, zip_screens=zip_screens,
         rejections=rejections,
@@ -369,6 +370,18 @@ def optimize_housing(
         rent_out_monthly_rent=(float(rent_out.template['monthly_rent']) if can_rent_out else None),
         comparison_notes=comparison_notes,
     )
+    if chain_schedule_search:
+        # Design 2026-12-17: the rank-1 candidate feeds the "When to move"
+        # sweep. Off (the default), the payload has no such key and no extra
+        # engine run is made.
+        from .chain import ChainRequest, chain_schedule_search as _chain
+        result['schedule_search'] = _chain(c0, final_ranked[0] if final_ranked else None, ChainRequest(
+            dispositions=dispositions, move1_action=move1_action, move2_action=move2_action,
+            no_dual_ownership=no_dual_ownership, family_presence=family_presence,
+            family_coords=family_coords, down_payment_pct=down_payment_pct,
+            mortgage_rate_pct=mortgage_rate_pct, rent_out=rent_out,
+        ))
+    return result
 
 
 def _exact_rent_out_cost(sc: ScoredCandidate, c2: dict[str, Any], rows: list[dict[str, Any]]) -> None:

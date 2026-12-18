@@ -1,4 +1,5 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { housingOptChainAvailable, renderHousingOptScheduleSearchHtml } from "./dashboard_decomp_housing_chain.js";
 // Housing move optimizer panel. Split out of
 // dashboard_decomp_housing_scenarios.js on 2026-09-16: that file also owns the
 // spending/housing screen and had reached 1,841 lines, and the optimizer block
@@ -417,6 +418,17 @@ Object.assign(HOUSING_OPT_FIELD_HELP, {
       "Leave it on for a household that genuinely cannot carry two mortgages/insurance/tax bills at once. Turn it off to let the optimizer consider overlapping ownership windows and let the objective decide whether the overlap is worth it.",
     impact:
       "Turning it off can surface candidates with a dual-ownership window (flagged with a note on that result row) that would otherwise never be generated; turning it on can eliminate the Keep + Buy combination entirely, which validation blocks the Run button for if it is the only combination available.",
+  },
+  housingOptChainScheduleSearch: {
+    title: "Then refine the timing",
+    meaning:
+      "After the location search ranks its candidates, hand the top one to the \"When to move\" sweep (the workbook's Housing Comparison), which holds that location fixed and tries nearby sale and move years, and buy versus rent where you left the action on Auto.",
+    connections:
+      "The sweep keeps this search's own rules: never own two homes at once, no gap year, family presence, move 2 after move 1, and the disposition you chose. It prices every year with the ZIP this search picked, not the state average Housing Comparison uses on its own. It is offered only while Housing Comparison is on in Plan Features.",
+    options:
+      "Leave it off for the plain location search. Turn it on for a second opinion on timing, ranked by lifetime value with a short Monte Carlo check.",
+    impact:
+      "Adds roughly the cost of one Housing Comparison sheet to the run. The refined timing is ranked by lifetime value (spending plus after-tax ending net worth, in today's dollars), the basis Housing Comparison uses. The results table and the Apply button are unchanged; the refined timing is shown under the table for you to compare, not applied.",
   },
   housingOptPresenceEnabled: {
     title: "Family presence -- enable",
@@ -1349,7 +1361,15 @@ export function renderHousingOptimizePanelHtml() {
         "Never own two homes at once",
         `<input type="checkbox" id="housingOptNoDualOwnership" checked data-on-change="debouncedRefreshHousingOptValidation()"><span class="housing-opt-note small" id="housingOptNoDualOwnershipConcurrentNote" data-kind="state" hidden>Not applicable in concurrent mode -- both homes are always kept.</span>`,
         "Constrains ownership only. Renting a residence while still owning the previous home is always permitted.",
-      ),
+      ) +
+      (housingOptChainAvailable()
+        ? housingOptField(
+          "housingOptChainScheduleSearch",
+          "Then refine the timing",
+          `<input type="checkbox" id="housingOptChainScheduleSearch">`,
+          "Hands the top location to the When to move sweep (Housing Comparison) and shows its timing under the results.",
+        )
+        : ""),
   );
 
   const presenceRow = housingOptRow(
@@ -2343,6 +2363,7 @@ export function renderHousingOptimizeResultsHtml(payload) {
     "<th>Rank</th><th>Current home</th><th>Move 1</th><th>Move 2</th>" +
     "<th>Objective (impact vs. staying put)</th><th>Notes</th>" +
     `</tr></thead><tbody>${rows}</tbody></table>` +
+    renderHousingOptScheduleSearchHtml(payload.schedule_search) +
     // §4.4: Housing's panel is not analysisFrame()-wrapped (deliberately -- it
     // is a self-contained search), so the same action strip is appended to its
     // own results table instead.
@@ -2419,6 +2440,10 @@ export function buildHousingOptRequest() {
     down_payment_pct,
     mortgage_rate_pct,
   };
+
+  // Sent only when on: without the chain the request is unchanged.
+  if (housingOptChainAvailable() && housingOptDomChecked("housingOptChainScheduleSearch"))
+    body.chain_schedule_search = true;
 
   if (housingOptDomChecked("housingOptMove2Enabled")) {
     body.move2 = {

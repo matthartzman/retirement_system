@@ -55,6 +55,7 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[1]
 SHARED_HELPERS_PATH = ROOT / "frontend" / "js" / "dashboard_shared_helpers.js"
 ROW_MODEL_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_row_model.js"
+CHAIN_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_chain.js"
 OPTIMIZER_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_optimizer.js"
 SCENARIOS_PATH = ROOT / "frontend" / "js" / "dashboard_decomp_housing_scenarios.js"
 
@@ -90,7 +91,7 @@ def _run_node_extraction(tmp_path: Path) -> dict:
     # binding it in turn reaches back into dashboard.js for (see that
     # module's own header comment) -- stubbed below as an empty Map, which is
     # exactly what a fresh, unedited row looks like.
-    files = [SHARED_HELPERS_PATH, ROW_MODEL_PATH, OPTIMIZER_PATH, SCENARIOS_PATH]
+    files = [SHARED_HELPERS_PATH, ROW_MODEL_PATH, CHAIN_PATH, OPTIMIZER_PATH, SCENARIOS_PATH]
     files_js_array = "[" + ", ".join(repr(str(p)) for p in files) + "]"
     script = tmp_path / "housing_screen_parity.js"
     harness = textwrap.dedent(f"""

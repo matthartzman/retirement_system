@@ -180,11 +180,12 @@ CONTRACTS: tuple[EndpointContract, ...] = (
             _f("locations", "list", True), _f("move1_window", "dict", True), _f("move2_window", "dict"),
             _f("anchor_count", "int"), _f("no_dual_ownership", "bool"), _f("family_presence", "dict"),
             _f("objective", "str"), _f("move1_action", "str"), _f("move2_action", "str"),
-            _f("move2_concurrent", "bool"),
+            _f("move2_concurrent", "bool"), _f("chain_schedule_search", "bool"),
         ),
         response_fields=(
             _f("success", "bool", True), _f("schema", "str", True), _f("objective", "str", True),
             _f("recommendation", "dict"), _f("alternatives", "list", True), _f("candidates_evaluated", "int", True),
+            _f("schedule_search", "dict"),
         ),
         notes="Grid search over sale/purchase year and candidate location for the household's next housing move(s); reuses the deterministic engine and Monte Carlo runner unmodified (documentation/archive/superpowers/specs/2026-09-09-housing-optimization-design.md).",
     ),

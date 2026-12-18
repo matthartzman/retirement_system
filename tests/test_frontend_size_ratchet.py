@@ -714,7 +714,10 @@ DASHBOARD_JS_MAX_LINES = 3_792
 # 2026-12-17 item #330 (data-conditional auto-off): raised 40,585 -> 40,701 to the measured total after merging main (an off auto-off
 # feature is named on no screen: featureHiddenWhileOff, help_feature_prose.js, the Plan Features warning; new behaviour).
 # 2026-12-18 item #330 (Build History unreproducible flag): raised 40,701 -> 40,761 to the measured total after merging main (new behaviour).
-TOTAL_JS_MAX_LINES = 40_761
+# 2026-12-17 item #329 housing-engine chain: raised 40,761 -> 40,844 after merging main (+83: the Next Housing Move panel's "Then refine the timing"
+# box, its help and the Refined timing block, new behaviour; the renderer lives in its own dashboard_decomp_housing_chain.js
+# so dashboard_decomp_housing_optimizer.js stays under its per-file cap).
+TOTAL_JS_MAX_LINES = 40_844
 
 
 

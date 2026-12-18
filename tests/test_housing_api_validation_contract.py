@@ -189,3 +189,35 @@ def test_rule10_mortgage_rate_pct_must_be_a_fraction_between_0_and_1():
 
 def test_rule10_omitted_financing_fields_are_fine():
     assert validate_request(_body()) is None
+
+
+# ---------------------------------------------------------------------------
+# The housing-engine chain (design 2026-12-17): "Then refine the timing" runs
+# the Housing Comparison sweep, so it is refused while that module is off --
+# before any screen or engine run is paid for.
+# ---------------------------------------------------------------------------
+
+def test_chain_is_refused_while_housing_comparison_is_off(monkeypatch):
+    import src.housing.api as api
+
+    monkeypatch.setenv('RETIREMENT_SYSTEM_FORCE_DISABLE_MODULES', 'housing_trajectory_comparison')
+    monkeypatch.setattr(api, 'load_table', lambda: pytest.fail('the screen ran'))
+    payload, status = api.optimize_housing_from_request({}, _body(chain_schedule_search=True))
+    assert status == 400
+    assert 'Housing Comparison is turned off' in payload['error']
+
+
+def test_chain_flag_off_is_not_checked_against_the_module(monkeypatch):
+    import src.housing.api as api
+
+    monkeypatch.setenv('RETIREMENT_SYSTEM_FORCE_DISABLE_MODULES', 'housing_trajectory_comparison')
+    reached = []
+
+    def _stop():
+        reached.append(True)
+        raise RuntimeError('stop here')
+
+    monkeypatch.setattr(api, 'load_table', _stop)
+    payload, _status = api.optimize_housing_from_request({}, _body())
+    assert reached, 'a request without the flag must go on to the screen'
+    assert 'Housing Comparison' not in str(payload.get('error'))

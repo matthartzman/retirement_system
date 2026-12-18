@@ -3786,6 +3786,18 @@
       "scope": "inside-function"
     },
     {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_housing_chain.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_housing_chain.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "pageHelp",
       "file": "frontend/js/dashboard_decomp_housing_optimizer.js",
       "kind": "call",
