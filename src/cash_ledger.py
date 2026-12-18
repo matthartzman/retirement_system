@@ -138,5 +138,7 @@ def build_ledger(account: str, broker_rows: Iterable[Mapping[str, Any]], imports
 def account_ledger(store: Any, account: str, monarch_names: Iterable[str]) -> list[dict[str, Any]]:
     """The ledger read from the store; ``monarch_names`` are the Monarch account names mapped to ``account``."""
     names = {n.strip().lower() for n in monarch_names}
-    monarch = [r for r in store.dataset("ytd_transactions").rows() if str(r.get("Account", "")).strip().lower() in names]
+    # Rows written from the broker files (Monarch Id ``broker:...``) repeat the broker activity: not Monarch rows.
+    monarch = [r for r in store.dataset("ytd_transactions").rows() if str(r.get("Account", "")).strip().lower() in names
+               and not str(r.get("Monarch Id") or "").startswith("broker:")]
     return build_ledger(account, store.broker.activity(account=account), store.broker.list_imports(account=account), monarch)

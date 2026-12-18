@@ -18,7 +18,7 @@ from typing import Any, Iterable, Mapping
 from . import active_plan, broker_activity
 from .account_numbers import mask_file_name, mask_text
 from .broker_activity.normalized import INCOME_KINDS, date_range, group_orders
-from . import cash_anchor, sales_tax_year, transactions
+from . import cash_anchor, sales_tax_year, transactions, ytd_broker_writeback
 from .sales_confirm import AIDS, _fmt, _holdings_lots, _num, confirm_in, default_tax_class, suggest_allocation
 from .sales_ledger import ValidationError
 
@@ -340,6 +340,7 @@ def commit(input_dir: str | Path, *, broker: str = "", text: str, file_name: str
         _note_rejection(input_dir, broker, file_name, exc)
         raise
     sales_tax_year.auto_refresh(input_dir)   # new buys/confirmed sales can create or clear flags
+    ytd_broker_writeback.sync_quietly(input_dir)   # the file's dividends and interest go into the YTD actuals
     return {"import_id": out["import_ids"][0], "account": rep["account"], **out}
 
 
@@ -500,6 +501,7 @@ def revert(input_dir: str | Path, import_id: int) -> dict[str, Any]:
         store.broker.set_import_status(imp["import_id"], "reverted")
         transactions.sync_if_started(store)
     sales_tax_year.auto_refresh(input_dir)
+    ytd_broker_writeback.sync_quietly(input_dir)   # the reverted file's income leaves the YTD actuals
     return {"import_id": imp["import_id"], "reverted": True}
 
 

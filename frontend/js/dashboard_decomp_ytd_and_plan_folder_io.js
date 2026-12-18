@@ -636,7 +636,18 @@ export function renderYtdSummary() {
   const spendingBreakdown = `<span>Includes income taxes <b>${ytdMoney(s.actual?.taxes)}</b></span><span>and real estate tax <b>${ytdMoney(s.actual?.real_estate_taxes)}</b></span>`;
   const incomeBreakdown = `<span>Earned <b>${ytdMoney(s.actual?.earned_income)}</b></span><span>Investment <b>${ytdMoney(s.actual?.investment_income)}</b></span><span>Note <b>${ytdMoney(comp.note_receivable_income)}</b></span><span>Other <b>${ytdMoney(comp.other_income)}</b></span>`;
   const growthBreakdown = `<span>Net investment cashflow <b>${ytdMoney(inv.net_ytd_investment_cashflow)}</b></span><span>diagnostic only</span>`;
-  return `<p class="ytd-window-line">${windowLine}</p><div class="ytd-metric-grid">${ytdMetricCard("YTD spending", s.actual?.spending, s.forecast?.spending, s.series, "actual_spending", "forecast_spending", spendingExtra, "Expected YTD", null, spendingBreakdown)}${ytdMetricCard("YTD income", s.actual?.income, s.forecast?.income, s.series, "actual_income", "forecast_income", `Income categories only: ${(s.allowed_income_categories || []).join(", ") || "No income categories configured"}. Earned forecast remaining: ${ytdMoney(s.forecast?.earned_income_remaining)}. Note receivable included to date only: ${ytdMoney(comp.note_receivable_income)}. Investment/other income straight-lined: ${ytdMoney(s.forecast?.investment_income_annualized)} / ${ytdMoney(s.forecast?.other_income_annualized)}.`, "Projected full year", null, incomeBreakdown)}${ytdMetricCard("YTD growth", s.actual?.growth, inv.current_balance, growthSeries, "balance", null, growthExtra, "Current value", { scale: "range" }, growthBreakdown)}</div>`;
+  return `<p class="ytd-window-line">${windowLine}</p>${ytdBrokerWritebackLine(s.broker_writeback, s.current_year)}<div class="ytd-metric-grid">${ytdMetricCard("YTD spending", s.actual?.spending, s.forecast?.spending, s.series, "actual_spending", "forecast_spending", spendingExtra, "Expected YTD", null, spendingBreakdown)}${ytdMetricCard("YTD income", s.actual?.income, s.forecast?.income, s.series, "actual_income", "forecast_income", `Income categories only: ${(s.allowed_income_categories || []).join(", ") || "No income categories configured"}. Earned forecast remaining: ${ytdMoney(s.forecast?.earned_income_remaining)}. Note receivable included to date only: ${ytdMoney(comp.note_receivable_income)}. Investment/other income straight-lined: ${ytdMoney(s.forecast?.investment_income_annualized)} / ${ytdMoney(s.forecast?.other_income_annualized)}.`, "Projected full year", null, incomeBreakdown)}${ytdMetricCard("YTD growth", s.actual?.growth, inv.current_balance, growthSeries, "balance", null, growthExtra, "Current value", { scale: "range" }, growthBreakdown)}</div>`;
+}
+
+// Broker-file income written into these actuals (src/ytd_broker_writeback.py): said here, and removable from here.
+export function ytdBrokerWritebackLine(w, year) {
+  if (!w || (w.enabled !== false && !w.rows && !w.pending_rows)) return "";
+  const btn = (label, arg) => `<button class="btn small" type="button" data-requires-app="1" data-on-click="setYtdBrokerWriteback(${arg})">${label}</button>`;
+  const msg = w.enabled === false ? "Dividends and interest from imported broker files are not added to these actuals." : w.up_to_date ? `${w.rows} dividend and interest rows from imported broker files (tagged "broker file") are in these actuals: ${ytdMoney((w.income_by_year || {})[String(year)] || 0)} in ${year}.` : "The dividend and interest rows from imported broker files are out of date.";
+  return `<p class="small ytd-broker-writeback" data-kind="state">${esc(msg + (w.unmapped?.length ? ` Not included: ${w.unmapped.join(", ")} (no Investment account in Account setup is mapped to it).` : ""))} ${w.enabled === false ? btn("Add them", "true") : (w.up_to_date ? "" : btn("Update", "null")) + btn("Remove them", "false")}</p>`;
+}
+export async function setYtdBrokerWriteback(on) {
+  try { await api("/api/ytd/broker-writeback", { method: "POST", body: JSON.stringify(on === null ? {} : { enabled: on }) }); await loadYtdStatus(); markBuildStale(); renderMain(); } catch (e) { showFailure("Could not change the broker-file income rows.", "Reload the page and try again.", e); }
 }
 
 export function renderYtdTransactions() {
@@ -1144,6 +1155,6 @@ export function setYtdAccountFilter(v) { ytdAccountFilter = v; resetYtdTxnPage()
 export function toggleYtdTxCols() { ytdTxColsCollapsed = !ytdTxColsCollapsed; renderMain(); }
 Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { addHsaScheduleYear, addYtdTxn, blurYtdTxnAmount, deduplicateYtdTransactions,
   deleteAllYtdTransactions, deleteHsaScheduleYear, deleteYtdTxn, downloadYtdTemplate, focusYtdTxnAmount, handleYtdTransactionUpload, openCachedChart,
-  saveYtdTransactions, setYtdAccountFilter, setYtdActualsPeriod, setYtdCategoryFilter, setYtdSort, setYtdTxnPage, setYtdTxSearch, toggleHsaScheduleLock,
+  saveYtdTransactions, setYtdAccountFilter, setYtdBrokerWriteback, setYtdActualsPeriod, setYtdCategoryFilter, setYtdSort, setYtdTxnPage, setYtdTxSearch, toggleHsaScheduleLock,
   toggleYtdTxCols, updateHsaScheduleNote, updateHsaScheduleOverride, updateYtdTxnAmount, ytdCancelDedup, ytdDeleteSelectedDuplicates, ytdSelectAllDuplicates,
   ytdToggleDuplicateGroup, ytdToggleDuplicateSelect, navigateTo: (...a) => window.navigateTo(...a), renderMain: (...a) => window.renderMain(...a) });
