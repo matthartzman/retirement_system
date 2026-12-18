@@ -61,7 +61,7 @@ ROUTE_MODULES = {
         "/api/ytd/status", "/api/ytd/account-setup/recover", "/api/ytd/transactions/template",
         "/api/ytd/transactions/preview", "/api/ytd/transactions/upload", "/api/ytd/transactions",
         "/api/ytd/transactions/<int:index>", "/api/ytd/account-setup", "/api/ytd/account-setup/roll-forward",
-        "/api/ytd/transactions/bulk",
+        "/api/ytd/transactions/bulk", "/api/ytd/broker-writeback",
     ],
     "sales": [
         "/api/sales", "/api/sales/summary", "/api/sales/holding-period-check", "/api/sales/years",
