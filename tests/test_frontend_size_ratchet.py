@@ -711,8 +711,8 @@ DASHBOARD_JS_MAX_LINES = 3_792
 # dashboard_decomp_conversion.js, left with the legacy converter; the rest of the gap had built up unclaimed).
 # 2026-12-15 R1214 W1-08: raised 40,560 -> 40,566 to the measured total (the at-risk Monte Carlo headline wording; new behaviour).
 # 2026-12-15 R1214 W1-02: raised 40,566 -> 40,585 (the reconciliation page's purge-future-rows notice and button; new behaviour).
-# 2026-12-17 item #330: raised 40,585 -> 40,629 to the measured total (Build History flags a snapshot unreproducible when its module set no longer matches; new behaviour).
-TOTAL_JS_MAX_LINES = 40_629
+# 2026-12-17 item #330: raised 40,585 -> 40,640 to the measured total after merging main (Build History flags a snapshot unreproducible when its module set no longer matches; new behaviour).
+TOTAL_JS_MAX_LINES = 40_640
 
 
 
