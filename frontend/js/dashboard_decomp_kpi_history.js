@@ -157,8 +157,15 @@ export function pushBuildHistoryEntry(entry) {
   lastBuildCompare = buildHistory[0];
 }
 
-export function buildHistoryProvenance(preflight) {
+// #330 (Build History reproducibility): the switchable modules that were on for
+// this build, so a later render can flag the entry when the plan's features differ.
+export function enabledModuleKeys(status) {
+  return Object.keys(status || {}).filter((k) => status[k] && status[k].enabled).sort();
+}
+
+export function buildHistoryProvenance(preflight, status) {
   preflight = preflight || buildPreflight || {};
+  if (status === undefined) status = typeof moduleStatus !== "undefined" ? moduleStatus : null;
   const snapshot = preflight.snapshot || {};
   const input = snapshot.input_fingerprint || {};
   return {
@@ -176,6 +183,7 @@ export function buildHistoryProvenance(preflight) {
       preflight,
       "results_explorer_model.json",
     ),
+    ...(status && Object.keys(status).length ? { module_set: enabledModuleKeys(status) } : {}),
   };
 }
 Object.assign(window, {

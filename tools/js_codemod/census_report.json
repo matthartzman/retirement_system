@@ -1710,6 +1710,18 @@
       "scope": "inside-function"
     },
     {
+      "name": "moduleStatus",
+      "file": "frontend/js/dashboard_decomp_build_history.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "moduleStatus",
+      "file": "frontend/js/dashboard_decomp_build_history.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
       "name": "normalizeValueForSave",
       "file": "frontend/js/dashboard_decomp_build_history.js",
       "kind": "call",
@@ -4221,6 +4233,18 @@
       "name": "lastBuildCompare",
       "file": "frontend/js/dashboard_decomp_kpi_history.js",
       "kind": "assign",
+      "scope": "inside-function"
+    },
+    {
+      "name": "moduleStatus",
+      "file": "frontend/js/dashboard_decomp_kpi_history.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "moduleStatus",
+      "file": "frontend/js/dashboard_decomp_kpi_history.js",
+      "kind": "read",
       "scope": "inside-function"
     },
     {
