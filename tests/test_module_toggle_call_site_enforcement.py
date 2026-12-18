@@ -327,6 +327,13 @@ DECLARED_SITES: dict[tuple[str, str, str], tuple[str, str | None, tuple[str, ...
         "config (the CSV rows are kept), so the plan stays in the current "
         "home and state. See INPUT_GATE_SOFT for the two modules this shapes.",
     ),
+    ("src/housing/api.py", "optimize_housing_from_request",
+     "housing_trajectory_comparison"): (
+        OWN_GATE, None, (),
+        "Design 2026-12-17 (the housing-engine chain): chain_schedule_search runs the "
+        "Housing Comparison sweep from the location search's pick, so the request is "
+        "refused while that module is off, before any screen or engine run.",
+    ),
     ("src/server/housing_routes.py", "_housing_search_config_or_disabled",
      "housing_location_search"): (
         OWN_GATE, None, (),

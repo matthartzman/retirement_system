@@ -711,7 +711,10 @@ DASHBOARD_JS_MAX_LINES = 3_792
 # dashboard_decomp_conversion.js, left with the legacy converter; the rest of the gap had built up unclaimed).
 # 2026-12-15 R1214 W1-08: raised 40,560 -> 40,566 to the measured total (the at-risk Monte Carlo headline wording; new behaviour).
 # 2026-12-15 R1214 W1-02: raised 40,566 -> 40,585 (the reconciliation page's purge-future-rows notice and button; new behaviour).
-TOTAL_JS_MAX_LINES = 40_585
+# 2026-12-17 item #329 housing-engine chain: raised 40,585 -> 40,657 (the Next Housing Move panel's "Then refine the timing"
+# box, its help and the Refined timing block, new behaviour; the renderer lives in its own dashboard_decomp_housing_chain.js
+# so dashboard_decomp_housing_optimizer.js stays under its per-file cap).
+TOTAL_JS_MAX_LINES = 40_657
 
 
 

@@ -56,4 +56,4 @@ explicitly. Folders:
 | `archive/readme/` | 6 |
 | `archive/reference/` | 79 |
 | `archive/reports/` | 47 |
-| `archive/superpowers/` | 119 |
+| `archive/superpowers/` | 120 |

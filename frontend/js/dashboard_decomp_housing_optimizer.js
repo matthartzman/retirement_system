@@ -1,4 +1,5 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
+import { housingOptChainAvailable, renderHousingOptScheduleSearchHtml } from "./dashboard_decomp_housing_chain.js";
 // Housing move optimizer panel. Split out of
 // dashboard_decomp_housing_scenarios.js on 2026-09-16: that file also owns the
 // spending/housing screen and had reached 1,841 lines, and the optimizer block
@@ -124,22 +125,6 @@ export function housingOptRentOutOn() {
     return false;
   }
 }
-// Design 2026-12-17 (the housing-engine chain): "Then refine the timing"
-// hands the location search's pick to the "When to move" sweep, which is the
-// Housing Comparison module. While that module is off the box is not drawn
-// and the request never carries the flag, so nothing on this panel refers to
-// a switched-off feature. A harness without the plan rows reads as off.
-export function housingOptChainAvailable() {
-  try {
-    return (
-      typeof optionalFunctionEnabled === "function" &&
-      optionalFunctionEnabled("housing_trajectory_comparison")
-    );
-  } catch (e) {
-    return false;
-  }
-}
-
 // The Phase 1 texts, shown while the feature is off.
 const HOUSING_OPT_PHASE1_PANEL_IMPACT =
   "Phase 1 limitation: keeping the current home (Disposition = Keep) is scored as a pure cost center -- its carrying costs keep accruing and no rental income is modelled. A kept home can still win on net worth or lifetime cost by avoiding a sale's costs and capital-gains tax while it appreciates, but the comparison does not yet credit any rent it could earn. That comparison is Phase 2 (see the Disposition field's help for the same note in context).";
@@ -2363,48 +2348,6 @@ export function renderHousingOptimizerApplyStrip(payload) {
   return `<div data-help-section="spending_core.where_to_live_apply">${html}</div>`;
 }
 
-// The chained "When to move" result (design 2026-12-17 section 3.3). Absent
-// unless the run asked for it, so a run without the chain renders as before.
-export function renderHousingOptScheduleSearchHtml(block) {
-  if (!block) return "";
-  if (!block.ran)
-    return `<div class="housing-opt-chain"><h4>Refined timing</h4><p class="small" data-kind="state">${esc(block.reason || "The timing sweep did not run.")}</p></div>`;
-  const where = (block.locations || [])
-    .map((l) => `Move ${l.move}: ${[l.zip_code, l.city, l.state].filter(Boolean).join(" · ")}`)
-    .join("; ");
-  const fmtMoney = (v) => {
-    const n = Math.round(Number(v) || 0);
-    return `${n < 0 ? "-" : "+"}$${Math.abs(n).toLocaleString()}`;
-  };
-  const fmtPct = (v) => (v == null ? "—" : `${Math.round(Number(v) * 100)}%`);
-  const headline = block.timing_changed
-    ? `The timing sweep prefers <strong>${esc(block.recommended.label)}</strong> over the location search's <strong>${esc(block.from.label)}</strong> (lifetime value ${esc(fmtMoney(block.lcv_change))}).`
-    : `The timing sweep agrees with the location search: <strong>${esc(block.from.label)}</strong>.`;
-  const rows = (block.candidates || [])
-    .map(
-      (c, i) =>
-        `<tr${c.is_location_pick ? ' class="housing-opt-chain-pick"' : ""}><td>${i + 1}</td><td>${esc(c.label)}${c.is_location_pick ? " (location search's pick)" : ""}</td>` +
-        `<td>${esc(fmtPct(c.mc_success_rate))}</td><td>${c.feasibility_gate_met ? "Yes" : "No"}</td><td>${esc(String(c.rank_score))}</td></tr>`,
-    )
-    .join("");
-  return (
-    '<div class="housing-opt-chain">' +
-    "<h4>Refined timing</h4>" +
-    `<p class="small" data-kind="state">${headline}</p>` +
-    (where ? `<p class="small" data-kind="state">Location held fixed: ${esc(where)}.</p>` : "") +
-    (block.all_infeasible
-      ? '<p class="small warning" data-kind="warn">No timing cleared the essential-spending gate; ranked by lifetime value alone.</p>'
-      : "") +
-    (rows
-      ? '<table class="lot-table scenario-diff-table housing-opt-chain-table"><thead><tr>' +
-        "<th>Rank</th><th>Timing</th><th>Monte Carlo success</th><th>Essential spending funded</th><th>Score (0-100)</th>" +
-        `</tr></thead><tbody>${rows}</tbody></table>`
-      : "") +
-    "<p class=\"small\" data-kind=\"state\">Ranked by lifetime value, as in Housing Comparison. Apply still uses the location search's pick.</p>" +
-    "</div>"
-  );
-}
-
 export function renderHousingOptimizeResultsHtml(payload) {
   if (!payload) return "";
   const candidates = payload.candidates || [];
@@ -2498,8 +2441,7 @@ export function buildHousingOptRequest() {
     mortgage_rate_pct,
   };
 
-  // Only sent when on, so a request without the chain is byte-for-byte the
-  // one this panel always sent.
+  // Sent only when on: without the chain the request is unchanged.
   if (housingOptChainAvailable() && housingOptDomChecked("housingOptChainScheduleSearch"))
     body.chain_schedule_search = true;
 
@@ -2878,8 +2820,6 @@ Object.assign(window, {
   goToHousingOptStep,
   renderHousingZipShortlistHtml,
   renderHousingOptimizeResultsHtml,
-  renderHousingOptScheduleSearchHtml,
-  housingOptChainAvailable,
   buildHousingOptRequest,
   validateHousingOptForm,
   refreshHousingOptValidation,
