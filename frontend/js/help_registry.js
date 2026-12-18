@@ -177,7 +177,7 @@ export const HELP_PAGES = {
   },
   "assets_special": {
     title: "Other Assets & Debts",
-    summary: "Things you own or owe that are not in your investment accounts, such as an HSA or a note owed to you.",
+    summary: "Things you own or owe outside your investment accounts, such as an HSA or a note owed to you.",
     whatFor: "This page captures non-portfolio assets such as notes receivable, HSA, DAF, 529 plans, equity compensation, collectibles, vehicles, personal property, and policy-related assets.",
     connections: "Asset type controls where the value appears, whether it is liquid, how it is taxed, and whether it affects estate, education, Wellness, charitable, or growth modules. Planned sale dates connect non-liquid assets to future cash flow. Donor-advised fund configuration is set on Charitable Giving.",
     options: "Pick the asset type that best describes each item's economic purpose, then enter today's fair value, timing assumptions (for anything illiquid, a planned sale date), and whether the asset is liquid or restricted. Notes receivable should use principal and schedule fields, not straight-line extrapolation. HSA balances grow tax-free and should reflect intended use.",
