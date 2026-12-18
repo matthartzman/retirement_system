@@ -129,9 +129,14 @@ function currentModuleStatus() {
   return typeof moduleStatus !== "undefined" ? moduleStatus : null;
 }
 
+// An off auto-off feature is named on no screen (featureHiddenWhileOff), so it is counted, not named.
 function moduleNames(keys) {
   const mods = (typeof planModuleTaxonomy === "function" ? planModuleTaxonomy() : {}).modules || {};
-  return keys.map((k) => (mods[k] || {}).name || k).join(", ");
+  const hidden = (k) => typeof featureHiddenWhileOff === "function" && featureHiddenWhileOff(k);
+  const names = keys.filter((k) => !hidden(k)).map((k) => (mods[k] || {}).name || k);
+  const n = keys.length - names.length;
+  if (n) names.push(n + " other feature" + (n === 1 ? "" : "s"));
+  return names.join(", ");
 }
 
 export function moduleDriftText(drift) {

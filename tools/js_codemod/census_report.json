@@ -2478,6 +2478,12 @@
       "scope": "inside-function"
     },
     {
+      "name": "renderMain",
+      "file": "frontend/js/dashboard_decomp_build_runner.js",
+      "kind": "call",
+      "scope": "inside-function"
+    },
+    {
       "name": "sessionBaselineCaptured",
       "file": "frontend/js/dashboard_decomp_build_runner.js",
       "kind": "assign",
@@ -4947,6 +4953,18 @@
       "name": "renderMain",
       "file": "frontend/js/dashboard_decomp_plan_features.js",
       "kind": "call",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_plan_features.js",
+      "kind": "read",
+      "scope": "inside-function"
+    },
+    {
+      "name": "rows",
+      "file": "frontend/js/dashboard_decomp_plan_features.js",
+      "kind": "read",
       "scope": "inside-function"
     },
     {

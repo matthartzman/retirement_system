@@ -1481,6 +1481,25 @@ a feature that is off while still holding data says so on its row. Features
 that only add workbook output can be toggled without changing the navigation.
 The Next Housing Move switch also lives here (Housing & Property group).
 
+Data-conditional auto-off (item #330). Four features switch themselves off
+when a build starts while the plan holds no data for them: Spending Tracker /
+YTD (no transaction this year), Education Funding 529 and Equity Compensation
+(no entered row in their input sections) and Rental Properties (no property).
+The catalog marks them `auto_off_without_data`; `src/feature_auto_off.py`
+writes their stored switch off once, before the build reads the plan, and the
+build response lists them (`auto_off`). It is a write, not a read-time rule:
+`feature_enabled`'s precedence ladder is unchanged, an environment override
+still wins, and a switch turned on is never undone before the next build.
+While such a feature is off, no screen but Plan Features (and the nav Features
+popover, its other switch) mentions it: its nav step, page sections, "turn it
+on" notes, help text (`frontend/js/help_feature_prose.js`), the Spending
+Model's actual-spending figures and the Plan Status pointers are all hidden.
+Entered data is kept. Turning one on shows the warning that it switches itself
+off again at the next build if no data has been entered.
+`tests/e2e/auto-off-features-hidden.spec.js` walks every page the nav shows
+with the four off and fails on any mention. Existing Life Insurance is not
+auto-off: its section also holds every other policy type.
+
 #### 4.12 Admin console (advisor/system scope)
 A separate console for system-wide (not per-plan) settings: app/runtime
 configuration, pricing/market-data provider settings and security-master

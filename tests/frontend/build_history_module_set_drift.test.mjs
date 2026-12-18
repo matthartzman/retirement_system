@@ -99,3 +99,17 @@ describe("buildHistoryEntryHtml shows the flag (#330)", () => {
     assert.doesNotMatch(html, /Unreproducible/);
   });
 });
+
+describe("off auto-off features are not named (#330)", () => {
+  test("a hidden-while-off feature is counted, not named", () => {
+    const saved = sandbox.featureHiddenWhileOff;
+    vm.runInContext("var __hideKey = 'sbl'; featureHiddenWhileOff = (k) => k === __hideKey;", sandbox);
+    try {
+      const text = moduleDriftText({ turnedOn: [], turnedOff: ["roth", "sbl"] });
+      assert.match(text, /turned off since: roth, 1 other feature\)/);
+      assert.doesNotMatch(text, /sbl/);
+    } finally {
+      vm.runInContext("featureHiddenWhileOff = __savedHidden;", Object.assign(sandbox, { __savedHidden: saved }));
+    }
+  });
+});

@@ -231,11 +231,14 @@ class ConfigService:
         no cost to a payload the dashboard fetches on every save.
         """
         from ..module_catalog import (
-            ANSWER_TYPES, CATALOG, DOMAINS, KIND_ANSWER_TYPE, KIND_QUESTION,
+            ANSWER_TYPES, AUTO_OFF_WARNING, CATALOG, DOMAINS, KIND_ANSWER_TYPE, KIND_QUESTION,
             TIERS, soft_dependents,
         )
         return {
             "domains": list(DOMAINS),
+            # Item #330 auto-off: the warning a screen shows when such a feature is turned
+            # on ("{name}" is the feature's display name).
+            "auto_off_warning": AUTO_OFF_WARNING,
             "kind_questions": dict(KIND_QUESTION),
             # #332 §1.2: the user-facing vocabulary for `kind` (what SHAPE of
             # answer a module gives), served alongside `kind` so the frontend
@@ -306,6 +309,9 @@ class ConfigService:
                     "nav_group": m.nav_group,
                     "default_on": m.default_on,
                     "csv_row": m.csv_row,
+                    # Item #330: switches itself off at a build while it has no data,
+                    # and no screen but Plan Features mentions it while it is off.
+                    "auto_off_without_data": m.auto_off_without_data,
                 }
                 for key, m in CATALOG.items()
             },
