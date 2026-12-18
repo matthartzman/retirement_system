@@ -236,9 +236,16 @@ def investment_account_names(root: str | Path) -> set[str]:
     return {r["Account"].strip().lower() for r in read_account_setup(root) if r.get("Role") == "Investment" and r.get("Account", "").strip()}
 
 
+def is_broker_writeback(row: dict[str, Any]) -> bool:
+    """A row written from a broker file by ``ytd_broker_writeback`` (its ``Monarch Id`` starts ``broker:``)."""
+    return str(row.get("Monarch Id") or "").startswith("broker:")
+
+
 def is_broker_covered(row: dict[str, Any], investment: set[str]) -> bool:
-    """A Monarch / uploaded row of an Investment account that the broker files already record."""
-    return (str(row.get("Account", "")).strip().lower() in investment
+    """A Monarch / uploaded row of an Investment account that the broker files already record. The rows written
+    from the broker files themselves (``is_broker_writeback``) are their record, so they are never covered."""
+    return (not is_broker_writeback(row)
+            and str(row.get("Account", "")).strip().lower() in investment
             and str(row.get("Category", "")).strip().lower() in BROKER_COVERED_CATEGORIES)
 
 
@@ -271,6 +278,9 @@ def write_account_setup(root: str | Path, rows: list[dict[str, Any]]) -> None:
         seen.add(key)
         cleaned.append(row)
     _write_dataset(root, "ytd_account_setup", ACCOUNT_SETUP_COLUMNS, cleaned)
+    # A Role or Mapped Investment Account change moves where broker-file income is written.
+    from . import ytd_broker_writeback  # noqa: PLC0415 - it imports this module's helpers lazily
+    ytd_broker_writeback.sync_quietly(root)
 
 
 def read_import_history(root: str | Path) -> list[dict[str, str]]:
@@ -550,13 +560,16 @@ def import_transactions(root: str | Path, text: str, mode: str = "replace", *, t
     mode = str(mode or "replace").strip().lower()
     existing = read_transactions(root, today=today)
     existing_hashes = {transaction_hash(r) for r in existing}
-    existing_dates = [parse_date(r.get("Date")) for r in existing if parse_date(r.get("Date"))]
+    # Broker-file rows are not part of the uploaded history: they neither move the incremental window nor go
+    # away with a replace (they follow the broker imports; see ytd_broker_writeback).
+    writeback = [r for r in existing if is_broker_writeback(r)]
+    existing_dates = [parse_date(r.get("Date")) for r in existing if parse_date(r.get("Date")) and not is_broker_writeback(r)]
     latest_existing = max(existing_dates or [None])
     existing_years = {d.year for d in existing_dates}
     added = []
     skipped = skipped_not_current_year
     if mode in {"replace", "reload", "delete_all_and_reload"}:
-        final = incoming
+        final = incoming + writeback
         added = incoming
     else:
         final = list(existing)
@@ -699,7 +712,8 @@ def upsert_transactions_by_monarch_id(
         existing = [normalize_transaction(r) for r in stored]
         by_monarch_id = {r["Monarch Id"]: i for i, r in enumerate(existing) if r.get("Monarch Id")}
         existing_hashes = {transaction_hash(r) for r in existing}
-        latest_existing = max([parse_date(r.get("Date")) for r in existing if parse_date(r.get("Date"))] or [None])
+        latest_existing = max([parse_date(r.get("Date")) for r in existing
+                               if parse_date(r.get("Date")) and not is_broker_writeback(r)] or [None])
 
         # Hash -> index, but only for a hash that identifies exactly one id-less
         # existing row -- an ambiguous hash (two id-less rows with identical
@@ -989,6 +1003,9 @@ def _investment_leg_already_counts(kind, d, amount, row, setup_map, legs) -> boo
 
 def classify_investment_transaction(row: dict[str, Any]) -> str:
     amount = parse_money(row.get("Amount"))
+    if is_broker_writeback(row):
+        # Broker-file income: its category is exact and a negative row is a reversal, not a withdrawal.
+        return income_kind_for_category(row) or "transfer"
     if is_annuity_move(row):
         return "transfer"
     forced = forced_flow_kind(row)
@@ -1663,7 +1680,7 @@ def ytd_summary(root: str | Path, *, today: date | None = None, period: str | No
 
         if role == "Investment":
             if kind == "investment_income":
-                val = abs(amount)
+                val = amount if is_broker_writeback(row) else abs(amount)   # a broker reversal is negative
                 investment_income += val
                 monthly[d.month]["income"] += val
                 cat = str(row.get("Category", "") or "Uncategorized").strip() or "Uncategorized"
@@ -1959,7 +1976,13 @@ def ytd_summary(root: str | Path, *, today: date | None = None, period: str | No
         "transaction_accounts": transaction_accounts(root, today=today),
         "investment_holding_accounts": investment_holding_accounts(root),
         "annuity_pension_accounts": annuity_pension_accounts(root),
+        "broker_writeback": _broker_writeback_status(root),
     }
+
+
+def _broker_writeback_status(root: str | Path) -> dict[str, Any]:
+    from . import ytd_broker_writeback  # noqa: PLC0415 - it imports this module's helpers lazily
+    return ytd_broker_writeback.status(root)
 
 
 @_reads_plan_once

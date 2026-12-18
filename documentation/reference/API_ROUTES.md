@@ -368,5 +368,6 @@ only computes); a rule with no remote decision is listed as `not classified`.
 | `/api/ytd/account-setup` | plan_write | POST: allowed |
 | `/api/ytd/account-setup/roll-forward` | plan_write | POST: allowed |
 | `/api/ytd/transactions/bulk` | plan_write | PUT: allowed |
+| `/api/ytd/broker-writeback` | plan_write | POST: allowed |
 
-248 routes in 21 modules.
+249 routes in 21 modules.

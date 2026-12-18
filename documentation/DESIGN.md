@@ -1872,6 +1872,30 @@ Side effects:
 - Normalizes transaction rows.
 - Ensures account setup rows for transaction accounts.
 - Writes the plan file's `ytd_*` tables (no CSV file and no client-file mirror).
+- A replace upload keeps the rows written from broker files (next section), and those rows do not move the
+  incremental window.
+
+### `/api/ytd/broker-writeback`
+
+Purpose: the dividends, interest and capital-gain distributions of imported broker files, written into the YTD actuals
+(`src/ytd_broker_writeback.py`). An Investment-role account's Monarch income rows are left out of `ytd_transactions`
+because the broker files are their record, so without this the YTD investment income missed them.
+
+What writes: only income rows of an applied broker import (`broker_activity`), only into the YTD account whose Role is
+Investment and whose Mapped Investment Account is the import's plan account. Trades are not copied: buys and
+reinvestments already reach YTD growth through the holdings lots, and a sale reaches the realized gains only when it is
+confirmed in the sales queue. Each written row has `Monarch Id` `broker:<row key>` and the tag `broker file`.
+
+When: after every broker import commit and revert, and after an account setup save (best-effort; a failure never fails
+those writes, and the status reports the rows as out of date). The rows are derived, so a sync replaces them all.
+
+Method:
+- `POST {"enabled": false}` removes every written row and stops the writeback; `{"enabled": true}` turns it back on and
+  writes them; `{}` brings them up to date.
+
+Response: `success`, `result` (`enabled`, `rows`, `added`, `removed`, `income_by_year`, `unmapped`) and `summary`.
+`GET /api/ytd/status` reports the same under `summary.broker_writeback` (with `up_to_date` and `pending_rows`), and the
+YTD page shows it above the metric cards with Remove, Add and Update buttons.
 
 ### `/api/ytd/transactions/preview`
 

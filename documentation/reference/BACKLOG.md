@@ -23,7 +23,6 @@ decision say so in the Note column, so an approval gate cannot be forgotten.
 | Item | Origin | Note |
 |---|---|---|
 | Chain the two housing engines (location search feeding the schedule search) | #329 | Not planned. |
-| YTD writeback driven by confirmed broker fills | #329 | Not planned. |
 | Mark Build History snapshots unreproducible when their module set no longer matches | #330 | Not planned. |
 | Data-conditional auto-off of modules | #330 | Not planned. |
 | Owner draw selection Phase 5 (page control, workbook block, documents) | `2026-12-03-owner-draw-selection-design.md` (section 12, item 10) | Not planned. Declined by the owner 2026-12-03. |
