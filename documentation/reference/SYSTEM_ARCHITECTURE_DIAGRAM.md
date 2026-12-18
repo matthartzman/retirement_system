@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 415 Python files under `src/`, 101 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 416 Python files under `src/`, 101 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (9 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (289 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (290 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -905,6 +905,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/stores/spending_repo.py` | `stores.datasets` | — |
 | `src/stores/transactions_repo.py` | `stores.errors`, `stores.sales_repo` | — |
 | `src/strategy_sweep.py` | — | — |
+| `src/stress_remediation.py` | `planning_engines` | — |
 | `src/system_config.py` | `app_state` | — |
 | `src/tax_assumptions.py` | `tax_law` | — |
 | `src/tax_kernel.py` | `core` | — |
@@ -987,7 +988,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/reporting/sheets_rental.py` | `reporting.rental_report_data`, `reporting.workbook_common` | — |
 | `src/reporting/sheets_strategy.py` | `after_tax`, `core`, `housing_comparison`, `hsa_schedule`, `person_labels`, `planning_engines`, `projection_stages.income`, `reporting`, `reporting.sheets_strategy_pair_worker`, `reporting.workbook_common`, `withdrawal_strategy_comparison` | — |
 | `src/reporting/sheets_strategy_pair_worker.py` | `after_tax`, `planning_engines` | — |
-| `src/reporting/sheets_stress.py` | `after_tax`, `optimization`, `person_labels`, `planning_engines`, `reporting`, `reporting.workbook_common` | — |
+| `src/reporting/sheets_stress.py` | `after_tax`, `optimization`, `person_labels`, `planning_engines`, `reporting`, `reporting.workbook_common`, `stress_remediation` | — |
 | `src/reporting/sheets_summary_builder.py` | `core`, `governance`, `planning_engines`, `reporting`, `reporting.sheets_allocation_helpers`, `reporting.workbook_common`, `result_contract` | — |
 | `src/reporting/sheets_tax_capacity.py` | `reporting.workbook_common` | — |
 | `src/reporting/sheets_tax_reporter.py` | `balance_sheet_liabilities`, `reporting.workbook_common` | — |
