@@ -35,7 +35,7 @@ group) are listed last.
 | `holdings` | Investment Holdings | Each investment you own, one row per purchase, and the activity behind it. | always on |
 | `rental_properties` | Rental Properties | Income, costs and eventual sale of each rental property. | module toggle `rental_property_income` (Rental Properties) |
 | `heloc_strategy` | Home Equity Line | Borrow against your home for big purchases instead of selling investments early. | plan flag `heloc` (HELOC; HELOC / Setup / heloc_enabled) |
-| `assets_special` | Other Assets & Debts | Things you own or owe that are not in your investment accounts, such as an HSA or a note owed to you. | always on |
+| `assets_special` | Other Assets & Debts | Things you own or owe outside your investment accounts, such as an HSA or a note owed to you. | always on |
 | `assets_home_cash` | Cash Reserves | How much cash to keep on the side before the plan sells investments. | module toggle `reserve_requirements` (Reserve Requirements) |
 | `family_business` | 529 & Equity Compensation | College savings plans and stock awards from an employer. | frontend rule (`HAND_GATED_STEPS`) |
 
