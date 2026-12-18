@@ -33,7 +33,7 @@ from typing import Any, Iterable, Mapping
 from . import active_plan
 from .broker_activity import BROKER_LABELS
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("retirement_system.ytd_broker_writeback")
 
 ID_PREFIX = "broker:"
 TAG = "broker file"
