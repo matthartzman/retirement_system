@@ -1,5 +1,6 @@
 // The header Help button, the "?" shortcut and the phone header menu (no script tag of their own).
 import "./app_shell.js";
+import { hiddenTerm, withoutHiddenFeatures } from "./help_feature_prose.js"; // item #330: no help text names an off auto-off feature
 // Contextual help registry (Contextual Help Panel plan, Phases 1-2; was help_glossary.js, WI-033):
 // one source for page, section and field help, the glossary, and the right panel's follow-focus
 // behaviour. HELP_PAGES holds one reviewed record per page; the nav one-liner and the panel both
@@ -176,7 +177,7 @@ export const HELP_PAGES = {
   },
   "assets_special": {
     title: "Other Assets & Debts",
-    summary: "Things you own or owe that are not in your investment accounts, such as HSA, 529 and a note owed to you.",
+    summary: "Things you own or owe that are not in your investment accounts, such as an HSA or a note owed to you.",
     whatFor: "This page captures non-portfolio assets such as notes receivable, HSA, DAF, 529 plans, equity compensation, collectibles, vehicles, personal property, and policy-related assets.",
     connections: "Asset type controls where the value appears, whether it is liquid, how it is taxed, and whether it affects estate, education, Wellness, charitable, or growth modules. Planned sale dates connect non-liquid assets to future cash flow. Donor-advised fund configuration is set on Charitable Giving.",
     options: "Pick the asset type that best describes each item's economic purpose, then enter today's fair value, timing assumptions (for anything illiquid, a planned sale date), and whether the asset is liquid or restricted. Notes receivable should use principal and schedule fields, not straight-line extrapolation. HSA balances grow tax-free and should reflect intended use.",
@@ -934,10 +935,9 @@ export const NARROW_QUERY = "(max-width:1180px)";
 const escHtml = (v) =>
   String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const win = typeof window !== "undefined" ? window : {};
-const prose = (s) => escHtml(typeof win.addParentheticals === "function" ? win.addParentheticals(s) : s);
-
+const prose = (s) => escHtml(typeof win.addParentheticals === "function" ? win.addParentheticals(withoutHiddenFeatures(s)) : withoutHiddenFeatures(s));
 function termsHtml(terms) {
-  const list = (terms || []).filter((t) => GLOSSARY[t]);
+  const list = (terms || []).filter((t) => GLOSSARY[t] && !hiddenTerm(t));
   return list.length
     ? `<h3>Words on this page</h3><dl class="help-terms">${list.map((t) => `<dt>${escHtml(t)}</dt><dd>${escHtml(GLOSSARY[t])}</dd>`).join("")}</dl>`
     : "";
@@ -947,13 +947,13 @@ function termsHtml(terms) {
 export function plainHelpHtml(stepId) {
   const page = HELP_PAGES[stepId];
   if (!page) return "";
-  const terms = page.terms.filter((t) => GLOSSARY[t]);
+  const terms = page.terms.filter((t) => GLOSSARY[t] && !hiddenTerm(t));
   const list = terms.length
     ? `<details class="plain-terms"><summary>Words on this page (${terms.length})</summary><dl>${terms
         .map((t) => `<dt>${escHtml(t)}</dt><dd>${escHtml(GLOSSARY[t])}</dd>`)
         .join("")}</dl></details>`
     : "";
-  return `<div class="plain-help"><b>In plain English:</b> ${escHtml(page.summary)}${list}</div>`;
+  return `<div class="plain-help"><b>In plain English:</b> ${escHtml(withoutHiddenFeatures(page.summary))}${list}</div>`;
 }
 
 // Panel page help in the fixed layout; null only for an unknown page id.
@@ -967,7 +967,7 @@ export function pageHelpHtml(stepId) {
     ["Likely planning impact", p.impact],
   ].filter((x) => x[1]);
   const acronyms = typeof win.acronymDefinitionsHtml === "function" ? win.acronymDefinitionsHtml(parts.map((x) => x[1])) : "";
-  return `<div class="help-title">${escHtml(p.title)}</div><div class="help-body"><p class="help-plain"><b>In plain English:</b> ${escHtml(p.summary)}</p>${parts
+  return `<div class="help-title">${escHtml(p.title)}</div><div class="help-body"><p class="help-plain"><b>In plain English:</b> ${escHtml(withoutHiddenFeatures(p.summary))}</p>${parts
     .map((x) => `<h3>${x[0]}</h3><p>${prose(x[1])}</p>`)
     .join("")}${termsHtml(p.terms)}${acronyms}${helpFootHtml()}</div>`;
 }

@@ -1,5 +1,6 @@
 import { showFailure } from "./dashboard_decomp_save_errors.js";
 import { oneTimeMonthSelect } from "./dashboard_decomp_large_discretionary.js";
+import { featureHiddenWhileOff } from "./dashboard_decomp_strategy_workspace.js";
 /* Spending setup and taxonomy: the category/group taxonomy manager, category
    mapping rules, domain budget tables, and the unified core-spending view --
    extracted from dashboard.js by tools/js_codemod/extract_module.mjs.
@@ -90,6 +91,8 @@ export function renderSpendingCore() {
   // Row 1: method, rate, stop year. Row 2: the YTD controls (then anything else).
   const row1Labels = ["core_spending_growth_mode", rateLabel, "spending_freeze_year"];
   const row2Labels = ["ytd_remainder_spending_override", "ytd_blend_enabled"];
+  // Item #330: the YTD controls belong to Spending Tracker / YTD, so they go while it is off.
+  if (spendingActualsHidden()) row2Labels.forEach((l) => hidden.add(norm(l)));
   const row1 = [];
   const row2 = [];
   row1Labels.forEach((l) => {
@@ -434,6 +437,12 @@ export function groupEffectiveBudget(tt, grp) {
   return groupCatSum(tt, grp);
 }
 
+// Item #330: while Spending Tracker / YTD is off (an auto-off feature), the Spending Model shows no
+// actuals -- no YTD or annualized figures, no "load annualized spend" action, no YTD controls.
+export function spendingActualsHidden() {
+  return featureHiddenWhileOff("spending_tracker_ytd");
+}
+
 export function spendingRowYtd(row) {
   return budgetAmount(
     row && (row.ytd_actual !== undefined ? row.ytd_actual : row.actual),
@@ -663,7 +672,8 @@ export function renderDomainBudgetTable(domain) {
   //
   // There is no workspace-wide read-only mode to guard this with; the
   // showInAppConfirm() inside loadAnnualizedActuals is the guard.
-  if (domain === "core") {
+  const noActuals = spendingActualsHidden();
+  if (domain === "core" && !noActuals) {
     html += `<div class="table-actions"><button class="btn" type="button" data-on-click="loadAnnualizedActuals()" title="Overwrite every category budget with its annualized current-year spend; new transaction categories are merged into the taxonomy">Load annualized current spend</button> <span class="small" data-kind="warn">Overwrites all category budgets across every tracking type.</span></div>`;
   }
   html += '<div class="taxonomy-tree">';
@@ -687,7 +697,7 @@ export function renderDomainBudgetTable(domain) {
     // its header carries no Annualized figure.
     const isLd = tt === "Large Discretionary";
     const ttAnnText = isLd ? "" : ` · Annualized ${dollars0(ttAnnualized)}`;
-    html += `<details class="taxonomy-type-section" data-dkey="budget:${esc(domain)}:${esc(tt)}"><summary><b>${esc(tt)}</b> <span class="small">YTD ${dollars0(ttActual)}${ttAnnText} · Budget ${dollars0(ttTotal)} · Projection ${dollars0(ttProjection || ttTotal)}</span>${tt === "Business" ? ` <span class="small" data-kind="state" style="font-weight:400;color:var(--muted)">modeled; excluded from core spend base</span>` : ""}</summary>`;
+    html += `<details class="taxonomy-type-section" data-dkey="budget:${esc(domain)}:${esc(tt)}"><summary><b>${esc(tt)}</b> <span class="small">${noActuals ? "" : `YTD ${dollars0(ttActual)}${ttAnnText} · `}Budget ${dollars0(ttTotal)} · Projection ${dollars0(ttProjection || ttTotal)}</span>${tt === "Business" ? ` <span class="small" data-kind="state" style="font-weight:400;color:var(--muted)">modeled; excluded from core spend base</span>` : ""}</summary>`;
     if (domain === "core") html += spendingSourceHeadHtml(tt);
     // The Large Discretionary accordion body is the one-time rows table alone.
     (domain === "core" && isLd ? [] : typeData.groups || []).forEach(function (grp) {
@@ -698,7 +708,7 @@ export function renderDomainBudgetTable(domain) {
       const catSum = groupCatSum(tt, gname);
       const eff = groupEffectiveBudget(tt, gname);
       const catCount = (grp.categories || []).length;
-      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span class="u-nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" data-on-click="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
+      html += `<div class="taxonomy-group"><h4 class="taxonomy-group-title" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><span class="u-nowrap">${esc(gname)}</span><span class="small" style="font-weight:400;white-space:nowrap">${noActuals ? "" : `YTD ${dollars0(spendingRowYtd(grp))} · Annualized ${dollars0(spendingRowAnnualized(grp))} · `}Budget ${dollars0(eff)} · Projection ${dollars0(spendingRowProjectionSeed(grp) || eff)}</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="btn" style="padding:0 8px" data-on-click="loadTemplateGroup('${esc(tt)}','${gj}')">Load template categories for group</button> <button class="btn ${gmode === "summary" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','summary')">Summary</button> <button class="btn ${gmode === "detail" ? "primary" : ""}" style="padding:0 8px" data-on-click="setGroupBudgetMode('${esc(tt)}','${gj}','detail')">Detail</button>${catCount === 0 ? deleteIconBtn(`deleteTaxonomyGroup('${esc(tt).replace(/'/g, "\\'")}','${gj}')`) : ""}</span></h4>`;
       if (gmode === "summary") {
         // #231: Travel/Large Discretionary group budgets are time-bounded in
         // the projection (spending_budget_resolver.py TIME_BOUNDED_LINE_TRACKING_TYPES)
@@ -709,7 +719,7 @@ export function renderDomainBudgetTable(domain) {
           : "";
         const gNoAnnualizeRaw = (taxBudget[gk] || {}).no_annualize || "";
         const gIsNoAnnualize = gNoAnnualizeRaw === "TRUE";
-        const gAnnualizeField =
+        const gAnnualizeField = noActuals ? "" :
           annualizeToggleBtn(
             `toggleAnnualizeFlag('${esc(gk)}',${gIsNoAnnualize})`,
             gIsNoAnnualize,
@@ -740,7 +750,7 @@ export function renderDomainBudgetTable(domain) {
               : cNoAnnualizeRaw === "FALSE"
                 ? false
                 : !!cat.no_annualize;
-          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small">${cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
+          html += `<div class="budget-cat-entry"><div class="budget-cat-header"><span class="budget-cat-name" style="font-weight:500">${esc(cat.label)}</span><span class="small">${noActuals ? (hasData ? `Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : "") : cat.actual || cat.annualized || hasData ? `YTD Actual ${dollars0(spendingRowYtd(cat))} · Annualized ${dollars0(spendingRowAnnualized(cat))}${hasData ? ` · Annual Budget ${dollars0(displayTotal)}/yr · Projection ${dollars0(spendingRowProjectionSeed(cat) || displayTotal)}` : ""}` : ""}</span><label class="small">Annual <input type="text" class="budget-money-input" value="${esc(budgetMoneyInputValue(b.annual_budget))}" placeholder="$0" data-on-focus="focusBudgetMoney(this)" data-on-input="updateTaxBudgetMoney('${cidEsc}','annual_budget',this)" data-on-blur="blurBudgetMoney(this)" style="width:100px"></label><span style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-shrink:0">${noActuals ? "" : annualizeToggleBtn(`toggleAnnualizeFlag('${cidEsc}',${cIsNoAnnualize})`, cIsNoAnnualize)}${deleteIconBtn(`deleteTaxonomyCat('${cidEsc}','${esc(cat.label).replace(/'/g, "\\'")}')`)}</span></div></div>`;
         });
         html += "</div>";
         const allGroupLines = [];
@@ -802,6 +812,7 @@ Object.assign(window, {
   loadMappingRules,
   groupCatIds,
   spendingRowYtd,
+  spendingActualsHidden,
   
   
   addGroupDetailRow,

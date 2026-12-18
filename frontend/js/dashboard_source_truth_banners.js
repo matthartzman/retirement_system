@@ -157,6 +157,9 @@
 
   function spendingFlowHtml(step) {
     if (!SPENDING_STEPS.includes(step)) return "";
+    // Item #330: the flow runs through Actual Spending, Spending Tracker / YTD's step, so it goes
+    // while that step is hidden (the tracker is off).
+    if (typeof stepGatedByOptionalModule === "function" && stepGatedByOptionalModule("actual_spending")) return "";
     const stage = effectiveSpendingStage(step);
     const labels = [
       ["spending_core", "Categories"],

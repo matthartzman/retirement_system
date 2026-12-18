@@ -1,4 +1,5 @@
 import { showFailure, emptyStateHtml } from "./dashboard_decomp_save_errors.js";
+import { featureHiddenWhileOff } from "./dashboard_decomp_strategy_workspace.js";
 /* Assets & Protection: liabilities, note receivables, 529 education accounts,
    and the "other assets" item table -- extracted from dashboard.js by
    tools/js_codemod/extract_module.mjs.
@@ -329,6 +330,7 @@ export function renderHsaPolicyOnOtherAssets(rs) {
 // rows themselves render either way, which is the no-hidden-data invariant.
 // `before`/`after` carry the group's own copy and controls.
 export function moduleGatedAssetGroup(rsAll, g, key, on, before, after, skip) {
+  if (!on && featureHiddenWhileOff(key)) return ""; // item #330: an off auto-off feature has no screen
   const grAll = rsAll.filter(
     (r) => friendlyGroup(r) === g && !(skip && skip(r)),
   );

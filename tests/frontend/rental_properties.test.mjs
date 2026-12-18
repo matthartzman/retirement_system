@@ -151,7 +151,9 @@ describe("off state", () => {
 });
 
 describe("nav gate", () => {
-  test("hidden while off with no data; kept (off state) while data is stored; shown when on", () => {
+  // Item #330: Rental Properties is an auto-off feature, so while it is off only Plan Features
+  // mentions it -- the page hides whether or not properties are stored (the count shows there).
+  test("hidden while off, with or without stored data; shown when on", () => {
     sandbox.setRentalKeptCount(0);
     assert.equal(sandbox.stepGatedByOptionalModule("rental_properties", () => false), true);
     assert.equal(sandbox.stepGatedByOptionalModule("rental_properties", () => true), false);
@@ -159,7 +161,7 @@ describe("nav gate", () => {
     sandbox.optionalFunctionEnabled = off; // not reached with a custom isOn; the default path reads the plan
     sandbox.setRentalKeptCount(3);
     assert.equal(sandbox.rentalKeptCount(), 3);
-    assert.equal(sandbox.stepGatedByOptionalModule("rental_properties"), false);
+    assert.equal(sandbox.stepGatedByOptionalModule("rental_properties"), true);
     sandbox.setRentalKeptCount(0);
   });
 });

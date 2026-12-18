@@ -1,3 +1,4 @@
+import { autoOffWarning } from "./dashboard_decomp_strategy_workspace.js";
 // ── Plan Features (Settings → Plan Features) ────────────────────────────────
 // The switch surface for every optional workbook module: #330 "three surfaces, one registry" (spec §5.1),
 // surface 1. Its own module because dashboard.js sits on a size ratchet (tests/test_frontend_size_ratchet.py).
@@ -298,6 +299,27 @@ function requiredByHtml(status) {
     (status.auto_enabled ? "Auto-enabled — required by " : "Required by ") + esc(needers.join(", ")) + "</span>";
 }
 
+// Item #330: a feature that switches itself off at a build while it has no data says so beside
+// its switch -- the standing rule while on, the reason while off with nothing entered.
+function autoOffHintHtml(key, on) {
+  const warning = autoOffWarning(key);
+  if (!warning) return "";
+  if (on) return '<span class="pf-auto-off">' + esc(warning) + "</span>";
+  const owned = key === "rental_property_income" ? null : moduleOwnedRows(key);
+  const n = key === "rental_property_income" ? rentalKeptCount() : owned === null ? null : enteredRowCount(owned);
+  return n === 0 ? '<span class="pf-auto-off">Off: no data entered. Turned on, it stays on until the next build.</span>' : "";
+}
+
+// Item #330: turning an auto-off feature on shows its warning (Plan Features' row switches end
+// here; its rowless switches and the nav Features popover end in setPlanFeatureSwitch, which calls it).
+// `key` is a feature key, or the row_index of its Optional Functions row (whose label is the key).
+export function warnAutoOffTurnedOn(key, turnedOn = true) {
+  if (!turnedOn) return;
+  if (typeof key === "number") key = ((typeof rows !== "undefined" ? rows : []).find((x) => x.row_index === key) || {}).label;
+  const warning = autoOffWarning(key);
+  if (warning) showMessage(warning, "warn", { persistent: true });
+}
+
 function rowlessFeatureRowHtml(entry) {
   const meta = entry.meta;
   const on = meta.default_on !== false;
@@ -306,7 +328,7 @@ function rowlessFeatureRowHtml(entry) {
   if (meta.kind) html += '<span class="badge pf-kind">' + esc(meta.answer_type || meta.kind) + "</span>";
   const desc = formatAcronyms(meta.description || "");
   if (desc) html += '<span class="opt-module-desc">' + esc(desc) + "</span>";
-  html += requiredByHtml(moduleStatus[entry.key] || {}) + planTierDiffBadgeHtml(entry.key);
+  html += requiredByHtml(moduleStatus[entry.key] || {}) + autoOffHintHtml(entry.key, on) + planTierDiffBadgeHtml(entry.key);
   html += "</div>";
   html += rowlessSwitchHtml(entry.key, on) + "</div>";
   return html;
@@ -344,6 +366,7 @@ function featureRowHtml(entry) {
     const ignored = engineIgnoredWarning(meta);
     if (ignored) html += '<span class="pf-engine-ignored">' + esc(ignored) + "</span>";
   }
+  html += autoOffHintHtml(entry.key, on);
   html += planTierDiffBadgeHtml(entry.key);
   if (status.forced) {
     html +=
@@ -369,7 +392,11 @@ function featureRowHtml(entry) {
       r.row_index +
       ",'" +
       (on ? "NO" : "YES") +
-      "',null);saveAll(false);renderMain()\">" +
+      "',null);saveAll(false);renderMain();warnAutoOffTurnedOn(" +
+      r.row_index +
+      "," +
+      (on ? "false" : "true") +
+      ')">' +
       (on ? "ON" : "OFF") +
       "</button>";
   }
@@ -413,6 +440,7 @@ export function offFeaturesForPage(stepId, taxonomy) {
       ? entryIsOn({ meta })
       : optionalFunctionEnabled(key);
     if (on) return;
+    if (meta.auto_off_without_data) return; // item #330: no "Turn on" hint for an off auto-off feature
     const follows = meta.gated_by ? [meta.gated_by] : meta.gated_by_any_flag || [];
     const forced = typeof moduleStatus !== "undefined" && moduleStatus && (moduleStatus[key] || {}).forced;
     out.push({
@@ -520,5 +548,5 @@ Object.assign(window, {
   planReinvestRow,
   planReinvestHtml,
   });
-Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setPlanFeatureKind, togglePlanFeatureGroup,
+Object.assign((globalThis.__rpActionRegistry ||= Object.create(null)), { setPlanFeatureKind, togglePlanFeatureGroup, warnAutoOffTurnedOn,
   navigateTo: (...a) => window.navigateTo(...a) });
