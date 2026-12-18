@@ -318,7 +318,8 @@ export async function buildWithProgress(buildBody) {
         const result = job.result || { success: true };
         if (result.success === false)
           throw new Error(result.error || job.detail || "Build failed.");
-        return result;
+        // Item #330: the features the server switched off (no data) before this build started.
+        return { ...result, auto_off: started.auto_off || [] };
       }
       if (job.status === "failed") {
         const result = job.result || {};

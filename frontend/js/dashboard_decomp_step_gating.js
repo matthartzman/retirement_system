@@ -39,11 +39,10 @@ export function stepGatedByOptionalModule(stepId, isOn) {
       !sectionFlagEnabled("Cashflow", "Charitable Giving", "qcd_enabled")
     );
   }
-  // WP12.6: Rental Properties hides while off, unless properties are stored: the page then
-  // stays in the nav and shows its off state ("Off . N rows entered", data kept).
+  // WP12.6 / item #330: Rental Properties hides while off, stored properties or not: it is an
+  // auto-off feature, so while off only Plan Features mentions it (the stored count shows there).
   if (stepId === "rental_properties") {
-    if (isOn) return !isOn("rental_property_income");
-    return !on("rental_property_income") && !(typeof rentalKeptCount === "function" && rentalKeptCount() > 0);
+    return !on("rental_property_income");
   }
   // §7.4: every other module-gated step is server-declared (module_catalog's
   // dashboard_step, via moduleGates.step_gates) rather than hand-listed here —

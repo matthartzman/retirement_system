@@ -35,7 +35,7 @@ group) are listed last.
 | `holdings` | Investment Holdings | Each investment you own, one row per purchase, and the activity behind it. | always on |
 | `rental_properties` | Rental Properties | Income, costs and eventual sale of each rental property. | module toggle `rental_property_income` (Rental Properties) |
 | `heloc_strategy` | Home Equity Line | Borrow against your home for big purchases instead of selling investments early. | plan flag `heloc` (HELOC; HELOC / Setup / heloc_enabled) |
-| `assets_special` | Other Assets & Debts | Things you own or owe that are not in your investment accounts, such as HSA, 529 and a note owed to you. | always on |
+| `assets_special` | Other Assets & Debts | Things you own or owe outside your investment accounts, such as an HSA or a note owed to you. | always on |
 | `assets_home_cash` | Cash Reserves | How much cash to keep on the side before the plan sells investments. | module toggle `reserve_requirements` (Reserve Requirements) |
 | `family_business` | 529 & Equity Compensation | College savings plans and stock awards from an employer. | frontend rule (`HAND_GATED_STEPS`) |
 
@@ -69,7 +69,7 @@ group) are listed last.
 
 | Step id | Page | What it is for | Gate |
 |---|---|---|---|
-| `actual_spending` | Actual Spending | Compare what you really spent this year with what the plan assumed. | always on |
+| `actual_spending` | Actual Spending | Compare what you really spent this year with what the plan assumed. | module toggle `spending_tracker_ytd` (Spending Tracker / YTD) |
 | `monarch_reconciliation` | Account Reconciliation | Check the plan's account balances against your imported daily balances and fix differences. | module toggle `account_import` (Third-party transaction and account balance auto-import) |
 | `sales_ledger` | Investment Sales Ledger | Record investment sales you have made, fix their lots, and see the gain on each. | always on |
 | `year_end` | Year-End Transition | Work through the new-year checklist: start the new year's tracking and close last year's cash reconciliation. | always on |

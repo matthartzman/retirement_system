@@ -32,6 +32,7 @@ export async function runBuild(queue = false, opts = {}) {
   }
   buildInFlight = true;
   resetBuildHidden();
+  let autoOff = []; // item #330: features the server switched off before this build
   try {
     if (!validateAllocationTargetsOrMessage()) return false;
     setBuildOverlay(
@@ -129,6 +130,7 @@ export async function runBuild(queue = false, opts = {}) {
       0,
     );
     const out = await buildWithProgress(buildBody);
+    if (out && Array.isArray(out.auto_off)) autoOff = out.auto_off;
     if (out && out.success !== false) {
       detailedResultsData = null;
       detailedResultSheets = {};
@@ -220,6 +222,16 @@ export async function runBuild(queue = false, opts = {}) {
     showFailure("The build did not finish.", "Fix anything the readiness list flags, then build again.", e);
   } finally {
     buildInFlight = false;
+  }
+  // Item #330: features with no data were switched off before the build started; reload the
+  // plan once the build flow is over, so their screens are gone.
+  if (autoOff.length) {
+    try {
+      await loadAll({ source: "Local database", preferLocal: false, silent: true, overlayTitle: "Updating plan features" });
+      renderMain();
+    } catch (_e) {
+      // the next load picks the switches up; the build itself is unaffected
+    }
   }
   return lastBuildOk;
 }

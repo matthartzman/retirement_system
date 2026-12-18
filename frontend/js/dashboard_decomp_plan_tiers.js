@@ -1,3 +1,4 @@
+import { warnAutoOffTurnedOn } from "./dashboard_decomp_plan_features.js";
 // ── Plan tiers (Settings → Plan Features, WP5.1) ─────────────────────────────
 // The tier picker at the top of Plan Features (design 2026-10-04 §2-§4, P4): four starting sets of switches
 // (Simple, Standard, Advanced, Expert), "(customized)" when switches differ from the preset, "Reset to <tier>
@@ -382,6 +383,7 @@ export async function setPlanFeatureSwitch(key, on) {
     if (dirty && dirty.size && !(await saveAll(false))) return;
     await api("/api/plan/feature", { method: "POST", body: JSON.stringify({ key, on: !!on }) });
     await planTierReload("");
+    if (on) warnAutoOffTurnedOn(key); // item #330
   } catch (e) {
     showMessage("Could not change the feature: " + e.message, "error");
   }

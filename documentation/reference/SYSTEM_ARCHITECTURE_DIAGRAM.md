@@ -2,7 +2,7 @@
 
 **Auto-generated. Do not hand-edit.** Run `python tools/generate_system_diagram.py` after adding, removing, or moving modules, changing imports, or editing `src/module_catalog.py` / `src/server/route_manifest.py`. The script statically parses the codebase, so this document cannot drift from what the code actually does -- if it looks wrong, the fix is to rerun the generator, not to edit this file.
 
-Source: `tools/generate_system_diagram.py`. Modules scanned: 415 Python files under `src/`, 100 JS files under `frontend/`.
+Source: `tools/generate_system_diagram.py`. Modules scanned: 416 Python files under `src/`, 101 JS files under `frontend/`.
 
 ## 1. Layer Architecture
 
@@ -12,7 +12,7 @@ Every box is a real directory in the repo. Every arrow is a real `import` found 
 flowchart TB
     User(["Desktop user"]) --> FE
     subgraph FE["Frontend SPA (frontend/)"]
-        FEcount["100 JS files, browser-loaded via index.html script tags"]
+        FEcount["101 JS files, browser-loaded via index.html script tags"]
     end
     FE -->|fetch /api/*| L_HTTP_Routes
     subgraph L_HTTP_Routes["HTTP Routes (32 modules)"]
@@ -24,7 +24,7 @@ flowchart TB
     subgraph L_HTTP_Runtime["HTTP Runtime (9 modules)"]
         L_HTTP_Runtime_d["Dependency-free stdlib HTTP server/routing/test-client layer"]
     end
-    subgraph L_Core_Engine___Domain["Core Engine & Domain (289 modules)"]
+    subgraph L_Core_Engine___Domain["Core Engine & Domain (290 modules)"]
         L_Core_Engine___Domain_d["Root-level engine, domain, and shared modules"]
     end
     subgraph L_Projection_Stages["Projection Stages (35 modules)"]
@@ -444,7 +444,7 @@ Script load order, as declared in `frontend/index.html` (this is the frontend's 
 93. `js/dashboard_decomp_holdings.js`
 94. `js/spending_dashboard.js`
 
-All `.js` files found under `frontend/` (100):
+All `.js` files found under `frontend/` (101):
 
 - `frontend/js/action_dispatch.js`
 - `frontend/js/api_client.js`
@@ -529,6 +529,7 @@ All `.js` files found under `frontend/` (100):
 - `frontend/js/dashboard_plan_folder_io.js`
 - `frontend/js/dashboard_shared_helpers.js`
 - `frontend/js/dashboard_source_truth_banners.js`
+- `frontend/js/help_feature_prose.js`
 - `frontend/js/help_registry.js`
 - `frontend/js/modules/phase3_module_manifest.js`
 - `frontend/js/navigation.js`
@@ -547,7 +548,7 @@ All `.js` files found under `frontend/` (100):
 - `frontend/shared/app_help.js`
 - `frontend/shared/session_warning.js`
 
-Files present under `frontend/js/` but not referenced by `index.html`'s script tags (`action_dispatch.js`, `app_help.js`, `app_shell.js`, `plan_assumptions.js`, `runtime_history.js`, `settings_renderer.js`): loaded by a different page (e.g. an admin/standalone HTML entry point), or dead code -- check before assuming either.
+Files present under `frontend/js/` but not referenced by `index.html`'s script tags (`action_dispatch.js`, `app_help.js`, `app_shell.js`, `help_feature_prose.js`, `plan_assumptions.js`, `runtime_history.js`, `settings_renderer.js`): loaded by a different page (e.g. an admin/standalone HTML entry point), or dead code -- check before assuming either.
 
 ## 6. Appendix: Full Module Dependency Table
 
@@ -705,6 +706,7 @@ Every developed module under `src/`, grouped by layer, with its internal and ext
 | `src/engine_sections/roth_conversion.py` | `core`, `engine_kernels`, `planning_engines` | — |
 | `src/equity_comp.py` | — | — |
 | `src/fallback_log.py` | — | — |
+| `src/feature_auto_off.py` | `feature_entry_counts` | — |
 | `src/feature_entry_counts.py` | — | — |
 | `src/field_help.py` | — | — |
 | `src/funnel_guard.py` | — | — |

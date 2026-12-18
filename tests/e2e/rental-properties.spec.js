@@ -1,5 +1,5 @@
 // WP12.6: the Rental Properties page in a real browser. The nav entry appears only while the
-// feature is on (or properties are kept: then the page shows its off state), a property can be
+// feature is on (off, it leaves the nav even with properties kept: item #330), a property can be
 // added, edited across the tabs, duplicated and removed, "Show advanced" reveals the Expert
 // fields (active participation is a Standard field), Convert my home asks for rent only, and a
 // phone-width window shows cards instead of the table. Every route is the real one
@@ -150,18 +150,17 @@ test('rental properties page: add, edit, advanced fields, convert, duplicate, re
     await expect(pane.locator('.rp-card')).toHaveCount(2);
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    // Off with data kept: the entry stays, the page shows "Off . 2 rows entered" and a preview.
+    // Off with data kept (item #330: an auto-off feature): the page leaves the nav like any other
+    // screen of an off auto-off feature; the data is kept, and turning it on brings both rows back
+    // with the warning that it switches itself off at a build without data.
     await post(page, '/api/plan/feature', { key: KEY, on: false });
     await openCurrentPlan(page);
-    await expect(navEntry(page)).toHaveCount(1);
-    await navigateToStep(page, 'rental_properties', 'Rental Properties');
-    await expect(pane).toContainText('Off · 2 rows entered');
-    await expect(pane.getByRole('button', { name: '+ Add property' })).toHaveCount(0);
-    await pane.getByRole('button', { name: 'Preview what it would add' }).click();
-    await expect(pane.locator('.rp-table tbody tr')).toHaveCount(2);
-    await expect(pane.locator('.rp-table').getByRole('button', { name: 'Open' })).toHaveCount(0); // read only
-    await pane.getByRole('button', { name: 'Turn on Rental Properties' }).click();
+    await expect(navEntry(page)).toHaveCount(0);
+    await page.evaluate((k) => window.setPlanFeatureSwitch(k, true), KEY);
     // turning it on reloads the whole plan (loadAll), which is slow on a busy runner
+    await expect(navEntry(page)).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('#actionMessage')).toContainText('turns itself off at the next build');
+    await navigateToStep(page, 'rental_properties', 'Rental Properties');
     await expect(pane.getByRole('button', { name: '+ Add property' })).toBeVisible({ timeout: 30_000 });
     await expect(pane.locator('.rp-table tbody tr')).toHaveCount(2);
 

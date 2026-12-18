@@ -68,6 +68,8 @@ from ..server_services import build_job_service, build_service, holdings_service
 from ..local_store import list_kpi_snapshots, compare_kpi_snapshots
 from .. import plan_limits
 from ..active_plan import active_plan_path, clear_build_results, peek_plan_data, plan_db_env
+from ..active_plan import active_plan_store, edit_active_plan
+from .. import feature_auto_off
 from .route_registry import READ, REFUSED_SSE, REFUSED_SYNC_BUILD, REMOTE_OK, UNGATED, route, PLAN_WRITE
 
 ROUTE_DOMAIN = "build_results"
@@ -194,6 +196,25 @@ def _run_build_progress_job(job_id: str, workspace_id: str, client_id: str, env:
     )
 
 
+def _auto_off_features_without_data() -> list[str]:
+    """Item #330: before a build reads the plan, switch off every auto-off feature that has no
+    data (``feature_auto_off``). Read first, so a plan with nothing to switch off is not
+    written and its revision does not move. Best effort: a failure here is audited and the
+    build goes on with the switches as stored."""
+    try:
+        with active_plan_store(readonly=True) as store:
+            if not feature_auto_off.features_to_turn_off(store):
+                return []
+        with edit_active_plan() as edit:
+            keys = feature_auto_off.apply_auto_off(edit.store)
+    except Exception as exc:
+        _audit("feature_auto_off_failed", {"error": str(exc)})
+        return []
+    if keys:
+        _audit("feature_auto_off", {"turned_off": keys})
+    return keys
+
+
 @route("/api/build/start", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
 def build_start():
     denied = _require("build_workbook")
@@ -214,6 +235,9 @@ def build_start():
     except plan_limits.PlanLimitError as exc:
         return jsonify({"success": False, "error": str(exc)}), 409
 
+    # Item #330: features with no data switch off first, so preflight and the build both see
+    # the switches the build will use (an empty feature cannot block the build).
+    auto_off = _auto_off_features_without_data()
     # QA-001: never start a build while preflight reports blockers (blank required values,
     # schema validation issues); the build would otherwise run on parser fallbacks.
     try:
@@ -264,7 +288,8 @@ def build_start():
     )
     thread.start()
     _audit("build_started", {"job_id": job_id})
-    return jsonify({"success": True, "job_id": job_id, "progress": 0, "phase": "Preparing build"})
+    return jsonify({"success": True, "job_id": job_id, "progress": 0, "phase": "Preparing build",
+                    "auto_off": auto_off})
 
 
 @route("/api/build/cancel/<job_id>", methods=["POST"], remote=REMOTE_OK, writes=UNGATED)
@@ -365,6 +390,7 @@ def build():
             "error": "Direct CSV payloads are no longer accepted by the build endpoint. Edit the plan in the app, then build outputs from the saved plan.",
         }), 400
 
+    auto_off = _auto_off_features_without_data()
     # Local-only package builds from the saved SQLite-backed working copy; input/ files are import/export adapters.
     env = remote_mode.subprocess_env()
     app_db_env(env)  # WP8.1: the build reads this server's runtime settings (app.db)
@@ -409,6 +435,7 @@ def build():
         "stdout": redact_text(stdout[-3000:]) if cfg.redact_secrets_in_logs else stdout[-3000:],
         "stderr": redact_text((result.stderr or "")[-1000:]) if cfg.redact_secrets_in_logs else (result.stderr or "")[-1000:],
         "error": outcome.error_message,
+        "auto_off": auto_off,
     })
 
 
