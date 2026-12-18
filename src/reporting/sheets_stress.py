@@ -28,6 +28,7 @@ from .workbook_common import (
 # through workbook_common's pass-through re-export, so the reporting
 # layer's real dependency on the engine is visible at the call site.
 from ..planning_engines import essential_discretionary_floor_check, project
+from ..stress_remediation import StressCase, suggest_for_failing
 from ..planning_engines import run_scenario as _run_scenario
 from ..person_labels import display_accounts_in_text as _display_accounts_in_text
 from . import summary_figures
@@ -904,6 +905,57 @@ def _ltc_modeled_funding_source(c, rows_base, rows2, shock_years):
     return ', '.join(f'{name} ({amount / total:.0%})' for name, amount in parts if amount / total >= 0.03)
 
 
+#: Failing stress cases per sheet that get remediation suggestions (each costs up to 30 re-runs,
+#: about a second on the sample plan). The LTC sheet has five scenarios, so all are searched.
+REMEDIATION_MAX_CASES = 5
+
+
+def write_stress_remediation(ws, r, c, failing_cases, span):
+    """Write the "Suggested fixes" block for failing stress cases; returns the next free row.
+
+    Suggestions only (``src/stress_remediation.py``): each fix was tested on a copy of the plan
+    under that stress, and nothing is applied to the plan.
+    """
+    if not failing_cases:
+        return r
+    found = suggest_for_failing(c, failing_cases, max_cases=REMEDIATION_MAX_CASES)
+    write_hdr(ws, r, 1, 'Suggested Fixes for Failing Scenarios (not applied to the plan)', GREEN, WHITE,
+              span=span)
+    r += 1
+    for i, h in enumerate(['Scenario', 'Change', 'Suggestion'], 1):
+        write_hdr(ws, r, i, h, DGRAY, WHITE, span=1 if i < 3 else span - 2)
+    r += 1
+
+    def _line(scenario, change, text):
+        nonlocal r
+        write_cell(ws, r, 1, scenario, align='left')
+        write_cell(ws, r, 2, change, align='left')
+        write_cell(ws, r, 3, text, align='left')
+        if span > 3:
+            ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=span)
+        r += 1
+
+    for res in found['results']:
+        if not res['fails']:
+            continue
+        for s in res['suggestions']:
+            text = s['text'] if s['exact'] else s['text'] + ' A smaller change may also work.'
+            _line(res['stress'], s['label'], text)
+        if not res['suggestions']:
+            combined = res.get('combined')
+            if combined and combined['passes']:
+                _line(res['stress'], 'All changes together', 'No single change is enough. Together these are: '
+                      + combined['text'])
+            else:
+                _line(res['stress'], 'None found', 'No change searched fixes this scenario, alone or together. '
+                      'Insurance or another plan change would be needed.')
+    for name in found['skipped']:
+        _line(name, 'Not searched', f'Only the first {REMEDIATION_MAX_CASES} failing scenarios are searched.')
+    write_cell(ws, r, 1, found['results'][0]['note'] if found['results'] else '', align='left')
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=span)
+    return r + 2
+
+
 def build_sheet_ltc_stress(ws, c, rows):
     """LTC Stress Test — 5 actual projection re-runs with the LTC cost stream
     added to spending (same wellness_shock_by_year hook the MC engine uses).
@@ -930,6 +982,7 @@ def build_sheet_ltc_stress(ws, c, rows):
     for i, h in enumerate(hdrs, 1):
         write_hdr(ws, r, i, h, DGRAY, WHITE)
     r += 1
+    failing_cases = []
 
     # onset_age is configured per scenario via input/client_policy.csv
     # (Scenarios / LTC Stress Test section) — editable through the same
@@ -960,6 +1013,8 @@ def build_sheet_ltc_stress(ws, c, rows):
         scen_nw = rows2[-1]['total_nw']
         delta_nw = scen_nw - base_nw
         survives = _funding_success(rows2, threshold)
+        if not survives:
+            failing_cases.append(StressCase(scen_name, mutate=_mutate))
         funding = _ltc_modeled_funding_source(c, rows, rows2, set(cost_by_year.keys()))
 
         bg = 'E2EFDA' if survives else 'FCE4D6'
@@ -1011,6 +1066,8 @@ def build_sheet_ltc_stress(ws, c, rows):
         funding = _ltc_modeled_funding_source(c, rows, rows_surv, set(survivor_cost_by_year.keys()))
         bg = 'E2EFDA' if survives else 'FCE4D6'
         scen_name = f'Surviving-Spouse Facility Care ({survivor_label} alone, filing Single)'
+        if not survives:
+            failing_cases.append(StressCase(scen_name, mutate=_mutate_survivor))
         vals = [scen_name, survivor_onset_age, survivor_annual_today, survivor_years, survivor_total_cost,
                 funding, scen_nw, delta_nw, 'YES' if survives else 'NO']
         for i, val in enumerate(vals, 1):
@@ -1033,6 +1090,8 @@ def build_sheet_ltc_stress(ws, c, rows):
                'Consider a Hybrid Life/LTC policy to cap open-ended risk.  '
                'No LTC policy is currently in force (see Sheet 19 — Life Insurance).', bold=True)
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=9)
+    r += 2
+    write_stress_remediation(ws, r, c, failing_cases, span=9)
 
     qc('17. LTC Stress Test', 'Five scenarios (incl. surviving-spouse) re-run through project() with real, '
        'state-adjusted LTC cost stream and modeled funding source; '
@@ -1616,6 +1675,12 @@ def build_sheet_divorce_qdro_stress(ws, c, rows):
                        fmt=fmt, bg=bg if i == 5 else None)
         r += 1
 
+    if not survives:
+        r += 1
+        r = write_stress_remediation(ws, r, c, [StressCase(
+            scenarios[1][0], overrides={'divorce_split_yr': divorce_yr, 'divorce_split_pct': divorce_pct})],
+            span=6) - 2
+
     r += 2
     write_hdr(ws, r, 1, f'Asset Split Detail — {divorce_yr}', BLUE, WHITE, span=6); r += 1
     for lbl, val, fmt in [
@@ -1639,5 +1704,5 @@ def build_sheet_divorce_qdro_stress(ws, c, rows):
        f'${split_amount:,.0f} removed')
 
 
-__all__ = ['build_sheet_market_luck_stress', 'build_sheet_scenario_analysis', 'build_sheet_ltc_stress', 'build_sheet_survivor_stress', 'build_sheet_life_insurance',
+__all__ = ['write_stress_remediation', 'build_sheet_market_luck_stress', 'build_sheet_scenario_analysis', 'build_sheet_ltc_stress', 'build_sheet_survivor_stress', 'build_sheet_life_insurance',
            'build_sheet_rmd_audit', 'build_sheet_divorce_qdro_stress']

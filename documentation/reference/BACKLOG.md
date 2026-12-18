@@ -23,7 +23,6 @@ decision say so in the Note column, so an approval gate cannot be forgotten.
 | Item | Origin | Note |
 |---|---|---|
 | Chain the two housing engines (location search feeding the schedule search) | #329 | Not planned. |
-| General stress-remediation optimizer | #329 | Not planned. |
 | Mark Build History snapshots unreproducible when their module set no longer matches | #330 | Not planned. |
 | Owner draw selection Phase 5 (page control, workbook block, documents) | `2026-12-03-owner-draw-selection-design.md` (section 12, item 10) | Not planned. Declined by the owner 2026-12-03. |
 | Funded-as-asked replay for the vectorized Monte Carlo engine (R1214 W0-03 option B; WI-036 option 2): make replay fund the full sampled need on paths where the base plan runs short, rerun the paired-path study, then retire the exact-engine escalation if the study shows parity | system review 2026-09-25-2 QA-006; `SYSTEM_REVIEW_2026-12-14.md` W0-03 | Owner decision 2026-12-16: option A (exact engine of record under 95% or on a shortfall) shipped in W4-07; B is the later speed fix. The study of 2026-12-16 puts the remaining bias in shortfall plans (+7 to +20 points); funded plans at 87 to 97% read within 1.5 points. See `MC_PARITY_MEASUREMENT_WI036.md`. |
