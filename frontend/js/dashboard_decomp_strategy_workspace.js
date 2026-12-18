@@ -85,7 +85,27 @@ export function strategySectionToggle(key, open) {
 // ultimately come from the same catalog fields, so a caller that only has
 // the module key (every off-page fix below) still gets identical behavior
 // falling back to the taxonomy.
+// Item #330 (data-conditional auto-off): a feature that switches itself off at a build while it
+// has no data (catalog auto_off_without_data) is not mentioned on any screen but Plan Features (and
+// the nav Features popover, its other switch) while it is off: no page, section, note or "Turn on"
+// hint. Its entered data is kept; turning it on brings every screen back.
+export function featureHiddenWhileOff(key) {
+  if (typeof planModuleTaxonomy !== "function") return false; // no plan loaded (or a test harness)
+  const meta = (planModuleTaxonomy().modules || {})[key] || {};
+  return !!meta.auto_off_without_data && !optionalFunctionEnabled(key);
+}
+
+// The warning shown when such a feature is turned on (the catalog's AUTO_OFF_WARNING), or "".
+export function autoOffWarning(key) {
+  if (typeof planModuleTaxonomy !== "function") return "";
+  const tax = planModuleTaxonomy();
+  const meta = (tax.modules || {})[key] || {};
+  if (!meta.auto_off_without_data || !tax.auto_off_warning) return "";
+  return String(tax.auto_off_warning).replace("{name}", meta.name || key);
+}
+
 export function featureGatedNote(key, opts = {}) {
+  if (featureHiddenWhileOff(key)) return "";
   const meta = (planModuleTaxonomy().modules || {})[key] || {};
   const title = opts.title || meta.name || key;
   const n = opts.rows ? enteredRowCount(opts.rows) : 0;

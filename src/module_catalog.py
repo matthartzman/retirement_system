@@ -392,6 +392,14 @@ class OutputModule:
     # WP1.3: further nav steps this module's switch also hides (a hub page that
     # fronts the module, beside its own ``dashboard_step``).
     extra_steps: Tuple[str, ...] = ()
+    # Item #330 (data-conditional auto-off): True when this feature switches itself
+    # off at a build while the plan holds no data for it. Only features whose data
+    # has one place it can be counted take part (``feature_entry_counts.entered_rows``
+    # answers a number for them; validate() checks the catalog half). The rule is a
+    # write to the stored switch, made once per build by ``feature_auto_off``, and not
+    # a new read-time precedence rule: ``feature_enabled``'s ladder is unchanged.
+    # While such a feature is off, no screen but Plan Features mentions it.
+    auto_off_without_data: bool = False
 
     def __post_init__(self):
         if self.nav_group is None:
@@ -530,6 +538,10 @@ _OUTPUTS: List[OutputModule] = [
         domain=SPENDING, tier=ADVANCED,
         optional=True,
         requires_inputs=(_in("ytd", "transactions", "setup"), _in("spending")),
+        auto_off_without_data=True,
+        # Item #330: both tabs of Actual Spending (This year, Analysis) are this module's, so
+        # the step hides while it is off, like every auto-off feature's screens.
+        extra_steps=("actual_spending",),
         # The toggle moves the projection, not merely which sheets are written:
         # `ytd_projection_blend.py` blends real current-year flows into the
         # current year when this is on. Flagged so #330 §3.1's F3 stays
@@ -845,6 +857,7 @@ _OUTPUTS: List[OutputModule] = [
         requires_inputs=(_in("insurance_estate", "529_accounts", "goals"),
                          _in("assumptions", "growth")),
         csv_sections=("Education Funding",),
+        auto_off_without_data=True,
     ),
     OutputModule(
         "equity_compensation", "Equity Compensation", OPTIMIZATION, LOW,
@@ -853,6 +866,7 @@ _OUTPUTS: List[OutputModule] = [
         optional=True, sheet="35. Equity Compensation", tab="2K. Equity Compensation",
         requires_inputs=(_in("insurance_estate", "grants"), _in("assumptions", "tax")),
         csv_sections=("Equity Compensation",),
+        auto_off_without_data=True,
         # deterministic_engine.py models grant vest/exercise income and the ISO
         # minimum-tax credit carry only when this is on: the toggle moves the
         # projection's rows, not just whether sheet 35 is written.
@@ -917,6 +931,9 @@ _OUTPUTS: List[OutputModule] = [
         optional=True, sheet="31. Existing Life Insurance", tab="4E. Existing Life Insurance",
         requires_inputs=(_in("insurance_estate", "life_policies"),),
         requires_outputs=("survivor_stress_test",),
+        # Not auto_off_without_data: its data location, Insurance In Force, also holds the
+        # disability, long-term-care, umbrella, auto and home policies it has nothing to do
+        # with, so hiding it while off would hide those policies' only input screen.
         # W4-04: with the toggle on, in-force death benefits are paid into the
         # survivor or estate in the projection, so it changes projection output.
         engine_participation=True,
@@ -1267,6 +1284,7 @@ _OUTPUTS: List[OutputModule] = [
         domain=HOUSING_PROPERTY, tier=ADVANCED,
         optional=True, csv_row=False, default_on=False,
         engine_participation=True, dashboard_step="rental_properties",
+        auto_off_without_data=True,
         # WP12.7: the workbook sheet exists only while the feature is on (design section 7).
         sheet="40. Rental Properties", tab="1E. Rental Properties",
     ),
@@ -1453,6 +1471,19 @@ def prerequisite_outputs(key: str, transitive: bool = True) -> List[str]:
         if transitive:
             stack.extend(CATALOG[dep].requires_outputs)
     return ordered
+
+
+def auto_off_keys() -> List[str]:
+    """Features that switch themselves off at a build while the plan holds no data for
+    them (``OutputModule.auto_off_without_data``), in catalog order."""
+    return [m.key for m in _OUTPUTS if m.auto_off_without_data]
+
+
+# The one sentence every screen that turns such a feature on shows (Plan Features, the
+# nav Features popover, a page's "Turn on" button). Served to the UI in the config
+# payload so the wording lives here, beside the rule it describes.
+AUTO_OFF_WARNING = ("{name} turns itself off at the next build if no data has been "
+                    "entered for it. Enter its data before you build.")
 
 
 def soft_dependents(key: str) -> List[SoftDependency]:
@@ -2629,6 +2660,32 @@ def validate() -> None:
             assert section not in sections, (
                 f"csv_section {section!r} claimed by both {key} and {sections[section]}")
             sections[section] = key
+
+
+    # Item #330 auto-off: only a feature with a switch of its own can be switched off
+    # by a write, and only one nothing else needs: a hard prerequisite would be turned
+    # straight back on by prerequisite auto-selection, so the write would change nothing.
+    needed = {d for m in CATALOG.values() for d in prerequisite_outputs(m.key)}
+    for key in auto_off_keys():
+        m = CATALOG[key]
+        assert m.optional and m.gate_kind == GATE_MODULE_TOGGLE, (
+            f"{key}: auto_off_without_data needs a module toggle")
+        assert not m.gated_by and not m.gated_by_any_flag, (
+            f"{key}: auto_off_without_data needs a switch of its own")
+        assert key not in needed, (
+            f"{key}: auto_off_without_data on a hard prerequisite of another module")
+        assert m.csv_sections or key in _AUTO_OFF_DATASETS, (
+            f"{key}: auto_off_without_data needs a data location (csv_sections or "
+            f"_AUTO_OFF_DATASETS)")
+
+
+# Auto-off features whose data is not plan rows: the store table that holds it, as
+# ``feature_entry_counts.entered_rows`` counts it. Declared here so validate() can
+# require a data location for every auto-off feature without importing the store.
+_AUTO_OFF_DATASETS: Dict[str, str] = {
+    "rental_property_income": "rental",          # store.rental (typed tables, WP12.4)
+    "spending_tracker_ytd": "ytd_transactions",  # store.dataset("ytd_transactions")
+}
 
 
 def summary() -> str:
