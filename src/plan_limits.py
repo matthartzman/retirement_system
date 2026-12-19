@@ -17,6 +17,7 @@ MAX_PLANS_ENV = "RETIREMENT_SYSTEM_MAX_PLANS"
 QUOTA_ENV = "RETIREMENT_SYSTEM_USER_DISK_QUOTA_MB"
 _TTL = 5.0
 _MIB = 1024 * 1024
+_REPARSE = 0x400  # FILE_ATTRIBUTE_REPARSE_POINT: a directory junction (or symlink) on Windows
 _LOCK = threading.Lock()
 _CACHE: dict[str, tuple[float, int]] = {}
 
@@ -45,6 +46,15 @@ def invalidate() -> None:
         _CACHE.clear()
 
 
+def _is_linked_dir(entry) -> bool:
+    """A directory entry that is a junction or other reparse point. ``DirEntry.is_symlink()`` is False for a junction,
+    which a worker account can create without privilege; following one would count another folder (or loop)."""
+    is_junction = getattr(entry, "is_junction", None)  # Python 3.12+
+    if is_junction is not None and is_junction():
+        return True
+    return bool(getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0) & _REPARSE)
+
+
 def _walk_bytes(root: Path) -> int:
     total = 0
     stack = [root]
@@ -57,7 +67,8 @@ def _walk_bytes(root: Path) -> int:
                         if entry.is_symlink():
                             continue
                         if entry.is_dir(follow_symlinks=False):
-                            stack.append(Path(entry.path))
+                            if not _is_linked_dir(entry):
+                                stack.append(Path(entry.path))
                         elif entry.is_file(follow_symlinks=False):
                             total += entry.stat(follow_symlinks=False).st_size
                     except OSError:

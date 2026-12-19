@@ -1,6 +1,6 @@
 # Operations runbook
 
-Last verified: 2026-12-04
+Last verified: 2026-12-17
 Audience: the owner and operator of this install (the person who runs the apps, the server and the yearly
 upkeep). Household users start with the root `README.md`; maintainers and assistants with the contributor guide.
 
@@ -721,6 +721,99 @@ neither `data`, `state` nor the running service.
     With the flag off nobody can create a share, so expect `[]` (the table exists and is empty). The full check that
     every share reads Suspended: restored needs shares to exist. Like the measurements on your real plan, it waits for
     a controlled trial with the flag on.
+
+#### 5.3 Multiple plans per user: the three owner checks
+
+Three checks for multiple plans per user need administrator rights, so CI cannot run them. They come from section 10
+of `documentation/archive/multi-user/multi-user-multiple-plans-design.md`. You (the owner) run them on the server
+machine with the scripts in `tools/multi_plan_checks/`. Each script prints one PASS or FAIL line per item and ends with
+`OVERALL: PASS` or `OVERALL: FAIL`.
+
+| Script | What it proves |
+|---|---|
+| `check1_per_account_isolation.ps1` | With real per-account workers behind the gateway, user A cannot list, switch to, rename, duplicate, delete, download or overwrite user B's plans, and crafted ids or names never touch B's files. |
+| `check2_junctions_worker_account.ps1` | A worker account can plant a directory junction to another user's folder without privilege, but cannot read or list anything through it. The gateway's backup skips a plan registered through such a link. Deleting the user removes the link, never the files behind it. The disk-quota count neither counts another user's files nor loops. |
+| `check3_job_object_disk.ps1` | A worker's Job Object caps memory, not disk: a worker writes 3x its memory cap to disk, so the per-user quota is the only disk guard. Closing the job in the middle of a plan write kills the worker at once and leaves the plan file with only committed data. The quota reaches a per-account worker, sees all its files, and refuses create, duplicate and upload when full. |
+| `run_all.ps1` | Runs the three checks in order, sharing one test venv. |
+| `prepare_test_copy.ps1` | Builds (or with `-Remove` deletes) the separate installed copy the checks run against. |
+
+**What they change, and what they clean up.**
+
+- They create throwaway Windows accounts named `rpwtest_<n>`, their profiles and folders `C:\rpwtest_<hex>`, all
+  removed at the end. The scripts check this and report it as a PASS or FAIL line. They also clear leftovers from an
+  earlier run that was killed before they start.
+- They use a private work folder `C:\Windows\Temp\rpw_mpc_<id>` (SYSTEM and Administrators only) for the test venv, the
+  pytest log and the task file. They also create a one-off scheduled task `rpw_mpc_check<n>` that runs pytest as SYSTEM,
+  the way the gateway service runs. Both are deleted at the end.
+- They keep one thing: the report, saved in `C:\Users\Public\rpw_multiplan_checks\`. After a failure, the logs are
+  saved there too.
+- Check 3 writes about 400 MB of throwaway data under `C:\rpwtest_*` and deletes it again. It refuses to start with less
+  than 2 GB free on C:.
+- They never touch the live server: no service stop, and no change to `Server\app`, `Server\data` or `Server\state`.
+
+**Steps.**
+
+All commands run in one **elevated Windows PowerShell** window (right-click, Run as administrator). `$repo` is your
+checkout, `$src` the temporary worktree.
+
+1. **Make the test copy.** The checks run against an installed copy of the code, not the checkout, because the worker
+   accounts cannot read your profile or your checkout. `git fetch` alone does not put a branch's files on disk, so take
+   the scripts from a temporary worktree (your checkout and its current branch stay as they are). Before this branch
+   merges use its name; after it merges use `origin/main`.
+
+   ```powershell
+   $repo = "C:\Projects\Retirement Planning\Retirement Planner"
+   $ref  = "origin/claude/project-thread-0j1a5k"
+   $src  = "C:\rp-multiplan-src"
+   git -C $repo fetch origin
+   git -C $repo worktree add --detach $src $ref
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\prepare_test_copy.ps1" -Ref $ref
+   ```
+
+   This builds `C:\rp-multiplan-test\app` with its own runtime, on the same base Python as the live runtime, and locks
+   it like the real install. Step 3 of section 5.2 Part A explains why the base Python must be installed for all users.
+
+2. **Run the checks.** Run all three (about 20 to 40 minutes):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\run_all.ps1"
+   ```
+
+   Or run one at a time, for example:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\check2_junctions_worker_account.ps1"
+   ```
+
+   Each script takes `-InstallDir` if the copy lives somewhere other than `C:\rp-multiplan-test\app`.
+
+3. **Read the result.** A pass ends with `OVERALL: PASS`. The `Measured on this machine` lines record what Windows
+   actually did, such as the job's peak memory, how long the worker took to die, and what the backup skipped. Send the
+   report files from `C:\Users\Public\rpw_multiplan_checks\` back to the project thread, whatever the result.
+
+4. **Remove the test copy and the worktree:**
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "$src\tools\multi_plan_checks\prepare_test_copy.ps1" -Remove
+   git -C $repo worktree remove $src
+   ```
+
+   Afterwards, `net user` should list no `rpwtest_` account.
+
+**If something fails.**
+
+- **"Missing from ...":** the copy was exported from a branch without these checks. Repeat step 1 with the right `-Ref`.
+- **Every gateway test fails with "Your planner could not be started":** the workers never started. Check the copy's
+  base Python, as in section 5.2, Part A step 3.
+- **A profile remains under "Throwaway leftovers":** Windows holds it loaded until a reboot. Reboot, then run any check
+  again; it removes the leftovers before it starts.
+- **An item fails:** the report names the test and the assertion. The saved logs folder holds the full pytest log and
+  the worker and gateway logs.
+
+The tests behind the checks are `tests/test_multi_plan_isolation_integration.py` (run in per-account mode),
+`tests/test_multi_plan_junction_elevated_integration.py`, `tests/test_multi_plan_job_disk_elevated_integration.py`
+and `tests/test_multi_plan_quota_per_account_integration.py`. CI skips them all, because they need
+`RETIREMENT_ELEVATED_TESTS=1` in an elevated shell.
 
 ### 6. Incident quick reference
 

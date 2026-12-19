@@ -86,3 +86,48 @@ def test_usage_reports_limits_and_orphans(ws, monkeypatch):
 def test_garbage_env_values_fail_safe_to_unlimited_not_zero_plans(ws, monkeypatch):
     monkeypatch.setenv(plan_limits.MAX_PLANS_ENV, "ten")
     assert plan_limits.max_plans() == 0
+
+
+def test_the_quota_walk_never_descends_into_a_linked_folder(ws, tmp_path_factory, monkeypatch):
+    """A worker account can plant a directory junction without privilege. The walk must not count the folder it points
+    at, nor loop when it points back at the workspace. Junctions exist only on Windows; elsewhere a reparse-flagged
+    entry stands in for one (``DirEntry.is_symlink()`` is False for a junction, which is what this guards)."""
+    import os
+    import sys
+
+    outside = tmp_path_factory.mktemp("other_user")
+    (outside / "big.bin").write_bytes(b"0" * 500_000)
+    (ws / "own.bin").write_bytes(b"0" * 1000)
+    if sys.platform == "win32":
+        import _winapi
+
+        _winapi.CreateJunction(str(outside), str(ws / "to_other"))
+        _winapi.CreateJunction(str(ws), str(ws / "loop"))
+    else:
+        (ws / "to_other").mkdir()
+        (ws / "to_other" / "big.bin").write_bytes(b"0" * 500_000)
+        real_scandir = os.scandir
+
+        class _Flagged:
+            def __init__(self, entry):
+                self._e = entry
+
+            def __getattr__(self, name):
+                return getattr(self._e, name)
+
+            def is_junction(self):
+                return self._e.name == "to_other"
+
+        class _Wrap:
+            def __init__(self, path):
+                self._it = real_scandir(path)
+
+            def __enter__(self):
+                return (_Flagged(e) for e in self._it)
+
+            def __exit__(self, *exc):
+                self._it.close()
+
+        monkeypatch.setattr(plan_limits.os, "scandir", _Wrap)
+    plan_limits.invalidate()
+    assert plan_limits.disk_used_bytes() < 100_000
