@@ -9,7 +9,7 @@ import os
 import sqlite3
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -49,6 +49,7 @@ sys.path.insert(0, str(BASE_DIR))  # the sibling helper module, however this fil
 import monarch_debug_dumps  # noqa: E402
 
 PAGE_TIMEOUT_MS = 90_000
+URL_SIGNAL_WAIT_MS = 10_000  # how long to wait for startDate= before trusting the button label
 DOWNLOAD_TIMEOUT_MS = 120_000
 DOWNLOAD_RETRIES = 3
 
@@ -1128,26 +1129,62 @@ async def apply_period_filter(page, date_button, period_label):
     print(f"Selecting {period_label}...")
     await period_option.click(timeout=PAGE_TIMEOUT_MS)
 
-    # Monarch puts an applied range in the URL. Without it the download would
-    # hold all history, so stop instead.
+    # Monarch used to put an applied range in the URL; since 2026-12-18 it only
+    # relabels the Date button. Accept either sign; with neither, the download
+    # would hold all history, so stop instead.
     try:
         await page.wait_for_url(
             lambda url: "startDate=" in url,
-            timeout=PAGE_TIMEOUT_MS,
+            timeout=URL_SIGNAL_WAIT_MS,
         )
-    except PlaywrightTimeoutError as exc:
-        raise RuntimeError(
-            f"The '{period_label}' date range was not applied."
-        ) from exc
+    except PlaywrightTimeoutError:
+        try:
+            await date_button.get_by_text(
+                period_label,
+                exact=True,
+            ).wait_for(
+                state="visible",
+                timeout=PAGE_TIMEOUT_MS,
+            )
+        except PlaywrightTimeoutError as exc:
+            raise RuntimeError(
+                f"The '{period_label}' date range was not applied."
+            ) from exc
 
     # The list refilters a few seconds after the URL changes; an export taken
     # before that holds all history (check_export_range catches it).
     await page.wait_for_timeout(6_000)
 
 
-def check_export_range(csv_path, page_url):
+def period_start(period_label, today=None):
+    """Earliest date (ISO) a preset can contain, or "" when unknown (one day of slack)."""
+    today = today or date.today()
+    days = {"Last 7 days": 7, "Last 14 days": 14, "Last 30 days": 30}.get(period_label)
+
+    if days:
+        return (today - timedelta(days=days + 1)).isoformat()
+
+    if period_label == "This year":
+        return today.replace(month=1, day=1).isoformat()
+
+    if period_label == "Last year":
+        return today.replace(year=today.year - 1, month=1, day=1).isoformat()
+
+    if period_label == "This month":
+        return today.replace(day=1).isoformat()
+
+    if period_label == "Last month":
+        return (today.replace(day=1) - timedelta(days=1)).replace(day=1).isoformat()
+
+    return ""
+
+
+def check_export_range(csv_path, page_url, period_label=""):
     """Reject (and delete) an export holding rows older than the selected range."""
-    start = parse_qs(urlsplit(page_url).query).get("startDate", [""])[0]
+    start = (
+        parse_qs(urlsplit(page_url).query).get("startDate", [""])[0]
+        or period_start(period_label)
+    )
 
     if not start:
         return
@@ -1162,7 +1199,7 @@ def check_export_range(csv_path, page_url):
         )
 
 
-async def download_csv_with_retries(page):
+async def download_csv_with_retries(page, period_label=""):
     """Download a verified nonempty CSV with retry handling."""
     last_error = None
 
@@ -1215,7 +1252,7 @@ async def download_csv_with_retries(page):
             if output_path.stat().st_size == 0:
                 raise RuntimeError("Downloaded CSV is empty.")
 
-            check_export_range(output_path, page.url)
+            check_export_range(output_path, page.url, period_label)
 
             print(f"Downloaded: {output_path}")
             return output_path
@@ -1275,7 +1312,7 @@ async def download_monarch_csv(headed, period_label):
                 period_label,
             )
 
-            return await download_csv_with_retries(page)
+            return await download_csv_with_retries(page, period_label)
 
         except Exception:
             if monarch_debug_dumps.dumps_enabled(DEBUG_DUMPS):
