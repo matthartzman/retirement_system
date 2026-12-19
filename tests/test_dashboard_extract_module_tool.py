@@ -88,6 +88,34 @@ def test_check_mode_round_trips_real_functions_without_writing():
     assert not (ROOT / out_rel).exists(), "check mode must not leave its output file behind"
 
 
+def test_check_mode_never_writes_inside_the_scanned_js_folder(tmp_path):
+    """Other tests list frontend/js/*.js while this one runs (pytest -n), so even
+    a short-lived temp file there can vanish between their listing and their read."""
+    census = json.loads(CENSUS_REPORT.read_text(encoding="utf-8"))
+    name = next(n for n in census["functions"] if n not in set(census["reassigned_functions"]))
+    log = tmp_path / "writes.log"
+    spy = tmp_path / "spy.cjs"
+    spy.write_text(
+        'const fs = require("node:fs");\n'
+        "const write = fs.writeFileSync;\n"
+        "fs.writeFileSync = (file, ...rest) => {\n"
+        f"  write({json.dumps(str(log))}, String(file) + '\\n', {{flag: 'a'}});\n"
+        "  return write(file, ...rest);\n"
+        "};\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        ["node", "--require", str(spy), str(TOOL), "--names", name,
+         "--out", "frontend/js/dashboard_decomp_check_only_tmp.js", "--check"],
+        cwd=ROOT, text=True, capture_output=True, timeout=120,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    written = [Path(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert written, "the spy saw no writes, so this test proves nothing"
+    assert not [p for p in written if p.is_relative_to(ROOT / "frontend")], written
+    assert not [p for p in written if p.exists()], "check mode left its temp file behind"
+
+
 def test_check_mode_leaves_no_temp_files():
     tmp_leftovers = list((ROOT / "frontend" / "js").glob("*check-tmp*"))
     assert tmp_leftovers == [], f"temp files left behind: {tmp_leftovers}"

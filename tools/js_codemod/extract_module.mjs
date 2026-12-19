@@ -36,6 +36,7 @@
 // reports true offsets under both, verified the same way. recast's node.loc is
 // also unusable here -- it is null on a declaration inside an export.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -316,18 +317,21 @@ function main() {
 
   // In check mode the module still has to hit the disk -- the round-trip
   // verification is only meaningful if it reads back what was actually
-  // written -- but it goes to a sibling temp path and dashboard.js is never
-  // touched.
-  // Keep the .js extension on the temp path -- `node --check` refuses an
-  // unknown extension (ERR_UNKNOWN_FILE_EXTENSION), which would make check
-  // mode fail for a reason that has nothing to do with the code.
-  const modulePath = args.check ? outAbs.replace(/\.js$/, "") + ".check-tmp.js" : outAbs;
+  // written -- but it goes to a private temp folder and dashboard.js is never
+  // touched. Not beside --out: tests running in parallel list frontend/js/*.js
+  // and fail if a file vanishes before they read it.
+  // .mjs because no package.json outside the repo sets "type": "module", and
+  // `node --check` has to parse it with the same goal as the real module.
+  const tmpDir = args.check ? fs.mkdtempSync(path.join(os.tmpdir(), "extract-module-")) : null;
+  const modulePath = args.check ? path.join(tmpDir, "module.check-tmp.mjs") : outAbs;
+  const removeTemp = () => fs.rmSync(tmpDir, { recursive: true, force: true });
   fs.writeFileSync(modulePath, moduleSource, "utf8");
   if (!args.check) fs.writeFileSync(DASHBOARD_PATH, after, "utf8");
 
   const rollback = (message) => {
     if (!args.check) fs.writeFileSync(DASHBOARD_PATH, source, "utf8");
-    try { fs.unlinkSync(modulePath); } catch { /* already gone */ }
+    if (args.check) removeTemp();
+    else try { fs.unlinkSync(modulePath); } catch { /* already gone */ }
     die(message);
   };
 
@@ -378,7 +382,7 @@ function main() {
   }
 
   if (args.check) {
-    fs.unlinkSync(modulePath);
+    removeTemp();
     console.log(
       `CHECK PASSED: ${moved.length} statement(s) / ${movedNames.size} name(s) would move ` +
         `to ${args.out}. Nothing was written.`,
